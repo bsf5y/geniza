@@ -300,7 +300,7 @@ pub fn cmd_orient(p: &Paths, a: &Args) -> Res<()> {
     outln!();
     outln!("{}{}", h("Topics"), s.s(&format!(" (current engrams; {} of {})", topics_shown.len(), topics.len()), &["2"]));
     for (path, n, k) in &topics_shown {
-        let label = format!("{}/", if path.is_empty() { "engrams root" } else { path });
+        let label = clean(&format!("{}/", if path.is_empty() { "engrams root" } else { path }));
         outln!("  {}  {n}{}", s.s(&label, &["35"]), if *k > 0 { s.s(&format!("  (+{k} superseded)"), &["2"]) } else { String::new() });
     }
     outln!();

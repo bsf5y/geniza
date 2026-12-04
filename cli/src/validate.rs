@@ -525,7 +525,7 @@ pub fn soft_findings(store: &Store) -> Res<(Vec<String>, Vec<String>)> {
             }
             let d = store.parent_dir(i);
             if crate::paths::norm(&d) != crate::paths::norm(&p.engrams) && !d.join("README.md").exists() {
-                warns.push(format!("{}: topic {}/ has no README (use `topic new`)", t.short(), store.topic_rel(&d)));
+                warns.push(format!("{}: topic {}/ has no README (use `topic new`)", t.short(), crate::util::clean(&store.topic_rel(&d))));
             }
         }
     }
@@ -573,7 +573,7 @@ pub fn soft_findings(store: &Store) -> Res<(Vec<String>, Vec<String>)> {
             s != "superseded" && s != "abandoned"
         }).collect();
         let subs: Vec<&PathBuf> = dirs.iter().filter(|x| x.parent() == Some(d.as_path())).collect();
-        let label = if is_root { "the engrams/ root".to_string() } else { format!("{}/", store.topic_rel(d)) };
+        let label = if is_root { "the engrams/ root".to_string() } else { crate::util::clean(&format!("{}/", store.topic_rel(d))) };
         let depth = crate::paths::rel_parts(d, &p.engrams).map(|x| x.len()).unwrap_or(0);
         if !is_root && depth > MAX_DEPTH {
             hints.push(format!("topic {label} is {depth} levels deep (> {MAX_DEPTH}): consider a flatter structure, \
@@ -605,7 +605,7 @@ pub fn soft_findings(store: &Store) -> Res<(Vec<String>, Vec<String>)> {
         counts.sort_by(|a, b| b.1.cmp(&a.1));
         for (tag, n) in counts {
             if n >= EMERGE_AT && n < here.len() && !GENERIC_TAGS.contains(&tag.as_str()) && !taken.contains(&slugify(&tag)) {
-                let prefix = if is_root { String::new() } else { format!("{}/", store.topic_rel(d)) };
+                let prefix = if is_root { String::new() } else { crate::util::clean(&format!("{}/", store.topic_rel(d))) };
                 hints.push(format!("{n} of {} engrams in {label} are tagged '{tag}': consider nesting them in `{prefix}{}/` \
                                     (bin/recall topic new … then engram move)", here.len(), slugify(&tag)));
             }

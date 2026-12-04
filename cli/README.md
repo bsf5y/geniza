@@ -37,4 +37,7 @@ cargo test --test parity -- --nocapture      # Python-vs-Rust differential tests
   status and a one-line `recall:` error instead.
 - `check`'s tag-emergence suggestions list tags that tie on count in first-seen order; Python lists them in its
   per-process string-hash order, which varies between runs.
+- Names that come from the filesystem (topic directories in `orient` and `check`, the file-stem fallback for an
+  item without a `title`) have control characters neutralized before printing; `bin/recall` prints them raw,
+  which lets a crafted directory or file name inject terminal escape sequences (`tests/sanitize.rs`).
 - `--help` text follows argparse's layout but is not guaranteed to be byte-identical.

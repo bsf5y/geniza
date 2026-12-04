@@ -81,7 +81,8 @@ impl Item {
         if self.meta.has("title") {
             self.meta.str("title").to_string()
         } else {
-            self.path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default()
+            // the file-stem fallback comes from the filesystem: neutralize control characters (bin/recall does not)
+            crate::util::clean(&self.path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default())
         }
     }
     pub fn kind(&self) -> &str {
