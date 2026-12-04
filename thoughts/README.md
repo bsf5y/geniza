@@ -26,8 +26,13 @@ Every thought and engram is provisional: it may later be elaborated, reduced, or
 | update a summary | `bin/recall refresh` creates a new summary version that supersedes the stale one |
 
 States such as **superseded** and **resolved** are *derived* from these records; they are never written back.
-`bin/recall check` compares memory with git `HEAD` and treats any modified or deleted memory file as an error. The
-only allowed change to an existing file is relocating it with a topology command (its content stays identical).
+`bin/recall check` compares memory with git `HEAD`, in both the working tree and the index, and treats any
+modified or deleted memory file as an error. The only allowed change to an existing file is relocating it with a
+topology command (its content stays identical).
+
+**The pre-commit hook** (`bin/hooks/pre-commit`) runs `bin/recall check` on every commit. Install it in each clone
+with `ln -s ../../bin/hooks/pre-commit .git/hooks/pre-commit`; `check` warns if it's missing. Use a `.git/hooks`
+symlink rather than `core.hooksPath`, so that any global hooks dispatcher keeps working.
 
 ## The spawn DAG
 

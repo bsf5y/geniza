@@ -25,7 +25,8 @@ What to do:
 - **Memory is immutable: never edit or delete a thought or engram file.** To change an engram, create a new
   version: `bin/recall engram supersede <id> --author ai:<model> --from <input id> --body -`. To correct a thought:
   `bin/recall new … --supersedes <id>`. Superseded and resolved states are derived. `bin/recall check` fails
-  on any modified or deleted memory file (restore it with `git restore`).
+  on any modified or deleted memory file (restore it with `git restore`), and the project's pre-commit hook
+  (`bin/hooks/pre-commit`) runs it on every commit. Never bypass it with `--no-verify`.
 - **Relating and organizing engrams** is always done through commands, each with `--parent <input id>`:
   - relate: `bin/recall engram link|unlink` (records a `link` thought; the engram is untouched)
   - move: `bin/recall engram move`

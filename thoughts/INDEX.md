@@ -73,6 +73,10 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 │       │       │       │       └── ❖  a57af20f  2026-12-04 07:12  ai:claude-opus-5-5  #e3c091  Only thoughts resolve questions; durable answers live in engrams  [decision/superseded]  engrams/meta/
 │       │       │       │           └── f72e3628  2026-12-04 07:16  human:wes-cravens  Input: build resolutions with content-based keys; all memory is immutable (supersede, never edit)  [input]
 │       │       │       │               ├── ❖  523ae848  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Memory is immutable: supersede, never edit  [decision/implemented]  engrams/meta/
+│       │       │       │               │   └── 7ad4cdf1  2026-12-04 07:25  human:wes-cravens  Input: add the pre-commit hook to this project only  [input]
+│       │       │       │               │       ├── ❖  0d756d45  2026-12-04 07:25  ai:claude-opus-5-5  #e3c091  Project pre-commit hook runs recall check  [implementation/implemented]  engrams/tooling/
+│       │       │       │               │       ├── ✓  8d902c81  2026-12-04 07:25  ai:claude-opus-5-5  #e3c091  Resolved 9b96aedb#2554ad: Should a git pre-commit hook run `bin/thoughts check`, so th  [resolution]
+│       │       │       │               │       └── ✓  7d3280f0  2026-12-04 07:25  ai:claude-opus-5-5  #e3c091  Resolved 523ae848#8a6953: Enforcement compares against `HEAD`, so an edit that gets *c  [resolution]
 │       │       │       │               ├── ❖  90bb7347  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Only thoughts resolve questions; answers may live in engrams; keys are content hashes  [decision/implemented]  engrams/meta/
 │       │       │       │               ├── ✓  852b1351  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Resolved a57af20f#78ae60: Keys like `<id>:<n>` shift if someone inserts a bullet above  [resolution]
 │       │       │       │               └── ✓  c1c9afdb  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Resolved a57af20f#0faa1f: Should an answer that *changes* a decision always produce a   [resolution]
@@ -141,6 +145,9 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 | `852b1351` | 2026-12-04T07:20:44-06:00 | resolution | ai:claude-opus-5-5 | [Resolved a57af20f#78ae60: Keys like `<id>:<n>` shift if someone inserts a bullet above](2026/12-04/01a24136-df07-76e7-9a71-c482852b1351-resolved-a57af20f-78ae60-keys-like-id-n-shift-if-s.md) | `f72e3628` | — |
 | `c1c9afdb` | 2026-12-04T07:20:44-06:00 | resolution | ai:claude-opus-5-5 | [Resolved a57af20f#0faa1f: Should an answer that *changes* a decision always produce a ](2026/12-04/01a24136-df99-775b-a38f-4855c1c9afdb-resolved-a57af20f-0faa1f-should-an-answer-that-cha.md) | `f72e3628` | — |
 | `ef48dd4d` | 2026-12-04T07:20:45-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-04/01a24136-e02d-75ad-91cd-9482ef48dd4d-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
+| `7ad4cdf1` | 2026-12-04T07:25:45-06:00 | input | human:wes-cravens | [Input: add the pre-commit hook to this project only](2026/12-04/01a2413b-7653-7594-baf5-90487ad4cdf1-input-add-the-pre-commit-hook-to-this-project-only.md) | `523ae848` | — |
+| `8d902c81` | 2026-12-04T07:25:46-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 9b96aedb#2554ad: Should a git pre-commit hook run `bin/thoughts check`, so th](2026/12-04/01a2413b-781a-7120-b3c7-72d28d902c81-resolved-9b96aedb-2554ad-should-a-git-pre-commit-h.md) | `7ad4cdf1` | — |
+| `7d3280f0` | 2026-12-04T07:25:46-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 523ae848#8a6953: Enforcement compares against `HEAD`, so an edit that gets *c](2026/12-04/01a2413b-78b6-7395-9d26-d5847d3280f0-resolved-523ae848-8a6953-enforcement-compares-agai.md) | `7ad4cdf1` | — |
 
 ## Summaries (materialized views)
 

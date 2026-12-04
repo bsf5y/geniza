@@ -8,7 +8,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 ## Core topology
 
 ```
-▸  engrams/  0 here, 16 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are working memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
+▸  engrams/  0 here, 17 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are working memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
 ├── ▸  meta/  12 here, 12 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
 │   ├── ❖  8375e982  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Thoughts directory as the project's memory store  [decision/implemented]  (T0001)
 │   ├── ❖  890b4a74  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Project premise  [concept/exploring]  (T0002)
@@ -22,11 +22,12 @@ The directory tree is the core topology; `links` add further structure. Conventi
 │   ├── ❖  a57af20f  2026-12-04 07:12  ai:claude-opus-5-5  #e3c091  Only thoughts resolve questions; durable answers live in engrams  [decision/superseded]
 │   ├── ❖  523ae848  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Memory is immutable: supersede, never edit  [decision/implemented]
 │   └── ❖  90bb7347  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Only thoughts resolve questions; answers may live in engrams; keys are content hashes  [decision/implemented]
-└── ▸  tooling/  4 here, 4 total  Engrams about the tools that record, query, and render memory, mainly the `bin/thoughts` CLI.
+└── ▸  tooling/  5 here, 5 total  Engrams about the tools that record, query, and render memory, mainly the `bin/thoughts` CLI.
     ├── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/decided]  (T0004)
     ├── ❖  2394f9ed  2026-12-04 06:07  ai:claude-opus-5-5  #e3c091  bin/thoughts phase 1 and the UUIDv7 migration  [implementation/implemented]
     ├── ❖  6b13ca41  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  recall: one CLI to record and query thoughts and engrams  [implementation/implemented]
-    └── ❖  1641510c  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  recall: questions, resolve, summarize, summaries, refresh  [implementation/implemented]
+    ├── ❖  1641510c  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  recall: questions, resolve, summarize, summaries, refresh  [implementation/implemented]
+    └── ❖  0d756d45  2026-12-04 07:25  ai:claude-opus-5-5  #e3c091  Project pre-commit hook runs recall check  [implementation/implemented]
 ```
 
 ## All engrams (chronological)
@@ -49,6 +50,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `a57af20f` | — | [Only thoughts resolve questions; durable answers live in engrams](meta/01a2412f-45e1-7651-a6a3-3336a57af20f-only-thoughts-resolve-questions-durable-answers-li.md) | decision | superseded | meta | `0e077243` | depends-on `ce150f54`, refines `1641510c` | questions, provenance |
 | `523ae848` | — | [Memory is immutable: supersede, never edit](meta/01a24136-ddde-72ec-9e3b-799c523ae848-memory-is-immutable-supersede-never-edit.md) | decision | implemented | meta | `f72e3628` | refines `ce150f54`, relates-to `35f89f1e` | memory, immutability |
 | `90bb7347` | — | [Only thoughts resolve questions; answers may live in engrams; keys are content hashes](meta/01a24136-de70-7579-8480-925a90bb7347-only-thoughts-resolve-questions-answers-may-live-i.md) | decision | implemented | meta | `f72e3628` | depends-on `ce150f54`, depends-on `523ae848`, refines `1641510c`, supersedes `a57af20f` | questions, provenance |
+| `0d756d45` | — | [Project pre-commit hook runs recall check](tooling/01a2413b-76ef-7233-804d-dc1f0d756d45-project-pre-commit-hook-runs-recall-check.md) | implementation | implemented | tooling | `7ad4cdf1` | depends-on `523ae848`, refines `1641510c` | tooling, immutability, git |
 
 ## Relations
 
@@ -84,12 +86,14 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `90bb7347` Only thoughts resolve questions; answers may live in engrams; keys are content hashes | depends-on | `523ae848` Memory is immutable: supersede, never edit |
 | `90bb7347` Only thoughts resolve questions; answers may live in engrams; keys are content hashes | refines | `1641510c` recall: questions, resolve, summarize, summaries, refresh |
 | `90bb7347` Only thoughts resolve questions; answers may live in engrams; keys are content hashes | supersedes | `a57af20f` Only thoughts resolve questions; durable answers live in engrams |
+| `0d756d45` Project pre-commit hook runs recall check | depends-on | `523ae848` Memory is immutable: supersede, never edit |
+| `0d756d45` Project pre-commit hook runs recall check | refines | `1641510c` recall: questions, resolve, summarize, summaries, refresh |
 
 ## By status
 
 - **exploring:** `890b4a74`
 - **decided:** `b2953f21`, `9ffeee5a`
-- **implemented:** `8375e982`, `fa42a153`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`
+- **implemented:** `8375e982`, `fa42a153`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`
 - **superseded:** `5c4f6cda`, `a57af20f`
 
 ## By tag
@@ -100,7 +104,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **conventions:** `8375e982`, `fa42a153`, `5c4f6cda`
 - **design-principle:** `9ffeee5a`
 - **engrams:** `ce150f54`
-- **immutability:** `523ae848`
+- **git:** `0d756d45`
+- **immutability:** `523ae848`, `0d756d45`
 - **layout:** `fa42a153`, `5c4f6cda`
 - **memory:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `ce150f54`, `9ffeee5a`, `35f89f1e`, `523ae848`
 - **meta:** `8375e982`, `890b4a74`, `fa42a153`
@@ -114,7 +119,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **retrieval:** `b2953f21`
 - **schema:** `8650fc9e`, `9b96aedb`
 - **summaries:** `35f89f1e`, `1641510c`
-- **tooling:** `b2953f21`, `2394f9ed`, `6b13ca41`
+- **tooling:** `b2953f21`, `2394f9ed`, `6b13ca41`, `0d756d45`
 - **topology:** `9b96aedb`, `5c4f6cda`, `ce150f54`
 
 ## Open questions
@@ -123,16 +128,16 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - `890b4a74#be53b4` What is the project meant to produce?
 - `fa42a153#24bd82` Is 3 the right emergence threshold, and is 12 the right split threshold?
 - `fa42a153#c22206` Should a script check that `INDEX.md` paths and links still resolve after a move?
-- `9b96aedb#2554ad` Should a git pre-commit hook run `bin/thoughts check`, so that hand edits can't be committed as cycles?
 - `6b13ca41#367999` Should search support ranking by recency, or regular expressions?
 - `9ffeee5a#6f46f5` What triggers compaction: age, stream size, or an explicit request?
 - `9ffeee5a#f2595b` At what granularity should thoughts be compacted: by day, by spawn subtree, or by conversation?
 - `9ffeee5a#a75494` Who compacts: a dedicated agent with its own thoughts recorded, or a human-reviewed step?
 - `35f89f1e#373e20` Should a summary's synthesis be flagged in its body (not only by `summaries`) when the view goes stale?
 - `35f89f1e#36b76e` Should engram topics carry a standing summary that `index` keeps fresh automatically?
-- `523ae848#8a6953` Enforcement compares against `HEAD`, so an edit that gets *committed* escapes detection afterwards. Should a pre-commit hook run `bin/recall check`? (Same idea as `9b96aedb#2554ad`.)
 
 ## Resolved questions
 
+- `9b96aedb#2554ad` Should a git pre-commit hook run `bin/thoughts check`, so that hand edits can't be committed as cycles? — ✓ resolved by `8d902c81` · answer `0d756d45` Project pre-commit hook runs recall check
 - `a57af20f#78ae60` Keys like `<id>:<n>` shift if someone inserts a bullet above an existing one. Should open-question lists be append-only, or should keys use a short content hash? — ✓ resolved by `852b1351` · answer `90bb7347` Only thoughts resolve questions; answers may live in engrams; keys are content hashes
 - `a57af20f#0faa1f` Should an answer that *changes* a decision always produce a revision of that decision too, linked from the resolution thought? — ✓ resolved by `c1c9afdb` · answer `523ae848` Memory is immutable: supersede, never edit
+- `523ae848#8a6953` Enforcement compares against `HEAD`, so an edit that gets *committed* escapes detection afterwards. Should a pre-commit hook run `bin/recall check`? (Same idea as `9b96aedb#2554ad`.) — ✓ resolved by `7d3280f0` · answer `0d756d45` Project pre-commit hook runs recall check
