@@ -321,6 +321,37 @@ class QuestionTests(Store):
         self.assertEqual(len(json.loads(self.out("questions", "--json", "--id", e2))), 1)
 
 
+class StatusTests(Store):
+    """D6 / M1: a status change is a thought; the engram is never rewritten or re-versioned."""
+
+    def test_status_act(self):
+        inp = self.thought("Input")
+        e = self.engram("E", inp, extra=("--status", "decided"))
+        before = self.files("engrams")[0].read_bytes()
+        t = self.out("engram", "status", e, "implemented", "--parent", inp, "--author", "ai:test")
+        self.assertEqual(self.show(e)["status"], "implemented")
+        self.assertEqual(self.show(t)["kind"], "status")
+        self.assertEqual(self.files("engrams")[0].read_bytes(), before)
+        self.assertIn(t, self.show(e)["acted_on_by"])
+        self.out("engram", "status", e, "abandoned", "--parent", inp, "--author", "ai:test")
+        self.assertEqual(self.show(e)["status"], "abandoned")
+        hits = json.loads(self.out("search", "--status", "abandoned", "--json"))
+        self.assertEqual([h["id"] for h in hits], [e])
+        self.out("check")
+
+    def test_status_rules(self):
+        inp = self.thought("Input")
+        e = self.engram("E", inp)
+        self.run_recall("engram", "status", e, "exploring", "--parent", inp, "--author", "ai:test", ok=False)
+        self.run_recall("engram", "status", e, "superseded", "--parent", inp, "--author", "ai:test", ok=False)
+        self.run_recall("engram", "status", e, "decided", "--author", "ai:test", ok=False)  # needs --parent
+        e2 = self.out("engram", "supersede", e, "--from", inp, "--author", "ai:test", "--body", "v2")
+        self.run_recall("engram", "status", e, "decided", "--parent", inp, "--author", "ai:test", ok=False)
+        self.out("engram", "status", e2, "decided", "--parent", inp, "--author", "ai:test")
+        e3 = self.out("engram", "supersede", e2, "--from", inp, "--author", "ai:test", "--body", "v3")
+        self.assertEqual(self.show(e3)["status"], "decided")  # a new version starts from the effective status
+
+
 class CheckTests(Store):
     """Defect 7: check reports files that are not valid memory items."""
 

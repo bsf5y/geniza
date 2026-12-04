@@ -63,7 +63,7 @@ ontological structures that cut across the directory tree. Relations come from a
 | `id`, `aliases` | UUIDv7; other names (e.g. a legacy `T0001`) |
 | `title`       | Short summary |
 | `kind`        | `concept` \| `decision` \| `outcome` \| `implementation` \| `artifact` \| `note` |
-| `status`      | `exploring` \| `proposed` \| `decided` \| `implemented` \| `abandoned` (*superseded* is derived) |
+| `status`      | `exploring` \| `proposed` \| `decided` \| `implemented` \| `abandoned` at creation; later changes are `status` thoughts (`bin/recall engram status`), and *superseded* is derived |
 | `author`, `agent`, `recorded_by` | As for thoughts |
 | `created`     | ISO 8601 timestamp (engrams are immutable, so there is no `updated`) |
 | `formed_from` | The thought(s) this engram was formed from (thoughts only) |

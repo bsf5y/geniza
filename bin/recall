@@ -4,7 +4,8 @@
 Memory has two parts, both Markdown files with YAML-subset front matter:
 
   thoughts/YYYY/MM-DD/  WORKING (sequential) MEMORY: the stream of thinking.
-                        input · note · question · resolution · link · topology · summary (· legacy revision)
+                        input · note · question · resolution · link · status · topology · summary
+                        (· legacy revision)
   engrams/<topic>/...   EPISODIC MEMORY: durable records of what was concluded.
                         concept · decision · outcome · implementation · artifact · note
 
@@ -12,6 +13,7 @@ MEMORY IS IMMUTABLE. A thought or engram is never edited or deleted after it is 
 superseded by a newer item. Everything that looks like a change is a new record:
   - a new version of an engram links `supersedes:<old>` (`engram supersede`); a thought sets `supersedes`
   - relations added later are `link` thoughts that assert or retract `subject rel target`
+  - status changes are `status` thoughts that set `subject`'s status (`sets`); the last one wins
   - answers are `resolution` thoughts that point at the question (`resolves`) and optionally an answer engram
   - a refreshed summary is a new summary that supersedes the old one
 Status such as superseded or resolved is DERIVED from these records, never written back. Files may be
@@ -51,6 +53,7 @@ Commands:
   recall engram supersede OLD --from IN [--title T] [--status S] --body -   New version of an engram
   recall engram show ID                              Provenance, relations, backlinks, versions
   recall engram link|unlink ID REL TARGET --parent IN
+  recall engram status ID STATUS --parent IN          Change an engram's status (a status thought)
   recall engram move ID... (--topic P | --root) --parent IN
   recall topic new PATH --description D --parent IN
   recall topic rename PATH NEW-NAME --parent IN
@@ -79,16 +82,17 @@ MEM = Path(os.environ.get("MEMORY_DIR") or Path(__file__).resolve().parent.paren
 THOUGHTS, ENGRAMS = MEM / "thoughts", MEM / "engrams"
 RESERVED = {"README.md", "INDEX.md", "TEMPLATE.md"}
 FIELD_ORDER = ["id", "aliases", "title", "kind", "status", "author", "agent", "recorded_by", "created", "updated",
-               "parents", "supersedes", "revises", "resolves", "answer", "subject", "asserts", "retracts", "relocates",
-               "summarizes", "view", "materialized", "digest", "formed_from", "links", "tags"]
+               "parents", "supersedes", "revises", "resolves", "answer", "subject", "asserts", "retracts", "sets",
+               "relocates", "summarizes", "view", "materialized", "digest", "formed_from", "links", "tags"]
 LIST_FIELDS = {"aliases", "parents", "supersedes", "revises", "resolves", "asserts", "retracts", "relocates",
                "summarizes", "formed_from", "links", "tags"}
 # `summary`: a materialized view over thoughts/engrams (see `summarize`); its sources are never deleted.
-THOUGHT_KINDS = ["input", "note", "question", "resolution", "link", "topology", "summary", "revision"]
+THOUGHT_KINDS = ["input", "note", "question", "resolution", "link", "status", "topology", "summary", "revision"]
 NEW_THOUGHT_KINDS = ["input", "note", "question"]  # the others come from their own commands
 # fields that only one thought kind may carry
-KIND_FIELDS = {"resolves": "resolution", "answer": "resolution", "subject": "link", "asserts": "link",
-               "retracts": "link", "relocates": "topology", "summarizes": "summary", "revises": "revision"}
+KIND_FIELDS = {"resolves": ("resolution",), "answer": ("resolution",), "subject": ("link", "status"),
+               "asserts": ("link",), "retracts": ("link",), "sets": ("status",), "relocates": ("topology",),
+               "summarizes": ("summary",), "revises": ("revision",)}
 ENGRAM_KINDS = ["concept", "decision", "outcome", "implementation", "artifact", "note"]
 ENGRAM_STATUSES = ["exploring", "proposed", "decided", "implemented", "abandoned"]  # the ones a writer may set
 # every status an item can show: `recorded` (thoughts), and the derived `resolved` and `superseded`
@@ -322,13 +326,16 @@ class Item:
         return self._store.links_of(self)
     @property
     def status(self) -> str:
-        """Stored status, unless a newer record supersedes or resolves this item (derived, never written)."""
+        """Stored status, unless a newer record supersedes or resolves this item or a status act changes it
+        (all derived, never written)."""
         st = self.meta.get("status", "")
         if self._store is not None:
             if self._store.superseders.get(self.id):
                 return "superseded"
             if self.is_thought and self.kind == "question" and self._store.resolutions.get(self.id):
                 return "resolved"
+            if self.is_engram and self.id in self._store.status_acts:
+                return self._store.status_acts[self.id][-1].meta.get("sets", st)
         return st
 
     def sort_key(self):
@@ -437,6 +444,10 @@ class Store:
             for tid in refs:
                 self.superseders.setdefault(tid, []).append(t)
                 self.supersedes.setdefault(t.id, []).append(tid)
+        self.status_acts: dict[str, list[Item]] = {}  # engram ID → status thoughts, oldest first (the last wins)
+        for t in self.items:
+            if t.is_thought and t.kind == "status" and t.meta.get("subject"):
+                self.status_acts.setdefault(canon(t.meta["subject"]), []).append(t)
         self.resolutions: dict[str, list[Item]] = {}
         for t in self.items:
             if t.is_thought and t.kind == "resolution":
@@ -575,9 +586,9 @@ def hard_errors(store: Store) -> list[str]:
             for f in ("formed_from", "links"):
                 if t.meta.get(f):
                     errs.append(f"{where}: thoughts cannot have `{f}`")
-            for f, k in KIND_FIELDS.items():
-                if t.meta.get(f) and t.kind != k:
-                    errs.append(f"{where}: only {k} thoughts may have `{f}`")
+            for f, ks in KIND_FIELDS.items():
+                if t.meta.get(f) and t.kind not in ks:
+                    errs.append(f"{where}: only {' or '.join(ks)} thoughts may have `{f}`")
             for x in store.refs(t, "supersedes"):
                 if not x.is_thought:
                     errs.append(f"{where}: a thought can only supersede thoughts (engrams use `engram supersede`)")
@@ -585,6 +596,12 @@ def hard_errors(store: Store) -> list[str]:
                 x = store.get(t.meta["answer"])
                 if x is not None and not x.is_engram:
                     errs.append(f"{where}: answer {x.short} is not an engram")
+            if t.kind == "status":
+                subj = store.get(t.meta.get("subject", ""))
+                if subj is None or not subj.is_engram:
+                    errs.append(f"{where}: status subject must be an existing engram")
+                if t.meta.get("sets") not in ENGRAM_STATUSES:
+                    errs.append(f"{where}: sets '{t.meta.get('sets', '')}', not one of {', '.join(ENGRAM_STATUSES)}")
             if t.kind == "link":
                 subj = store.get(t.meta.get("subject", ""))
                 if subj is None or not subj.is_engram:
@@ -1004,7 +1021,8 @@ def line_for(t: Item, s: Style, store: Store, orphan: bool = False, show_place: 
         if show_place:
             parts.append(s(rel(t.path.parent) + "/", "34"))
     else:
-        glyph = {"topology": ("▸", "35"), "resolution": ("✓", "32"), "link": ("⇄", "35"), "summary": ("Σ", "36")}
+        glyph = {"topology": ("▸", "35"), "resolution": ("✓", "32"), "link": ("⇄", "35"), "summary": ("Σ", "36"),
+                 "status": ("●", "34")}
         if t.kind in glyph:
             parts.insert(0, s(glyph[t.kind][0], "1", glyph[t.kind][1]))
         parts.append(s(t.title, "2") if dim else t.title)
@@ -1183,7 +1201,7 @@ def item_record(store: Store, t: Item, **extra) -> dict:
            "status": t.status, "author": m.get("author", ""), "agent": m.get("agent", ""),
            "created": m.get("created", ""), "path": rel(t.path),
            "aliases": m.get("aliases", []), "tags": m.get("tags", [])}
-    for f in ("parents", "supersedes", "revises", "resolves", "answer", "subject", "asserts", "retracts",
+    for f in ("parents", "supersedes", "revises", "resolves", "answer", "subject", "asserts", "retracts", "sets",
               "relocates", "summarizes", "formed_from"):
         if m.get(f):
             rec[f] = m[f]
@@ -1694,7 +1712,7 @@ def cmd_engram_supersede(args) -> None:
     carried = [f"{r}:{tid}" for r, tid in old.links if r != "supersedes"]
     links = carried + [f"supersedes:{old.id}"] + parse_links(store, args.link)
     e = make(store, args, "engram", title=args.title or old.title, kind=args.kind or old.kind,
-             status=args.status or old.meta.get("status", "exploring"), text=text,
+             status=args.status or old.status or "exploring", text=text,
              formed_from=[store.need(r, "thought").id for r in refs], links=list(dict.fromkeys(links)))
     e.meta["aliases"] = []
     e.meta["tags"] = args.tag or list(old.meta.get("tags", []))
@@ -1740,6 +1758,22 @@ def cmd_engram_link(args, unlink: bool = False) -> None:
     t = record_change(store, args, "link", f"{verb} {e.short} {args.relation} {target.short}",
                       f"'{e.title}' {args.relation} '{target.title}'.",
                       {"subject": e.id, ("retracts" if unlink else "asserts"): [spec]})
+    apply(store, [t])
+    print(t.id)
+
+
+def cmd_engram_status(args) -> None:
+    """A status change is an act, so it is a thought; the engram itself never changes (decision D6)."""
+    store = Store.load()
+    e = store.need(args.id, "engram")
+    if e.status == "superseded":
+        newest = store.superseders[e.id]
+        die(f"{e.short} is superseded by {', '.join(x.short for x in newest)}; set the status of the newest version")
+    if args.status == e.status:
+        die(f"{e.short} is already {e.status}")
+    t = record_change(store, args, "status", f"Set {e.short} {e.status} → {args.status}: {e.title[:50]}",
+                      f"'{e.title}' changes status from {e.status or '(none)'} to {args.status}.",
+                      {"subject": e.id, "sets": args.status})
     apply(store, [t])
     print(t.id)
 
@@ -2152,6 +2186,11 @@ def main(argv: list[str]) -> None:
         p.add_argument("target")
         add_writer_args(p, cause)
         p.set_defaults(func=lambda a, u=unlink: cmd_engram_link(a, u))
+    p = esub.add_parser("status", help="change an engram's status (records a status thought; no new version)")
+    p.add_argument("id")
+    p.add_argument("status", choices=ENGRAM_STATUSES)
+    add_writer_args(p, cause)
+    p.set_defaults(func=cmd_engram_status)
     p = esub.add_parser("move", help="move engram(s) to another topic (records a topology thought)")
     p.add_argument("ids", nargs="+")
     g = p.add_mutually_exclusive_group(required=True)

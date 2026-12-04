@@ -22,6 +22,7 @@ Every thought and engram is provisional: it may later be elaborated, reduced, or
 | change an engram | `bin/recall engram supersede OLD --from INPUT --body -` creates a new version linked `supersedes:OLD` |
 | correct a thought | `bin/recall new … --supersedes OLD` |
 | add or remove a relation | `bin/recall engram link\|unlink …` records a `link` thought |
+| change an engram's status | `bin/recall engram status ID STATUS --parent INPUT` records a `status` thought |
 | answer a question | `bin/recall resolve KEY …` records a `resolution` thought (optionally pointing at an answer engram) |
 | update a summary | `bin/recall refresh` creates a new summary version that supersedes the stale one |
 
@@ -56,6 +57,7 @@ made with `--no-verify`, from clones without the hook, and edits inside merges (
 - **Every act on memory is a thought,** placed under the input that caused it:
   - answering a question records a `resolution` thought;
   - relating engrams records a `link` thought;
+  - changing an engram's status (e.g. `decided` → `implemented`, or `abandoned`) records a `status` thought;
   - creating, renaming, or moving a topic, or moving an engram, records a `topology` thought.
 
   New versions of engrams are engrams themselves, formed from the causing input.
@@ -89,6 +91,7 @@ bin/recall engram new --kind K --title "…" --topic PATH --from THOUGHT [--link
 bin/recall engram supersede OLD --from INPUT [--title T] [--status S] --body -   # new version
 bin/recall engram show ID                            # provenance, relations, backlinks, versions
 bin/recall engram link|unlink ID RELATION TARGET --parent INPUT
+bin/recall engram status ID STATUS --parent INPUT    # decided → implemented, abandoned, …: a status thought
 bin/recall engram move ID… (--topic PATH | --root) --parent INPUT
 bin/recall topic new PATH --description "…" --parent INPUT
 bin/recall topic rename PATH NEW-NAME --parent INPUT
@@ -114,7 +117,7 @@ bin/recall index                                     # regenerate INDEX.md files
 |---------------|---------|
 | `id`, `aliases` | UUIDv7; other names (e.g. a legacy `T0001`) |
 | `title`       | Short summary |
-| `kind`        | `input` \| `note` \| `question` \| `resolution` \| `link` \| `topology` \| `summary` (\| legacy `revision`) |
+| `kind`        | `input` \| `note` \| `question` \| `resolution` \| `link` \| `status` \| `topology` \| `summary` (\| legacy `revision`) |
 | `status`      | `recorded`; *superseded* and *resolved* are derived, never written |
 | `author`      | The originator: `human:<name>` or `ai:<name>` |
 | `agent`       | The specific thinker instance or session |
@@ -124,6 +127,7 @@ bin/recall index                                     # regenerate INDEX.md files
 | `supersedes`  | Older thought(s) this one replaces |
 | `resolves`, `answer` | Resolution thoughts: question keys resolved, and the engram holding the answer |
 | `subject`, `asserts`, `retracts` | Link thoughts: the engram and the relations added or removed |
+| `subject`, `sets` | Status thoughts: the engram and the status it now has (the latest status thought wins) |
 | `relocates`   | Topology thoughts that moved engrams |
 | `summarizes`, `view`, `materialized`, `digest` | Summary thoughts (materialized views) |
 | `revises`     | Legacy revision thoughts (before memory became immutable) |
@@ -167,8 +171,10 @@ superseded, a question whose text is unchanged stays resolved in the new version
 2. **Record as you go.** Record inputs verbatim as thoughts. Form conclusions as engrams. Record every change
    with the matching command.
 3. **Never edit, never delete.** Replace an engram with `bin/recall engram supersede`, and a thought with
-   `bin/recall new --supersedes`. To abandon an engram, supersede it with a version whose status is `abandoned`.
-4. **Record acts, not edits.** Resolutions, links, and moves are new thoughts, made through their commands.
+   `bin/recall new --supersedes`. To change only an engram's status (including abandoning it), use
+   `bin/recall engram status`; no new version is needed.
+4. **Record acts, not edits.** Resolutions, links, status changes, and moves are new thoughts, made through their
+   commands.
 5. **Never hand-edit generated files or move files by yourself.** Generated files are the `INDEX.md` files and the
    listing part of topic READMEs. Use the topology and engram commands. After changes, run `bin/recall check`
    and `bin/recall index`.
