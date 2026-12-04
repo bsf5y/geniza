@@ -77,7 +77,7 @@ bin/recall search [TERMS…] [--thoughts|--engrams] [--kind K] [--status S] [--a
                   [--topic PATH] [--rel REL[:ID]] [--under ID] [--since DATE] [--until DATE] [--limit N] [--json]
                   [--oldest-first]                   # no terms: newest first, unless --oldest-first
 bin/recall show ID [--body] [--json]                 # any thought or engram: provenance, relations, versions
-bin/recall ancestry ID                               # provenance chain back to the roots
+bin/recall ancestry ID [--json]                      # provenance chain back to the roots
 bin/recall questions [filters] [--all] [--json]      # open questions (keys: <id>#<hash>; --all adds resolved ones)
 bin/recall resolve KEY --parent INPUT (--answer "…" | --engram ANSWER-ENGRAM)
 # summaries (materialized views; sources are never deleted)
@@ -85,9 +85,9 @@ bin/recall summarize --title "…" --view "TERMS/filters" --parent INPUT [--body
 bin/recall summaries [--stale] [--json]
 bin/recall refresh [ID…]                             # new versions of stale summaries (old ones kept)
 # view and record
-bin/recall [tree] [ID] [--depth N] [--no-engrams] [--expand-revisions] [--no-revisions]
+bin/recall [tree] [ID] [--depth N] [--no-engrams] [--expand-revisions] [--no-revisions] [--json]
 bin/recall new --kind input|note|question --title "…" [--parent ID] [--supersedes ID] --body - < text
-bin/recall engrams [TOPIC] [--links]                 # core topology and its engrams
+bin/recall engrams [TOPIC] [--links] [--json]        # core topology and its engrams
 bin/recall engram new --kind K --title "…" --topic PATH --from THOUGHT [--link rel:ID]… --body -
 bin/recall engram supersede OLD --from INPUT [--title T] [--status S] --body -   # new version
 bin/recall engram show ID                            # provenance, relations, backlinks, versions
@@ -97,7 +97,7 @@ bin/recall engram move ID… (--topic PATH | --root) --parent INPUT
 bin/recall topic new PATH --description "…" --parent INPUT
 bin/recall topic rename PATH NEW-NAME --parent INPUT
 bin/recall topic move PATH (--under PATH | --root) --parent INPUT
-bin/recall check [--history]                         # validate; suggest topology changes; audit git history
+bin/recall check [--history] [--json]                # validate; suggest topology changes; audit git history
 bin/recall index                                     # regenerate INDEX.md files and topic READMEs
 ```
 

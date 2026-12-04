@@ -151,6 +151,32 @@ class SearchTests(Store):
         self.assertEqual(got, ids[:2])
 
 
+class JsonTests(Store):
+    """A2: tree, engrams, ancestry, and check have machine-readable output."""
+
+    def test_json_outputs(self):
+        a = self.thought("Root")
+        self.topic("meta", a)
+        e = self.engram("E", a, topic="meta")
+        b = self.thought("Reply", parent=e)
+        tree = json.loads(self.out("tree", "--json"))
+        self.assertEqual(tree[0]["id"], a)
+        kids = {k["id"]: k for k in tree[0]["children"]}
+        self.assertIn(e, kids)
+        self.assertEqual(kids[e]["children"][0]["id"], b)
+        shallow = json.loads(self.out("tree", "--json", "--depth", "0"))
+        self.assertNotIn("children", shallow[0])
+        self.assertGreater(shallow[0]["children_hidden"], 0)
+        topo = json.loads(self.out("engrams", "--json"))
+        self.assertEqual(topo["subtopics"][0]["topic"], "meta")
+        self.assertEqual(topo["subtopics"][0]["engrams"][0]["id"], e)
+        anc = json.loads(self.out("ancestry", b, "--json"))
+        self.assertEqual([x["id"] for x in anc["chain"]], [a, e, b])
+        chk = json.loads(self.out("check", "--json"))
+        self.assertTrue(chk["ok"])
+        self.assertEqual(chk["errors"], [])
+
+
 class TopologyFailureTests(Store):
     """Defect 2: a topology command that fails must change nothing, and record nothing."""
 

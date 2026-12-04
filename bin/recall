@@ -1069,10 +1069,9 @@ def rev_summary_line(rs: list[Item], s: Style) -> str:
                       s(f"(latest {when(rs[-1].meta.get('created', ''))})", "2")])
 
 
-def render_tree(store: Store, s: Style, roots=None, depth=None, show_revisions=True, expand_revisions=False,
-                show_engrams=True):
-    """Thoughts nested under their first parent; engrams under the thought they were formed from.
-    A DAG is drawn as a tree plus ↳ cross-references for extra parents."""
+def build_tree(store: Store, show_engrams: bool = True):
+    """Thoughts nested under their first parent; engrams under the thought they were formed from. Sets each
+    item's `children` and returns (top-level items, extra-parent cross-references, orphan IDs, revisions)."""
     nodes = [t for t in store.items if show_engrams or t.is_thought]
     xrefs, orphans, revs = {}, set(), {}
     top = []
@@ -1105,6 +1104,37 @@ def render_tree(store: Store, s: Style, roots=None, depth=None, show_revisions=T
         for other in ps[1:]:
             if other is not None:
                 xrefs.setdefault(other.id, []).append(t)
+    return top, xrefs, orphans, revs
+
+
+def tree_json(store: Store, roots=None, depth=None, show_revisions=True, show_engrams=True) -> list[dict]:
+    """The spawn tree as nested records, for agents."""
+    top, xrefs, orphans, revs = build_tree(store, show_engrams)
+    shown: set[str] = set()
+
+    def node(t: Item, level: int) -> dict:
+        shown.add(t.id)
+        kids = [c for c in t.children if (show_revisions or not c.is_revision) and c.id not in shown]
+        rec = item_record(store, t)
+        if t.id in orphans:
+            rec["missing_source"] = t.sources[0] if t.sources else ""
+        if show_revisions and revs.get(t.id):
+            rec["revised_by"] = [r.id for r in revs[t.id]]
+        if xrefs.get(t.id):
+            rec["also_parent_of"] = [x.id for x in xrefs[t.id]]
+        if depth is not None and level >= depth:
+            rec["children_hidden"] = len(kids)
+        else:
+            rec["children"] = [node(c, level + 1) for c in sorted(kids, key=Item.sort_key)]
+        return rec
+    return [node(r, 0) for r in sorted(top if roots is None else roots, key=Item.sort_key) if r.id not in shown]
+
+
+def render_tree(store: Store, s: Style, roots=None, depth=None, show_revisions=True, expand_revisions=False,
+                show_engrams=True):
+    """Thoughts nested under their first parent; engrams under the thought they were formed from.
+    A DAG is drawn as a tree plus ↳ cross-references for extra parents."""
+    top, xrefs, orphans, revs = build_tree(store, show_engrams)
     roots = top if roots is None else roots
     revs = revs if show_revisions else {}
     out: list[str] = []
@@ -1185,6 +1215,17 @@ def render_engrams(store: Store, s: Style, top: Path = ENGRAMS, with_links: bool
     return out
 
 
+def engrams_json(store: Store, top: Path = ENGRAMS) -> dict:
+    """The core topology as nested records: each topic with its description, engrams, and subtopics."""
+    dirs = store.topic_dirs()
+
+    def walk(d: Path) -> dict:
+        return {"topic": topic_rel(d), "description": topic_description(d),
+                "engrams": [item_record(store, e) for e in store.engrams if e.path.parent == d],
+                "subtopics": [walk(x) for x in dirs if x.parent == d]}
+    return walk(top)
+
+
 def color_on(args) -> bool:
     return sys.stdout.isatty() and not getattr(args, "no_color", False) and "NO_COLOR" not in os.environ
 
@@ -1192,8 +1233,12 @@ def color_on(args) -> bool:
 # --------------------------------------------------------------------------- commands: thoughts
 
 def cmd_tree(args) -> None:
+    import json
     store = Store.load()
     roots = [store.need(args.id)] if args.id else None
+    if args.json:
+        print(json.dumps(tree_json(store, roots, args.depth, not args.no_revisions, not args.no_engrams), indent=2))
+        return
     print("\n".join(render_tree(store, Style(color_on(args)), roots, args.depth, not args.no_revisions,
                                 args.expand_revisions, not args.no_engrams)))
 
@@ -1447,6 +1492,7 @@ def cmd_show(args) -> None:
 
 
 def cmd_ancestry(args) -> None:
+    import json
     store = Store.load()
     t = store.need(args.id)
     s = Style(color_on(args))
@@ -1454,8 +1500,6 @@ def cmd_ancestry(args) -> None:
     while n is not None and n not in chain:
         chain.append(n)
         n = store.get(n.sources[0]) if n.sources else None
-    for depth, x in enumerate(reversed(chain)):
-        print(("    " * (depth - 1) + "└── " if depth else "") + line_for(x, s, store))
     others, seen, frontier = [], {x.id for x in chain}, list(chain)
     while frontier:  # ancestors reachable only through extra parents, revises, etc.
         for x in store.provenance(frontier.pop()):
@@ -1463,6 +1507,13 @@ def cmd_ancestry(args) -> None:
                 seen.add(x.id)
                 others.append(x)
                 frontier.append(x)
+    if args.json:
+        print(json.dumps({"chain": [item_record(store, x) for x in reversed(chain)],
+                          "also_descends_from": [item_record(store, x) for x in sorted(others, key=Item.sort_key)]},
+                         indent=2))
+        return
+    for depth, x in enumerate(reversed(chain)):
+        print(("    " * (depth - 1) + "└── " if depth else "") + line_for(x, s, store))
     if others:
         print(s(f"also descends from ({len(others)}):", "2"))
         for x in sorted(others, key=Item.sort_key):
@@ -1830,8 +1881,12 @@ def cmd_engram_move(args) -> None:
 
 
 def cmd_engrams(args) -> None:
+    import json
     store = Store.load()
     top = need_topic_dir(args.topic) if args.topic else ENGRAMS
+    if args.json:
+        print(json.dumps(engrams_json(store, top), indent=2))
+        return
     print("\n".join(render_engrams(store, Style(color_on(args)), top, args.links)))
 
 
@@ -1905,6 +1960,12 @@ def cmd_check(args) -> None:
     store = Store.load()
     errs = hard_errors(store) + (history_errors() if args.history else [])
     warns, hints = soft_findings(store) if not errs else ([], [])
+    if args.json:
+        import json
+        print(json.dumps({"ok": not errs, "errors": errs, "warnings": warns, "suggestions": hints,
+                          "thoughts": len(store.thoughts), "engrams": len(store.engrams),
+                          "topics": len(store.topic_dirs())}, indent=2))
+        sys.exit(1 if errs else 0)
     for label, items in (("error", errs), ("warning", warns), ("suggestion", hints)):
         for x in items:
             print(f"{label}: {x}")
@@ -2103,6 +2164,7 @@ def main(argv: list[str]) -> None:
     p.add_argument("--no-revisions", action="store_true", help="hide revision thoughts and ✎ markers")
     p.add_argument("--expand-revisions", action="store_true", help="one ✎ marker per revision instead of a summary")
     p.add_argument("--no-engrams", action="store_true", help="thoughts only")
+    p.add_argument("--json", action="store_true", help="nested records, for agents")
     p.set_defaults(func=cmd_tree)
 
     p = sub.add_parser("search", help="query thoughts and engrams")
@@ -2156,6 +2218,7 @@ def main(argv: list[str]) -> None:
 
     p = sub.add_parser("ancestry", help="provenance chain from an item back to its roots")
     p.add_argument("id")
+    p.add_argument("--json", action="store_true")
     p.add_argument("--no-color", action="store_true")
     p.set_defaults(func=cmd_ancestry)
 
@@ -2175,6 +2238,7 @@ def main(argv: list[str]) -> None:
     p = sub.add_parser("engrams", help="show the core topology and its engrams")
     p.add_argument("topic", nargs="?")
     p.add_argument("--links", action="store_true", help="show each engram's relations")
+    p.add_argument("--json", action="store_true", help="nested topics with their engrams (links included)")
     p.add_argument("--no-color", action="store_true")
     p.set_defaults(func=cmd_engrams)
 
@@ -2257,6 +2321,7 @@ def main(argv: list[str]) -> None:
     p = sub.add_parser("check", help="validate graphs and layout; suggest topology changes")
     p.add_argument("--history", action="store_true",
                    help=f"also audit every commit since the baseline in {BASELINE_FILE} for edited or deleted memory")
+    p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_check)
     p = sub.add_parser("index", help="regenerate INDEX.md files and topic READMEs")
     p.set_defaults(func=cmd_index)
