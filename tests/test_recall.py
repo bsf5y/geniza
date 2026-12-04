@@ -125,6 +125,22 @@ class TreeTests(Store):
         self.assertTrue(any(b[-8:] in ln and ln.startswith("└── ") for ln in lines), hidden)
 
 
+class CommandLineTests(Store):
+    def test_unknown_command(self):
+        """Defect 10: an unknown command is reported as such, not looked up as an ID."""
+        r = self.run_recall("foo", ok=False)
+        self.assertIn("unknown command 'foo'", r.stderr)
+        r = self.run_recall("--version", ok=False)
+        self.assertIn("unrecognized arguments: --version", r.stderr)
+
+    def test_default_tree(self):
+        a = self.thought("Root")
+        self.assertIn(a[-8:], self.out())
+        self.assertIn(a[-8:], self.out(a[-8:]))
+        self.assertIn(a[-8:], self.out("--depth", "1", "--no-color"))
+        self.assertIn("usage: recall", self.out("--help"))
+
+
 class TopologyFailureTests(Store):
     """Defect 2: a topology command that fails must change nothing, and record nothing."""
 
