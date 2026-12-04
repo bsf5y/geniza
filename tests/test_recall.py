@@ -629,6 +629,25 @@ class IdTests(unittest.TestCase):
         self.assertLess(abs(ms - recall.time.time() * 1000), 60_000)
 
 
+class WriteTests(Store):
+    def test_write_items_never_overwrites_and_is_all_or_nothing(self):
+        """Smaller items: memory files are created exclusively, and a multi-file write is all or nothing."""
+        old = recall.MEM, recall.THOUGHTS, recall.ENGRAMS
+        recall.MEM, recall.THOUGHTS, recall.ENGRAMS = self.dir, self.dir / "thoughts", self.dir / "engrams"
+        try:
+            meta = {"id": "x", "title": "t"}
+            a = recall.Item(self.dir / "thoughts" / "a.md", dict(meta), "\nA\n", "thought")
+            b = recall.Item(self.dir / "thoughts" / "b.md", dict(meta), "\nB\n", "thought")
+            b.path.write_text("existing\n")  # e.g. written by a concurrent writer after validation
+            with self.assertRaises(SystemExit):
+                recall.write_items([a, b])
+            self.assertFalse(a.path.exists())
+            self.assertEqual(b.path.read_text(), "existing\n")
+            self.assertEqual(sorted(p.name for p in (self.dir / "thoughts").iterdir()), ["b.md"])
+        finally:
+            recall.MEM, recall.THOUGHTS, recall.ENGRAMS = old
+
+
 class TagTests(Store):
     def test_tag_with_comma_round_trips(self):
         inp = self.thought("Input")

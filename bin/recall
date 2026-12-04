@@ -867,10 +867,6 @@ def soft_findings(store: Store) -> tuple[list[str], list[str]]:
 
 # --------------------------------------------------------------------------- writing
 
-def rewrite(t: Item) -> None:
-    safe_write(t.path, dump_front_matter(t.meta) + t.body)
-
-
 def stage(store: Store, new: list[Item]) -> None:
     """Add NEW items to the store in memory and validate the result; nothing is written yet. Commands that also
     change the filesystem stage first, so a failure leaves neither a half-made change nor an orphan record."""
@@ -887,10 +883,35 @@ def stage(store: Store, new: list[Item]) -> None:
 
 
 def write_items(new: list[Item]) -> None:
-    """Write staged items. Existing memory is never rewritten."""
+    """Write staged items, all or none. Each is first written to a hidden temporary file beside its target
+    (Store.load skips hidden files), then hard-linked into place, which fails if the target exists: an existing
+    memory file is never overwritten, even by a concurrent writer. If any step fails, what was done is undone."""
+    temps: list[Path] = []
+    placed: list[Path] = []
+    try:
+        for t in new:
+            ensure_dir(t.path.parent)
+            tmp = t.path.parent / f".{t.path.name}.{os.getpid()}.tmp"
+            if not inside_store(tmp):
+                die(f"refusing to write {rel(tmp)}: symlinked or outside thoughts/ and engrams/")
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644)
+            temps.append(tmp)
+            with os.fdopen(fd, "w") as f:
+                f.write(dump_front_matter(t.meta) + t.body)
+        for t, tmp in zip(new, temps):
+            os.link(tmp, t.path)  # atomic, and refuses to replace an existing file
+            placed.append(t.path)
+    except (OSError, SystemExit) as e:
+        for p in placed:
+            p.unlink(missing_ok=True)
+        for p in temps:
+            p.unlink(missing_ok=True)
+        if isinstance(e, SystemExit):
+            raise
+        die(f"nothing written: {e}")
+    for p in temps:
+        p.unlink(missing_ok=True)
     for t in new:
-        ensure_dir(t.path.parent)
-        rewrite(t)
         print(f"created {rel(t.path)}", file=sys.stderr)
 
 
