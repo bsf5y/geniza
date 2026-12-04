@@ -220,6 +220,28 @@ class FrontMatterTests(unittest.TestCase):
         meta, _ = recall.parse_front_matter('---\nid: x\ntitle: "a \\" # b"  # comment\n---\n')
         self.assertEqual(meta["title"], 'a " # b')
 
+    @unittest.skipUnless(shutil.which("ruby"), "needs ruby for a real YAML parser")
+    def test_dump_is_valid_yaml(self):
+        """B2: every front matter block written must be valid YAML that reads back as the same strings."""
+        rng = random.Random(99)
+        alphabet = "ab Y0912-_.:,#'\"\\[]{}@&*!|>%`?/é "
+        cases = []
+        for _ in range(1500):
+            meta = {"title": "".join(rng.choice(alphabet) for _ in range(rng.randint(1, 25))).strip() or "t",
+                    "tags": ["".join(rng.choice(alphabet) for _ in range(rng.randint(1, 6))).strip() or "x"
+                             for _ in range(rng.randint(0, 3))]}
+            cases.append((meta, recall.dump_front_matter(meta)[4:-4]))
+        cases += [({"title": t, "tags": []}, recall.dump_front_matter({"title": t, "tags": []})[4:-4])
+                  for t in ("Input: the tree is", "yes", "No", "null", "~", "12", "1.5", "10:30", "2026-12-04",
+                            "a #b", "a:", "-a", "@x", ":x", "0x1F", ".inf")]
+        script = ("require 'yaml'; require 'json'; out = JSON.parse(STDIN.read).map { |d| "
+                  "begin; YAML.safe_load(d, permitted_classes: [Date, Time]); rescue => e; {'error' => e.message}; "
+                  "end }; puts JSON.generate(out, allow_nan: true)")
+        r = subprocess.run(["ruby", "-e", script], input=json.dumps([d for _, d in cases]), capture_output=True,
+                           text=True, check=True)
+        for (meta, doc), got in zip(cases, json.loads(r.stdout)):
+            self.assertEqual(got, meta, f"YAML reads this differently:\n{doc}")
+
 
 class TagTests(Store):
     def test_tag_with_comma_round_trips(self):

@@ -195,8 +195,17 @@ def parse_front_matter(text: str) -> tuple[dict, str]:
     return meta, text[end + 5:]
 
 
+YAML_SPECIAL = re.compile(r"(?i)(true|false|yes|no|on|off|y|n|null|~|[-+]?(\d[\d_]*(\.\d*)?|\.\d+)([eE][-+]?\d+)?|"
+                          r"0x[0-9a-f]+|0o[0-7]+|[-+]?\.(inf|nan)|[-+]?\d[\d_]*(:[0-5]?\d)+(\.\d*)?|\d{4}-\d\d?-\d\d?)")
+
+
 def _scalar(v: str) -> str:
-    if v == "" or re.fullmatch(r"[\w.:@+\-/ ]*", v) and not v.startswith((" ", "-")) and v == v.strip():
+    """A value as valid YAML that reads back as the same string: plain if that is unambiguous, else quoted.
+    Quoted: `: ` or ` #` inside, a trailing `:`, a leading indicator or space, anything outside a safe set, and
+    words YAML would read as booleans, null, or numbers."""
+    plain = (re.fullmatch(r"[\w.:@+\-/ ]*", v) and v == v.strip() and not v.startswith(("-", ":", "@"))
+             and ": " not in v and not v.endswith(":") and not YAML_SPECIAL.fullmatch(v))
+    if v == "" or plain:
         return v
     return '"' + v.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
