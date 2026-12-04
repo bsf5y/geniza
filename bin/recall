@@ -523,8 +523,29 @@ class Store:
                 out.append(x)
         return [x for x in out if x is not t]
 
-    def backlinks(self, e: Item) -> list[tuple[str, Item]]:
-        return [(r, x) for x in self.engrams for r, tid in x.links if self.get(tid) is e]
+    def latest(self, t: Item) -> Item:
+        """The current version of an item: follow superseded-by to the newest version (the newest, if it forked)."""
+        seen = set()
+        while self.superseders.get(t.id) and t.id not in seen:
+            seen.add(t.id)
+            t = max(self.superseders[t.id], key=Item.sort_key)
+        return t
+
+    def link_target(self, r: str, tid: str) -> tuple[Item | None, Item | None]:
+        """(literal target, current version) of a relation. `supersedes` always means the literal version."""
+        x = self.get(tid)
+        return x, (x if x is None or r == "supersedes" else self.latest(x))
+
+    def backlinks(self, e: Item) -> list[tuple[str, Item, Item | None]]:
+        """(relation, source, via) for engrams linking to e, or to an earlier version of e that e now stands for
+        (`via` is that earlier version; None when the link names e itself)."""
+        out = []
+        for x in self.engrams:
+            for r, tid in x.links:
+                lit, cur = self.link_target(r, tid)
+                if x is not e and lit is not None and (lit is e or cur is e):
+                    out.append((r, x, None if lit is e else lit))
+        return out
 
     def topic_dirs(self) -> list[Path]:
         if not ENGRAMS.is_dir():
@@ -1207,7 +1228,10 @@ def item_record(store: Store, t: Item, **extra) -> dict:
             rec[f] = m[f]
     if t.is_engram:
         rec["topic"] = topic_rel(t.path.parent)
-        rec["links"] = [{"relation": r, "target": tid} for r, tid in t.links]
+        rec["links"] = []
+        for r, tid in t.links:
+            _, cur = store.link_target(r, tid)
+            rec["links"].append({"relation": r, "target": tid, **({"current": cur.id} if cur and cur.id != tid else {})})
     return rec | extra
 
 
@@ -1297,8 +1321,11 @@ def matches_filters(store: Store, t: Item, a) -> bool:
         return False
     if a.rel:
         r, _, target = a.rel.partition(":")
-        if not any(lr == r and (not target or (x := store.get(tid)) and target.lower().replace("-", "") in x.id.replace("-", ""))
-                   for lr, tid in t.links):
+        frag = target.lower().replace("-", "")
+        def hits(lr: str, tid: str) -> bool:  # the literal target or its current version
+            return lr == r and (not frag or any(x is not None and frag in x.id.replace("-", "")
+                                                for x in store.link_target(lr, tid)))
+        if not any(hits(lr, tid) for lr, tid in t.links):
             return False
     if a.under:
         root = store.need(a.under)
@@ -1366,7 +1393,8 @@ def cmd_show(args) -> None:
                           questions=[{"key": q["key"], "question": q["question"], "open": is_open(q),
                                       "resolved_by": [r.id for r in q["resolved_by"]]} for q in qs])
         if t.is_engram:
-            rec["backlinks"] = [{"relation": r, "source": x.id} for r, x in store.backlinks(t)]
+            rec["backlinks"] = [{"relation": r, "source": x.id, **({"via": via.id} if via else {})}
+                                for r, x, via in store.backlinks(t)]
         if args.body:
             rec["body"] = t.body
         print(json.dumps(rec, indent=2))
@@ -1384,11 +1412,14 @@ def cmd_show(args) -> None:
         for x in store.refs(t, f):
             print(label(name) + line_for(x, s, store))
     for r, tid in t.links:
-        x = store.get(tid)
+        x, cur = store.link_target(r, tid)
         print(s(f"  {r:<12}→ ", "35") + (line_for(x, s, store) if x else s(f"{tid} (missing)", "31")))
+        if cur is not None and cur is not x:
+            print(s(f"  {'':<12}  now ", "2") + line_for(cur, s, store))
     if t.is_engram:
-        for r, x in store.backlinks(t):
-            print(s(f"  {RELATIONS.get(r, (r,))[0]:<12}← ", "35") + line_for(x, s, store))
+        for r, x, via in store.backlinks(t):
+            print(s(f"  {RELATIONS.get(r, (r,))[0]:<12}← ", "35") + line_for(x, s, store)
+                  + (s(f"  (names {via.short}, an earlier version)", "2") if via else ""))
     for x in derived:
         print(label("formed" if x.is_engram else "child") + line_for(x, s, store))
     for f, name in (("answer", "answer"), ("subject", "subject")):
@@ -1733,7 +1764,7 @@ def cmd_engram_show(args) -> None:  # kept for compatibility; `show` covers both
     for r, tid in e.links:
         x = store.get(tid)
         print(s(f"  {r:<13} → ", "35") + (line_for(x, s, store) if x else s(f"{tid} (missing)", "31")))
-    for r, x in store.backlinks(e):
+    for r, x, _ in store.backlinks(e):
         print(s(f"  {RELATIONS.get(r, (r,))[0]:<13} ← ", "35") + line_for(x, s, store))
     for x in store.superseders.get(e.id, []):
         print(s("  superseded by ", "2") + line_for(x, s, store))

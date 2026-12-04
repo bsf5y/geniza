@@ -26,5 +26,6 @@ Engrams about the memory system itself: its purpose, conventions, provenance mod
 | `b2342a1b` | — | [D2: thought files are named time-short-slug, engram files slug-short](d2-thought-files-are-named-time-short-slug-engram-b2342a1b.md) | decision | implemented | meta | `4e4c5e86` | relates-to `fa42a153`, relates-to `277d0712` | memory, conventions, migration, review |
 | `30ec3528` | — | [D4: a question's resolution carries across versions of the item](d4-a-question-s-resolution-carries-across-versions-30ec3528.md) | decision | implemented | meta | `4e4c5e86` | refines `90bb7347`, relates-to `277d0712` | memory, questions, review |
 | `c726f045` | — | [D6: an engram's status changes by a status act, not a new version](d6-an-engram-s-status-changes-by-a-status-act-not-c726f045.md) | decision | implemented | meta | `4e4c5e86` | relates-to `523ae848`, relates-to `277d0712` | memory, immutability, review |
+| `0cb0e490` | — | [Links resolve to the current version of their target](links-resolve-to-the-current-version-of-their-targ-0cb0e490.md) | decision | implemented | meta | `4e4c5e86` | relates-to `277d0712` | memory, relations, review |
 
 Up: [engrams index](../INDEX.md).

@@ -352,6 +352,28 @@ class StatusTests(Store):
         self.assertEqual(self.show(e3)["status"], "decided")  # a new version starts from the effective status
 
 
+class LatestVersionTests(Store):
+    """M2: links name a version; show, --rel, and backlinks also resolve the current version."""
+
+    def test_links_follow_supersession(self):
+        inp = self.thought("Input")
+        b = self.engram("B", inp)
+        a = self.engram("A", inp, extra=("--link", f"refines:{b}"))
+        b2 = self.out("engram", "supersede", b, "--from", inp, "--author", "ai:test", "--body", "v2")
+        rec = self.show(a)
+        self.assertEqual(rec["links"], [{"relation": "refines", "target": b, "current": b2}])
+        back = self.show(b2)["backlinks"]
+        self.assertEqual(back, [{"relation": "refines", "source": a, "via": b}])
+        self.assertEqual(self.show(b)["backlinks"], [{"relation": "refines", "source": a},
+                                                     {"relation": "supersedes", "source": b2}])
+        for target in (b, b2):
+            hits = json.loads(self.out("search", "--rel", f"refines:{target[-8:]}", "--json"))
+            self.assertEqual([h["id"] for h in hits], [a], target)
+        self.assertIn("now", self.out("show", a, "--no-color"))
+        # a version's own `supersedes` link is literal, never a backlink to itself
+        self.assertEqual([x for x in self.show(b2)["backlinks"] if x["source"] == b2], [])
+
+
 class CheckTests(Store):
     """Defect 7: check reports files that are not valid memory items."""
 

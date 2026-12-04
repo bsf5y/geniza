@@ -44,6 +44,10 @@ ontological structures that cut across the directory tree. Relations come from a
 | `contradicts` | `contradicts`                 | tension (symmetric) | no |
 | `relates-to`  | `relates-to`                  | association (symmetric) | no |
 
+- **Links name a version; tools also show the current one.** A link stays on the exact version it names. When
+  that version is superseded, `show` adds the current version (`now …`), the current version lists the link as a
+  backlink (noting the earlier version it names), and `search --rel REL:ID` matches either. `supersedes` links
+  always mean the literal version.
 - **Acyclicity is enforced per relation.** Each relation in the "must be acyclic" column is checked on its own.
   Associative relations may form cycles.
 - **Commands:** `bin/recall engram link|unlink ID RELATION TARGET --parent INPUT` (records a `link` thought).
