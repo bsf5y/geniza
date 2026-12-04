@@ -91,7 +91,7 @@ bin/recall new --kind input|note|question --title "…" [--parent ID] [--superse
 bin/recall engrams [TOPIC] [--links] [--json]        # core topology and its engrams
 bin/recall engram new --kind K --title "…" --topic PATH --from THOUGHT [--link rel:ID]… --body -
 bin/recall engram supersede OLD --from INPUT [--title T] [--status S] --body -   # new version
-bin/recall engram show ID                            # provenance, relations, backlinks, versions
+bin/recall engram show ID                            # same as `bin/recall show ID`
 bin/recall engram link|unlink ID RELATION TARGET --parent INPUT
 bin/recall engram status ID STATUS --parent INPUT    # decided → implemented, abandoned, …: a status thought
 bin/recall engram move ID… (--topic PATH | --root) --parent INPUT

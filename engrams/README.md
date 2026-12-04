@@ -51,7 +51,7 @@ ontological structures that cut across the directory tree. Relations come from a
 - **Acyclicity is enforced per relation.** Each relation in the "must be acyclic" column is checked on its own.
   Associative relations may form cycles.
 - **Commands:** `bin/recall engram link|unlink ID RELATION TARGET --parent INPUT` (records a `link` thought).
-  `bin/recall engram show ID` lists a single engram's links in both directions.
+  `bin/recall show ID` lists a single engram's links in both directions.
 - **Adding a relation type** is a decision. Record it as an engram, then add the type to `RELATIONS` in
   `bin/recall`.
 

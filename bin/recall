@@ -52,7 +52,7 @@ Commands:
   recall engrams [TOPIC] [--links]                   Core topology with its engrams
   recall engram new --title T --kind K --topic P --from THOUGHT [--link rel:ID]...
   recall engram supersede OLD --from IN [--title T] [--status S] --body -   New version of an engram
-  recall engram show ID                              Provenance, relations, backlinks, versions
+  recall engram show ID                              Same as `recall show ID`
   recall engram link|unlink ID REL TARGET --parent IN
   recall engram status ID STATUS --parent IN          Change an engram's status (a status thought)
   recall engram move ID... (--topic P | --root) --parent IN
@@ -83,7 +83,7 @@ from pathlib import Path
 MEM = Path(os.environ.get("MEMORY_DIR") or Path(__file__).resolve().parent.parent)
 THOUGHTS, ENGRAMS = MEM / "thoughts", MEM / "engrams"
 RESERVED = {"README.md", "INDEX.md", "TEMPLATE.md"}
-FIELD_ORDER = ["id", "aliases", "title", "kind", "status", "author", "agent", "recorded_by", "created", "updated",
+FIELD_ORDER = ["id", "aliases", "title", "kind", "status", "author", "agent", "recorded_by", "created",
                "parents", "supersedes", "revises", "resolves", "answer", "subject", "asserts", "retracts", "sets",
                "relocates", "from", "to", "summarizes", "view", "materialized", "digest", "formed_from", "links",
                "tags"]
@@ -1409,12 +1409,6 @@ def cmd_new(args) -> None:
     print(t.id)
 
 
-def cmd_revise(args) -> None:
-    die("memory is immutable, so nothing is edited in place any more. To change an engram, create a new version: "
-        "`recall engram supersede <id> --from <input> --body -`. To correct a thought: "
-        "`recall new --supersedes <id> …`")
-
-
 # --------------------------------------------------------------------------- commands: query
 
 def item_record(store: Store, t: Item, **extra) -> dict:
@@ -2015,25 +2009,6 @@ def cmd_engram_supersede(args) -> None:
     print(e.id)
 
 
-def cmd_engram_show(args) -> None:  # kept for compatibility; `show` covers both realms
-    store = Store.load()
-    e = store.need(args.id, "engram")
-    s = Style(color_on(args))
-    print(line_for(e, s, store))
-    print(s("  file          ", "2") + rel(e.path))
-    for x in store.refs(e, "formed_from"):
-        print(s("  formed from   ", "2") + line_for(x, s, store))
-    for r, tid in e.links:
-        x = store.get(tid)
-        print(s(f"  {r:<13} → ", "35") + (line_for(x, s, store) if x else s(f"{tid} (missing)", "31")))
-    for r, x, _ in store.backlinks(e):
-        print(s(f"  {RELATIONS.get(r, (r,))[0]:<13} ← ", "35") + line_for(x, s, store))
-    for x in store.superseders.get(e.id, []):
-        print(s("  superseded by ", "2") + line_for(x, s, store))
-    if e.meta.get("tags"):
-        print(s("  tags          ", "2") + ", ".join(e.meta["tags"]))
-
-
 def cmd_engram_link(args, unlink: bool = False) -> None:
     """Relations added or removed after an engram exists are `link` thoughts; the engram itself never changes."""
     store = Store.load()
@@ -2451,12 +2426,6 @@ def main(argv: list[str]) -> None:
     add_writer_args(p)
     p.set_defaults(func=cmd_new)
 
-    p = sub.add_parser("revise", help="(retired: memory is immutable; use `engram supersede` or `new --supersedes`)")
-    p.add_argument("targets", nargs="+")
-    p.add_argument("--title", required=True)
-    add_writer_args(p, cause)
-    p.set_defaults(func=cmd_revise)
-
     p = sub.add_parser("engrams", help="show the core topology and its engrams")
     p.add_argument("topic", nargs="?")
     p.add_argument("--links", action="store_true", help="show each engram's relations")
@@ -2495,10 +2464,12 @@ def main(argv: list[str]) -> None:
     p.add_argument("--body", required=True, help="the new version's full body, or '-' for stdin")
     p.set_defaults(func=cmd_engram_supersede)
 
-    p = esub.add_parser("show", help="provenance, relations, backlinks, and versions of an engram")
+    p = esub.add_parser("show", help="same as `recall show` (any thought or engram)")
     p.add_argument("id")
+    p.add_argument("--body", action="store_true", help="also print the body")
+    p.add_argument("--json", action="store_true")
     p.add_argument("--no-color", action="store_true")
-    p.set_defaults(func=cmd_engram_show)
+    p.set_defaults(func=cmd_show)
     for name, unlink in (("link", False), ("unlink", True)):
         p = esub.add_parser(name, help=f"{name} two engrams (records a link thought)")
         p.add_argument("id")
