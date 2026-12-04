@@ -131,6 +131,7 @@ bin/recall index                                     # regenerate INDEX.md files
 | `subject`, `asserts`, `retracts` | Link thoughts: the engram and the relations added or removed |
 | `subject`, `sets` | Status thoughts: the engram and the status it now has (the latest status thought wins) |
 | `relocates`   | Topology thoughts that moved engrams |
+| `from`, `to`  | Topology thoughts: the topic path before and after (`tooling/cli/`; `/` is the engrams root). A created topic has only `to`, and an engram move has the destination in `to` |
 | `summarizes`, `view`, `materialized`, `digest` | Summary thoughts (materialized views) |
 | `revises`     | Legacy revision thoughts (before memory became immutable) |
 | `tags`        | Lowercase keywords |

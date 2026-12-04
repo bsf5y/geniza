@@ -193,6 +193,23 @@ class OrientTests(Store):
         self.assertIn("Recent inputs", text)
 
 
+class TopicIdentityTests(Store):
+    def test_topology_thoughts_carry_from_and_to(self):
+        """M3: topology thoughts record the topic paths they act on as fields, not only in their titles."""
+        inp = self.thought("Input")
+        made = self.out("topic", "new", "a/b", "--parents", "--description", "d", "--parent", inp,
+                        "--author", "ai:test").splitlines()
+        self.assertEqual([self.show(x)["to"] for x in made], ["a/", "a/b/"])
+        r = self.out("topic", "rename", "a/b", "c", "--parent", inp, "--author", "ai:test")
+        self.assertEqual((self.show(r)["from"], self.show(r)["to"]), ("a/b/", "a/c/"))
+        m = self.out("topic", "move", "a/c", "--root", "--parent", inp, "--author", "ai:test")
+        self.assertEqual((self.show(m)["from"], self.show(m)["to"]), ("a/c/", "c/"))
+        e = self.engram("E", inp, topic="c")
+        mv = self.out("engram", "move", e, "--root", "--parent", inp, "--author", "ai:test")
+        self.assertEqual(self.show(mv)["to"], "/")
+        self.out("check")
+
+
 class TopologyFailureTests(Store):
     """Defect 2: a topology command that fails must change nothing, and record nothing."""
 

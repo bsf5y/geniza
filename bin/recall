@@ -85,7 +85,8 @@ THOUGHTS, ENGRAMS = MEM / "thoughts", MEM / "engrams"
 RESERVED = {"README.md", "INDEX.md", "TEMPLATE.md"}
 FIELD_ORDER = ["id", "aliases", "title", "kind", "status", "author", "agent", "recorded_by", "created", "updated",
                "parents", "supersedes", "revises", "resolves", "answer", "subject", "asserts", "retracts", "sets",
-               "relocates", "summarizes", "view", "materialized", "digest", "formed_from", "links", "tags"]
+               "relocates", "from", "to", "summarizes", "view", "materialized", "digest", "formed_from", "links",
+               "tags"]
 LIST_FIELDS = {"aliases", "parents", "supersedes", "revises", "resolves", "asserts", "retracts", "relocates",
                "summarizes", "formed_from", "links", "tags"}
 # `summary`: a materialized view over thoughts/engrams (see `summarize`); its sources are never deleted.
@@ -94,6 +95,7 @@ NEW_THOUGHT_KINDS = ["input", "note", "question"]  # the others come from their 
 # fields that only one thought kind may carry
 KIND_FIELDS = {"resolves": ("resolution",), "answer": ("resolution",), "subject": ("link", "status"),
                "asserts": ("link",), "retracts": ("link",), "sets": ("status",), "relocates": ("topology",),
+               "from": ("topology",), "to": ("topology",),
                "summarizes": ("summary",), "revises": ("revision",)}
 ENGRAM_KINDS = ["concept", "decision", "outcome", "implementation", "artifact", "note"]
 ENGRAM_STATUSES = ["exploring", "proposed", "decided", "implemented", "abandoned"]  # the ones a writer may set
@@ -381,6 +383,11 @@ def file_name(t: Item) -> str:
     if t.is_thought:
         return f"{created_at(t):%H%M%S}-{t.short}-{slugify(t.title)}.md"
     return f"{slugify(t.title)}-{t.short}.md"
+
+
+def topic_label(d: Path) -> str:
+    """A topic as recorded in topology thoughts' `from` / `to`: 'tooling/cli/', or '/' for the engrams root."""
+    return topic_rel(d) + "/" if d != ENGRAMS else "/"
 
 
 def topic_rel(d: Path) -> str:
@@ -1362,7 +1369,7 @@ def item_record(store: Store, t: Item, **extra) -> dict:
            "created": m.get("created", ""), "path": rel(t.path),
            "aliases": m.get("aliases", []), "tags": m.get("tags", [])}
     for f in ("parents", "supersedes", "revises", "resolves", "answer", "subject", "asserts", "retracts", "sets",
-              "relocates", "summarizes", "formed_from"):
+              "relocates", "from", "to", "summarizes", "formed_from"):
         if m.get(f):
             rec[f] = m[f]
     if t.is_engram:
@@ -1569,6 +1576,8 @@ def cmd_show(args) -> None:
             print(label(name) + line_for(x, s, store))
     for key in t.meta.get("resolves", []):
         print(label("resolves") + key)
+    if t.meta.get("from") or t.meta.get("to"):
+        print(label("topic") + " → ".join(x for x in (t.meta.get("from"), t.meta.get("to")) if x))
     for x in store.superseders.get(t.id, []):
         print(label("superseded by") + line_for(x, s, store))
     for x in revised_by:
@@ -1964,7 +1973,7 @@ def cmd_engram_move(args) -> None:
     where = (topic_rel(d) or "the engrams root") + "/"
     t = record_change(store, args, "topology", f"Moved {len(engrams)} engram(s) to {where}",
                       "\n".join(f"- {e.short} {e.title}: {topic_rel(e.path.parent) or 'root'}/ → {where}"
-                                 for e in engrams), {"relocates": [e.id for e in engrams]})
+                                 for e in engrams), {"relocates": [e.id for e in engrams], "to": topic_label(d)})
     stage(store, [t])  # validate the record, then move, then write it: it never describes a move that failed
     moves = [(e.path, d / e.path.name) for e in engrams if e.path.parent != d]
     move_all(moves)
@@ -2003,7 +2012,8 @@ def cmd_topic_new(args) -> None:
     cause_ids(store, args, TOPOLOGY_NEEDS_CAUSE)
     plan = [*((m, f"Groups the subtopics under `{topic_rel(m)}/` (created for `{topic_rel(d)}/`; "
                   f"describe it here).") for m in missing), (d, args.description.strip())]
-    made = [record_change(store, args, "topology", f"Created topic {topic_rel(p)}/", desc) for p, desc in plan]
+    made = [record_change(store, args, "topology", f"Created topic {topic_rel(p)}/", desc, {"to": topic_label(p)})
+            for p, desc in plan]
     stage(store, made)  # validate the records before touching the filesystem
     for p, desc in plan:
         ensure_dir(p)
@@ -2022,7 +2032,8 @@ def cmd_topic_rename(args) -> None:
     dest = d.parent / new
     if dest.exists():
         die(f"topic {topic_rel(dest)}/ already exists")
-    t = record_change(store, args, "topology", f"Renamed topic {topic_rel(d)}/ → {topic_rel(dest)}/", "")
+    t = record_change(store, args, "topology", f"Renamed topic {topic_rel(d)}/ → {topic_rel(dest)}/", "",
+                      {"from": topic_label(d), "to": topic_label(dest)})
     stage(store, [t])  # validate the record before touching the filesystem
     move_all([(d, dest)])
     readme = dest / "README.md"
@@ -2043,7 +2054,8 @@ def cmd_topic_move(args) -> None:
     dest = under / d.name
     if dest.exists():
         die(f"topic {topic_rel(dest)}/ already exists")
-    t = record_change(store, args, "topology", f"Moved topic {topic_rel(d)}/ → {topic_rel(dest)}/", "")
+    t = record_change(store, args, "topology", f"Moved topic {topic_rel(d)}/ → {topic_rel(dest)}/", "",
+                      {"from": topic_label(d), "to": topic_label(dest)})
     stage(store, [t])  # validate the record before touching the filesystem
     move_all([(d, dest)])
     write_items([t])
