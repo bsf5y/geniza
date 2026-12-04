@@ -2076,7 +2076,9 @@ def apply_with_files(store: Store, e: Item, copies: list[tuple[Path, Path]]) -> 
     made: list[Path] = []
     try:
         for src, dest in copies:
-            ensure_dir(dest.parent)
+            ensure_dir(dest.parent)  # refuses a symlinked artifacts/ or any symlinked component
+            if not inside_store(dest):  # re-check right before the write, as write_items does
+                die(f"refusing to write {rel(dest)}: symlinked or outside artifacts/")
             fd = os.open(dest, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644)
             made.append(dest)
             with os.fdopen(fd, "wb") as f:

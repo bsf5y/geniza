@@ -741,6 +741,17 @@ class ArtifactTests(Store):
         r = self.run_recall("check", "--history", ok=False)
         self.assertIn(f"edited artifacts/{self.e[-8:]}/", r.stdout)
 
+    def test_symlinked_artifacts_dir_is_refused(self):
+        outside = Path(tempfile.mkdtemp(prefix="recall-outside-"))
+        try:
+            shutil.rmtree(self.dir / "artifacts")
+            (self.dir / "artifacts").symlink_to(outside)
+            self.run_recall("engram", "new", "--author", "ai:test", "--kind", "artifact", "--title", "X",
+                            "--from", self.inp, "--body", "b", "--file", str(self.src), ok=False)
+            self.assertEqual(list(outside.iterdir()), [])
+        finally:
+            shutil.rmtree(outside, ignore_errors=True)
+
     def test_unreferenced_artifact_warns(self):
         (self.art.parent / "stray.txt").write_text("x")
         self.assertIn("is not referenced by any engram", self.out("check"))
