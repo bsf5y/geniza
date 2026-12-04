@@ -123,6 +123,7 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
             ├── 15bcb20b  2026-12-04 08:44  human:wes-cravens  Input: D1 migration covers all seven files with invalid YAML  [input]
             │   └── ❖  de61cdd1  2026-12-04 08:46  ai:claude-opus-5-5  #987f39  D1: one sanctioned migration quotes seven invalid YAML titles  [decision/implemented]  engrams/meta/
             ├── ❖  b2342a1b  2026-12-04 08:46  ai:claude-opus-5-5  #987f39  D2: thought files are named time-short-slug, engram files slug-short  [decision/implemented]  engrams/meta/
+            ├── ❖  fc5f7dea  2026-12-04 08:49  ai:claude-opus-5-5  #987f39  D5: immutability is audited over git history from a baseline commit  [decision/implemented]  engrams/tooling/git/hooks/
             └── ↳ de61cdd1 D1: one sanctioned migration quotes seven invalid YAML titles (also from here; drawn under its first source)
 ```
 

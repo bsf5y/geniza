@@ -27,12 +27,22 @@ Every thought and engram is provisional: it may later be elaborated, reduced, or
 
 States such as **superseded** and **resolved** are *derived* from these records; they are never written back.
 `bin/recall check` compares memory with git `HEAD`, in both the working tree and the index, and treats any
-modified or deleted memory file as an error. The only allowed change to an existing file is relocating it with a
-topology command (its content stays identical).
+modified or deleted memory file as an error. The only allowed change to an existing file is relocating or
+renaming it (a topology command, or `index` applying the file-name scheme) with its content byte-identical; a
+moved file is matched by its `id`.
 
-**The pre-commit hook** (`bin/hooks/pre-commit`) runs `bin/recall check` on every commit. Install it in each clone
-with `ln -s ../../bin/hooks/pre-commit .git/hooks/pre-commit`; `check` warns if it's missing. Use a `.git/hooks`
-symlink rather than `core.hooksPath`, so that any global hooks dispatcher keeps working.
+`bin/recall check --history` also audits git history: every commit after the baseline commit in
+[`.memory-baseline`](../.memory-baseline) that modified a memory file, or deleted one without adding the same
+content elsewhere, is an error. This catches what the `HEAD` comparison cannot see once it is committed: commits
+made with `--no-verify`, from clones without the hook, and edits inside merges (diffed against the first parent).
+
+**Hooks.** Install both in each clone; `check` warns if either is missing. Use `.git/hooks` symlinks rather than
+`core.hooksPath`, so that any global hooks dispatcher keeps working.
+
+- `bin/hooks/pre-commit` runs `bin/recall check` on every commit:
+  `ln -s ../../bin/hooks/pre-commit .git/hooks/pre-commit`
+- `bin/hooks/pre-push` runs `bin/recall check --history` before every push (run the same in CI):
+  `ln -s ../../bin/hooks/pre-push .git/hooks/pre-push`
 
 ## The spawn DAG
 
@@ -83,7 +93,7 @@ bin/recall engram move ID… (--topic PATH | --root) --parent INPUT
 bin/recall topic new PATH --description "…" --parent INPUT
 bin/recall topic rename PATH NEW-NAME --parent INPUT
 bin/recall topic move PATH (--under PATH | --root) --parent INPUT
-bin/recall check                                     # validate; suggest topology changes
+bin/recall check [--history]                         # validate; suggest topology changes; audit git history
 bin/recall index                                     # regenerate INDEX.md files and topic READMEs
 ```
 

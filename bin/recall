@@ -15,7 +15,8 @@ superseded by a newer item. Everything that looks like a change is a new record:
   - answers are `resolution` thoughts that point at the question (`resolves`) and optionally an answer engram
   - a refreshed summary is a new summary that supersedes the old one
 Status such as superseded or resolved is DERIVED from these records, never written back. Files may be
-relocated by topology commands (content unchanged). `check` enforces immutability against git HEAD.
+relocated by topology commands (content unchanged). `check` enforces immutability against git HEAD, and
+`check --history` audits every commit since the baseline commit in .memory-baseline.
 
 Graphs:
   Provenance (must be a DAG, checked on every write): thought.parents, engram.formed_from, and every
@@ -53,7 +54,7 @@ Commands:
   recall topic new PATH --description D --parent IN
   recall topic rename PATH NEW-NAME --parent IN
   recall topic move PATH (--under P | --root) --parent IN
-  recall check                                       Validate graphs and layout; suggest topology changes
+  recall check [--history]                           Validate graphs and layout; suggest topology changes
   recall index                                       Regenerate INDEX.md files and topic READMEs
 
 Requires Python 3.14+ (for uuid.uuid7). Standard library only.
@@ -614,30 +615,6 @@ def blob_id(content: bytes) -> str:
     return parse_front_matter(content.decode("utf-8", "replace"))[0].get("id", "")
 
 
-# D1 (see its decision engram, `recall search D1 --engrams`): the one sanctioned edit of existing memory. These files
-# were written with an unquoted title that is not valid YAML; the migration quotes the title line and changes
-# nothing else. Only HEAD comparisons need this, so it is removed once the migration is committed.
-D1_IDS = {"01a240d9-7ffc-7161-a4b0-3ab59fbee321", "01a240dc-f452-7d56-9651-4d0f7783b1e6",
-          "01a240e1-018e-7e69-aa51-9220a00c3d73", "01a2412a-0eeb-73c5-8373-893257f7508f",
-          "01a2413b-7653-7594-baf5-90487ad4cdf1", "01a24121-6134-7198-8a19-7f1c6b13ca41",
-          "01a2415e-b6c6-7796-ad7d-089a03ff369f"}
-
-
-def d1_quote_title(old: bytes) -> bytes:
-    text = old.decode()
-    end = text.find("\n---\n", 4)
-    lines = text[:end].split("\n")
-    for i, line in enumerate(lines):
-        if line.startswith("title:"):
-            lines[i] = "title: " + _scalar(_unquote(_strip_comment(line[len("title:"):].strip())))
-            break
-    return ("\n".join(lines) + text[end:]).encode()
-
-
-def sanctioned_edit(old: bytes, new: bytes) -> bool:
-    return blob_id(old) in D1_IDS and new != old and new == d1_quote_title(old)
-
-
 def immutability_errors(store: Store) -> list[str]:
     """Memory is immutable: compared with git HEAD, no memory file may be modified or deleted, in the working
     tree OR in the index (what a commit would record). Relocations and renames (topology moves, file-name
@@ -665,9 +642,6 @@ def immutability_errors(store: Store) -> list[str]:
             if not name.endswith(".md") or name in RESERVED:
                 continue
             if st[0] in "MT":
-                new = (MEM / path).read_bytes() if where == "working tree" else git_run("show", f":{path}").stdout
-                if sanctioned_edit(git_run("show", f"HEAD:{path}").stdout, new):
-                    continue
                 errs.append(f"{path} was edited ({where}). Memory is immutable: restore it "
                             f"(`git restore --staged --worktree {path}`) and record a new version instead "
                             f"(`engram supersede`, or a thought with `--supersedes`)")
@@ -679,26 +653,67 @@ def immutability_errors(store: Store) -> list[str]:
                     if new is None:
                         errs.append(f"{path} is staged for deletion. Memory is never deleted: "
                                     f"`git restore --staged --worktree {path}`")
-                    elif git_run("show", f":{new}").stdout != old and \
-                            not sanctioned_edit(old, git_run("show", f":{new}").stdout):
+                    elif git_run("show", f":{new}").stdout != old:
                         errs.append(f"{path} was edited while being moved to {new} (index). Memory is immutable")
                 else:
                     moved = current.get(ident) if ident else None
                     if moved is None:
                         errs.append(f"{path} was deleted. Memory is never deleted: restore it (`git restore {path}`)")
-                    elif moved.read_bytes() != old and not sanctioned_edit(old, moved.read_bytes()):
+                    elif moved.read_bytes() != old:
                         errs.append(f"{path} was edited while being moved to {rel(moved)}. Memory is immutable")
     return list(dict.fromkeys(errs))
 
 
-def hook_installed() -> bool | None:
-    """Is this project's pre-commit hook (bin/hooks/pre-commit) installed? None if not a git checkout."""
+BASELINE_FILE = ".memory-baseline"
+
+
+def history_baseline() -> str | None:
+    """The commit from which history is audited: the first line of .memory-baseline that is not a comment."""
+    f = MEM / BASELINE_FILE
+    if not f.is_file():
+        return None
+    return next((x.strip() for x in f.read_text().splitlines() if x.strip() and not x.startswith("#")), None)
+
+
+def history_errors() -> list[str]:
+    """Memory is immutable in history too: after the baseline commit, no commit may modify a memory file or
+    delete one, except to relocate it unchanged (the same blob added elsewhere in the same commit). This catches
+    edits committed with --no-verify, from clones without the hook, and in merges (diffed against the first
+    parent), none of which the HEAD comparison can see once they are committed."""
+    base = history_baseline()
+    if base is None:
+        return [f"--history needs a baseline commit in {BASELINE_FILE} (history before it is not audited)"]
+    if git_run("rev-parse", "--verify", "--quiet", f"{base}^{{commit}}").returncode != 0:
+        return [f"baseline {base} (from {BASELINE_FILE}) is not a commit in this repository"]
+    if git_run("merge-base", "--is-ancestor", base, "HEAD").returncode != 0:
+        return [f"baseline {base} is not an ancestor of HEAD, so history since it cannot be audited"]
+    log = git_run("log", "--format=%x00%H", "--name-status", "--no-renames", "--diff-merges=first-parent",
+                  f"{base}..HEAD", "--", "thoughts", "engrams").stdout.decode()
+
+    def blob(rev: str) -> str:
+        return git_run("rev-parse", "--verify", "--quiet", rev).stdout.decode().strip()
+    errs = []
+    for chunk in log.split("\0")[1:]:
+        lines = chunk.strip().splitlines()
+        commit, entries = lines[0], [x.split("\t", 1) for x in lines[1:] if "\t" in x]
+        memory = [(st, path) for st, path in entries if path.endswith(".md") and Path(path).name not in RESERVED]
+        added = {blob(f"{commit}:{path}") for st, path in memory if st[:1] == "A"}
+        for st, path in memory:
+            if st[:1] in "MT":
+                errs.append(f"commit {commit[:12]} edited {path}. Memory is immutable")
+            elif st[:1] == "D" and blob(f"{commit}^1:{path}") not in added:
+                errs.append(f"commit {commit[:12]} deleted {path} (or moved it with changes). Memory is never deleted")
+    return errs
+
+
+def hook_installed(name: str = "pre-commit") -> bool | None:
+    """Is this project's hook bin/hooks/<name> installed? None if not a git checkout."""
     r = subprocess.run(["git", "-C", str(MEM), "rev-parse", "--git-common-dir"], capture_output=True, text=True)
     if r.returncode != 0:
         return None
-    hook = (MEM / r.stdout.strip() / "hooks" / "pre-commit") if not Path(r.stdout.strip()).is_absolute() \
-        else Path(r.stdout.strip()) / "hooks" / "pre-commit"
-    target = MEM / "bin" / "hooks" / "pre-commit"
+    hook = (MEM / r.stdout.strip() / "hooks" / name) if not Path(r.stdout.strip()).is_absolute() \
+        else Path(r.stdout.strip()) / "hooks" / name
+    target = MEM / "bin" / "hooks" / name
     return hook.exists() and target.exists() and hook.resolve() == target.resolve()
 
 
@@ -740,6 +755,9 @@ def soft_findings(store: Store) -> tuple[list[str], list[str]]:
     if (MEM / "bin" / "hooks" / "pre-commit").exists() and hook_installed() is False:
         warns.append("the pre-commit hook is not installed, so committed edits to memory would go undetected: "
                      "ln -s ../../bin/hooks/pre-commit .git/hooks/pre-commit")
+    if (MEM / "bin" / "hooks" / "pre-push").exists() and hook_installed("pre-push") is False:
+        warns.append("the pre-push hook is not installed, so history is not audited before pushing: "
+                     "ln -s ../../bin/hooks/pre-push .git/hooks/pre-push")
     dirs = store.topic_dirs()
     for d in [ENGRAMS, *dirs]:
         here = [e for e in store.engrams if e.path.parent == d and e.status not in ("superseded", "abandoned")]
@@ -1800,7 +1818,7 @@ def cmd_topic_move(args) -> None:
 
 def cmd_check(args) -> None:
     store = Store.load()
-    errs = hard_errors(store)
+    errs = hard_errors(store) + (history_errors() if args.history else [])
     warns, hints = soft_findings(store) if not errs else ([], [])
     for label, items in (("error", errs), ("warning", warns), ("suggestion", hints)):
         for x in items:
@@ -2146,6 +2164,8 @@ def main(argv: list[str]) -> None:
     p.set_defaults(func=cmd_topic_move)
 
     p = sub.add_parser("check", help="validate graphs and layout; suggest topology changes")
+    p.add_argument("--history", action="store_true",
+                   help=f"also audit every commit since the baseline in {BASELINE_FILE} for edited or deleted memory")
     p.set_defaults(func=cmd_check)
     p = sub.add_parser("index", help="regenerate INDEX.md files and topic READMEs")
     p.set_defaults(func=cmd_index)

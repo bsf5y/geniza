@@ -1,0 +1,4 @@
+# Baseline for `bin/recall check --history` (review decision D5): every commit after this one is audited for
+# edited or deleted memory files. This is the D1/D2 migration commit; earlier history includes edits made
+# before memory became immutable, and the one sanctioned migration itself.
+c86270a4688d3384cc2524fd849ccc39a9a9cbb1

@@ -8,7 +8,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 ## Core topology
 
 ```
-▸  engrams/  0 here, 23 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are working memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
+▸  engrams/  0 here, 24 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are working memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
 ├── ▸  meta/  16 here, 16 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
 │   ├── ❖  8375e982  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Thoughts directory as the project's memory store  [decision/implemented]  (T0001)
 │   ├── ❖  890b4a74  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Project premise  [concept/exploring]  (T0002)
@@ -28,16 +28,17 @@ The directory tree is the core topology; `links` add further structure. Conventi
 │   └── ❖  b2342a1b  2026-12-04 08:46  ai:claude-opus-5-5  #987f39  D2: thought files are named time-short-slug, engram files slug-short  [decision/implemented]
 ├── ▸  reviews/  1 here, 1 total  Reviews of the project: findings about the memory model, the `bin/recall` tool, and the documentation, with recommendations.
 │   └── ❖  277d0712  2026-12-04 07:42  ai:claude-fable-5-2  #e84ffb  Project review: human browsing, derived state, and tool defects  [outcome/proposed]
-└── ▸  tooling/  0 here, 6 total  Engrams about the tools that record, query, render, and protect memory: the `bin/recall` CLI (`cli/`) and git integration (`git/`).
+└── ▸  tooling/  0 here, 7 total  Engrams about the tools that record, query, render, and protect memory: the `bin/recall` CLI (`cli/`) and git integration (`git/`).
     ├── ▸  tooling/cli/  5 here, 5 total  Engrams about the command-line tools that record and query memory (`bin/recall`, formerly `bin/thoughts`).
     │   ├── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/decided]  (T0004)
     │   ├── ❖  2394f9ed  2026-12-04 06:07  ai:claude-opus-5-5  #e3c091  bin/thoughts phase 1 and the UUIDv7 migration  [implementation/implemented]
     │   ├── ❖  6b13ca41  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  recall: one CLI to record and query thoughts and engrams  [implementation/implemented]
     │   ├── ❖  1641510c  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  recall: questions, resolve, summarize, summaries, refresh  [implementation/implemented]
     │   └── ❖  a28ccc56  2026-12-04 08:40  ai:claude-opus-5-5  #987f39  Review step 1: self-contained recall defects fixed, with a test suite  [outcome/implemented]
-    └── ▸  tooling/git/  0 here, 1 total  Engrams about how memory integrates with git: hooks, and immutability enforcement against `HEAD`.
-        └── ▸  tooling/git/hooks/  1 here, 1 total  Engrams about git hooks that protect memory, such as the pre-commit hook that runs `bin/recall check`.
-            └── ❖  0d756d45  2026-12-04 07:25  ai:claude-opus-5-5  #e3c091  Project pre-commit hook runs recall check  [implementation/implemented]
+    └── ▸  tooling/git/  0 here, 2 total  Engrams about how memory integrates with git: hooks, and immutability enforcement against `HEAD`.
+        └── ▸  tooling/git/hooks/  2 here, 2 total  Engrams about git hooks that protect memory, such as the pre-commit hook that runs `bin/recall check`.
+            ├── ❖  0d756d45  2026-12-04 07:25  ai:claude-opus-5-5  #e3c091  Project pre-commit hook runs recall check  [implementation/implemented]
+            └── ❖  fc5f7dea  2026-12-04 08:49  ai:claude-opus-5-5  #987f39  D5: immutability is audited over git history from a baseline commit  [decision/implemented]
 ```
 
 ## All engrams (chronological)
@@ -67,6 +68,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `a28ccc56` | — | [Review step 1: self-contained recall defects fixed, with a test suite](tooling/cli/review-step-1-self-contained-recall-defects-fixed-a28ccc56.md) | outcome | implemented | tooling/cli | `4e4c5e86` | relates-to `6b13ca41`, relates-to `277d0712` | review, tooling, tests |
 | `de61cdd1` | — | [D1: one sanctioned migration quotes seven invalid YAML titles](meta/d1-one-sanctioned-migration-quotes-seven-invalid-y-de61cdd1.md) | decision | implemented | meta | `15bcb20b`, `4e4c5e86` | relates-to `523ae848`, relates-to `277d0712` | memory, immutability, migration, review |
 | `b2342a1b` | — | [D2: thought files are named time-short-slug, engram files slug-short](meta/d2-thought-files-are-named-time-short-slug-engram-b2342a1b.md) | decision | implemented | meta | `4e4c5e86` | relates-to `fa42a153`, relates-to `277d0712` | memory, conventions, migration, review |
+| `fc5f7dea` | — | [D5: immutability is audited over git history from a baseline commit](tooling/git/hooks/d5-immutability-is-audited-over-git-history-from-a-fc5f7dea.md) | decision | implemented | tooling/git/hooks | `4e4c5e86` | relates-to `523ae848`, relates-to `277d0712` | immutability, git, hooks, review |
 
 ## Relations
 
@@ -117,13 +119,15 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `de61cdd1` D1: one sanctioned migration quotes seven invalid YAML titles | relates-to | `277d0712` Project review: human browsing, derived state, and tool defects |
 | `b2342a1b` D2: thought files are named time-short-slug, engram files slug-short | relates-to | `fa42a153` Emergent topic directories for human navigation |
 | `b2342a1b` D2: thought files are named time-short-slug, engram files slug-short | relates-to | `277d0712` Project review: human browsing, derived state, and tool defects |
+| `fc5f7dea` D5: immutability is audited over git history from a baseline commit | relates-to | `523ae848` Memory is immutable: supersede, never edit |
+| `fc5f7dea` D5: immutability is audited over git history from a baseline commit | relates-to | `277d0712` Project review: human browsing, derived state, and tool defects |
 
 ## By status
 
 - **exploring:** `890b4a74`
 - **proposed:** `277d0712`
 - **decided:** `b2953f21`, `9ffeee5a`
-- **implemented:** `8375e982`, `fa42a153`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`
+- **implemented:** `8375e982`, `fa42a153`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`
 - **superseded:** `5c4f6cda`, `a57af20f`, `69500580`
 
 ## By tag
@@ -134,8 +138,9 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **conventions:** `8375e982`, `fa42a153`, `5c4f6cda`, `b2342a1b`
 - **design-principle:** `9ffeee5a`
 - **engrams:** `ce150f54`
-- **git:** `0d756d45`
-- **immutability:** `523ae848`, `0d756d45`, `de61cdd1`
+- **git:** `0d756d45`, `fc5f7dea`
+- **hooks:** `fc5f7dea`
+- **immutability:** `523ae848`, `0d756d45`, `de61cdd1`, `fc5f7dea`
 - **layout:** `fa42a153`, `5c4f6cda`, `69500580`, `b23bb83d`
 - **memory:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `ce150f54`, `9ffeee5a`, `35f89f1e`, `523ae848`, `277d0712`, `de61cdd1`, `b2342a1b`
 - **meta:** `8375e982`, `890b4a74`, `fa42a153`
@@ -147,7 +152,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **questions:** `1641510c`, `a57af20f`, `90bb7347`
 - **recall:** `6b13ca41`, `1641510c`
 - **retrieval:** `b2953f21`
-- **review:** `277d0712`, `a28ccc56`, `de61cdd1`, `b2342a1b`
+- **review:** `277d0712`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`
 - **schema:** `8650fc9e`, `9b96aedb`
 - **summaries:** `35f89f1e`, `1641510c`
 - **tests:** `a28ccc56`

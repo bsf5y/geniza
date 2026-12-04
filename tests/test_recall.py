@@ -379,6 +379,56 @@ class ImmutabilityTests(Store):
         self.check_fails("was edited while being moved")
 
 
+class HistoryTests(Store):
+    """D5 / defect 8: `check --history` audits every commit since the baseline."""
+
+    def setUp(self):
+        super().setUp()
+        self.inp = self.thought("Input")
+        self.e = self.engram("E", self.inp)
+        self.commit()
+        (self.dir / ".memory-baseline").write_text("# baseline\n" + self.git("rev-parse", "HEAD").stdout)
+        self.commit("baseline file")
+        self.path = self.files("engrams")[0]
+
+    def test_committed_edit_is_caught(self):
+        self.path.write_text(self.path.read_text() + "sneaky\n")
+        self.commit("edit with --no-verify")
+        self.out("check")  # HEAD comparison sees nothing once it is committed
+        r = self.run_recall("check", "--history", ok=False)
+        self.assertIn("edited " + str(self.path.relative_to(self.dir)), r.stdout)
+
+    def test_committed_delete_is_caught(self):
+        self.path.unlink()
+        self.commit("delete")
+        r = self.run_recall("check", "--history", ok=False)
+        self.assertIn("deleted", r.stdout)
+
+    def test_relocation_and_additions_pass(self):
+        self.topic("meta", self.inp)
+        self.out("engram", "move", self.e, "--topic", "meta", "--parent", self.inp, "--author", "ai:test")
+        self.thought("Later", kind="note", parent=self.inp)
+        self.commit("move and add")
+        self.out("check", "--history")
+
+    def test_edit_in_a_merge_is_caught(self):
+        self.git("checkout", "-q", "-b", "side")
+        self.thought("Side", kind="note", parent=self.inp)
+        self.commit("side work")
+        self.git("checkout", "-q", "-")
+        self.git("merge", "-q", "--no-ff", "--no-commit", "side")
+        self.path.write_text(self.path.read_text() + "evil merge\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "--no-verify", "-m", "merge")
+        r = self.run_recall("check", "--history", ok=False)
+        self.assertIn("edited", r.stdout)
+
+    def test_missing_baseline(self):
+        (self.dir / ".memory-baseline").unlink()
+        r = self.run_recall("check", "--history", ok=False)
+        self.assertIn("needs a baseline", r.stdout)
+
+
 class FileNameTests(Store):
     """D2: thoughts are `<HHMMSS>-<short>-<slug>.md`, engrams `<slug>-<short>.md`."""
 
