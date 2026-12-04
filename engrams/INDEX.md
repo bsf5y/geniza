@@ -8,8 +8,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
 ## Core topology
 
 ```
-▸  engrams/  0 here, 28 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are working memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
-├── ▸  meta/  19 here, 19 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
+▸  engrams/  0 here, 29 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are working memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
+├── ▸  meta/  20 here, 20 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
 │   ├── ❖  8375e982  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Thoughts directory as the project's memory store  [decision/implemented]  (T0001)
 │   ├── ❖  890b4a74  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Project premise  [concept/exploring]  (T0002)
 │   ├── ❖  fa42a153  2026-12-04 05:39  ai:claude-opus-5-5  #e3c091  Emergent topic directories for human navigation  [decision/implemented]  (T0003)
@@ -28,7 +28,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
 │   ├── ❖  b2342a1b  2026-12-04 08:46  ai:claude-opus-5-5  #987f39  D2: thought files are named time-short-slug, engram files slug-short  [decision/implemented]
 │   ├── ❖  30ec3528  2026-12-04 08:50  ai:claude-opus-5-5  #987f39  D4: a question's resolution carries across versions of the item  [decision/implemented]
 │   ├── ❖  c726f045  2026-12-04 08:52  ai:claude-opus-5-5  #987f39  D6: an engram's status changes by a status act, not a new version  [decision/implemented]
-│   └── ❖  0cb0e490  2026-12-04 08:53  ai:claude-opus-5-5  #987f39  Links resolve to the current version of their target  [decision/implemented]
+│   ├── ❖  0cb0e490  2026-12-04 08:53  ai:claude-opus-5-5  #987f39  Links resolve to the current version of their target  [decision/implemented]
+│   └── ❖  8a08c3dc  2026-12-04 09:54  ai:claude-opus-5-5  #987f39  Artifacts are copied under artifacts/ and recorded by sha256  [decision/implemented]
 ├── ▸  reviews/  1 here, 1 total  Reviews of the project: findings about the memory model, the `bin/recall` tool, and the documentation, with recommendations.
 │   └── ❖  277d0712  2026-12-04 07:42  ai:claude-fable-5-2  #e84ffb  Project review: human browsing, derived state, and tool defects  [outcome/proposed]
 └── ▸  tooling/  0 here, 8 total  Engrams about the tools that record, query, render, and protect memory: the `bin/recall` CLI (`cli/`) and git integration (`git/`).
@@ -77,6 +78,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `c726f045` | — | [D6: an engram's status changes by a status act, not a new version](meta/d6-an-engram-s-status-changes-by-a-status-act-not-c726f045.md) | decision | implemented | meta | `4e4c5e86` | relates-to `523ae848`, relates-to `277d0712` | memory, immutability, review |
 | `0cb0e490` | — | [Links resolve to the current version of their target](meta/links-resolve-to-the-current-version-of-their-targ-0cb0e490.md) | decision | implemented | meta | `4e4c5e86` | relates-to `277d0712` | memory, relations, review |
 | `3e4d08cc` | — | [Generated indexes stay committed; a merge driver keeps them conflict-free](tooling/git/generated-indexes-stay-committed-a-merge-driver-ke-3e4d08cc.md) | decision | implemented | tooling/git | `a6c6b179` | relates-to `277d0712` | git, indexes, review |
+| `8a08c3dc` | — | [Artifacts are copied under artifacts/ and recorded by sha256](meta/artifacts-are-copied-under-artifacts-and-recorded-8a08c3dc.md) | decision | implemented | meta | `a6c6b179` | relates-to `523ae848`, relates-to `277d0712` | memory, artifacts, immutability, review |
 
 ## Relations
 
@@ -135,18 +137,21 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `c726f045` D6: an engram's status changes by a status act, not a new version | relates-to | `277d0712` Project review: human browsing, derived state, and tool defects |
 | `0cb0e490` Links resolve to the current version of their target | relates-to | `277d0712` Project review: human browsing, derived state, and tool defects |
 | `3e4d08cc` Generated indexes stay committed; a merge driver keeps them conflict-free | relates-to | `277d0712` Project review: human browsing, derived state, and tool defects |
+| `8a08c3dc` Artifacts are copied under artifacts/ and recorded by sha256 | relates-to | `523ae848` Memory is immutable: supersede, never edit |
+| `8a08c3dc` Artifacts are copied under artifacts/ and recorded by sha256 | relates-to | `277d0712` Project review: human browsing, derived state, and tool defects |
 
 ## By status
 
 - **exploring:** `890b4a74`
 - **proposed:** `277d0712`
 - **decided:** `b2953f21`, `9ffeee5a`
-- **implemented:** `8375e982`, `fa42a153`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`
+- **implemented:** `8375e982`, `fa42a153`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`
 - **superseded:** `5c4f6cda`, `a57af20f`, `69500580`
 
 ## By tag
 
 - **agents:** `8650fc9e`
+- **artifacts:** `8a08c3dc`
 - **cli:** `b2953f21`, `2394f9ed`, `6b13ca41`
 - **compaction:** `9ffeee5a`, `35f89f1e`
 - **conventions:** `8375e982`, `fa42a153`, `5c4f6cda`, `b2342a1b`
@@ -154,10 +159,10 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **engrams:** `ce150f54`
 - **git:** `0d756d45`, `fc5f7dea`, `3e4d08cc`
 - **hooks:** `fc5f7dea`
-- **immutability:** `523ae848`, `0d756d45`, `de61cdd1`, `fc5f7dea`, `c726f045`
+- **immutability:** `523ae848`, `0d756d45`, `de61cdd1`, `fc5f7dea`, `c726f045`, `8a08c3dc`
 - **indexes:** `3e4d08cc`
 - **layout:** `fa42a153`, `5c4f6cda`, `69500580`, `b23bb83d`
-- **memory:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `ce150f54`, `9ffeee5a`, `35f89f1e`, `523ae848`, `277d0712`, `de61cdd1`, `b2342a1b`, `30ec3528`, `c726f045`, `0cb0e490`
+- **memory:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `ce150f54`, `9ffeee5a`, `35f89f1e`, `523ae848`, `277d0712`, `de61cdd1`, `b2342a1b`, `30ec3528`, `c726f045`, `0cb0e490`, `8a08c3dc`
 - **meta:** `8375e982`, `890b4a74`, `fa42a153`
 - **migration:** `2394f9ed`, `de61cdd1`, `b2342a1b`
 - **origin:** `890b4a74`
@@ -168,7 +173,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **recall:** `6b13ca41`, `1641510c`
 - **relations:** `0cb0e490`
 - **retrieval:** `b2953f21`
-- **review:** `277d0712`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`
+- **review:** `277d0712`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`
 - **schema:** `8650fc9e`, `9b96aedb`
 - **summaries:** `35f89f1e`, `1641510c`
 - **tests:** `a28ccc56`

@@ -72,7 +72,19 @@ ontological structures that cut across the directory tree. Relations come from a
 | `created`     | ISO 8601 timestamp (engrams are immutable, so there is no `updated`) |
 | `formed_from` | The thought(s) this engram was formed from (thoughts only) |
 | `links`       | `relation:<engram id>` entries declared at creation; later ones are `link` thoughts |
+| `files`       | Artifacts: `artifacts/<short>/<name>:<sha256>` entries (see below) |
 | `tags`        | Lowercase keywords |
+
+## Files: artifacts of any type
+
+An engram can carry files: source, images, data, binaries. `bin/recall engram new --kind artifact --file PATH …`
+(repeatable) copies each file to `artifacts/<short>/<name>` (`<short>` is the engram's short ID), records it as
+`files: [artifacts/<short>/<name>:<sha256>]`, and adds a `## Files` section linking to the copies. A new version
+(`engram supersede`) carries the old version's files over, and `--file` adds more.
+
+Artifacts are memory, so they are immutable: `check` errors if a recorded file is missing or its sha256 differs,
+and the immutability checks (`HEAD` and `--history`) cover every file under `artifacts/`. A file there that no
+engram records is a warning.
 
 Open questions go under a `## Open questions` heading. `bin/recall questions --engrams` lists the unresolved
 ones (keys `<id>#<hash>`), and `bin/recall resolve <key> --parent <input> --engram <answer>` resolves one with a

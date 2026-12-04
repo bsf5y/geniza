@@ -81,14 +81,15 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 MEM = Path(os.environ.get("MEMORY_DIR") or Path(__file__).resolve().parent.parent)
-THOUGHTS, ENGRAMS = MEM / "thoughts", MEM / "engrams"
+THOUGHTS, ENGRAMS, ARTIFACTS = MEM / "thoughts", MEM / "engrams", MEM / "artifacts"
+MEMORY_DIRS = ("thoughts", "engrams", "artifacts")  # everything under these is immutable memory
 RESERVED = {"README.md", "INDEX.md", "TEMPLATE.md"}
 FIELD_ORDER = ["id", "aliases", "title", "kind", "status", "author", "agent", "recorded_by", "created",
                "parents", "supersedes", "revises", "resolves", "answer", "subject", "asserts", "retracts", "sets",
                "relocates", "from", "to", "summarizes", "view", "materialized", "digest", "formed_from", "links",
-               "tags"]
+               "files", "tags"]
 LIST_FIELDS = {"aliases", "parents", "supersedes", "revises", "resolves", "asserts", "retracts", "relocates",
-               "summarizes", "formed_from", "links", "tags"}
+               "summarizes", "formed_from", "links", "files", "tags"}
 # `summary`: a materialized view over thoughts/engrams (see `summarize`); its sources are never deleted.
 THOUGHT_KINDS = ["input", "note", "question", "resolution", "link", "status", "topology", "summary", "revision"]
 NEW_THOUGHT_KINDS = ["input", "note", "question"]  # the others come from their own commands
@@ -273,7 +274,7 @@ def slugify(title: str) -> str:
 # --------------------------------------------------------------------------- filesystem safety
 
 def realm_root(p: Path) -> Path | None:
-    for base in (THOUGHTS, ENGRAMS):
+    for base in (THOUGHTS, ENGRAMS, ARTIFACTS):
         if p == base or p.is_relative_to(base):
             return base
     return None
@@ -330,6 +331,24 @@ def ensure_dir(d: Path) -> None:
     if not inside_store(d):
         die(f"refusing to create {d}: symlinked or outside thoughts/ and engrams/")
     d.mkdir(parents=True, exist_ok=True)
+
+
+def is_memory_path(path: str) -> bool:
+    """Is this path (relative to the memory root) immutable memory? Every file under artifacts/, and every .md
+    under thoughts/ and engrams/ except the README, INDEX, and TEMPLATE files."""
+    parts = Path(path).parts
+    if not parts or parts[0] not in MEMORY_DIRS:
+        return False
+    return parts[0] == "artifacts" or path.endswith(".md") and Path(path).name not in RESERVED
+
+
+def sha256_of(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def file_entries(e: Item) -> list[tuple[str, str]]:
+    """An engram's `files`: (path relative to the memory root, sha256)."""
+    return [(x.rpartition(":")[0], x.rpartition(":")[2]) for x in e.meta.get("files", [])]
 
 
 def safe_rename(src: Path, dest: Path) -> None:
@@ -667,7 +686,7 @@ def hard_errors(store: Store) -> list[str]:
     for t in store.items:
         where = f"{t.short} ({t.realm})"
         if t.is_thought:
-            for f in ("formed_from", "links"):
+            for f in ("formed_from", "links", "files"):
                 if t.meta.get(f):
                     errs.append(f"{where}: thoughts cannot have `{f}`")
             for f, ks in KIND_FIELDS.items():
@@ -712,6 +731,15 @@ def hard_errors(store: Store) -> list[str]:
             for x in store.refs(t, "formed_from"):
                 if not x.is_thought:
                     errs.append(f"{where}: formed_from {x.short} is not a thought")
+            for path, digest in file_entries(t):
+                f = MEM / path
+                if not path.startswith("artifacts/") or not inside_store(f):
+                    errs.append(f"{where}: file {path} is not under artifacts/")
+                elif not f.is_file():
+                    errs.append(f"{where}: file {path} is missing. Artifacts are memory and are never deleted; "
+                                f"restore it (e.g. from git)")
+                elif sha256_of(f) != digest:
+                    errs.append(f"{where}: file {path} does not match its recorded sha256. Artifacts are immutable")
             for spec in t.meta.get("links", []):
                 r, _, tid = spec.partition(":")
                 x = store.get(tid)
@@ -742,9 +770,9 @@ def immutability_errors(store: Store) -> list[str]:
         if git_run("rev-parse", "--verify", "HEAD").returncode != 0:
             return []
         diffs = {"working tree": git_run("diff", "--name-status", "--no-renames", "HEAD", "--",
-                                         "thoughts", "engrams").stdout.decode(),
+                                         *MEMORY_DIRS).stdout.decode(),
                  "index": git_run("diff", "--cached", "--name-status", "--no-renames", "HEAD", "--",
-                                  "thoughts", "engrams").stdout.decode()}
+                                  *MEMORY_DIRS).stdout.decode()}
     except OSError:
         return []
     current = {t.id: t.path for t in store.items}
@@ -757,8 +785,7 @@ def immutability_errors(store: Store) -> list[str]:
                 if st[:1] == "A" and path.endswith(".md"):
                     added.setdefault(blob_id(git_run("show", f":{path}").stdout), path)
         for st, _, path in entries:
-            name = Path(path).name
-            if not name.endswith(".md") or name in RESERVED:
+            if not is_memory_path(path):
                 continue
             if st[0] in "MT":
                 errs.append(f"{path} was edited ({where}). Memory is immutable: restore it "
@@ -807,7 +834,7 @@ def history_errors() -> list[str]:
     if git_run("merge-base", "--is-ancestor", base, "HEAD").returncode != 0:
         return [f"baseline {base} is not an ancestor of HEAD, so history since it cannot be audited"]
     log = git_run("log", "--format=%x00%H", "--name-status", "--no-renames", "--diff-merges=first-parent",
-                  f"{base}..HEAD", "--", "thoughts", "engrams").stdout.decode()
+                  f"{base}..HEAD", "--", *MEMORY_DIRS).stdout.decode()
 
     def blob(rev: str) -> str:
         return git_run("rev-parse", "--verify", "--quiet", rev).stdout.decode().strip()
@@ -815,7 +842,7 @@ def history_errors() -> list[str]:
     for chunk in log.split("\0")[1:]:
         lines = chunk.strip().splitlines()
         commit, entries = lines[0], [x.split("\t", 1) for x in lines[1:] if "\t" in x]
-        memory = [(st, path) for st, path in entries if path.endswith(".md") and Path(path).name not in RESERVED]
+        memory = [(st, path) for st, path in entries if is_memory_path(path)]
         added = {blob(f"{commit}:{path}") for st, path in memory if st[:1] == "A"}
         for st, path in memory:
             if st[:1] in "MT":
@@ -922,6 +949,12 @@ def soft_findings(store: Store) -> tuple[list[str], list[str]]:
     if (MEM / "bin" / "hooks" / "pre-push").exists() and hook_installed("pre-push") is False:
         warns.append("the pre-push hook is not installed, so history is not audited before pushing: "
                      "ln -s ../../bin/hooks/pre-push .git/hooks/pre-push")
+    referenced = {path for e in store.engrams for path, _ in file_entries(e)}
+    if ARTIFACTS.is_dir():
+        for f in sorted(ARTIFACTS.rglob("*")):
+            if f.is_file() and not f.name.startswith(".") and rel(f) not in referenced:
+                warns.append(f"{rel(f)} is not referenced by any engram's `files` (add artifacts with "
+                             f"`engram new --file`)")
     dirs = store.topic_dirs()
     for d in [ENGRAMS, *dirs]:
         here = [e for e in store.engrams if e.path.parent == d and e.status not in ("superseded", "abandoned")]
@@ -1464,7 +1497,7 @@ def item_record(store: Store, t: Item, **extra) -> dict:
            "created": m.get("created", ""), "path": rel(t.path),
            "aliases": m.get("aliases", []), "tags": m.get("tags", [])}
     for f in ("parents", "supersedes", "revises", "resolves", "answer", "subject", "asserts", "retracts", "sets",
-              "relocates", "from", "to", "summarizes", "formed_from"):
+              "relocates", "from", "to", "summarizes", "formed_from", "files"):
         if m.get(f):
             rec[f] = m[f]
     if t.is_engram:
@@ -2013,6 +2046,53 @@ def parse_links(store: Store, specs: list[str]) -> list[str]:
     return out
 
 
+def attach_files(e: Item, sources: list[str], carried: list[str] = ()) -> list[tuple[Path, Path]]:
+    """Plan copies of files into artifacts/<short>/ for engram e (whose path is set), record them as
+    `files: [path:sha256]`, and list them in a `## Files` section with links. Returns (source, destination)."""
+    copies, entries = [], list(carried)
+    for src in sources or []:
+        sp = Path(src).expanduser()
+        if not sp.is_file():
+            die(f"--file {src}: not a file")
+        name = _clean(sp.name)
+        if name.startswith(".") or name != sp.name:
+            die(f"--file {src}: give the file a plain, visible name")
+        dest = ARTIFACTS / e.short / name
+        if any(d == dest for _, d in copies):
+            die(f"--file {src}: two files are named {name}")
+        copies.append((sp, dest))
+        entries.append(f"{rel(dest)}:{sha256_of(sp)}")
+    if entries:
+        e.meta["files"] = entries
+        lines = [f"- [{Path(p).name}]({os.path.relpath(MEM / p, e.path.parent)}) (sha256 `{h[:12]}…`)"
+                 for p, h in file_entries(e)]
+        e.body = e.body.rstrip("\n") + "\n\n## Files\n\n" + "\n".join(lines) + "\n"
+    return copies
+
+
+def apply_with_files(store: Store, e: Item, copies: list[tuple[Path, Path]]) -> None:
+    """Copy artifacts into place (never over an existing file), then validate and write the engram; if anything
+    fails, the copies are removed again."""
+    made: list[Path] = []
+    try:
+        for src, dest in copies:
+            ensure_dir(dest.parent)
+            fd = os.open(dest, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o644)
+            made.append(dest)
+            with os.fdopen(fd, "wb") as f:
+                f.write(src.read_bytes())
+        apply(store, [e])
+    except BaseException:
+        for p in made:
+            p.unlink(missing_ok=True)
+        for d in {p.parent for p in made}:
+            if d.is_dir() and not any(d.iterdir()):
+                d.rmdir()
+        raise
+    for _, dest in copies:
+        print(f"copied {rel(dest)}", file=sys.stderr)
+
+
 def cmd_engram_new(args) -> None:
     store = Store.load()
     refs = args.from_ or ([os.environ["THOUGHT_PARENT"]] if os.environ.get("THOUGHT_PARENT") else [])
@@ -2023,7 +2103,7 @@ def cmd_engram_new(args) -> None:
     e = make(store, args, "engram", title=args.title, kind=args.kind, status=args.status or "exploring",
              text=body_text(args), formed_from=formed, links=parse_links(store, args.link))
     e.path = d / file_name(e)
-    apply(store, [e])
+    apply_with_files(store, e, attach_files(e, args.file))
     print(e.id)
 
 
@@ -2050,7 +2130,7 @@ def cmd_engram_supersede(args) -> None:
     e.meta["tags"] = args.tag or list(old.meta.get("tags", []))
     d = need_topic_dir(args.topic) if args.topic else old.path.parent
     e.path = d / file_name(e)
-    apply(store, [e])
+    apply_with_files(store, e, attach_files(e, args.file, old.meta.get("files", [])))  # earlier files carry over
     print(e.id)
 
 
@@ -2493,6 +2573,8 @@ def main(argv: list[str]) -> None:
     p.add_argument("--tag", action="append")
     p.add_argument("--body", required=True,
                    help="body text, or '-' for stdin (engrams are immutable; see engrams/TEMPLATE.md for sections)")
+    p.add_argument("--file", action="append",
+                   help="copy a file (any type) into artifacts/<short>/ and record its sha256 (repeatable)")
     p.set_defaults(func=cmd_engram_new)
     p = esub.add_parser("supersede", help="create a new version of an engram (the old one is kept)")
     p.add_argument("id")
@@ -2507,6 +2589,7 @@ def main(argv: list[str]) -> None:
     p.add_argument("--recorded-by")
     p.add_argument("--tag", action="append", help="replace the tags (default: keep the old ones)")
     p.add_argument("--body", required=True, help="the new version's full body, or '-' for stdin")
+    p.add_argument("--file", action="append", help="add a file (the old version's files carry over)")
     p.set_defaults(func=cmd_engram_supersede)
 
     p = esub.add_parser("show", help="same as `recall show` (any thought or engram)")

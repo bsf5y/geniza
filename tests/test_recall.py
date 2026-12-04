@@ -696,6 +696,56 @@ class MergeTests(Store):
         self.assertIn("Main says that.", text)
 
 
+class ArtifactTests(Store):
+    """M5: files of any type are copied under artifacts/, recorded by sha256, and immutable."""
+
+    def setUp(self):
+        super().setUp()
+        self.inp = self.thought("Input")
+        self.src = self.dir.parent / f"{self.dir.name}-diagram.bin"
+        self.src.write_bytes(bytes(range(256)))
+        self.e = self.engram("Diagram", self.inp, kind="artifact", extra=("--file", str(self.src)))
+        self.art = self.dir / "artifacts" / self.e[-8:] / self.src.name
+
+    def tearDown(self):
+        self.src.unlink(missing_ok=True)
+        super().tearDown()
+
+    def test_copy_record_and_link(self):
+        self.assertEqual(self.art.read_bytes(), bytes(range(256)))
+        rec = self.show(self.e)
+        self.assertEqual(rec["files"], [f"artifacts/{self.e[-8:]}/{self.src.name}:"
+                                        f"{recall.hashlib.sha256(bytes(range(256))).hexdigest()}"])
+        self.assertIn(f"](../artifacts/{self.e[-8:]}/{self.src.name})", rec["body"])
+        self.out("check")
+        e2 = self.out("engram", "supersede", self.e, "--from", self.inp, "--author", "ai:test", "--body", "v2")
+        self.assertEqual(self.show(e2)["files"], rec["files"])
+
+    def test_tampering_and_deletion_are_errors(self):
+        self.commit()
+        self.art.write_bytes(b"changed")
+        r = self.run_recall("check", ok=False)
+        self.assertIn("does not match its recorded sha256", r.stdout)
+        self.assertIn("was edited", r.stdout)
+        self.art.unlink()
+        r = self.run_recall("check", ok=False)
+        self.assertIn("is missing", r.stdout)
+        self.assertIn("was deleted", r.stdout)
+
+    def test_history_covers_artifacts(self):
+        self.commit()
+        (self.dir / ".memory-baseline").write_text(self.git("rev-parse", "HEAD").stdout)
+        self.commit("baseline")
+        self.art.write_bytes(b"changed")
+        self.commit("sneaky")
+        r = self.run_recall("check", "--history", ok=False)
+        self.assertIn(f"edited artifacts/{self.e[-8:]}/", r.stdout)
+
+    def test_unreferenced_artifact_warns(self):
+        (self.art.parent / "stray.txt").write_text("x")
+        self.assertIn("is not referenced by any engram", self.out("check"))
+
+
 class FileNameTests(Store):
     """D2: thoughts are `<HHMMSS>-<short>-<slug>.md`, engrams `<slug>-<short>.md`."""
 

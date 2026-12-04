@@ -7,6 +7,7 @@ version control, and `bin/recall` records and queries it.
 |---|---|---|
 | [`thoughts/`](thoughts/README.md) | Working (sequential) | The stream of thinking, by date: inputs, notes, questions, and every act on memory |
 | [`engrams/`](engrams/README.md) | Episodic | What was concluded (concepts, decisions, outcomes, …), in a tree of topic directories |
+| `artifacts/` | Episodic | Files of any type that engrams carry (`engram new --file`), stored by engram and recorded by sha256 |
 
 Memory is **immutable**: nothing is edited or deleted, only superseded by newer records. Status such as
 *superseded* or *resolved* is derived from those records.

@@ -97,7 +97,7 @@ bin/recall refresh [ID…]                             # new versions of stale s
 bin/recall [tree] [ID] [--depth N] [--no-engrams] [--expand-revisions] [--no-revisions] [--json]
 bin/recall new --kind input|note|question --title "…" [--parent ID] [--supersedes ID] --body - < text
 bin/recall engrams [TOPIC] [--links] [--json]        # core topology and its engrams
-bin/recall engram new --kind K --title "…" --topic PATH --from THOUGHT [--link rel:ID]… --body -
+bin/recall engram new --kind K --title "…" --topic PATH --from THOUGHT [--link rel:ID]… [--file PATH]… --body -
 bin/recall engram supersede OLD --from INPUT [--title T] [--status S] --body -   # new version
 bin/recall engram show ID                            # same as `bin/recall show ID`
 bin/recall engram link|unlink ID RELATION TARGET --parent INPUT
