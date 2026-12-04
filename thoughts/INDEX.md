@@ -105,6 +105,10 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 ├── ✎  efc07af9  2026-12-04 06:31  ai:claude-opus-5-5  #e3c091  Directory rules partly superseded by the organic topology  → revises fa42a153
 ├── ✎  0fc3dd24  2026-12-04 06:31  ai:claude-opus-5-5  #e3c091  Two DAGs; topics field and topic kind  → revises 8650fc9e
 └── ✎  7a3bae70  2026-12-04 06:31  ai:claude-opus-5-5  #e3c091  Topology commands and check added to phase 1  → revises b2953f21
+2538c308  2026-12-04 07:39  human:wes-cravens  Input: review the project for errors, omissions, clarity, model design, requirements, and code quality  [input]
+├── ✓  70fe1a71  2026-12-04 07:42  ai:claude-fable-5-2  #e84ffb  Resolved 890b4a74#be53b4: What is the project meant to produce?  [resolution]
+├── ▸  441a419e  2026-12-04 07:42  ai:claude-fable-5-2  #e84ffb  Created topic reviews/  [topology]
+└── ❖  277d0712  2026-12-04 07:42  ai:claude-fable-5-2  #e84ffb  Project review: human browsing, derived state, and tool defects  [outcome/proposed]  engrams/reviews/
 ```
 
 ## Timeline
@@ -170,6 +174,9 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 | `95962d2f` | 2026-12-04T07:30:12-06:00 | input | human:wes-cravens | [Input: nesting is a capability; agents decide if and when to nest](2026/12-04/01a2413f-8811-72bc-85c9-9d1495962d2f-input-nesting-is-a-capability-agents-decide-if-and.md) | `69500580` | — |
 | `92e1975d` | 2026-12-04T07:30:28-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 69500580#d6fcd5: Should `meta/` be split, and along which lines: provenance, ](2026/12-04/01a2413f-c59a-77c9-b46a-6e5292e1975d-resolved-69500580-d6fcd5-should-meta-be-split-and.md) | `95962d2f` | — |
 | `911b5f7a` | 2026-12-04T07:30:40-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-04/01a2413f-f502-75f3-ad82-a1e5911b5f7a-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
+| `2538c308` | 2026-12-04T07:39:00-06:00 | input | human:wes-cravens | [Input: review the project for errors, omissions, clarity, model design, requirements, and code quality](2026/12-04/01a24147-95b6-76a5-bf4b-66662538c308-input-review-the-project-for-errors-omissions-clar.md) | — | — |
+| `70fe1a71` | 2026-12-04T07:42:56-06:00 | resolution | ai:claude-fable-5-2 | [Resolved 890b4a74#be53b4: What is the project meant to produce?](2026/12-04/01a2414b-32d2-7743-94a4-e8c270fe1a71-resolved-890b4a74-be53b4-what-is-the-project-meant.md) | `2538c308` | — |
+| `441a419e` | 2026-12-04T07:42:57-06:00 | topology | ai:claude-fable-5-2 | [Created topic reviews/](2026/12-04/01a2414b-339a-704a-8721-23d3441a419e-created-topic-reviews.md) | `2538c308` | — |
 
 ## Summaries (materialized views)
 

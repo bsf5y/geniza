@@ -8,7 +8,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 ## Core topology
 
 ```
-▸  engrams/  0 here, 19 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are working memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
+▸  engrams/  0 here, 20 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are working memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
 ├── ▸  meta/  14 here, 14 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
 │   ├── ❖  8375e982  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Thoughts directory as the project's memory store  [decision/implemented]  (T0001)
 │   ├── ❖  890b4a74  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Project premise  [concept/exploring]  (T0002)
@@ -24,6 +24,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
 │   ├── ❖  90bb7347  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Only thoughts resolve questions; answers may live in engrams; keys are content hashes  [decision/implemented]
 │   ├── ❖  69500580  2026-12-04 07:29  ai:claude-opus-5-5  #e3c091  Engram topics nest wherever the structure is logical  [decision/superseded]
 │   └── ❖  b23bb83d  2026-12-04 07:30  ai:claude-opus-5-5  #e3c091  Engram topics can nest; agents decide if and when  [decision/implemented]
+├── ▸  reviews/  1 here, 1 total  Reviews of the project: findings about the memory model, the `bin/recall` tool, and the documentation, with recommendations.
+│   └── ❖  277d0712  2026-12-04 07:42  ai:claude-fable-5-2  #e84ffb  Project review: human browsing, derived state, and tool defects  [outcome/proposed]
 └── ▸  tooling/  0 here, 5 total  Engrams about the tools that record, query, render, and protect memory: the `bin/recall` CLI (`cli/`) and git integration (`git/`).
     ├── ▸  tooling/cli/  4 here, 4 total  Engrams about the command-line tools that record and query memory (`bin/recall`, formerly `bin/thoughts`).
     │   ├── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/decided]  (T0004)
@@ -58,6 +60,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `0d756d45` | — | [Project pre-commit hook runs recall check](tooling/git/hooks/01a2413b-76ef-7233-804d-dc1f0d756d45-project-pre-commit-hook-runs-recall-check.md) | implementation | implemented | tooling/git/hooks | `7ad4cdf1` | depends-on `523ae848`, refines `1641510c` | tooling, immutability, git |
 | `69500580` | — | [Engram topics nest wherever the structure is logical](meta/01a2413e-f853-77a8-b829-6b4969500580-engram-topics-nest-wherever-the-structure-is-logic.md) | decision | superseded | meta | `e4430a96` | refines `fa42a153`, refines `ce150f54` | topology, layout |
 | `b23bb83d` | — | [Engram topics can nest; agents decide if and when](meta/01a2413f-af9a-72c5-ba8f-b64db23bb83d-engram-topics-can-nest-agents-decide-if-and-when.md) | decision | implemented | meta | `95962d2f` | refines `fa42a153`, refines `ce150f54`, supersedes `69500580` | topology, layout |
+| `277d0712` | — | [Project review: human browsing, derived state, and tool defects](reviews/01a2414b-346d-735e-8564-fba5277d0712-project-review-human-browsing-derived-state-and-to.md) | outcome | proposed | reviews | `2538c308` | relates-to `6b13ca41`, relates-to `523ae848` | review, tooling, memory |
 
 ## Relations
 
@@ -100,10 +103,13 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `b23bb83d` Engram topics can nest; agents decide if and when | refines | `fa42a153` Emergent topic directories for human navigation |
 | `b23bb83d` Engram topics can nest; agents decide if and when | refines | `ce150f54` Working memory (thoughts) and episodic memory (engrams) |
 | `b23bb83d` Engram topics can nest; agents decide if and when | supersedes | `69500580` Engram topics nest wherever the structure is logical |
+| `277d0712` Project review: human browsing, derived state, and tool defects | relates-to | `6b13ca41` recall: one CLI to record and query thoughts and engrams |
+| `277d0712` Project review: human browsing, derived state, and tool defects | relates-to | `523ae848` Memory is immutable: supersede, never edit |
 
 ## By status
 
 - **exploring:** `890b4a74`
+- **proposed:** `277d0712`
 - **decided:** `b2953f21`, `9ffeee5a`
 - **implemented:** `8375e982`, `fa42a153`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`
 - **superseded:** `5c4f6cda`, `a57af20f`, `69500580`
@@ -119,7 +125,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **git:** `0d756d45`
 - **immutability:** `523ae848`, `0d756d45`
 - **layout:** `fa42a153`, `5c4f6cda`, `69500580`, `b23bb83d`
-- **memory:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `ce150f54`, `9ffeee5a`, `35f89f1e`, `523ae848`
+- **memory:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `ce150f54`, `9ffeee5a`, `35f89f1e`, `523ae848`, `277d0712`
 - **meta:** `8375e982`, `890b4a74`, `fa42a153`
 - **migration:** `2394f9ed`
 - **origin:** `890b4a74`
@@ -129,15 +135,15 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **questions:** `1641510c`, `a57af20f`, `90bb7347`
 - **recall:** `6b13ca41`, `1641510c`
 - **retrieval:** `b2953f21`
+- **review:** `277d0712`
 - **schema:** `8650fc9e`, `9b96aedb`
 - **summaries:** `35f89f1e`, `1641510c`
-- **tooling:** `b2953f21`, `2394f9ed`, `6b13ca41`, `0d756d45`
+- **tooling:** `b2953f21`, `2394f9ed`, `6b13ca41`, `0d756d45`, `277d0712`
 - **topology:** `9b96aedb`, `5c4f6cda`, `ce150f54`, `69500580`, `b23bb83d`
 
 ## Open questions
 
 - `890b4a74#fa6704` What does "paradigm" mean in this project (programming paradigms, conceptual frameworks, something else)?
-- `890b4a74#be53b4` What is the project meant to produce?
 - `fa42a153#24bd82` Is 3 the right emergence threshold, and is 12 the right split threshold?
 - `fa42a153#c22206` Should a script check that `INDEX.md` paths and links still resolve after a move?
 - `6b13ca41#367999` Should search support ranking by recency, or regular expressions?
@@ -146,9 +152,14 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - `9ffeee5a#a75494` Who compacts: a dedicated agent with its own thoughts recorded, or a human-reviewed step?
 - `35f89f1e#373e20` Should a summary's synthesis be flagged in its body (not only by `summaries`) when the view goes stale?
 - `35f89f1e#36b76e` Should engram topics carry a standing summary that `index` keeps fresh automatically?
+- `277d0712#c531f6` Should human-facing derived state live in generated pages, or in a generated region of each file that the immutability check excludes?
+- `277d0712#87ec2c` Which file-name scheme: slug first with the short ID as suffix, or the short ID first?
+- `277d0712#c9ae68` Should immutability be audited over git history from a baseline commit, not only against `HEAD`?
+- `277d0712#d34f50` Should a question's resolution carry over to later versions of the engram that asks it?
 
 ## Resolved questions
 
+- `890b4a74#be53b4` What is the project meant to produce? — ✓ resolved by `70fe1a71`
 - `9b96aedb#2554ad` Should a git pre-commit hook run `bin/thoughts check`, so that hand edits can't be committed as cycles? — ✓ resolved by `8d902c81` · answer `0d756d45` Project pre-commit hook runs recall check
 - `a57af20f#78ae60` Keys like `<id>:<n>` shift if someone inserts a bullet above an existing one. Should open-question lists be append-only, or should keys use a short content hash? — ✓ resolved by `852b1351` · answer `90bb7347` Only thoughts resolve questions; answers may live in engrams; keys are content hashes
 - `a57af20f#0faa1f` Should an answer that *changes* a decision always produce a revision of that decision too, linked from the resolution thought? — ✓ resolved by `c1c9afdb` · answer `523ae848` Memory is immutable: supersede, never edit
