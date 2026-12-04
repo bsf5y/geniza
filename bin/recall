@@ -122,6 +122,14 @@ def _clean(v: str) -> str:
     return CONTROL_CHARS.sub("?", v)
 
 
+TEXT_CONTROL_CHARS = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
+
+
+def _clean_text(v: str) -> str:
+    """Like _clean, but keeps newlines and tabs: for multi-line body text shown in a terminal."""
+    return TEXT_CONTROL_CHARS.sub("?", v)
+
+
 def parse_front_matter(text: str) -> tuple[dict, str]:
     if not text.startswith("---\n"):
         return {}, text
@@ -209,7 +217,7 @@ def safe_rename(src: Path, dest: Path) -> None:
 
 
 def rel(p: Path) -> str:
-    return p.relative_to(MEM).as_posix()
+    return _clean(p.relative_to(MEM).as_posix())  # file and directory names can carry control characters
 
 
 # --------------------------------------------------------------------------- model
@@ -729,7 +737,7 @@ def topic_description(d: Path) -> str:
     for para in readme.read_text().split(GENERATED_MARK)[0].split("\n\n"):
         p = para.strip()
         if p and not p.startswith(("#", ">", "<!--")):
-            return " ".join(p.split())
+            return _clean(" ".join(p.split()))
     return ""
 
 
@@ -740,7 +748,7 @@ def render_engrams(store: Store, s: Style, top: Path = ENGRAMS, with_links: bool
     def walk(d: Path, prefix: str, connector: str, level: int):
         here = [e for e in store.engrams if e.path.parent == d]
         n = sum(1 for e in store.engrams if e.path.is_relative_to(d))
-        label = (topic_rel(d) + "/") if d != ENGRAMS else "engrams/"
+        label = _clean(topic_rel(d) + "/") if d != ENGRAMS else "engrams/"
         out.append(prefix + connector + "  ".join([s("▸", "1", "35"), s(label, "1", "35"),
                    s(f"{len(here)} here, {n} total", "2"), s(topic_description(d), "2")]))
         child_prefix = prefix + ("" if level == 0 else ("    " if connector == "└── " else "│   "))
@@ -866,7 +874,7 @@ def score(t: Item, terms: list[str]) -> tuple[int, str]:
         if not snippet and term in body:
             for line in t.body.splitlines():
                 if term in line.lower() and not line.startswith(("#", ">")):
-                    snippet = " ".join(line.split())[:110]
+                    snippet = _clean(" ".join(line.split())[:110])
                     break
     return total, snippet
 
@@ -932,7 +940,7 @@ def cmd_show(args) -> None:
         print(label("tags") + ", ".join(t.meta["tags"]))
     if args.body:
         print()
-        print(t.body.strip())
+        print(_clean_text(t.body.strip()))
 
 
 def cmd_ancestry(args) -> None:
