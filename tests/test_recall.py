@@ -648,6 +648,26 @@ class WriteTests(Store):
             recall.MEM, recall.THOUGHTS, recall.ENGRAMS = old
 
 
+class LockTests(Store):
+    def test_writers_wait_for_the_lock(self):
+        """Smaller items: a writing command waits while another process holds the memory lock."""
+        import fcntl
+        inp = self.thought("Input")
+        with open(self.dir / ".recall.lock", "a") as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            p = subprocess.Popen([sys.executable, str(RECALL), "new", "--author", "ai:test", "--title", "W",
+                                  "--parent", inp, "--body", "x"], env=self.env(), stdout=subprocess.PIPE,
+                                 stderr=subprocess.PIPE, text=True)
+            with self.assertRaises(subprocess.TimeoutExpired):
+                p.wait(timeout=1.5)
+            self.assertEqual(len(self.files("thoughts")), 1)
+            self.out("search", "--json")  # readers do not wait
+        out, err = p.communicate(timeout=30)
+        self.assertEqual(p.returncode, 0, err)
+        self.assertIn("waiting for another recall process", err)
+        self.assertEqual(len(self.files("thoughts")), 2)
+
+
 class TagTests(Store):
     def test_tag_with_comma_round_trips(self):
         inp = self.thought("Input")

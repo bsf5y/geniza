@@ -286,11 +286,39 @@ def inside_store(p: Path) -> bool:
 
 
 def safe_write(p: Path, text: str) -> None:
+    """Replace a generated or hand-described file (INDEX.md, a topic README) atomically: readers see the old
+    version or the new one, never a partial file. Memory files are never written with this (see write_items)."""
     if not inside_store(p):
         die(f"refusing to write {p}: symlinked or outside thoughts/ and engrams/")
-    fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o644)
-    with os.fdopen(fd, "w") as f:
-        f.write(text)
+    tmp = p.parent / f".{p.name}.{os.getpid()}.tmp"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o644)
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write(text)
+        os.replace(tmp, p)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+LOCK_FILE = ".recall.lock"
+WRITING_COMMANDS = {"new", "resolve", "summarize", "refresh", "engram", "topic", "index"}
+
+
+def lock_memory():
+    """Serialize writers: commands that write memory, INDEX.md, or READMEs hold an exclusive lock for their whole
+    run, so two agents never interleave a validate-then-write or regenerate the indexes at the same time.
+    Readers do not lock. Returns the open lock file (kept open until exit), or None where flock is unavailable."""
+    try:
+        import fcntl
+    except ImportError:  # not POSIX: no lock
+        return None
+    f = open(MEM / LOCK_FILE, "a")
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print("recall: waiting for another recall process to finish writing…", file=sys.stderr)
+        fcntl.flock(f, fcntl.LOCK_EX)
+    return f
 
 
 def ensure_dir(d: Path) -> None:
@@ -2468,6 +2496,7 @@ def main(argv: list[str]) -> None:
             die(f"unknown command '{first}' (commands: {', '.join(sub.choices)}; or pass a thought or engram ID)")
         argv = ["tree", *argv]
     args = ap.parse_args(argv)
+    lock = lock_memory() if args.cmd in WRITING_COMMANDS else None  # noqa: F841 (held until exit)
     args.func(args)
 
 
