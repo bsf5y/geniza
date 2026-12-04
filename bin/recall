@@ -333,9 +333,6 @@ class Store:
         for t in self.items:
             for a in t.meta.get("aliases", []):
                 self.by_key.setdefault(a.lower(), t)
-            # Fallback only: sources must never be deleted, but if one goes missing, reads degrade to its summary.
-            for a in t.meta.get("summarizes", []):
-                self.by_key.setdefault(a.lower(), t)
         for t in self.items:
             t._store = self
         self._derive()
@@ -535,33 +532,59 @@ def hard_errors(store: Store) -> list[str]:
 
 
 def immutability_errors(store: Store) -> list[str]:
-    """Memory is immutable: compared with git HEAD, no memory file may be modified or deleted.
-    Relocations (topology moves) are fine as long as the content is byte-identical."""
+    """Memory is immutable: compared with git HEAD, no memory file may be modified or deleted, in the working
+    tree OR in the index (what a commit would record). Relocations (topology moves) are fine as long as the
+    content is byte-identical."""
     def git(*a) -> subprocess.CompletedProcess:
         return subprocess.run(["git", "-C", str(MEM), *a], capture_output=True)
     try:
         if git("rev-parse", "--verify", "HEAD").returncode != 0:
             return []
-        out = git("diff", "--name-status", "--no-renames", "HEAD", "--", "thoughts", "engrams").stdout.decode()
+        diffs = {"working tree": git("diff", "--name-status", "--no-renames", "HEAD", "--",
+                                     "thoughts", "engrams").stdout.decode(),
+                 "index": git("diff", "--cached", "--name-status", "--no-renames", "HEAD", "--",
+                              "thoughts", "engrams").stdout.decode()}
     except OSError:
         return []
     current = {t.path.name: t.path for t in store.items}
     errs = []
-    for line in out.splitlines():
-        st, _, path = line.partition("\t")
-        name = Path(path).name
-        if not name.endswith(".md") or name in RESERVED:
-            continue
-        if st[0] in "MT":
-            errs.append(f"{path} was edited. Memory is immutable: restore it (`git restore {path}`) and record "
-                        f"a new version instead (`engram supersede`, or a thought with `--supersedes`)")
-        elif st[0] == "D":
-            moved = current.get(name)
-            if moved is None:
-                errs.append(f"{path} was deleted. Memory is never deleted: restore it (`git restore {path}`)")
-            elif moved.read_bytes() != git("show", f"HEAD:{path}").stdout:
-                errs.append(f"{path} was edited while being moved to {rel(moved)}. Memory is immutable")
-    return errs
+    for where, out in diffs.items():
+        entries = [line.partition("\t") for line in out.splitlines()]
+        added = {Path(path).name: path for st, _, path in entries if st[:1] == "A"}
+        for st, _, path in entries:
+            name = Path(path).name
+            if not name.endswith(".md") or name in RESERVED:
+                continue
+            if st[0] in "MT":
+                errs.append(f"{path} was edited ({where}). Memory is immutable: restore it "
+                            f"(`git restore --staged --worktree {path}`) and record a new version instead "
+                            f"(`engram supersede`, or a thought with `--supersedes`)")
+            elif st[0] == "D":
+                if where == "index":
+                    new = added.get(name)
+                    if new is None:
+                        errs.append(f"{path} is staged for deletion. Memory is never deleted: "
+                                    f"`git restore --staged --worktree {path}`")
+                    elif git("show", f":{new}").stdout != git("show", f"HEAD:{path}").stdout:
+                        errs.append(f"{path} was edited while being moved to {new} (index). Memory is immutable")
+                else:
+                    moved = current.get(name)
+                    if moved is None:
+                        errs.append(f"{path} was deleted. Memory is never deleted: restore it (`git restore {path}`)")
+                    elif moved.read_bytes() != git("show", f"HEAD:{path}").stdout:
+                        errs.append(f"{path} was edited while being moved to {rel(moved)}. Memory is immutable")
+    return list(dict.fromkeys(errs))
+
+
+def hook_installed() -> bool | None:
+    """Is this project's pre-commit hook (bin/hooks/pre-commit) installed? None if not a git checkout."""
+    r = subprocess.run(["git", "-C", str(MEM), "rev-parse", "--git-common-dir"], capture_output=True, text=True)
+    if r.returncode != 0:
+        return None
+    hook = (MEM / r.stdout.strip() / "hooks" / "pre-commit") if not Path(r.stdout.strip()).is_absolute() \
+        else Path(r.stdout.strip()) / "hooks" / "pre-commit"
+    target = MEM / "bin" / "hooks" / "pre-commit"
+    return hook.exists() and target.exists() and hook.resolve() == target.resolve()
 
 
 def soft_findings(store: Store) -> tuple[list[str], list[str]]:
@@ -597,6 +620,9 @@ def soft_findings(store: Store) -> tuple[list[str], list[str]]:
                 warns.append(f"{t.short}: engram has no formed_from (which thought produced it?)")
             if t.path.parent != ENGRAMS and not (t.path.parent / "README.md").exists():
                 warns.append(f"{t.short}: topic {topic_rel(t.path.parent)}/ has no README (use `topic new`)")
+    if (MEM / "bin" / "hooks" / "pre-commit").exists() and hook_installed() is False:
+        warns.append("the pre-commit hook is not installed, so committed edits to memory would go undetected: "
+                     "ln -s ../../bin/hooks/pre-commit .git/hooks/pre-commit")
     dirs = store.topic_dirs()
     for d in dirs:
         here = [e for e in store.engrams if e.path.parent == d]
