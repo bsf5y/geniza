@@ -8,9 +8,9 @@ The project's memory has two parts:
 | Holds | The stream of thinking: inputs, notes, questions, resolutions, links, topology changes, summaries | What was concluded: concepts, decisions, outcomes, implementations, artifacts, notes |
 | Organized by | Time (`thoughts/YYYY/MM-DD/`) and the spawn DAG | A core topology (directories) plus typed links |
 
-> **Start here:** run `bin/recall` (the spawn tree, with the engrams each thought formed) and
-> `bin/recall engrams` (the core topology), or read [`INDEX.md`](INDEX.md) and
-> [`../engrams/INDEX.md`](../engrams/INDEX.md).
+> **Start here:** run `bin/recall orient` (a bounded overview), then `bin/recall` (the full spawn tree, with
+> the engrams each thought formed) or `bin/recall engrams` (the core topology) as needed, or read
+> [`INDEX.md`](INDEX.md) and [`../engrams/INDEX.md`](../engrams/INDEX.md).
 
 ## Memory is immutable, and nothing in it is final
 
@@ -73,6 +73,7 @@ made with `--no-verify`, from clones without the hook, and edits inside merges (
 
 ```sh
 # query
+bin/recall orient [--recent N] [--json]              # start here: bounded overview (counts, recent inputs, in flight)
 bin/recall search [TERMS…] [--thoughts|--engrams] [--kind K] [--status S] [--author human|ai|NAME] [--tag T]
                   [--topic PATH] [--rel REL[:ID]] [--under ID] [--since DATE] [--until DATE] [--limit N] [--json]
                   [--oldest-first]                   # no terms: newest first, unless --oldest-first
@@ -168,7 +169,7 @@ superseded, a question whose text is unchanged stays resolved in the new version
 
 ## Rules for humans and agents
 
-1. **Orient first:** run `bin/recall` and `bin/recall engrams`.
+1. **Orient first:** run `bin/recall orient`; drill down with `bin/recall tree ID` and `bin/recall engrams TOPIC`.
 2. **Record as you go.** Record inputs verbatim as thoughts. Form conclusions as engrams. Record every change
    with the matching command.
 3. **Never edit, never delete.** Replace an engram with `bin/recall engram supersede`, and a thought with

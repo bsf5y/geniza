@@ -13,7 +13,8 @@ This project has two kinds of memory, both managed with `bin/recall`:
 
 What to do:
 
-- **Before starting work:** run `bin/recall` (the spawn tree) and `bin/recall engrams --links` (the topology).
+- **Before starting work:** run `bin/recall orient`, a bounded overview (counts, recent inputs, in-flight engrams,
+  topics). Drill down only as needed: `bin/recall tree <id> --depth 2`, `bin/recall engrams <topic> --links`.
   To find prior work, use `bin/recall search <terms>` (`--json` for structured output), `bin/recall show <id>`,
   and `bin/recall ancestry <id>`. Check `bin/recall questions` for open questions your work might answer, and
   resolve them with `bin/recall resolve <key> --parent <input id> (--answer "…" | --engram <answer engram>)`.

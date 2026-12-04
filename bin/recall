@@ -36,6 +36,7 @@ Summaries are materialized views: a `summary` thought stores a view definition (
 selected (`summarizes`), and a digest of them. SOURCE MATERIAL IS NEVER DELETED.
 
 Commands:
+  recall orient [--recent N] [--json]             Start here: a bounded overview (counts, recent inputs, in flight)
   recall search [TERMS...] [filters] [--json]     Query (all terms must match; no terms: newest first)
   recall show ID [--body] [--json]                Any thought or engram: provenance, relations, versions
   recall ancestry ID                              Provenance chain from an item back to its roots
@@ -1243,6 +1244,79 @@ def cmd_tree(args) -> None:
                                 args.expand_revisions, not args.no_engrams)))
 
 
+IN_FLIGHT = ("exploring", "proposed", "decided")
+
+
+def orientation(store: Store, recent: int) -> dict:
+    """A bounded overview for starting work: its size does not grow with memory. Superseded items are hidden."""
+    live = [e for e in store.engrams if e.status != "superseded"]
+    qs = [q for q in all_questions(store, [t for t in store.items if t.status not in ("superseded", "abandoned")])
+          if is_open(q)]
+    stale = [t for t in store.thoughts if t.kind == "summary" and t.status != "superseded"
+             and freshness(store, t)[0] != "fresh"]
+    inputs = sorted((t for t in store.thoughts if t.kind == "input"), key=Item.sort_key, reverse=True)
+    out_inputs = []
+    for t in inputs[:recent]:
+        kids = [x for x in store.items if t.id in x.sources and x.status != "superseded"]
+        out_inputs.append({"item": t, "engrams": [x for x in kids if x.is_engram][:3],
+                           "more": len(kids) - len([x for x in kids if x.is_engram][:3])})
+    flight = sorted((e for e in live if e.status in IN_FLIGHT), key=Item.sort_key, reverse=True)
+    topics = [(topic_rel(d), sum(1 for e in live if e.path.parent == d),
+               sum(1 for e in store.engrams if e.path.parent == d and e.status == "superseded"))
+              for d in [ENGRAMS, *store.topic_dirs()]]
+    return {"counts": {"thoughts": len(store.thoughts), "engrams": len(live),
+                       "superseded_engrams": len(store.engrams) - len(live), "topics": len(store.topic_dirs()),
+                       "open_questions": len(qs), "questions_in_items": len({q["item"].id for q in qs}),
+                       "stale_summaries": len(stale)},
+            "recent_inputs": out_inputs, "inputs_total": len(inputs),
+            "in_flight": flight[:8], "in_flight_total": len(flight), "topics": topics[:15],
+            "topics_total": len(topics)}
+
+
+def cmd_orient(args) -> None:
+    import json
+    store = Store.load()
+    o = orientation(store, args.recent)
+    c = o["counts"]
+    if args.json:
+        print(json.dumps({"counts": c, "inputs_total": o["inputs_total"], "in_flight_total": o["in_flight_total"],
+                          "recent_inputs": [item_record(store, r["item"], engrams=[e.id for e in r["engrams"]],
+                                                        more_children=r["more"]) for r in o["recent_inputs"]],
+                          "in_flight": [item_record(store, e) for e in o["in_flight"]],
+                          "topics": [{"topic": p, "current": n, "superseded": k} for p, n, k in o["topics"]]},
+                         indent=2))
+        return
+    s = Style(color_on(args))
+    h = lambda text: s(text, "1")
+    print(h("Memory") + f": {c['thoughts']} thoughts; {c['engrams']} current engrams "
+          f"({c['superseded_engrams']} superseded, hidden) in {c['topics']} topics")
+    print(f"  {c['open_questions']} open question(s) in {c['questions_in_items']} item(s)"
+          + s("  → bin/recall questions", "2"))
+    if c["stale_summaries"]:
+        print(f"  {c['stale_summaries']} stale summar{'y' if c['stale_summaries'] == 1 else 'ies'}"
+              + s("  → bin/recall summaries --stale", "2"))
+    print()
+    print(h(f"Recent inputs") + s(f" ({len(o['recent_inputs'])} of {o['inputs_total']}, newest first)", "2"))
+    for r in o["recent_inputs"]:
+        print("  " + line_for(r["item"], s, store))
+        for e in r["engrams"]:
+            print("      " + line_for(e, s, store))
+        if r["more"]:
+            print("      " + s(f"… {r['more']} more below  → bin/recall tree {r['item'].short}", "2"))
+    print()
+    print(h("In flight") + s(f" (exploring, proposed, decided: {len(o['in_flight'])} of {o['in_flight_total']})", "2"))
+    for e in o["in_flight"]:
+        print("  " + line_for(e, s, store))
+    if o["in_flight_total"] > len(o["in_flight"]):
+        print("  " + s("… → bin/recall search --engrams --status decided --status proposed --status exploring", "2"))
+    print()
+    print(h("Topics") + s(f" (current engrams; {len(o['topics'])} of {o['topics_total']})", "2"))
+    for path, n, k in o["topics"]:
+        print(f"  {s((path or 'engrams root') + '/', '35')}  {n}" + (s(f"  (+{k} superseded)", "2") if k else ""))
+    print()
+    print(s("More: bin/recall search TERMS · show ID · tree ID --depth 2 · engrams TOPIC --links · questions", "2"))
+
+
 def cmd_new(args) -> None:
     store = Store.load()
     sup = [store.need(x, "thought").id for x in args.supersedes or []]
@@ -2166,6 +2240,12 @@ def main(argv: list[str]) -> None:
     p.add_argument("--no-engrams", action="store_true", help="thoughts only")
     p.add_argument("--json", action="store_true", help="nested records, for agents")
     p.set_defaults(func=cmd_tree)
+
+    p = sub.add_parser("orient", help="a bounded overview to start work: counts, recent inputs, in-flight engrams")
+    p.add_argument("--recent", type=int, default=5, help="how many recent inputs to show (default 5)")
+    p.add_argument("--json", action="store_true")
+    p.add_argument("--no-color", action="store_true")
+    p.set_defaults(func=cmd_orient)
 
     p = sub.add_parser("search", help="query thoughts and engrams")
     add_selection_args(p)

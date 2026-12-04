@@ -177,6 +177,22 @@ class JsonTests(Store):
         self.assertEqual(chk["errors"], [])
 
 
+class OrientTests(Store):
+    def test_orient_is_bounded_and_hides_superseded(self):
+        """A1: the orientation output does not grow with memory, and superseded versions are hidden."""
+        ids = [self.thought(f"Input {i}") for i in range(8)]
+        e = self.engram("Old", ids[-1], extra=("--status", "decided"))
+        e2 = self.out("engram", "supersede", e, "--from", ids[-1], "--author", "ai:test", "--body", "v2")
+        o = json.loads(self.out("orient", "--json", "--recent", "3"))
+        self.assertEqual([r["id"] for r in o["recent_inputs"]], ids[::-1][:3])
+        self.assertEqual(o["recent_inputs"][0]["engrams"], [e2])
+        self.assertEqual([x["id"] for x in o["in_flight"]], [e2])
+        self.assertEqual(o["counts"]["superseded_engrams"], 1)
+        text = self.out("orient", "--no-color")
+        self.assertNotIn(e[-8:], text)
+        self.assertIn("Recent inputs", text)
+
+
 class TopologyFailureTests(Store):
     """Defect 2: a topology command that fails must change nothing, and record nothing."""
 
