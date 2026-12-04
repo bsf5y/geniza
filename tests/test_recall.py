@@ -321,6 +321,21 @@ class CheckTests(Store):
         self.assertIn("missing required field(s): title, created, author", r.stdout)
 
 
+class IndexTests(Store):
+    def test_old_generated_marker_is_replaced(self):
+        """B7: a listing under an older marker wording is generated content, not description."""
+        inp = self.thought("Input")
+        self.topic("meta", inp)
+        readme = self.dir / "engrams" / "meta" / "README.md"
+        readme.write_text("# meta\n\nAbout meta.\n\n<!-- generated below by `bin/thoughts index`; edit only the "
+                          "description above this line -->\n\n## Engrams\n\nSTALE TABLE\n")
+        self.out("index")
+        text = readme.read_text()
+        self.assertNotIn("STALE TABLE", text)
+        self.assertEqual(text.count("<!-- generated below by"), 1)
+        self.assertIn("About meta.", text)
+
+
 class TagTests(Store):
     def test_tag_with_comma_round_trips(self):
         inp = self.thought("Input")
