@@ -62,7 +62,7 @@ Commands:
   recall check [--history]                           Validate graphs and layout; suggest topology changes
   recall index                                       Regenerate INDEX.md files and topic READMEs
 
-Requires Python 3.14+ (for uuid.uuid7). Standard library only.
+Requires Python 3.9+. Standard library only (uses uuid.uuid7 where available, i.e. 3.14+, else an equivalent).
 """
 
 from __future__ import annotations
@@ -74,6 +74,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import uuid
 from collections import Counter
 from dataclasses import dataclass, field
@@ -125,6 +126,25 @@ GENERIC_TAGS = {"input", "summary"}
 
 def die(msg: str) -> None:
     sys.exit(f"recall: {msg}")
+
+
+_last_uuid7 = 0
+
+
+def new_id() -> str:
+    """A UUIDv7 (RFC 9562): 48-bit Unix milliseconds, version 7, variant 10, random bits. Python 3.14's
+    uuid.uuid7 is used when present; otherwise an equivalent, kept strictly increasing within this process so
+    that items made in the same millisecond still sort in creation order."""
+    global _last_uuid7
+    if hasattr(uuid, "uuid7"):
+        return str(uuid.uuid7())
+    rand = int.from_bytes(os.urandom(10), "big")
+    n = ((time.time_ns() // 1_000_000) & (1 << 48) - 1) << 80 | 7 << 76 | (rand >> 62 & 0xFFF) << 64 \
+        | 0b10 << 62 | rand & (1 << 62) - 1
+    if n <= _last_uuid7:  # same millisecond (or a clock step back): count up from the last ID
+        n = _last_uuid7 + 1
+    _last_uuid7 = n
+    return str(uuid.UUID(int=n))
 
 
 # --------------------------------------------------------------------------- front matter
@@ -957,7 +977,7 @@ def make(store: Store, args, realm: str, *, title: str, kind: str, status: str, 
     author = args.author or default_author()
     if not re.fullmatch(r"(human|ai):\S+", author):
         die("--author must look like human:<name> or ai:<name>")
-    meta = {"id": str(uuid.uuid7()), "aliases": [], "title": _clean(title), "kind": kind, "status": status,
+    meta = {"id": new_id(), "aliases": [], "title": _clean(title), "kind": kind, "status": status,
             "author": author, "agent": args.agent if args.agent is not None else default_agent(author),
             "created": now_iso()}  # no `updated`: memory is immutable
     if getattr(args, "recorded_by", None):
@@ -2419,6 +2439,6 @@ def main(argv: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    if sys.version_info < (3, 14):
-        die("requires Python 3.14+ (uuid.uuid7)")
+    if sys.version_info < (3, 9):
+        die("requires Python 3.9+")
     main(sys.argv[1:])

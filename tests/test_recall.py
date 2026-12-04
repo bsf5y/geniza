@@ -593,6 +593,25 @@ class FileNameTests(Store):
         self.assertNotIn("error", self.run_recall("check").stdout)
 
 
+class IdTests(unittest.TestCase):
+    def test_fallback_uuid7(self):
+        """O3: the UUIDv7 fallback (for Python < 3.14) is well-formed and strictly increasing."""
+        real = getattr(recall.uuid, "uuid7", None)
+        if real is not None:
+            del recall.uuid.uuid7
+        try:
+            ids = [recall.new_id() for _ in range(2000)]
+        finally:
+            if real is not None:
+                recall.uuid.uuid7 = real
+        for x in ids:
+            self.assertRegex(x, recall.UUID7)
+        self.assertEqual(ids, sorted(ids))
+        self.assertEqual(len(set(ids)), len(ids))
+        ms = int(ids[0].replace("-", "")[:12], 16)
+        self.assertLess(abs(ms - recall.time.time() * 1000), 60_000)
+
+
 class TagTests(Store):
     def test_tag_with_comma_round_trips(self):
         inp = self.thought("Input")

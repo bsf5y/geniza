@@ -105,7 +105,7 @@ bin/recall index                                     # regenerate INDEX.md files
 - **Defaults:** `--parent` and `--from` default to `$THOUGHT_PARENT`, and `--author` defaults to
   `$THOUGHT_AUTHOR` (otherwise the git user). AI agents **must** pass `--author ai:<name>`.
 - **IDs:** any unique fragment of an ID, or an alias such as `T0003`, works wherever an ID is expected.
-- **Requirements:** Python 3.14+ (standard library only).
+- **Requirements:** Python 3.9+ (standard library only). Ruby is optional: one test uses it as a YAML parser.
 
 ## Thought files
 
