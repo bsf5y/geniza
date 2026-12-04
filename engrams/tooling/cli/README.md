@@ -15,5 +15,6 @@ Engrams about the command-line tools that record and query memory (`bin/recall`,
 | `a28ccc56` | — | [Review step 1: self-contained recall defects fixed, with a test suite](review-step-1-self-contained-recall-defects-fixed-a28ccc56.md) | outcome | implemented | tooling/cli | `4e4c5e86` | relates-to `6b13ca41`, relates-to `277d0712` | review, tooling, tests |
 | `89af13cc` | — | [recall re-implemented in Rust under cli/, verified by differential parity tests](recall-re-implemented-in-rust-under-cli-verified-b-89af13cc.md) | implementation | superseded | tooling/cli | `eef87b5e` | relates-to `a28ccc56` | rust, recall |
 | `ed4d390e` | — | [recall is a Rust CLI under cli/, built on common crates; the Python bin/recall is retired](recall-is-a-rust-cli-under-cli-built-on-common-cra-ed4d390e.md) | implementation | implemented | tooling/cli | `703d8e1a` | relates-to `a28ccc56`, supersedes `89af13cc` | rust, recall |
+| `ac18d470` | — | [commands.rs split into one module per command group; cli depends on commands, not the reverse](commands-rs-split-into-one-module-per-command-grou-ac18d470.md) | implementation | implemented | tooling/cli | `56168978` | relates-to `ab8da047` | rust, recall |
 
 Up: [engrams index](../../INDEX.md).

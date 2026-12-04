@@ -158,7 +158,11 @@ eef87b5e  2026-12-04 10:52  human:wes-cravens  Input: re-implement recall as a R
 └── 703d8e1a  2026-12-04 12:10  human:wes-cravens  Input: make the Rust recall idiomatic, use common libraries, retire Python  [input]
     ├── ✓  6a75e2cd  2026-12-04 12:10  ai:claude-opus-5-5  #38bb15  Resolved 89af13cc#e75158: Should the Rust binary become the reference implementation,   [resolution]
     ├── ✓  43186e06  2026-12-04 13:01  ai:claude-opus-5-5  #38bb15  Resolved 89af13cc#20453e: Should the hooks (bin/hooks/*) and the merge driver switch t  [resolution]
-    └── ❖  ed4d390e  2026-12-04 13:02  ai:claude-opus-5-5  #38bb15  recall is a Rust CLI under cli/, built on common crates; the Python bin/recall is retired  [implementation/implemented]  engrams/tooling/cli/
+    ├── ❖  ed4d390e  2026-12-04 13:02  ai:claude-opus-5-5  #38bb15  recall is a Rust CLI under cli/, built on common crates; the Python bin/recall is retired  [implementation/implemented]  engrams/tooling/cli/
+    └── bf700dbd  2026-12-04 13:38  human:wes-cravens  Input: review the implementation agent's work on the idiomatic Rust recall  [input]
+        ├── ❖  ab8da047  2026-12-04 13:42  ai:claude-fable-5-2  #d3b8ff  Review of the idiomatic Rust recall: sound and verified; clean-up items remain  [outcome/decided]  engrams/reviews/
+        └── 56168978  2026-12-04 15:19  human:wes-cravens  Input: fix review item 7 by decomposing commands.rs into multiple files  [input]
+            └── ❖  ac18d470  2026-12-04 15:23  ai:claude-fable-5-2  #d3b8ff  commands.rs split into one module per command group; cli depends on commands, not the reverse  [implementation/implemented]  engrams/tooling/cli/
 ```
 
 ## Timeline
@@ -261,6 +265,8 @@ eef87b5e  2026-12-04 10:52  human:wes-cravens  Input: re-implement recall as a R
 | `703d8e1a` | 2026-12-04T12:10:08-06:00 | input | human:wes-cravens | [Input: make the Rust recall idiomatic, use common libraries, retire Python](2026/12-04/121008-703d8e1a-input-make-the-rust-recall-idiomatic-use-common-li.md) | `eef87b5e` | — |
 | `6a75e2cd` | 2026-12-04T12:10:13-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 89af13cc#e75158: Should the Rust binary become the reference implementation, ](2026/12-04/121013-6a75e2cd-resolved-89af13cc-e75158-should-the-rust-binary-be.md) | `703d8e1a` | — |
 | `43186e06` | 2026-12-04T13:01:56-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 89af13cc#20453e: Should the hooks (bin/hooks/*) and the merge driver switch t](2026/12-04/130156-43186e06-resolved-89af13cc-20453e-should-the-hooks-bin-hook.md) | `703d8e1a` | — |
+| `bf700dbd` | 2026-12-04T13:38:55-06:00 | input | human:wes-cravens | [Input: review the implementation agent's work on the idiomatic Rust recall](2026/12-04/133855-bf700dbd-input-review-the-implementation-agent-s-work-on-th.md) | `703d8e1a` | — |
+| `56168978` | 2026-12-04T15:19:50-06:00 | input | human:wes-cravens | [Input: fix review item 7 by decomposing commands.rs into multiple files](2026/12-04/151950-56168978-input-fix-review-item-7-by-decomposing-commands-rs.md) | `bf700dbd` | — |
 
 ## Summaries (materialized views)
 
