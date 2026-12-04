@@ -86,7 +86,8 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 │       │   │   │       ├── Σ  805b46b9  2026-12-04 07:29  ai:claude-opus-5-5  #e3c091  Memory system design (engrams in meta/)  [summary/superseded]
 │       │   │   │       ├── Σ  911b5f7a  2026-12-04 07:30  ai:claude-opus-5-5  #e3c091  Memory system design (engrams in meta/)  [summary/superseded]
 │       │   │   │       ├── Σ  d7f89d63  2026-12-04 08:35  ai:claude-opus-5-5  #987f39  Memory system design (engrams in meta/)  [summary/superseded]
-│       │   │   │       └── Σ  f916a40a  2026-12-04 08:47  ai:claude-opus-5-5  #987f39  Memory system design (engrams in meta/)  [summary]
+│       │   │   │       ├── Σ  f916a40a  2026-12-04 08:47  ai:claude-opus-5-5  #987f39  Memory system design (engrams in meta/)  [summary/superseded]
+│       │   │   │       └── Σ  6a6287f5  2026-12-04 09:55  ai:claude-opus-5-5  #987f39  Memory system design (engrams in meta/)  [summary]
 │       │   │   ├── ❖  9ffeee5a  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Design for future compaction of working memory  [decision/decided]  engrams/meta/
 │       │   │   │   └── ✎  revised 2×:  57f7508f bd0d49a2  (latest 2026-12-04 07:06)
 │       │   │   ├── ✎  371727bb  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Open questions answered: CLI renamed to recall; compaction deferred by design  → revises ce150f54
@@ -130,6 +131,7 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
             ├── a6c6b179  2026-12-04 09:51  human:wes-cravens  Input: M4 keep generated files with merge=ours; M5 copy artifacts under artifacts/  [input]
             │   ├── ❖  3e4d08cc  2026-12-04 09:52  ai:claude-opus-5-5  #987f39  Generated indexes stay committed; a merge driver keeps them conflict-free  [decision/implemented]  engrams/tooling/git/
             │   └── ❖  8a08c3dc  2026-12-04 09:54  ai:claude-opus-5-5  #987f39  Artifacts are copied under artifacts/ and recorded by sha256  [decision/implemented]  engrams/meta/
+            ├── ❖  ef7beff0  2026-12-04 09:55  ai:claude-opus-5-5  #987f39  Review steps 2-4 complete; D3 (rendered pages) waits for confirmation  [outcome/implemented]  engrams/reviews/
             └── ↳ de61cdd1 D1: one sanctioned migration quotes seven invalid YAML titles (also from here; drawn under its first source)
 ```
 
@@ -210,6 +212,7 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 | `15bcb20b` | 2026-12-04T08:44:59-06:00 | input | human:wes-cravens | [Input: D1 migration covers all seven files with invalid YAML](2026/12-04/084459-15bcb20b-input-d1-migration-covers-all-seven-files-with-inv.md) | `4e4c5e86` | — |
 | `f916a40a` | 2026-12-04T08:47:29-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-04/084729-f916a40a-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
 | `a6c6b179` | 2026-12-04T09:51:11-06:00 | input | human:wes-cravens | [Input: M4 keep generated files with merge=ours; M5 copy artifacts under artifacts/](2026/12-04/095111-a6c6b179-input-m4-keep-generated-files-with-merge-ours-m5-c.md) | `4e4c5e86` | — |
+| `6a6287f5` | 2026-12-04T09:55:51-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-04/095551-6a6287f5-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
 
 ## Summaries (materialized views)
 
@@ -221,6 +224,7 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 | `911b5f7a` | [Memory system design (engrams in meta/)](2026/12-04/073040-911b5f7a-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 14 | stale |
 | `d7f89d63` | [Memory system design (engrams in meta/)](2026/12-04/083540-d7f89d63-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 14 | stale |
 | `f916a40a` | [Memory system design (engrams in meta/)](2026/12-04/084729-f916a40a-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 16 | stale |
+| `6a6287f5` | [Memory system design (engrams in meta/)](2026/12-04/095551-6a6287f5-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 20 | fresh |
 
 ## Open questions in thoughts
 

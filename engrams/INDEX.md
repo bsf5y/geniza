@@ -8,7 +8,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 ## Core topology
 
 ```
-▸  engrams/  0 here, 29 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are working memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
+▸  engrams/  0 here, 30 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are working memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
 ├── ▸  meta/  20 here, 20 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
 │   ├── ❖  8375e982  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Thoughts directory as the project's memory store  [decision/implemented]  (T0001)
 │   ├── ❖  890b4a74  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Project premise  [concept/exploring]  (T0002)
@@ -30,8 +30,9 @@ The directory tree is the core topology; `links` add further structure. Conventi
 │   ├── ❖  c726f045  2026-12-04 08:52  ai:claude-opus-5-5  #987f39  D6: an engram's status changes by a status act, not a new version  [decision/implemented]
 │   ├── ❖  0cb0e490  2026-12-04 08:53  ai:claude-opus-5-5  #987f39  Links resolve to the current version of their target  [decision/implemented]
 │   └── ❖  8a08c3dc  2026-12-04 09:54  ai:claude-opus-5-5  #987f39  Artifacts are copied under artifacts/ and recorded by sha256  [decision/implemented]
-├── ▸  reviews/  1 here, 1 total  Reviews of the project: findings about the memory model, the `bin/recall` tool, and the documentation, with recommendations.
-│   └── ❖  277d0712  2026-12-04 07:42  ai:claude-fable-5-2  #e84ffb  Project review: human browsing, derived state, and tool defects  [outcome/proposed]
+├── ▸  reviews/  2 here, 2 total  Reviews of the project: findings about the memory model, the `bin/recall` tool, and the documentation, with recommendations.
+│   ├── ❖  277d0712  2026-12-04 07:42  ai:claude-fable-5-2  #e84ffb  Project review: human browsing, derived state, and tool defects  [outcome/proposed]
+│   └── ❖  ef7beff0  2026-12-04 09:55  ai:claude-opus-5-5  #987f39  Review steps 2-4 complete; D3 (rendered pages) waits for confirmation  [outcome/implemented]
 └── ▸  tooling/  0 here, 8 total  Engrams about the tools that record, query, render, and protect memory: the `bin/recall` CLI (`cli/`) and git integration (`git/`).
     ├── ▸  tooling/cli/  5 here, 5 total  Engrams about the command-line tools that record and query memory (`bin/recall`, formerly `bin/thoughts`).
     │   ├── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/decided]  (T0004)
@@ -79,6 +80,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `0cb0e490` | — | [Links resolve to the current version of their target](meta/links-resolve-to-the-current-version-of-their-targ-0cb0e490.md) | decision | implemented | meta | `4e4c5e86` | relates-to `277d0712` | memory, relations, review |
 | `3e4d08cc` | — | [Generated indexes stay committed; a merge driver keeps them conflict-free](tooling/git/generated-indexes-stay-committed-a-merge-driver-ke-3e4d08cc.md) | decision | implemented | tooling/git | `a6c6b179` | relates-to `277d0712` | git, indexes, review |
 | `8a08c3dc` | — | [Artifacts are copied under artifacts/ and recorded by sha256](meta/artifacts-are-copied-under-artifacts-and-recorded-8a08c3dc.md) | decision | implemented | meta | `a6c6b179` | relates-to `523ae848`, relates-to `277d0712` | memory, artifacts, immutability, review |
+| `ef7beff0` | — | [Review steps 2-4 complete; D3 (rendered pages) waits for confirmation](reviews/review-steps-2-4-complete-d3-rendered-pages-waits-ef7beff0.md) | outcome | implemented | reviews | `4e4c5e86` | relates-to `277d0712`, relates-to `a28ccc56` | review, tooling |
 
 ## Relations
 
@@ -139,13 +141,15 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `3e4d08cc` Generated indexes stay committed; a merge driver keeps them conflict-free | relates-to | `277d0712` Project review: human browsing, derived state, and tool defects |
 | `8a08c3dc` Artifacts are copied under artifacts/ and recorded by sha256 | relates-to | `523ae848` Memory is immutable: supersede, never edit |
 | `8a08c3dc` Artifacts are copied under artifacts/ and recorded by sha256 | relates-to | `277d0712` Project review: human browsing, derived state, and tool defects |
+| `ef7beff0` Review steps 2-4 complete; D3 (rendered pages) waits for confirmation | relates-to | `277d0712` Project review: human browsing, derived state, and tool defects |
+| `ef7beff0` Review steps 2-4 complete; D3 (rendered pages) waits for confirmation | relates-to | `a28ccc56` Review step 1: self-contained recall defects fixed, with a test suite |
 
 ## By status
 
 - **exploring:** `890b4a74`
 - **proposed:** `277d0712`
 - **decided:** `b2953f21`, `9ffeee5a`
-- **implemented:** `8375e982`, `fa42a153`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`
+- **implemented:** `8375e982`, `fa42a153`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`
 - **superseded:** `5c4f6cda`, `a57af20f`, `69500580`
 
 ## By tag
@@ -173,11 +177,11 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **recall:** `6b13ca41`, `1641510c`
 - **relations:** `0cb0e490`
 - **retrieval:** `b2953f21`
-- **review:** `277d0712`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`
+- **review:** `277d0712`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`
 - **schema:** `8650fc9e`, `9b96aedb`
 - **summaries:** `35f89f1e`, `1641510c`
 - **tests:** `a28ccc56`
-- **tooling:** `b2953f21`, `2394f9ed`, `6b13ca41`, `0d756d45`, `277d0712`, `a28ccc56`
+- **tooling:** `b2953f21`, `2394f9ed`, `6b13ca41`, `0d756d45`, `277d0712`, `a28ccc56`, `ef7beff0`
 - **topology:** `9b96aedb`, `5c4f6cda`, `ce150f54`, `69500580`, `b23bb83d`
 
 ## Open questions
@@ -191,6 +195,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - `9ffeee5a#a75494` Who compacts: a dedicated agent with its own thoughts recorded, or a human-reviewed step?
 - `35f89f1e#373e20` Should a summary's synthesis be flagged in its body (not only by `summaries`) when the view goes stale?
 - `35f89f1e#36b76e` Should engram topics carry a standing summary that `index` keeps fresh automatically?
+- `ef7beff0#ffe55e` Should the decided engrams `9ffeee5a` and `b2953f21` now be marked with `engram status`, and should the review outcome `277d0712` move from `proposed`?
+- `ef7beff0#5006b0` `meta/` now holds more than 12 current engrams. Should it be split, for example into a `meta/decisions/` or `reviews/` subtopic for the D1–D6 decisions?
 
 ## Resolved questions
 
