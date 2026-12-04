@@ -275,6 +275,22 @@ class SummaryTests(Store):
         self.out("refresh", "--author", "ai:test")
         self.assertIn("fresh", self.out("summaries", "--no-color"))
 
+    def test_synthesis_with_headings_survives_refresh(self):
+        """Smaller items: a synthesis may contain its own `## ` headings, even `## Digest`."""
+        inp = self.thought("Input")
+        e = self.engram("E", inp)
+        synth = "Intro.\n\n## Findings\n\nOne.\n\n## Digest\n\nNot the generated one."
+        s1 = self.out("summarize", "--author", "ai:test", "--title", "S", "--view", f"--id {e}", "--parent", inp,
+                      "--body", synth)
+        self.assertIn("Not the generated one.", self.show(s1)["body"])
+        self.out("refresh", s1, "--force", "--author", "ai:test")
+        newest = json.loads(self.out("summaries", "--json"))[0]["id"]
+        self.assertNotEqual(newest, s1)
+        body = self.show(newest)["body"]
+        self.assertIn("## Findings\n\nOne.", body)
+        self.assertIn("Not the generated one.", body)
+        self.assertEqual(body.count(recall.DIGEST_MARK), 1)
+
     def test_refresh_force_or_body_needs_ids(self):
         """Defect 9: --force/--body without IDs must fail, not silently discard the input."""
         self.run_recall("refresh", "--author", "ai:test", "--force", "--body", "-", stdin="text", ok=False)

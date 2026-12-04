@@ -1813,13 +1813,29 @@ def view_section(s_item: Item) -> str:
             f"deleted; run `bin/recall refresh {s_item.short}` when this view is stale.\n\n")
 
 
+def digest_start(body: str) -> int:
+    """Where a summary's generated digest begins: its `## Digest` heading followed by the generated marker (a
+    synthesis may contain headings of its own, even one named Digest); -1 if there is none."""
+    m = re.search(rf"^## Digest[ \t]*\n\s*{re.escape(DIGEST_MARK)}", body, re.M)
+    return m.start() if m else -1
+
+
+def synthesis_of(body: str) -> str:
+    """A summary's synthesis: everything between `## Synthesis` and the generated digest, headings included."""
+    m = re.search(r"^## Synthesis[ \t]*\n", body, re.M)
+    if not m:
+        return ""
+    end = digest_start(body)
+    return body[m.end():end if end > m.end() else len(body)].strip()
+
+
 def materialize(store: Store, s_item: Item, a) -> None:
     sources = summary_sources(store, s_item, a)
     now = now_iso()
     s_item.meta.update(summarizes=[t.id for t in sources], materialized=now, digest=sources_digest(store, sources))
     body = s_item.body
     body = re.sub(r"^## View[ \t]*\n.*?(?=^## )", lambda _: view_section(s_item), body, count=1, flags=re.S | re.M)
-    cut = body.find("## Digest")
+    cut = digest_start(body)
     s_item.body = (body[:cut] if cut >= 0 else body.rstrip("\n") + "\n\n") + digest_section(store, s_item, sources)
 
 
@@ -1887,8 +1903,7 @@ def cmd_refresh(args) -> None:
         if state == "fresh" and not args.force and args.body is None:
             print(f"{old.short} is fresh", file=sys.stderr)
             continue
-        m = re.search(r"^## Synthesis[ \t]*\n(.*?)(?=^## )", old.body, re.S | re.M)
-        synthesis = new_synthesis if new_synthesis is not None else (m.group(1).strip() if m else "")
+        synthesis = new_synthesis if new_synthesis is not None else synthesis_of(old.body)
         args.agent = getattr(args, "agent", None)
         t = make(store, args, "thought", title=old.title, kind="summary", status="recorded", text="",
                  parents=old.meta.get("parents", []),
