@@ -1,10 +1,10 @@
-# Thoughts: working memory
+# Thoughts: sequential memory
 
 The project's memory has two parts:
 
 | | **Thoughts** (this directory) | **Engrams** ([`../engrams/`](../engrams/README.md)) |
 |---|---|---|
-| Kind of memory | Working, sequential | Episodic |
+| Kind of memory | Sequential | Episodic |
 | Holds | The stream of thinking: inputs, notes, questions, resolutions, links, topology changes, summaries | What was concluded: concepts, decisions, outcomes, implementations, artifacts, notes |
 | Organized by | Time (`thoughts/YYYY/MM-DD/`) and the spawn DAG | A core topology (directories) plus typed links |
 

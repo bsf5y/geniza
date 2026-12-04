@@ -5,7 +5,7 @@ version control, and `bin/recall` records and queries it.
 
 | Directory | Memory | Holds |
 |---|---|---|
-| [`thoughts/`](thoughts/README.md) | Working (sequential) | The stream of thinking, by date: inputs, notes, questions, and every act on memory |
+| [`thoughts/`](thoughts/README.md) | Sequential | The stream of thinking, by date: inputs, notes, questions, and every act on memory |
 | [`engrams/`](engrams/README.md) | Episodic | What was concluded (concepts, decisions, outcomes, …), in a tree of topic directories |
 | `artifacts/` | Episodic | Files of any type that engrams carry (`engram new --file`), stored by engram and recorded by sha256 |
 

@@ -2,7 +2,7 @@
 
 Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts,
 and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are
-working memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
+sequential memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
 
 > **Start here:** `bin/recall engrams --links`, or [`INDEX.md`](INDEX.md).
 
@@ -25,7 +25,7 @@ working memory, in [`../thoughts/`](../thoughts/README.md), which also documents
   - more than 4 levels deep → consider a flatter structure, or relations instead of nesting
 - **Every topology change is a thought.** Create, rename, and move topics only with
   `bin/recall topic new|rename|move`, and move engrams only with `bin/recall engram move`. Each command records
-  the change in working memory under the input that caused it. Never `mkdir` or `mv` here by hand.
+  the change in sequential memory under the input that caused it. Never `mkdir` or `mv` here by hand.
 - **Identity doesn't depend on place.** An engram's ID never changes. Links use IDs, so restructuring never breaks
   them.
 

@@ -4,7 +4,7 @@
 
 This project has two kinds of memory, both managed with `bin/recall`:
 
-- **Thoughts** ([`thoughts/`](thoughts/README.md)) are *working memory*: the sequential stream of thinking,
+- **Thoughts** ([`thoughts/`](thoughts/README.md)) are *sequential memory*: the stream of thinking in order,
   stored as dated files. They hold inputs, notes, questions, resolutions, links, topology changes, and
   summaries.
 - **Engrams** ([`engrams/`](engrams/README.md)) are *episodic memory*: what was concluded. They hold concepts,

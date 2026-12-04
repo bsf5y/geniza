@@ -3,7 +3,7 @@
 
 Memory has two parts, both Markdown files with YAML-subset front matter:
 
-  thoughts/YYYY/MM-DD/  WORKING (sequential) MEMORY: the stream of thinking.
+  thoughts/YYYY/MM-DD/  SEQUENTIAL MEMORY: the stream of thinking.
                         input · note · question · resolution · link · status · topology · summary
                         (· legacy revision)
   engrams/<topic>/...   EPISODIC MEMORY: durable records of what was concluded.
@@ -2387,7 +2387,7 @@ def cmd_index(args) -> None:
     ensure_dir(ENGRAMS)
     sync_layout(store)
 
-    out = ["# Thoughts: working memory", "", INDEX_MARK, "",
+    out = ["# Thoughts: sequential memory", "", INDEX_MARK, "",
            "The sequential stream of thinking: inputs, notes, questions, resolutions, links, topology changes, and summaries.",
            "Each"
            "thought sits under the thought that started its thinker; `❖` engrams hang under the thought they were",
@@ -2471,7 +2471,7 @@ def add_writer_args(p, parent_help="parent thought (repeatable; default: $THOUGH
 
 def main(argv: list[str]) -> None:
     ap = argparse.ArgumentParser(prog="recall",
-                                 description="Record and query working (thoughts) and episodic (engrams) memory.")
+                                 description="Record and query sequential (thoughts) and episodic (engrams) memory.")
     sub = ap.add_subparsers(dest="cmd")
     cause = "the input that caused this change (default: $THOUGHT_PARENT)"
 
