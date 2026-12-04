@@ -855,11 +855,23 @@ def render_tree(store: Store, s: Style, roots=None, depth=None, show_revisions=T
     top = []
     for t in nodes:
         t.children = []
+
+    def visible(x: Item | None) -> Item | None:
+        """With engrams hidden, a thought below an engram hangs under the engram's source thought instead."""
+        seen = set()
+        while x is not None and x.is_engram and not show_engrams and x.id not in seen:
+            seen.add(x.id)
+            x = store.get(x.sources[0]) if x.sources else None
+        return x
+
     for t in nodes:
         if t.is_revision:
             for x in store.refs(t, "revises"):
                 revs.setdefault(x.id, []).append(t)
         ps = [store.get(p) for p in t.sources]
+        if not show_engrams and ps and ps[0] is not None:  # a missing first source still marks an orphan
+            ps = [x for x in (visible(p) for p in ps) if x is not None]
+            ps = [x for i, x in enumerate(ps) if not any(x is y for y in ps[:i])]
         if not ps:
             top.append(t)
         elif ps[0] is None:
