@@ -1,0 +1,127 @@
+//! `recall orient`: a bounded overview to start work.
+
+use crate::commands::args::Output;
+use crate::commands::common::{IN_FLIGHT, style, print_json, head, sort_by_id};
+use crate::paths::Paths;
+use crate::questions::{all_questions, Question};
+use crate::render::{engrams_in, ids, item_record, line_for};
+use crate::store::Store;
+use crate::summary::freshness;
+use crate::util::clean;
+use crate::outln;
+use anyhow::Result;
+use clap::Args;
+use serde_json::json;
+
+#[derive(Args, Debug)]
+pub struct OrientArgs {
+    /// How many recent inputs to show
+    #[arg(long, default_value_t = 5, allow_negative_numbers = true)]
+    pub recent: i64,
+    #[command(flatten)]
+    pub out: Output,
+}
+
+pub fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
+    let store = Store::load(p);
+    let recent = a.recent;
+    let live: Vec<usize> = store.engrams().into_iter().filter(|&e| store.status(e) != "superseded").collect();
+    let alive: Vec<usize> = (0..store.items.len()).filter(|&i| {
+        let s = store.status(i);
+        s != "superseded" && s != "abandoned"
+    }).collect();
+    let qs: Vec<Question> = all_questions(&store, &alive).into_iter().filter(|q| q.is_open()).collect();
+    let mut stale = 0;
+    for t in store.thoughts() {
+        if store.items[t].kind() == "summary" && store.status(t) != "superseded" && freshness(&store, t)?.0 != "fresh" {
+            stale += 1;
+        }
+    }
+    let mut inputs: Vec<usize> = store.thoughts().into_iter().filter(|&t| store.items[t].kind() == "input").collect();
+    sort_by_id(&store, &mut inputs);
+    inputs.reverse();
+    let mut recent_inputs: Vec<(usize, Vec<usize>, usize)> = vec![];
+    for &t in &head(&inputs, recent) {
+        let id = store.items[t].id().to_string();
+        let kids: Vec<usize> = (0..store.items.len())
+            .filter(|&x| store.items[x].sources().contains(&id) && store.status(x) != "superseded").collect();
+        let engrams: Vec<usize> = head(&kids.iter().copied().filter(|&x| store.items[x].is_engram()).collect::<Vec<_>>(), 3);
+        recent_inputs.push((t, engrams.clone(), kids.len() - engrams.len()));
+    }
+    let mut flight: Vec<usize> = live.iter().copied().filter(|&e| IN_FLIGHT.contains(&store.status(e).as_str())).collect();
+    sort_by_id(&store, &mut flight);
+    flight.reverse();
+    let dirs = store.topic_dirs();
+    let mut all_dirs = vec![p.engrams.clone()];
+    all_dirs.extend(dirs.iter().cloned());
+    let topics: Vec<(String, usize, usize)> = all_dirs.iter().map(|d| {
+        let here = engrams_in(&store, d);
+        (store.topic_rel(d), here.iter().filter(|&&e| store.status(e) != "superseded").count(),
+         here.iter().filter(|&&e| store.status(e) == "superseded").count())
+    }).collect();
+    let mut item_ids: Vec<usize> = qs.iter().map(|q| q.item).collect();
+    item_ids.sort();
+    item_ids.dedup();
+    let n_thoughts = store.thoughts().len();
+    let n_engrams = store.engrams().len();
+    let in_flight = head(&flight, 8);
+    let topics_shown = head(&topics, 15);
+    if a.out.json {
+        print_json(&json!({
+            "counts": {
+                "thoughts": n_thoughts, "engrams": live.len(), "superseded_engrams": n_engrams - live.len(),
+                "topics": dirs.len(), "open_questions": qs.len(), "questions_in_items": item_ids.len(),
+                "stale_summaries": stale,
+            },
+            "inputs_total": inputs.len(),
+            "in_flight_total": flight.len(),
+            "recent_inputs": recent_inputs.iter().map(|(t, es, more)| {
+                let mut rec = item_record(&store, *t);
+                rec["engrams"] = json!(ids(&store, es));
+                rec["more_children"] = json!(more);
+                rec
+            }).collect::<Vec<_>>(),
+            "in_flight": in_flight.iter().map(|&e| item_record(&store, e)).collect::<Vec<_>>(),
+            "topics": topics_shown.iter().map(|(path, n, k)| json!({"topic": path, "current": n, "superseded": k}))
+                .collect::<Vec<_>>(),
+        }));
+        return Ok(());
+    }
+    let s = style(&a.out);
+    let h = |t: &str| s.s(t, &["1"]);
+    outln!("{}: {} thoughts; {} current engrams ({} superseded, hidden) in {} topics", h("Memory"), n_thoughts,
+           live.len(), n_engrams - live.len(), dirs.len());
+    outln!("  {} open question(s) in {} item(s){}", qs.len(), item_ids.len(), s.s("  → bin/recall questions", &["2"]));
+    if stale > 0 {
+        outln!("  {stale} stale summar{}{}", if stale == 1 { "y" } else { "ies" },
+               s.s("  → bin/recall summaries --stale", &["2"]));
+    }
+    outln!();
+    outln!("{}{}", h("Recent inputs"), s.s(&format!(" ({} of {}, newest first)", recent_inputs.len(), inputs.len()), &["2"]));
+    for (t, es, more) in &recent_inputs {
+        outln!("  {}", line_for(&store, *t, &s, false, true));
+        for &e in es {
+            outln!("      {}", line_for(&store, e, &s, false, true));
+        }
+        if *more > 0 {
+            outln!("      {}", s.s(&format!("… {more} more below  → bin/recall tree {}", store.items[*t].short()), &["2"]));
+        }
+    }
+    outln!();
+    outln!("{}{}", h("In flight"), s.s(&format!(" (exploring, proposed, decided: {} of {})", in_flight.len(), flight.len()), &["2"]));
+    for &e in &in_flight {
+        outln!("  {}", line_for(&store, e, &s, false, true));
+    }
+    if flight.len() > in_flight.len() {
+        outln!("  {}", s.s("… → bin/recall search --engrams --status decided --status proposed --status exploring", &["2"]));
+    }
+    outln!();
+    outln!("{}{}", h("Topics"), s.s(&format!(" (current engrams; {} of {})", topics_shown.len(), topics.len()), &["2"]));
+    for (path, n, k) in &topics_shown {
+        let label = clean(&format!("{}/", if path.is_empty() { "engrams root" } else { path }));
+        outln!("  {}  {n}{}", s.s(&label, &["35"]), if *k > 0 { s.s(&format!("  (+{k} superseded)"), &["2"]) } else { String::new() });
+    }
+    outln!();
+    outln!("{}", s.s("More: bin/recall search TERMS · show ID · tree ID --depth 2 · engrams TOPIC --links · questions", &["2"]));
+    Ok(())
+}
