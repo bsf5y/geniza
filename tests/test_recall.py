@@ -252,6 +252,34 @@ class EngramTests(Store):
         self.assertEqual(self.files("engrams"), [])
 
 
+class CheckTests(Store):
+    """Defect 7: check reports files that are not valid memory items."""
+
+    def setUp(self):
+        super().setUp()
+        self.inp = self.thought("Input")
+        self.topic("meta", self.inp)
+        self.e = self.engram("E", self.inp, topic="meta")
+        self.out("check")
+
+    def test_file_without_id(self):
+        (self.dir / "engrams" / "meta" / "stray.md").write_text("---\ntitle: Stray\n---\n\nhello\n")
+        r = self.run_recall("check", ok=False)
+        self.assertIn("stray.md has no front matter `id`", r.stdout)
+
+    def test_duplicate_id(self):
+        src = self.files("engrams")[0]
+        (src.parent / "copy.md").write_text(src.read_text())
+        r = self.run_recall("check", ok=False)
+        self.assertIn("duplicates the id", r.stdout)
+
+    def test_missing_fields_and_bad_id(self):
+        (self.dir / "engrams" / "meta" / "bad.md").write_text("---\nid: not-a-uuid\nkind: note\n---\n\nx\n")
+        r = self.run_recall("check", ok=False)
+        self.assertIn("is not a lowercase UUIDv7", r.stdout)
+        self.assertIn("missing required field(s): title, created, author", r.stdout)
+
+
 class TagTests(Store):
     def test_tag_with_comma_round_trips(self):
         inp = self.thought("Input")
