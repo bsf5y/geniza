@@ -14,7 +14,7 @@ Memory is **immutable**: nothing is edited or deleted, only superseded by newer 
 
 ## Setup
 
-- **Build `recall`** (a Rust CLI in [`cli/`](cli/README.md); needs a Rust toolchain). `bin/recall` is a symlink to
+- **Build `recall`** (a Rust CLI in [`cli/`](cli/README.md); needs Rust 1.89 or later). `bin/recall` is a symlink to
   the release build, so build it once per clone, and again after pulling changes to `cli/`:
 
   ```sh

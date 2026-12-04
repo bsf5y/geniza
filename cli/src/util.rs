@@ -6,17 +6,18 @@ fn is_control(c: char) -> bool {
 }
 
 /// Neutralize C0/C1 control characters (e.g. ESC, CSI, CR) so metadata can't drive the terminal.
-pub fn clean(s: &str) -> String {
+pub(crate) fn clean(s: &str) -> String {
     s.chars().map(|c| if is_control(c) { '?' } else { c }).collect()
 }
 
 /// Like `clean`, but keeps newlines and tabs: for multi-line body text shown in a terminal.
-pub fn clean_text(s: &str) -> String {
+pub(crate) fn clean_text(s: &str) -> String {
     s.chars().map(|c| if is_control(c) && c != '\t' && c != '\n' { '?' } else { c }).collect()
 }
 
-/// `re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")`, cut to 50 characters, or "untitled".
-pub fn slugify(title: &str) -> String {
+/// A file-name slug: lowercase, each run of characters outside `[a-z0-9]` becomes one `-`, no `-` at either end,
+/// at most 50 characters; "untitled" if nothing is left.
+pub(crate) fn slugify(title: &str) -> String {
     let mut s = String::new();
     let mut dash = false;
     for c in title.to_lowercase().chars() {
@@ -33,8 +34,8 @@ pub fn slugify(title: &str) -> String {
     if cut.is_empty() { "untitled".to_string() } else { cut.to_string() }
 }
 
-/// The first `n` characters (code points), like Python's `s[:n]`.
-pub fn take_chars(s: &str, n: usize) -> &str {
+/// The first `n` characters (code points) of `s`.
+pub(crate) fn take_chars(s: &str, n: usize) -> &str {
     match s.char_indices().nth(n) {
         Some((i, _)) => &s[..i],
         None => s,

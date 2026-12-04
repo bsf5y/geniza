@@ -1,5 +1,4 @@
-//! CLI-level tests of the recall binary (originally ported from the retired Python tool's tests), each in a
-//! fresh memory store.
+//! CLI-level tests of the recall binary, each in a fresh memory store.
 
 mod common;
 mod support;
@@ -8,9 +7,9 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
 
-use common::{ids, short, Mem, Value};
+use common::{Mem, Value, ids, short};
 use serde_json::json;
-use support::{front_id, qhash, sha256_hex};
+use support::{DIGEST_MARK, front_id, qhash, sha256_hex};
 
 fn has(hay: &str, needle: &str) {
     assert!(hay.contains(needle), "expected {needle:?} in:\n{hay}");
@@ -273,7 +272,16 @@ fn summary_tests_synthesis_with_headings_survives_refresh() {
     let e = m.engram("E", &inp, None, "Body.", &[]);
     let synth = "Intro.\n\n## Findings\n\nOne.\n\n## Digest\n\nNot the generated one.";
     let s1 = m.out(&[
-        "summarize", "--author", "ai:test", "--title", "S", "--view", &format!("--id {e}"), "--parent", &inp, "--body",
+        "summarize",
+        "--author",
+        "ai:test",
+        "--title",
+        "S",
+        "--view",
+        &format!("--id {e}"),
+        "--parent",
+        &inp,
+        "--body",
         synth,
     ]);
     has(m.show(&s1)["body"].as_str().unwrap(), "Not the generated one.");
@@ -283,7 +291,7 @@ fn summary_tests_synthesis_with_headings_survives_refresh() {
     let body = m.show(&newest)["body"].as_str().unwrap().to_string();
     has(&body, "## Findings\n\nOne.");
     has(&body, "Not the generated one.");
-    assert_eq!(body.matches(recall::summary::DIGEST_MARK).count(), 1, "{body}");
+    assert_eq!(body.matches(DIGEST_MARK).count(), 1, "{body}");
 }
 
 #[test]
@@ -299,8 +307,10 @@ fn summary_tests_refresh_body_reaches_every_target() {
     let inp = m.input("Input");
     let a = m.engram("A", &inp, None, "Body.", &[]);
     let b = m.engram("B", &inp, None, "Body.", &[]);
-    let s1 = m.out(&["summarize", "--author", "ai:test", "--title", "S1", "--view", &format!("--id {a}"), "--parent", &inp]);
-    let s2 = m.out(&["summarize", "--author", "ai:test", "--title", "S2", "--view", &format!("--id {b}"), "--parent", &inp]);
+    let s1 =
+        m.out(&["summarize", "--author", "ai:test", "--title", "S1", "--view", &format!("--id {a}"), "--parent", &inp]);
+    let s2 =
+        m.out(&["summarize", "--author", "ai:test", "--title", "S2", "--view", &format!("--id {b}"), "--parent", &inp]);
     m.ok_with(&["refresh", &s1, &s2, "--author", "ai:test", "--body", "-"], Some("The shared synthesis."), &[]);
     let current = m.json(&["summaries", "--json"]);
     assert_eq!(current.as_array().unwrap().len(), 2);
@@ -348,7 +358,14 @@ fn question_tests_resolution_carries_to_new_version() {
         .collect();
     m.out(&["resolve", &qs["Is it blue?"], "--answer", "yes", "--parent", &inp, "--author", "ai:test"]);
     let e2 = m.out(&[
-        "engram", "supersede", &e, "--from", &inp, "--author", "ai:test", "--body",
+        "engram",
+        "supersede",
+        &e,
+        "--from",
+        &inp,
+        "--author",
+        "ai:test",
+        "--body",
         "Text v2.\n\n## Open questions\n\n- Is it blue?\n- Is it red?\n- Is it new?\n",
     ]);
     let e3 = m.out(&["engram", "supersede", &e2, "--from", &inp, "--author", "ai:test", "--body", body]);
@@ -363,7 +380,13 @@ fn question_tests_resolution_carries_to_new_version() {
         assert!(got["Is it red?"], "{v}");
     }
     m.fails(&[
-        "resolve", &format!("{e3}#{}", qhash("Is it blue?")), "--answer", "again", "--parent", &inp, "--author",
+        "resolve",
+        &format!("{e3}#{}", qhash("Is it blue?")),
+        "--answer",
+        "again",
+        "--parent",
+        &inp,
+        "--author",
         "ai:test",
     ]);
 }
@@ -376,7 +399,14 @@ fn question_tests_changed_question_text_does_not_carry() {
     let key = m.json(&["questions", "--json"])[0]["key"].as_str().unwrap().to_string();
     m.out(&["resolve", &key, "--answer", "yes", "--parent", &inp, "--author", "ai:test"]);
     let e2 = m.out(&[
-        "engram", "supersede", &e, "--from", &inp, "--author", "ai:test", "--body",
+        "engram",
+        "supersede",
+        &e,
+        "--from",
+        &inp,
+        "--author",
+        "ai:test",
+        "--body",
         "## Open questions\n\n- Is it really blue?\n",
     ]);
     assert_eq!(m.json(&["questions", "--json", "--id", &e2]).as_array().unwrap().len(), 1);
@@ -721,8 +751,20 @@ fn art_setup() -> Art {
     let src = srcdir.path().join("diagram.bin");
     fs::write(&src, (0u8..=255).collect::<Vec<u8>>()).unwrap();
     let e = m.out(&[
-        "engram", "new", "--author", "ai:test", "--kind", "artifact", "--title", "Diagram", "--from", &inp, "--body",
-        "Body.", "--file", src.to_str().unwrap(),
+        "engram",
+        "new",
+        "--author",
+        "ai:test",
+        "--kind",
+        "artifact",
+        "--title",
+        "Diagram",
+        "--from",
+        &inp,
+        "--body",
+        "Body.",
+        "--file",
+        src.to_str().unwrap(),
     ]);
     let art = m.dir.join("artifacts").join(short(&e)).join("diagram.bin");
     Art { m, inp, _srcdir: srcdir, src, e, art }
@@ -775,8 +817,20 @@ fn artifact_tests_symlinked_artifacts_dir_is_refused() {
     fs::remove_dir_all(a.m.dir.join("artifacts")).unwrap();
     std::os::unix::fs::symlink(outside.path(), a.m.dir.join("artifacts")).unwrap();
     a.m.fails(&[
-        "engram", "new", "--author", "ai:test", "--kind", "artifact", "--title", "X", "--from", &a.inp, "--body", "b",
-        "--file", a.src.to_str().unwrap(),
+        "engram",
+        "new",
+        "--author",
+        "ai:test",
+        "--kind",
+        "artifact",
+        "--title",
+        "X",
+        "--from",
+        &a.inp,
+        "--body",
+        "b",
+        "--file",
+        a.src.to_str().unwrap(),
     ]);
     assert_eq!(fs::read_dir(outside.path()).unwrap().count(), 0);
 }
@@ -828,15 +882,29 @@ fn file_name_tests_index_renames_legacy_names_without_touching_content() {
 
 // ------------------------------------------------------------------ LockTests
 
+#[test]
+fn lock_tests_a_writer_that_cannot_lock_writes_nothing() {
+    let m = Mem::new();
+    let inp = m.input("Input");
+    let lock = m.dir.join(".recall.lock");
+    fs::remove_file(&lock).unwrap();
+    fs::create_dir(&lock).unwrap(); // a directory in its place: the lock file cannot be opened
+    let r = m.fails(&["new", "--author", "ai:test", "--title", "W", "--parent", &inp, "--body", "x"]);
+    assert_eq!(r.code, 1, "{}", r.stderr);
+    has(&r.stderr, "recall: cannot lock memory for writing");
+    assert_eq!(m.files("thoughts").len(), 1);
+    m.out(&["search", "--json"]); // readers need no lock
+}
+
 #[cfg(unix)]
 #[test]
 fn lock_tests_writers_wait_for_the_lock() {
-    use std::os::unix::io::AsRawFd;
     use std::process::Stdio;
     let m = Mem::new();
     let inp = m.input("Input");
+    let e = m.engram("E", &inp, None, "Body.", &[]);
     let f = fs::OpenOptions::new().append(true).create(true).open(m.dir.join(".recall.lock")).unwrap();
-    assert_eq!(unsafe { libc::flock(f.as_raw_fd(), libc::LOCK_EX) }, 0);
+    f.lock().unwrap();
     let mut child = m
         .command(&["new", "--author", "ai:test", "--title", "W", "--parent", &inp, "--body", "x"], &[])
         .stdin(Stdio::null())
@@ -848,6 +916,7 @@ fn lock_tests_writers_wait_for_the_lock() {
     assert!(child.try_wait().unwrap().is_none(), "the writer did not wait for the lock");
     assert_eq!(m.files("thoughts").len(), 1);
     m.out(&["search", "--json"]); // readers do not wait
+    m.out(&["engram", "show", &e]); // including the one read command in a group of writers
     drop(f); // releases the lock
     let out = child.wait_with_output().unwrap();
     let err = String::from_utf8_lossy(&out.stderr);

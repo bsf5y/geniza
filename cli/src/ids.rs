@@ -1,7 +1,7 @@
 //! UUIDv7 identifiers (RFC 9562), from the `uuid` crate: its shared v7 context keeps them strictly increasing
 //! within this process, so items made in the same millisecond still sort in creation order.
 
-pub fn new_id() -> String {
+pub(crate) fn new_id() -> String {
     uuid::Uuid::now_v7().to_string()
 }
 

@@ -1,20 +1,20 @@
 //! `recall topic …`: change the core topology (each change is recorded as a thought).
 
 use crate::commands::args::WriterArgs;
-use crate::commands::common::{TOPOLOGY_NEEDS_CAUSE, cause_ids, record_change, need_topic_dir};
+use crate::commands::common::{TOPOLOGY_NEEDS_CAUSE, cause_ids, need_topic_dir, record_change};
 use crate::frontmatter::Val;
-use crate::paths::{read_text, Paths};
+use crate::output::outln;
+use crate::paths::{Paths, read_text};
 use crate::render::GENERATED_MARK;
 use crate::store::{Realm, Store};
 use crate::util::slugify;
 use crate::write::{ensure_dir, move_all, safe_write, stage, staged, write_items};
-use crate::outln;
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 use clap::{Args, Subcommand};
 use std::path::PathBuf;
 
 #[derive(Subcommand, Debug)]
-pub enum TopicCommand {
+pub(crate) enum TopicCommand {
     /// Create a topic directory (topics nest: e.g. tooling/git/hooks)
     New(TopicNewArgs),
     /// Rename a topic directory
@@ -24,38 +24,38 @@ pub enum TopicCommand {
 }
 
 #[derive(Args, Debug)]
-pub struct TopicNewArgs {
+pub(crate) struct TopicNewArgs {
     /// e.g. memory, or a nested path such as tooling/git/hooks
-    pub path: String,
+    pub(crate) path: String,
     #[arg(long)]
-    pub description: String,
+    pub(crate) description: String,
     /// Also create missing intermediate topics (each recorded)
     #[arg(long)]
-    pub parents: bool,
+    pub(crate) parents: bool,
     #[command(flatten)]
-    pub w: WriterArgs,
+    pub(crate) w: WriterArgs,
 }
 
 #[derive(Args, Debug)]
-pub struct TopicRenameArgs {
-    pub path: String,
-    pub name: String,
+pub(crate) struct TopicRenameArgs {
+    pub(crate) path: String,
+    pub(crate) name: String,
     #[command(flatten)]
-    pub w: WriterArgs,
+    pub(crate) w: WriterArgs,
 }
 
 #[derive(Args, Debug)]
-pub struct TopicMoveArgs {
-    pub path: String,
+pub(crate) struct TopicMoveArgs {
+    pub(crate) path: String,
     #[arg(long, required_unless_present = "root", conflicts_with = "root")]
-    pub under: Option<String>,
+    pub(crate) under: Option<String>,
     #[arg(long)]
-    pub root: bool,
+    pub(crate) root: bool,
     #[command(flatten)]
-    pub w: WriterArgs,
+    pub(crate) w: WriterArgs,
 }
 
-pub fn new(p: &Paths, a: &TopicNewArgs) -> Result<()> {
+pub(crate) fn new(p: &Paths, a: &TopicNewArgs) -> Result<()> {
     let mut store = Store::load(p);
     let path = &a.path;
     let d = need_topic_dir(p, path, false)?;
@@ -80,14 +80,30 @@ pub fn new(p: &Paths, a: &TopicNewArgs) -> Result<()> {
         bail!("parent topic {}/ does not exist; create it first, or pass --parents", store.topic_rel(&missing[0]));
     }
     cause_ids(&store, &a.w.parent, Some(TOPOLOGY_NEEDS_CAUSE), Some(Realm::Thought))?;
-    let mut plan: Vec<(PathBuf, String)> = missing.iter().map(|m| (m.clone(), format!(
-        "Groups the subtopics under `{}/` (created for `{}/`; describe it here).", store.topic_rel(m), store.topic_rel(&d))))
+    let mut plan: Vec<(PathBuf, String)> = missing
+        .iter()
+        .map(|m| {
+            (
+                m.clone(),
+                format!(
+                    "Groups the subtopics under `{}/` (created for `{}/`; describe it here).",
+                    store.topic_rel(m),
+                    store.topic_rel(&d)
+                ),
+            )
+        })
         .collect();
     plan.push((d.clone(), a.description.trim().to_string()));
     let mut made = vec![];
     for (dir, desc) in &plan {
-        made.push(record_change(&store, &a.w, "topology", &format!("Created topic {}/", store.topic_rel(dir)), desc,
-                                vec![("to", Val::S(store.topic_label(dir)))])?);
+        made.push(record_change(
+            &store,
+            &a.w,
+            "topology",
+            &format!("Created topic {}/", store.topic_rel(dir)),
+            desc,
+            vec![("to", Val::S(store.topic_label(dir)))],
+        )?);
     }
     let ids = stage(&mut store, made)?;
     for (dir, desc) in &plan {
@@ -102,7 +118,7 @@ pub fn new(p: &Paths, a: &TopicNewArgs) -> Result<()> {
     Ok(())
 }
 
-pub fn rename(p: &Paths, a: &TopicRenameArgs) -> Result<()> {
+pub(crate) fn rename(p: &Paths, a: &TopicRenameArgs) -> Result<()> {
     let mut store = Store::load(p);
     let d = need_topic_dir(p, &a.path, true)?;
     if crate::paths::norm(&d) == crate::paths::norm(&p.engrams) {
@@ -113,8 +129,14 @@ pub fn rename(p: &Paths, a: &TopicRenameArgs) -> Result<()> {
     if dest.exists() {
         bail!("topic {}/ already exists", store.topic_rel(&dest));
     }
-    let t = record_change(&store, &a.w, "topology", &format!("Renamed topic {}/ → {}/", store.topic_rel(&d), store.topic_rel(&dest)), "",
-                          vec![("from", Val::S(store.topic_label(&d))), ("to", Val::S(store.topic_label(&dest)))])?;
+    let t = record_change(
+        &store,
+        &a.w,
+        "topology",
+        &format!("Renamed topic {}/ → {}/", store.topic_rel(&d), store.topic_rel(&dest)),
+        "",
+        vec![("from", Val::S(store.topic_label(&d))), ("to", Val::S(store.topic_label(&dest)))],
+    )?;
     let ids = stage(&mut store, vec![t])?;
     move_all(p, &[(d.clone(), dest.clone())])?;
     let readme = dest.join("README.md");
@@ -130,13 +152,14 @@ pub fn rename(p: &Paths, a: &TopicRenameArgs) -> Result<()> {
     Ok(())
 }
 
-pub fn move_(p: &Paths, a: &TopicMoveArgs) -> Result<()> {
+pub(crate) fn move_(p: &Paths, a: &TopicMoveArgs) -> Result<()> {
     let mut store = Store::load(p);
     let d = need_topic_dir(p, &a.path, true)?;
     if crate::paths::norm(&d) == crate::paths::norm(&p.engrams) {
         bail!("cannot move the engrams root");
     }
-    let under = if a.root { p.engrams.clone() } else { need_topic_dir(p, a.under.as_deref().unwrap_or_default(), true)? };
+    let under =
+        if a.root { p.engrams.clone() } else { need_topic_dir(p, a.under.as_deref().unwrap_or_default(), true)? };
     if crate::paths::rel_parts(&under, &d).is_some() {
         bail!("a topic cannot move under itself (the core topology is a tree)");
     }
@@ -144,8 +167,14 @@ pub fn move_(p: &Paths, a: &TopicMoveArgs) -> Result<()> {
     if dest.exists() {
         bail!("topic {}/ already exists", store.topic_rel(&dest));
     }
-    let t = record_change(&store, &a.w, "topology", &format!("Moved topic {}/ → {}/", store.topic_rel(&d), store.topic_rel(&dest)), "",
-                          vec![("from", Val::S(store.topic_label(&d))), ("to", Val::S(store.topic_label(&dest)))])?;
+    let t = record_change(
+        &store,
+        &a.w,
+        "topology",
+        &format!("Moved topic {}/ → {}/", store.topic_rel(&d), store.topic_rel(&dest)),
+        "",
+        vec![("from", Val::S(store.topic_label(&d))), ("to", Val::S(store.topic_label(&dest)))],
+    )?;
     let ids = stage(&mut store, vec![t])?;
     move_all(p, &[(d, dest)])?;
     write_items(p, &staged(&store, &ids))?;

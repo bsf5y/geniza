@@ -1,23 +1,24 @@
 //! `recall ancestry`: the provenance chain from an item back to its roots.
 
 use crate::commands::args::Output;
-use crate::commands::common::{style, print_json, sort_by_id};
+use crate::commands::common::{print_json, sort_by_id, style};
+use crate::output::outln;
 use crate::paths::Paths;
 use crate::render::{item_record, line_for};
 use crate::store::Store;
-use crate::outln;
 use anyhow::Result;
 use clap::Args;
 use serde_json::json;
 
 #[derive(Args, Debug)]
-pub struct AncestryArgs {
-    pub id: String,
+pub(crate) struct AncestryArgs {
+    /// The thought or engram to trace back
+    pub(crate) id: String,
     #[command(flatten)]
-    pub out: Output,
+    pub(crate) out: Output,
 }
 
-pub fn run(p: &Paths, a: &AncestryArgs) -> Result<()> {
+pub(crate) fn run(p: &Paths, a: &AncestryArgs) -> Result<()> {
     let store = Store::load(p);
     let t = store.need(&a.id, None)?;
     let s = style(&a.out);

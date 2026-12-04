@@ -6,9 +6,9 @@ mod support;
 use std::fs;
 use std::path::Path;
 
-use common::{ids, short, Mem, Run, Value};
+use common::{Mem, Run, Value, ids, short};
 use serde_json::json;
-use support::{now_iso, path_of, qhash, uuid7_now, write};
+use support::{DIGEST_MARK, now_iso, path_of, qhash, uuid7_now, write};
 
 fn has(hay: &str, needle: &str) {
     assert!(hay.contains(needle), "expected {needle:?} in:\n{hay}");
@@ -21,7 +21,15 @@ fn lacks(hay: &str, needle: &str) {
 /// Run and require a specific exit code.
 fn code(m: &Mem, args: &[&str], want: i32) -> Run {
     let r = m.run(args);
-    assert_eq!(r.code, want, "recall {} exited {} (wanted {want}):\n{}\n{}", args.join(" "), r.code, r.stdout, r.stderr);
+    assert_eq!(
+        r.code,
+        want,
+        "recall {} exited {} (wanted {want}):\n{}\n{}",
+        args.join(" "),
+        r.code,
+        r.stdout,
+        r.stderr
+    );
     r
 }
 
@@ -52,7 +60,6 @@ fn search_ids(m: &Mem, filters: &[&str]) -> Vec<String> {
 fn v(xs: &[&String]) -> Vec<String> {
     xs.iter().map(|x| x.to_string()).collect()
 }
-
 
 fn with<'a>(base: &[&'a str], extra: &[&'a str]) -> Vec<&'a str> {
     let mut a = base.to_vec();
@@ -101,7 +108,10 @@ fn questions_all_shows_resolution_markers() {
     let blue = format!("{}#{}", short(&e), qhash("Is it blue?"));
     let red = format!("{}#{}", short(&e), qhash("Is it red?"));
     let open = m.json(&["questions", "--json"]);
-    assert_eq!(open.as_array().unwrap().iter().map(|q| s(&q["key"])).collect::<Vec<_>>(), vec![blue.clone(), red.clone()]);
+    assert_eq!(
+        open.as_array().unwrap().iter().map(|q| s(&q["key"])).collect::<Vec<_>>(),
+        vec![blue.clone(), red.clone()]
+    );
     assert_eq!(open[0]["full_key"], format!("{e}#{}", qhash("Is it blue?")));
     assert_eq!(open[0]["item"]["id"], e.as_str());
     let r = m.out(&["resolve", &blue, "--engram", &short(&ans), "--parent", &inp, "--author", "ai:test"]);
@@ -171,7 +181,11 @@ fn resolve_legacy_positional_key() {
     let open = m.json(&["questions", "--json"]);
     assert_eq!(open.as_array().unwrap().iter().map(|q| s(&q["question"])).collect::<Vec<_>>(), vec!["Is it blue?"]);
     dies(&m, &["resolve", &format!("{e}:9"), "--answer", "x", "--parent", &inp, "--author", "ai:test"], "no question");
-    dies(&m, &["resolve", &format!("{e}:2"), "--answer", "x", "--parent", &inp, "--author", "ai:test"], "already resolved");
+    dies(
+        &m,
+        &["resolve", &format!("{e}:2"), "--answer", "x", "--parent", &inp, "--author", "ai:test"],
+        "already resolved",
+    );
 }
 
 #[test]
@@ -183,10 +197,18 @@ fn resolve_errors() {
     let before = m.snapshot();
     dies(&m, &["resolve", &key, "--parent", &inp, "--author", "ai:test"], "give the answer as text (--answer)");
     dies(&m, &["resolve", &inp, "--answer", "x", "--parent", &inp, "--author", "ai:test"], "is not a question thought");
-    dies(&m, &["resolve", &format!("{e}#zzzzzz"), "--answer", "x", "--parent", &inp, "--author", "ai:test"], "no question");
+    dies(
+        &m,
+        &["resolve", &format!("{e}#zzzzzz"), "--answer", "x", "--parent", &inp, "--author", "ai:test"],
+        "no question",
+    );
     dies(&m, &["resolve", &key, "--engram", &inp, "--parent", &inp, "--author", "ai:test"], "no engram matches");
     dies(&m, &["resolve", &key, "--answer", "x", "--author", "ai:test"], "needs --parent");
-    dies(&m, &["resolve", "nothing#abc", "--answer", "x", "--parent", &inp, "--author", "ai:test"], "no thought or engram matches 'nothing'");
+    dies(
+        &m,
+        &["resolve", "nothing#abc", "--answer", "x", "--parent", &inp, "--author", "ai:test"],
+        "no thought or engram matches 'nothing'",
+    );
     usage(&m, &["resolve", "--answer", "x"], "<KEY>");
     assert_eq!(m.snapshot(), before);
     // both an answer and an engram
@@ -242,7 +264,11 @@ fn engram_link_and_unlink() {
     assert_eq!(m.show(&u)["title"], format!("Retracted {} refines {}", short(&a), short(&b)));
     assert_eq!(m.show(&a)["links"], json!([]));
     assert_eq!(m.show(&b)["backlinks"], json!([]));
-    dies(&m, &["engram", "unlink", &a, "refines", &b, "--parent", &inp, "--author", "ai:test"], "has no refines link to");
+    dies(
+        &m,
+        &["engram", "unlink", &a, "refines", &b, "--parent", &inp, "--author", "ai:test"],
+        "has no refines link to",
+    );
     // a link may be asserted again after a retraction
     m.out(&["engram", "link", &a, "refines", &b, "--parent", &inp, "--author", "ai:test"]);
     assert_eq!(m.show(&a)["links"], json!([{"relation": "refines", "target": b}]));
@@ -329,7 +355,11 @@ fn engram_move_between_topics_and_root() {
     assert_eq!(m.show(&t)["to"], "/");
     assert_eq!(m.show(&e1)["topic"], "");
     assert!(m.dir.join(format!("engrams/one-{}.md", short(&e1))).exists());
-    dies(&m, &["engram", "move", &e1, "--topic", "zz", "--parent", &inp, "--author", "ai:test"], "topic zz/ does not exist");
+    dies(
+        &m,
+        &["engram", "move", &e1, "--topic", "zz", "--parent", &inp, "--author", "ai:test"],
+        "topic zz/ does not exist",
+    );
     dies(&m, &["engram", "move", &inp, "--topic", "x", "--parent", &inp, "--author", "ai:test"], "no engram matches");
     usage(&m, &["engram", "move", &e1, "--topic", "x", "--root", "--parent", &inp], "cannot be used with '--root'");
     usage(&m, &["engram", "move", &e1, "--parent", &inp], "required arguments were not provided:\n  --topic <TOPIC>");
@@ -355,19 +385,23 @@ fn topic_new_validation() {
     dies(&m, &tn(".hidden"), "is not a valid topic path under engrams/");
     dies(&m, &tn("../outside"), "is not a valid topic path under engrams/");
     dies(&m, &["topic", "new", "zzz", "--description", "d", "--author", "ai:test"], "needs --parent");
-    usage(&m, &["topic", "new", "zzz", "--parent", &inp], "required arguments were not provided:\n  --description <DESCRIPTION>");
+    usage(
+        &m,
+        &["topic", "new", "zzz", "--parent", &inp],
+        "required arguments were not provided:\n  --description <DESCRIPTION>",
+    );
     assert_eq!(m.snapshot(), before);
     // nested creation with --parents records one topology thought per created topic
-    let made: Vec<String> = m
-        .out(&with(&tn("tooling/git/hooks"), &["--parents"]))
-        .lines()
-        .map(str::to_string)
-        .collect();
+    let made: Vec<String> =
+        m.out(&with(&tn("tooling/git/hooks"), &["--parents"])).lines().map(str::to_string).collect();
     assert_eq!(made.len(), 2);
     assert_eq!(m.show(&made[0])["title"], "Created topic tooling/git/");
     assert_eq!(m.show(&made[1])["to"], "tooling/git/hooks/");
     let git = m.read("engrams/tooling/git/README.md");
-    has(&git, "# git\n\nGroups the subtopics under `tooling/git/` (created for `tooling/git/hooks/`; describe it here).");
+    has(
+        &git,
+        "# git\n\nGroups the subtopics under `tooling/git/` (created for `tooling/git/hooks/`; describe it here).",
+    );
     assert_eq!(
         m.read("engrams/tooling/git/hooks/README.md"),
         "# hooks\n\nd\n\n<!-- generated below by `bin/recall index`; edit only the description above this line -->\n"
@@ -449,7 +483,11 @@ fn new_defaults_and_kinds() {
     assert_eq!(rec["agent"], "");
     assert!(rec.get("parents").is_none(), "{rec:#}");
     assert_eq!(rec["body"], "\n# Plain\n\n> Provisional: this may be elaborated, reduced, or superseded later.\n\n\n");
-    let t2 = m.ok_with(&["new", "--author", "ai:test", "--title", "From stdin", "--body", "-", "--tag", "a", "--tag", "b"], Some("Piped text.\n\n"), &[]);
+    let t2 = m.ok_with(
+        &["new", "--author", "ai:test", "--title", "From stdin", "--body", "-", "--tag", "a", "--tag", "b"],
+        Some("Piped text.\n\n"),
+        &[],
+    );
     let rec = m.show(t2.stdout.trim());
     has(&s(&rec["body"]), "Piped text.\n");
     assert_eq!(rec["tags"], json!(["a", "b"]));
@@ -461,7 +499,11 @@ fn new_defaults_and_kinds() {
     for kind in ["resolution", "link", "status", "topology", "summary"] {
         usage(&m, &["new", "--author", "ai:test", "--title", "X", "--kind", kind], "invalid value");
     }
-    dies(&m, &["new", "--author", "ai:test", "--title", "X", "--parent", "nope"], "no thought or engram matches 'nope'");
+    dies(
+        &m,
+        &["new", "--author", "ai:test", "--title", "X", "--parent", "nope"],
+        "no thought or engram matches 'nope'",
+    );
 }
 
 #[test]
@@ -474,28 +516,53 @@ fn env_defaults() {
     assert_eq!(rec["author"], "ai:env");
     let r = m.ok_with(&["new", "--author", "ai:test", "--title", "Agent"], None, &[("THOUGHT_AGENT", "agent-7")]);
     assert_eq!(m.show(r.stdout.trim())["agent"], "agent-7");
-    let r = m.ok_with(&["new", "--author", "ai:test", "--title", "Sess"], None, &[("CLAUDE_CODE_SESSION_ID", "abc123")]);
+    let r =
+        m.ok_with(&["new", "--author", "ai:test", "--title", "Sess"], None, &[("CLAUDE_CODE_SESSION_ID", "abc123")]);
     assert_eq!(m.show(r.stdout.trim())["agent"], "claude-code:abc123");
-    let r = m.ok_with(&["new", "--author", "human:wes", "--title", "Human"], None, &[("CLAUDE_CODE_SESSION_ID", "abc123")]);
+    let r =
+        m.ok_with(&["new", "--author", "human:wes", "--title", "Human"], None, &[("CLAUDE_CODE_SESSION_ID", "abc123")]);
     assert_eq!(m.show(r.stdout.trim())["agent"], "");
-    let r = m.ok_with(&["new", "--author", "ai:test", "--agent", "explicit", "--title", "Explicit"], None, &[("THOUGHT_AGENT", "agent-7")]);
+    let r = m.ok_with(
+        &["new", "--author", "ai:test", "--agent", "explicit", "--title", "Explicit"],
+        None,
+        &[("THOUGHT_AGENT", "agent-7")],
+    );
     assert_eq!(m.show(r.stdout.trim())["agent"], "explicit");
     // engram new and record_change also take their cause from THOUGHT_PARENT
-    let r = m.ok_with(&["engram", "new", "--author", "ai:test", "--kind", "note", "--title", "E", "--body", "b"], None, &[("THOUGHT_PARENT", &inp)]);
+    let r = m.ok_with(
+        &["engram", "new", "--author", "ai:test", "--kind", "note", "--title", "E", "--body", "b"],
+        None,
+        &[("THOUGHT_PARENT", &inp)],
+    );
     let e = r.stdout.trim().to_string();
     assert_eq!(m.show(&e)["formed_from"], json!([inp]));
-    let r = m.ok_with(&["engram", "status", &e, "decided", "--author", "ai:test"], None, &[("THOUGHT_PARENT", &short(&inp))]);
+    let r = m.ok_with(
+        &["engram", "status", &e, "decided", "--author", "ai:test"],
+        None,
+        &[("THOUGHT_PARENT", &short(&inp))],
+    );
     assert_eq!(m.show(r.stdout.trim())["parents"], json!([inp]));
     // an empty environment variable counts as unset
-    let r = m.ok_with(&["new", "--title", "Empty env"], None,
-                      &[("THOUGHT_PARENT", ""), ("THOUGHT_AUTHOR", "ai:env"), ("THOUGHT_AGENT", ""),
-                        ("CLAUDE_CODE_SESSION_ID", "abc123")]);
+    let r = m.ok_with(
+        &["new", "--title", "Empty env"],
+        None,
+        &[
+            ("THOUGHT_PARENT", ""),
+            ("THOUGHT_AUTHOR", "ai:env"),
+            ("THOUGHT_AGENT", ""),
+            ("CLAUDE_CODE_SESSION_ID", "abc123"),
+        ],
+    );
     let rec = m.show(r.stdout.trim());
     assert_eq!(rec.get("parents"), None, "{rec}");
     assert_eq!(rec["agent"], "claude-code:abc123");
-    dies(&m, &["engram", "new", "--author", "ai:test", "--kind", "note", "--title", "E2", "--body", "b"],
-         "an engram is formed from thought(s)");
-    let r = m.fails_with(&["engram", "status", &e, "implemented", "--author", "ai:test"], None, &[("THOUGHT_PARENT", "")]);
+    dies(
+        &m,
+        &["engram", "new", "--author", "ai:test", "--kind", "note", "--title", "E2", "--body", "b"],
+        "an engram is formed from thought(s)",
+    );
+    let r =
+        m.fails_with(&["engram", "status", &e, "implemented", "--author", "ai:test"], None, &[("THOUGHT_PARENT", "")]);
     has(&r.stderr, "needs --parent");
     // --recorded-by is written to the file (show does not report it)
     let r = m.out(&["new", "--author", "human:wes", "--recorded-by", "ai:scribe", "--title", "Transcribed"]);
@@ -562,7 +629,8 @@ fn search_fixture() -> Fixture {
     m.topic("t1/sub", &other);
     let e1 = m.engram("E1", &root, Some("t1"), "Body.", &["--tag", "red"]);
     let e2 = m.engram("E2", &root, Some("t1/sub"), "Body.", &[]);
-    let e3 = m.engram("E3", &root, None, "Body.", &["--tag", "red", "--tag", "blue", "--link", &format!("refines:{e1}")]);
+    let e3 =
+        m.engram("E3", &root, None, "Body.", &["--tag", "red", "--tag", "blue", "--link", &format!("refines:{e1}")]);
     Fixture { m, root, note, other, e1, e2, e3 }
 }
 
@@ -630,7 +698,8 @@ fn search_time_filters() {
 #[test]
 fn search_limit_and_order() {
     let m = Mem::new();
-    let all: Vec<String> = (0..27).map(|i| m.out(&["new", "--author", "ai:test", "--title", &format!("N{i}")])).collect();
+    let all: Vec<String> =
+        (0..27).map(|i| m.out(&["new", "--author", "ai:test", "--title", &format!("N{i}")])).collect();
     let r = m.ok(&["search", "--json"]);
     let got = ids(&serde_json::from_str(&r.stdout).unwrap());
     assert_eq!(got.len(), 25, "the default limit is 25");
@@ -647,7 +716,8 @@ fn search_limit_and_order() {
 #[test]
 fn search_scoring_and_snippets() {
     let m = Mem::new();
-    let a = m.out(&["new", "--author", "ai:test", "--kind", "input", "--title", "Blue sky", "--body", "The sky is blue"]);
+    let a =
+        m.out(&["new", "--author", "ai:test", "--kind", "input", "--title", "Blue sky", "--body", "The sky is blue"]);
     let b = m.out(&["new", "--author", "ai:test", "--title", "Other", "--body", "Blue water."]);
     let c = m.out(&["new", "--author", "ai:test", "--title", "Unrelated", "--body", "Green."]);
     let hits = m.json(&["search", "BLUE", "--json"]);
@@ -675,7 +745,9 @@ fn search_scoring_and_snippets() {
     has(&r.stderr, "2 of 2 match(es)");
     // JSON records carry the item fields
     let rec = &hits[0];
-    for key in ["id", "short", "realm", "kind", "title", "status", "author", "agent", "created", "path", "aliases", "tags"] {
+    for key in
+        ["id", "short", "realm", "kind", "title", "status", "author", "agent", "created", "path", "aliases", "tags"]
+    {
         assert!(rec.get(key).is_some(), "missing {key}: {rec:#}");
     }
     assert_eq!(rec["short"], short(&a).as_str());
@@ -688,7 +760,17 @@ fn summaries_stale_and_all() {
     let m = Mem::new();
     let inp = m.input("Input");
     let e = m.engram("E", &inp, None, "Body.", &["--tag", "web"]);
-    let s1 = m.out(&["summarize", "--author", "ai:test", "--title", "S", "--view", &format!("--id {}", short(&e)), "--parent", &inp]);
+    let s1 = m.out(&[
+        "summarize",
+        "--author",
+        "ai:test",
+        "--title",
+        "S",
+        "--view",
+        &format!("--id {}", short(&e)),
+        "--parent",
+        &inp,
+    ]);
     let rows = m.json(&["summaries", "--json"]);
     assert_eq!(ids(&rows), v(&[&s1]));
     assert_eq!(rows[0]["freshness"], "fresh");
@@ -704,7 +786,10 @@ fn summaries_stale_and_all() {
     let stale = m.json(&["summaries", "--stale", "--json"]);
     assert_eq!(ids(&stale), v(&[&s1]));
     assert_eq!(stale[0]["freshness"], "stale");
-    has(&s(&stale[0]["detail"]), "0 new, 0 no longer matching, derived state changed (status or open questions) since ");
+    has(
+        &s(&stale[0]["detail"]),
+        "0 new, 0 no longer matching, derived state changed (status or open questions) since ",
+    );
     assert_eq!(m.json(&["orient", "--json"])["counts"]["stale_summaries"], 1);
     has(&m.out(&["orient", "--no-color"]), "1 stale summary");
     has(&m.ok(&["check"]).stdout, "is stale; run `bin/recall refresh`");
@@ -729,10 +814,22 @@ fn summarize_errors() {
     let inp = m.input("Input");
     m.engram("E", &inp, None, "Body.", &[]);
     let before = m.snapshot();
-    dies(&m, &["summarize", "--author", "ai:test", "--title", "S", "--view", "nosuchterm", "--parent", &inp], "the view selects nothing");
-    dies(&m, &["summarize", "--author", "ai:test", "--title", "S", "--view=--bogus", "--parent", &inp], "invalid stored view");
+    dies(
+        &m,
+        &["summarize", "--author", "ai:test", "--title", "S", "--view", "nosuchterm", "--parent", &inp],
+        "the view selects nothing",
+    );
+    dies(
+        &m,
+        &["summarize", "--author", "ai:test", "--title", "S", "--view=--bogus", "--parent", &inp],
+        "invalid stored view",
+    );
     dies(&m, &["summarize", "--author", "ai:test", "--title", "S", "--view=--engrams"], "needs --parent");
-    dies(&m, &["summarize", "--author", "ai:test", "--title", "S", "--view", "--id nope", "--parent", &inp], "no thought or engram matches 'nope'");
+    dies(
+        &m,
+        &["summarize", "--author", "ai:test", "--title", "S", "--view", "--id nope", "--parent", &inp],
+        "no thought or engram matches 'nope'",
+    );
     usage(&m, &["summarize", "--title", "S", "--parent", &inp], "--view <VIEW>");
     assert_eq!(m.snapshot(), before);
     // a view never selects summaries
@@ -742,7 +839,7 @@ fn summarize_errors() {
     let body = s(&rec["body"]);
     has(&body, "## View\n\n`bin/recall search ` → 2 source(s), materialized ");
     has(&body, "## Synthesis\n\n*(none yet: a new version from `bin/recall refresh --body -` can add one)*");
-    has(&body, &format!("## Digest\n\n{}\n", recall::summary::DIGEST_MARK));
+    has(&body, &format!("## Digest\n\n{}\n", DIGEST_MARK));
     has(&body, "### `");
     let s2 = m.out(&["summarize", "--author", "ai:test", "--title", "All again", "--view", "", "--parent", &inp]);
     assert_eq!(m.show(&s2)["summarizes"], rec["summarizes"]);
@@ -755,7 +852,8 @@ fn refresh_reports_fresh_and_rejects_non_summaries() {
     let e = m.engram("E", &inp, None, "Body.", &[]);
     let r = m.ok(&["refresh", "--author", "ai:test"]);
     has(&r.stderr, "no stale summaries");
-    let s1 = m.out(&["summarize", "--author", "ai:test", "--title", "S", "--view", &format!("--id {e}"), "--parent", &inp]);
+    let s1 =
+        m.out(&["summarize", "--author", "ai:test", "--title", "S", "--view", &format!("--id {e}"), "--parent", &inp]);
     let before = m.snapshot();
     let r = m.ok(&["refresh", &s1, "--author", "ai:test"]);
     has(&r.stderr, &format!("{} is fresh", short(&s1)));
@@ -812,7 +910,13 @@ fn show_text_sections() {
     let inp = m.input("Input");
     m.topic("t", &inp);
     let e1 = m.engram("E1", &inp, Some("t"), "Body.", &[]);
-    let e2 = m.engram("E2", &inp, Some("t"), "Text.\n\n## Open questions\n\n- Is it?\n", &["--link", &format!("refines:{e1}"), "--tag", "red", "--tag", "web"]);
+    let e2 = m.engram(
+        "E2",
+        &inp,
+        Some("t"),
+        "Text.\n\n## Open questions\n\n- Is it?\n",
+        &["--link", &format!("refines:{e1}"), "--tag", "red", "--tag", "web"],
+    );
     let st = m.out(&["engram", "status", &e2, "decided", "--parent", &inp, "--author", "ai:test"]);
     let child = m.thought("Child", "note", Some(&inp), &[]);
     let out = m.out(&["show", &e2, "--no-color"]);
@@ -884,7 +988,10 @@ fn show_json_fields() {
     assert_eq!(rec["path"], format!("engrams/e-{}.md", short(&e)));
     assert_eq!(rec["body"], "\n# E\n\n> Provisional: this may be elaborated, reduced, or superseded later.\n\nBody.\n");
     let created = s(&rec["created"]);
-    assert!(regex::Regex::new(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$").unwrap().is_match(&created), "{created}");
+    assert!(
+        regex::Regex::new(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$").unwrap().is_match(&created),
+        "{created}"
+    );
 }
 
 // ------------------------------------------------------------------ engram new / supersede
@@ -895,7 +1002,8 @@ fn engram_new_rules() {
     let a = m.input("A");
     let b = m.input("B");
     let base = ["engram", "new", "--author", "ai:test", "--kind", "note", "--title", "X", "--body", "b"];
-    let e = m.out(&with(&base, &["--from", &a, "--from", &short(&b), "--status", "proposed", "--tag", "p", "--tag", "q"]));
+    let e =
+        m.out(&with(&base, &["--from", &a, "--from", &short(&b), "--status", "proposed", "--tag", "p", "--tag", "q"]));
     let rec = m.show(&e);
     assert_eq!(rec["formed_from"], json!([a, b]));
     assert_eq!(rec["status"], "proposed");
@@ -904,8 +1012,16 @@ fn engram_new_rules() {
     let before = m.snapshot();
     dies(&m, &base, "an engram is formed from thought(s): pass --from <thought id> (or set THOUGHT_PARENT)");
     dies(&m, &with(&base, &["--from", &e]), "no thought matches");
-    dies(&m, &with(&base, &["--from", &a, "--topic", "nope"]), "topic nope/ does not exist (create it with `topic new`)");
-    dies(&m, &with(&base, &["--from", &a, "--link", &format!("likes:{e}")]), "unknown relation 'likes' (allowed: part-of, refines, depends-on, example-of, supersedes, contradicts, relates-to)");
+    dies(
+        &m,
+        &with(&base, &["--from", &a, "--topic", "nope"]),
+        "topic nope/ does not exist (create it with `topic new`)",
+    );
+    dies(
+        &m,
+        &with(&base, &["--from", &a, "--link", &format!("likes:{e}")]),
+        "unknown relation 'likes' (allowed: part-of, refines, depends-on, example-of, supersedes, contradicts, relates-to)",
+    );
     dies(&m, &with(&base, &["--from", &a, "--link", &format!("refines:{a}")]), "no engram matches");
     let other = tempfile::tempdir().unwrap();
     let missing = other.path().join("missing.txt");
@@ -916,9 +1032,21 @@ fn engram_new_rules() {
     write(&other.path().join("d1/same.txt"), "1");
     write(&other.path().join("d2/same.txt"), "2");
     let (p1, p2) = (other.path().join("d1/same.txt"), other.path().join("d2/same.txt"));
-    dies(&m, &with(&base, &["--from", &a, "--file", p1.to_str().unwrap(), "--file", p2.to_str().unwrap()]), "two files are named same.txt");
-    usage(&m, &["engram", "new", "--author", "ai:test", "--kind", "idea", "--title", "X", "--body", "b", "--from", &a], "invalid value 'idea' for '--kind <KIND>'");
-    usage(&m, &["engram", "new", "--author", "ai:test", "--title", "X", "--body", "b", "--from", &a], "required arguments were not provided:\n  --kind <KIND>");
+    dies(
+        &m,
+        &with(&base, &["--from", &a, "--file", p1.to_str().unwrap(), "--file", p2.to_str().unwrap()]),
+        "two files are named same.txt",
+    );
+    usage(
+        &m,
+        &["engram", "new", "--author", "ai:test", "--kind", "idea", "--title", "X", "--body", "b", "--from", &a],
+        "invalid value 'idea' for '--kind <KIND>'",
+    );
+    usage(
+        &m,
+        &["engram", "new", "--author", "ai:test", "--title", "X", "--body", "b", "--from", &a],
+        "required arguments were not provided:\n  --kind <KIND>",
+    );
     assert_eq!(m.snapshot(), before);
     assert!(!m.dir.join("artifacts").exists());
     // two files, listed in a Files section with links
@@ -936,7 +1064,13 @@ fn engram_supersede_carries_and_overrides() {
     m.topic("t", &inp);
     m.topic("u", &inp);
     let b = m.engram("B", &inp, None, "Body.", &[]);
-    let e = m.engram("E", &inp, Some("t"), "Body.", &["--tag", "web", "--link", &format!("refines:{b}"), "--status", "proposed"]);
+    let e = m.engram(
+        "E",
+        &inp,
+        Some("t"),
+        "Body.",
+        &["--tag", "web", "--link", &format!("refines:{b}"), "--status", "proposed"],
+    );
     let e2 = m.out(&["engram", "supersede", &e, "--from", &inp, "--author", "ai:test", "--body", "v2"]);
     let rec = m.show(&e2);
     assert_eq!(rec["title"], "E");
@@ -947,10 +1081,31 @@ fn engram_supersede_carries_and_overrides() {
     assert_eq!(rec["links"], json!([{"relation": "refines", "target": b}, {"relation": "supersedes", "target": e}]));
     assert_eq!(m.show(&e)["status"], "superseded");
     assert_eq!(m.show(&e)["superseded_by"], json!([e2]));
-    dies(&m, &["engram", "supersede", &e, "--from", &inp, "--author", "ai:test", "--body", "v3"], "is already superseded by");
+    dies(
+        &m,
+        &["engram", "supersede", &e, "--from", &inp, "--author", "ai:test", "--body", "v3"],
+        "is already superseded by",
+    );
     let e3 = m.out(&[
-        "engram", "supersede", &e2, "--from", &inp, "--author", "ai:test", "--body", "v3", "--title", "E three", "--kind",
-        "outcome", "--tag", "new", "--topic", "u", "--status", "implemented",
+        "engram",
+        "supersede",
+        &e2,
+        "--from",
+        &inp,
+        "--author",
+        "ai:test",
+        "--body",
+        "v3",
+        "--title",
+        "E three",
+        "--kind",
+        "outcome",
+        "--tag",
+        "new",
+        "--topic",
+        "u",
+        "--status",
+        "implemented",
     ]);
     let rec = m.show(&e3);
     assert_eq!(rec["title"], "E three");
@@ -963,10 +1118,22 @@ fn engram_supersede_carries_and_overrides() {
     assert!(m.dir.join(format!("engrams/t/e-{}.md", short(&e2))).exists());
     let before = m.snapshot();
     dies(&m, &["engram", "supersede", &e3, "--author", "ai:test", "--body", "v4"], "pass --from <thought id>");
-    dies(&m, &["engram", "supersede", &inp, "--from", &inp, "--author", "ai:test", "--body", "v4"], "no engram matches");
-    usage(&m, &["engram", "supersede", &e3, "--from", &inp, "--author", "ai:test"], "required arguments were not provided:\n  --body <BODY>");
+    dies(
+        &m,
+        &["engram", "supersede", &inp, "--from", &inp, "--author", "ai:test", "--body", "v4"],
+        "no engram matches",
+    );
+    usage(
+        &m,
+        &["engram", "supersede", &e3, "--from", &inp, "--author", "ai:test"],
+        "required arguments were not provided:\n  --body <BODY>",
+    );
     assert_eq!(m.snapshot(), before);
-    let r = m.ok_with(&["engram", "supersede", &e3, "--author", "ai:test", "--body", "-"], Some("from stdin"), &[("THOUGHT_PARENT", &inp)]);
+    let r = m.ok_with(
+        &["engram", "supersede", &e3, "--author", "ai:test", "--body", "-"],
+        Some("from stdin"),
+        &[("THOUGHT_PARENT", &inp)],
+    );
     has(&s(&m.show(r.stdout.trim())["body"]), "from stdin");
     m.out(&["check"]);
 }
@@ -982,14 +1149,20 @@ fn orient_text_and_counts() {
     let done = m.engram("Done", &inp, None, "Body.", &["--status", "implemented"]);
     m.thought("Child", "note", Some(&inp), &[]);
     let o = m.json(&["orient", "--json"]);
-    assert_eq!(o["counts"], json!({"thoughts": 3, "engrams": 2, "superseded_engrams": 0, "topics": 1,
-                                   "open_questions": 1, "questions_in_items": 1, "stale_summaries": 0}));
+    assert_eq!(
+        o["counts"],
+        json!({"thoughts": 3, "engrams": 2, "superseded_engrams": 0, "topics": 1,
+                                   "open_questions": 1, "questions_in_items": 1, "stale_summaries": 0})
+    );
     assert_eq!(o["inputs_total"], 1);
     assert_eq!(o["in_flight_total"], 1);
     assert_eq!(ids(&o["in_flight"]), v(&[&e]));
     assert_eq!(o["recent_inputs"][0]["engrams"], json!([e, done]));
     assert_eq!(o["recent_inputs"][0]["more_children"], 2); // the topic thought and the child note
-    assert_eq!(o["topics"], json!([{"topic": "", "current": 1, "superseded": 0}, {"topic": "t", "current": 1, "superseded": 0}]));
+    assert_eq!(
+        o["topics"],
+        json!([{"topic": "", "current": 1, "superseded": 0}, {"topic": "t", "current": 1, "superseded": 0}])
+    );
     let text = m.out(&["orient", "--no-color"]);
     has(&text, "Memory: 3 thoughts; 2 current engrams (0 superseded, hidden) in 1 topics");
     has(&text, "  1 open question(s) in 1 item(s)  → bin/recall questions");
@@ -1030,7 +1203,10 @@ fn check_warnings_and_index_repairs() {
     has(&joined, &format!("{}: topic loose/ has no README (use `topic new`)", short(&e)));
     has(&joined, &format!("{}: misplaced at thoughts/2000/01-01/", short(&t)));
     has(&joined, "; `index` moves it to thoughts/");
-    has(&joined, &format!("{}: engrams/loose/odd-name.md is not named loose-{}.md; `index` renames it", short(&e), short(&e)));
+    has(
+        &joined,
+        &format!("{}: engrams/loose/odd-name.md is not named loose-{}.md; `index` renames it", short(&e), short(&e)),
+    );
     has(&joined, "artifacts/zz/stray.txt is not referenced by any engram's `files`");
     let r = m.ok(&["check"]);
     has(&r.stdout, "warning: ");
@@ -1043,7 +1219,10 @@ fn check_warnings_and_index_repairs() {
     assert!(!m.dir.join("thoughts/2000").exists());
     assert_eq!(fs::read(m.dir.join(path_of(&m, &t))).unwrap(), bytes);
     assert!(m.dir.join(format!("engrams/loose/loose-{}.md", short(&e))).exists());
-    has(&m.read("engrams/loose/README.md"), "# loose\n\n*(no description: this directory was not created with `topic new`)*");
+    has(
+        &m.read("engrams/loose/README.md"),
+        "# loose\n\n*(no description: this directory was not created with `topic new`)*",
+    );
     let j = m.json(&["check", "--json"]);
     let warns: Vec<String> = j["warnings"].as_array().unwrap().iter().map(s).collect();
     assert_eq!(warns.len(), 1, "{warns:?}");
@@ -1056,7 +1235,18 @@ fn check_suggestions() {
     let inp = m.input("Input");
     m.topic("big", &inp);
     m.topic("empty", &inp);
-    m.out(&["topic", "new", "a/b/c/d/e", "--parents", "--description", "deep", "--parent", &inp, "--author", "ai:test"]);
+    m.out(&[
+        "topic",
+        "new",
+        "a/b/c/d/e",
+        "--parents",
+        "--description",
+        "deep",
+        "--parent",
+        &inp,
+        "--author",
+        "ai:test",
+    ]);
     for i in 0..13 {
         let tags: &[&str] = if i < 3 { &["--tag", "web", "--tag", "summary"] } else { &["--tag", "summary"] };
         m.engram(&format!("Big {i}"), &inp, Some("big"), "Body.", tags);
@@ -1070,10 +1260,16 @@ fn check_suggestions() {
     let hints: Vec<String> = j["suggestions"].as_array().unwrap().iter().map(s).collect();
     let joined = hints.join("\n");
     has(&joined, "topic big/ has 13 current engrams (> 12): consider subtopics");
-    has(&joined, "3 of 13 engrams in big/ are tagged 'web': consider nesting them in `big/web/` (bin/recall topic new … then engram move)");
+    has(
+        &joined,
+        "3 of 13 engrams in big/ are tagged 'web': consider nesting them in `big/web/` (bin/recall topic new … then engram move)",
+    );
     has(&joined, "3 of 4 engrams in the engrams/ root are tagged 'UI Work': consider nesting them in `ui-work/`");
     has(&joined, "topic empty/ is empty: file engrams under it, or move them elsewhere");
-    has(&joined, "topic a/b/c/d/e/ is 5 levels deep (> 4): consider a flatter structure, or relations instead of nesting");
+    has(
+        &joined,
+        "topic a/b/c/d/e/ is 5 levels deep (> 4): consider a flatter structure, or relations instead of nesting",
+    );
     has(&joined, "topic a/b/c/d/e/ is empty");
     lacks(&joined, "'summary'"); // generic tags never suggest a topic, and a tag on every engram neither
     lacks(&joined, "topic a/b/c/d/ is");
@@ -1133,26 +1329,68 @@ fn index_output_contents() {
     let r = m.out(&["resolve", &q, "--answer", "yes", "--parent", &inp, "--author", "ai:test"]);
     m.out(&["index"]);
     let th = m.read("thoughts/INDEX.md");
-    assert!(th.starts_with("# Thoughts: sequential memory\n\n<!-- generated by `bin/recall index`: do not edit by hand -->\n"), "{th}");
-    for section in ["## Spawn tree\n\n```\n", "## Timeline\n\n| ID | Created | Kind | Author | Thought | Parent | Revises |",
-                    "## Summaries (materialized views)\n\n| ID | Summary | View | Sources | Freshness |",
-                    "## Open questions in thoughts\n\n- —\n"] {
+    assert!(
+        th.starts_with(
+            "# Thoughts: sequential memory\n\n<!-- generated by `bin/recall index`: do not edit by hand -->\n"
+        ),
+        "{th}"
+    );
+    for section in [
+        "## Spawn tree\n\n```\n",
+        "## Timeline\n\n| ID | Created | Kind | Author | Thought | Parent | Revises |",
+        "## Summaries (materialized views)\n\n| ID | Summary | View | Sources | Freshness |",
+        "## Open questions in thoughts\n\n- —\n",
+    ] {
         has(&th, section);
     }
     has(&th, &format!("| `{}` | ", short(&inp)));
-    has(&th, &format!(" | input | ai:test | [Input]({}) | — | — |", path_of(&m, &inp).strip_prefix(m.dir.join("thoughts")).unwrap().display()));
+    has(
+        &th,
+        &format!(
+            " | input | ai:test | [Input]({}) | — | — |",
+            path_of(&m, &inp).strip_prefix(m.dir.join("thoughts")).unwrap().display()
+        ),
+    );
     has(&th, " | question | ai:test | [Thought question?](");
     has(&th, &format!(" | `{}` | — |", short(&inp)));
     has(&th, &format!("| `{}` | [Sum](", short(&sm)));
     has(&th, "| `--engrams` | 2 | fresh |");
     let en = m.read("engrams/INDEX.md");
-    assert!(en.starts_with("# Engrams: episodic memory\n\n<!-- generated by `bin/recall index`: do not edit by hand -->\n"), "{en}");
+    assert!(
+        en.starts_with("# Engrams: episodic memory\n\n<!-- generated by `bin/recall index`: do not edit by hand -->\n"),
+        "{en}"
+    );
     has(&en, "## Core topology\n\n```\n▸  engrams/  1 here, 2 total  \n");
     has(&en, "▸  meta/  1 here, 1 total  About meta.");
-    has(&en, "## All engrams (chronological)\n\n| ID | Alias | Engram | Kind | Status | Topic | Formed from | Links | Tags |\n|----|-------|--------|------|--------|-------|-------------|-------|------|\n");
-    has(&en, &format!("| `{0}` | — | [E](meta/e-{0}.md) | decision | exploring | meta | `{1}` | — | web |", short(&e), short(&inp)));
-    has(&en, &format!("| `{0}` | — | [E2](e2-{0}.md) | decision | exploring | — | `{1}` | refines `{2}` |  |", short(&e2), short(&inp), short(&e)));
-    has(&en, &format!("## Relations\n\n| From | Relation | To |\n|------|----------|----|\n| `{}` E2 | refines | `{}` E |", short(&e2), short(&e)));
+    has(
+        &en,
+        "## All engrams (chronological)\n\n| ID | Alias | Engram | Kind | Status | Topic | Formed from | Links | Tags |\n|----|-------|--------|------|--------|-------|-------------|-------|------|\n",
+    );
+    has(
+        &en,
+        &format!(
+            "| `{0}` | — | [E](meta/e-{0}.md) | decision | exploring | meta | `{1}` | — | web |",
+            short(&e),
+            short(&inp)
+        ),
+    );
+    has(
+        &en,
+        &format!(
+            "| `{0}` | — | [E2](e2-{0}.md) | decision | exploring | — | `{1}` | refines `{2}` |  |",
+            short(&e2),
+            short(&inp),
+            short(&e)
+        ),
+    );
+    has(
+        &en,
+        &format!(
+            "## Relations\n\n| From | Relation | To |\n|------|----------|----|\n| `{}` E2 | refines | `{}` E |",
+            short(&e2),
+            short(&e)
+        ),
+    );
     has(&en, &format!("## By status\n\n- **exploring:** `{}`, `{}`", short(&e), short(&e2)));
     has(&en, &format!("## By tag\n\n- **web:** `{}`", short(&e)));
     has(&en, &format!("## Open questions\n\n- `{}#{}` Is it?", short(&e), qhash("Is it?")));
@@ -1307,11 +1545,26 @@ fn usage_errors_exit_2_and_die_errors_exit_1() {
 #[test]
 fn control_characters_are_neutralized() {
     let m = Mem::new();
-    let t = m.out(&["new", "--author", "ai:test", "--title", "Evil\x1b[31mred\x07", "--tag", "x\x07y", "--body", "a\x1bb\tc\nnext"]);
+    let t = m.out(&[
+        "new",
+        "--author",
+        "ai:test",
+        "--title",
+        "Evil\x1b[31mred\x07",
+        "--tag",
+        "x\x07y",
+        "--body",
+        "a\x1bb\tc\nnext",
+    ]);
     let rec = m.show(&t);
     assert_eq!(rec["title"], "Evil?[31mred?");
     assert_eq!(rec["tags"], json!(["x?y"]));
-    for args in [vec!["tree", "--no-color"], vec!["search", "--no-color"], vec!["show", &t, "--no-color", "--body"], vec!["orient", "--no-color"]] {
+    for args in [
+        vec!["tree", "--no-color"],
+        vec!["search", "--no-color"],
+        vec!["show", &t, "--no-color", "--body"],
+        vec!["orient", "--no-color"],
+    ] {
         let out = m.ok(&args).stdout;
         lacks(&out, "\x1b");
         lacks(&out, "\x07");
@@ -1350,8 +1603,19 @@ fn symlinked_memory_directories_are_refused() {
     symlink(elsewhere.path(), m.dir.join("engrams/linked")).unwrap();
     fs::remove_file(&year).unwrap();
     let inp = m.input("Input");
-    dies(&m, &["engram", "new", "--author", "ai:test", "--kind", "note", "--title", "X", "--from", &inp, "--body", "b", "--topic", "linked"], "'linked' is not a valid topic path under engrams/");
-    dies(&m, &["topic", "new", "linked/sub", "--description", "d", "--parent", &inp, "--author", "ai:test"], "is not a valid topic path under engrams/");
+    dies(
+        &m,
+        &[
+            "engram", "new", "--author", "ai:test", "--kind", "note", "--title", "X", "--from", &inp, "--body", "b",
+            "--topic", "linked",
+        ],
+        "'linked' is not a valid topic path under engrams/",
+    );
+    dies(
+        &m,
+        &["topic", "new", "linked/sub", "--description", "d", "--parent", &inp, "--author", "ai:test"],
+        "is not a valid topic path under engrams/",
+    );
     assert_eq!(count(elsewhere.path()), 0);
     // thoughts/ itself a symlink
     fs::remove_file(m.dir.join("engrams/linked")).unwrap();
@@ -1402,6 +1666,26 @@ fn merge_driver_direct() {
     let text = fs::read_to_string(&a).unwrap();
     has(&text, "<<<<<<< ours\nOurs.\n=======\nTheirs.\n>>>>>>> theirs\n");
     assert!(text.ends_with(&format!("{mark}\n\nL\n")), "{text}");
+}
+
+#[test]
+fn merge_driver_leaves_ours_untouched_when_git_cannot_run() {
+    let m = Mem::new();
+    let d = tempfile::tempdir().unwrap();
+    let f = |name: &str, text: &str| -> String {
+        let p = d.path().join(name);
+        fs::write(&p, text).unwrap();
+        p.to_string_lossy().into_owned()
+    };
+    let no_git = [("PATH", "/nonexistent")];
+    let mark = "<!-- generated below by `bin/recall index`; edit only the description above this line -->";
+    for ours in ["A\nb\nc\n".to_string(), format!("# x\n\nOurs.\n\n{mark}\n\nOUR LIST\n")] {
+        let (o, a, b) = (f("o", "a\nb\nc\n"), f("a", &ours), f("b", "a\nb\nC\n"));
+        let r = m.fails_with(&["merge-driver", &o, &a, &b, "engrams/x/README.md"], None, &no_git);
+        assert_eq!(r.code, 1, "{}", r.stderr);
+        has(&r.stderr, "recall: cannot run `git merge-file`");
+        assert_eq!(fs::read_to_string(&a).unwrap(), ours);
+    }
 }
 
 // ------------------------------------------------------------------ the generated tests

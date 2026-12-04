@@ -3,15 +3,14 @@
 //! format and `check`'s findings now that no second implementation checks them. Also: the project's own memory
 //! (a copy) must pass `check`, index idempotently, and read without errors.
 //!
-//! The snapshots were verified against the retired Python bin/recall when they were made. To update them after
-//! an intended change, review the diff of:
+//! To update the snapshots after an intended change, review the diff of:
 //!   RECALL_GOLDEN_BLESS=1 cargo test --test golden
 //! RECALL_GOLDEN_PROGRAM="<command line>" runs the suite against another recall program.
 
 mod common;
 mod scenario;
 
-use common::{recall_bin, Mem, Run, Value};
+use common::{Mem, Run, Value, recall_bin};
 use scenario::*;
 use std::path::{Path, PathBuf};
 
@@ -23,8 +22,7 @@ fn side() -> Side {
     } else {
         over.split_whitespace().map(String::from).collect()
     };
-    let env = vec![("PYTHONHASHSEED".into(), "0".into()), ("PYTHONDONTWRITEBYTECODE".into(), "1".into())];
-    Side { name: "recall".into(), program, env }
+    Side { name: "recall".into(), program, env: vec![] }
 }
 
 fn run(side: &Side, dir: &Path, args: &[&str]) -> Run {
@@ -49,8 +47,13 @@ fn normalize(n: &Normalizer, text: &str) -> String {
 /// A command's exit code and output, normalized, as a golden section.
 fn section(n: &Normalizer, side: &Side, dir: &Path, args: &[&str]) -> String {
     let r = run(side, dir, args);
-    format!("=== recall {} (exit {})\n--- stdout\n{}--- stderr\n{}", normalize(n, &shell_join(&sv(args))), r.code,
-            normalize(n, &canonical(&r.stdout)), normalize(n, &r.stderr))
+    format!(
+        "=== recall {} (exit {})\n--- stdout\n{}--- stderr\n{}",
+        normalize(n, &shell_join(&sv(args))),
+        r.code,
+        normalize(n, &canonical(&r.stdout)),
+        normalize(n, &r.stderr)
+    )
 }
 
 /// Every path in a store with its normalized content (binary files and the baseline by size only).
@@ -92,8 +95,11 @@ fn golden(name: &str, actual: &str) {
     if want != actual {
         let actual_path = path.with_extension("actual");
         std::fs::write(&actual_path, actual).unwrap();
-        panic!("{name} differs from its golden file (actual output: {}):\n{}", actual_path.display(),
-               first_diff("output", &want, actual, "golden", "actual"));
+        panic!(
+            "{name} differs from its golden file (actual output: {}):\n{}",
+            actual_path.display(),
+            first_diff("output", &want, actual, "golden", "actual")
+        );
     }
 }
 
@@ -108,8 +114,13 @@ fn index_and_check(side: &Side, dir: &Path) -> String {
     assert!(changes.is_empty(), "a second `index` changed the store:\n{}", changes.join("\n"));
     git(dir, &["add", "-A"]);
     let n = Normalizer::new(dir);
-    format!("=== recall index (exit {})\n--- stderr\n{}{}{}", r.code, n.text(&r.stderr),
-            section(&n, side, dir, &["check"]), render_store(&n, dir))
+    format!(
+        "=== recall index (exit {})\n--- stderr\n{}{}{}",
+        r.code,
+        n.text(&r.stderr),
+        section(&n, side, dir, &["check"]),
+        render_store(&n, dir)
+    )
 }
 
 #[test]
@@ -139,7 +150,8 @@ fn check_of_broken_store() {
     }
     // writes are refused, and write nothing (`.recall.lock` aside)
     for args in [
-        &["index"][..], &["new", "--title", "x", "--author", "ai:t"],
+        &["index"][..],
+        &["new", "--title", "x", "--author", "ai:t"],
         &["engram", "new", "--kind", "note", "--title", "x", "--from", &i1, "--author", "ai:t", "--body", "b"],
     ] {
         let mut before = list_tree(&m.dir);
@@ -160,12 +172,25 @@ fn real_memory_reads_checks_and_indexes() {
     let dir = t.path();
     let check = |when: &str| {
         let r = run(&side, dir, &["check"]);
-        assert!(r.code == 0 && !r.stdout.lines().any(|l| l.starts_with("error:")),
-                "`check` {when} rejects the project's memory ({}):\n{}{}", r.code, r.stdout, r.stderr);
+        assert!(
+            r.code == 0 && !r.stdout.lines().any(|l| l.starts_with("error:")),
+            "`check` {when} rejects the project's memory ({}):\n{}{}",
+            r.code,
+            r.stdout,
+            r.stderr
+        );
     };
     check("before indexing");
-    for args in [&["orient"][..], &["tree"], &["tree", "--json"], &["engrams", "--links"], &["questions", "--all"],
-                 &["summaries", "--all"], &["search", "--json", "--limit", "0"], &["check", "--json"]] {
+    for args in [
+        &["orient"][..],
+        &["tree"],
+        &["tree", "--json"],
+        &["engrams", "--links"],
+        &["questions", "--all"],
+        &["summaries", "--all"],
+        &["search", "--json", "--limit", "0"],
+        &["check", "--json"],
+    ] {
         let r = run(&side, dir, args);
         assert_eq!(r.code, 0, "recall {} failed on the project's memory:\n{}", args.join(" "), r.stderr);
     }

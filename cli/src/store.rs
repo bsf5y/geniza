@@ -2,18 +2,18 @@
 //! (effective relations, supersession, status acts, resolutions). Items are addressed by index into
 //! `Store::items`, which is kept sorted by ID (UUIDv7 order is creation order).
 
-use anyhow::Result;
-use crate::frontmatter::{parse_front_matter, Meta};
-use crate::paths::{is_symlink, posix, read_text, rel_parts, Paths, RESERVED};
+use crate::frontmatter::{Meta, parse_front_matter};
+use crate::paths::{Paths, RESERVED, is_symlink, posix, read_text, rel_parts};
 use crate::util::take_chars;
+use anyhow::Result;
 use anyhow::bail;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-pub const SHORT: usize = 8;
+pub(crate) const SHORT: usize = 8;
 
 /// relation: (inverse name shown on the target, acyclic?)
-pub const RELATIONS: &[(&str, &str, bool)] = &[
+pub(crate) const RELATIONS: &[(&str, &str, bool)] = &[
     ("part-of", "has-part", true),
     ("refines", "refined-by", true),
     ("depends-on", "required-by", true),
@@ -23,26 +23,26 @@ pub const RELATIONS: &[(&str, &str, bool)] = &[
     ("relates-to", "relates-to", false),
 ];
 
-pub fn relation_names() -> Vec<&'static str> {
+pub(crate) fn relation_names() -> Vec<&'static str> {
     RELATIONS.iter().map(|r| r.0).collect()
 }
 
-pub fn is_relation(r: &str) -> bool {
+pub(crate) fn is_relation(r: &str) -> bool {
     RELATIONS.iter().any(|x| x.0 == r)
 }
 
-pub fn inverse(r: &str) -> &str {
+pub(crate) fn inverse(r: &str) -> &str {
     RELATIONS.iter().find(|x| x.0 == r).map(|x| x.1).unwrap_or(r)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Realm {
+pub(crate) enum Realm {
     Thought,
     Engram,
 }
 
 impl Realm {
-    pub fn name(&self) -> &'static str {
+    pub(crate) fn name(&self) -> &'static str {
         match self {
             Realm::Thought => "thought",
             Realm::Engram => "engram",
@@ -51,15 +51,15 @@ impl Realm {
 }
 
 #[derive(Debug, Clone)]
-pub struct Item {
-    pub path: PathBuf,
-    pub meta: Meta,
-    pub body: String,
-    pub realm: Realm,
+pub(crate) struct Item {
+    pub(crate) path: PathBuf,
+    pub(crate) meta: Meta,
+    pub(crate) body: String,
+    pub(crate) realm: Realm,
 }
 
 /// `ref.partition(sep)`: (head, found, tail).
-pub fn partition(s: &str, sep: char) -> (&str, bool, &str) {
+pub(crate) fn partition(s: &str, sep: char) -> (&str, bool, &str) {
     match s.split_once(sep) {
         Some((a, b)) => (a, true, b),
         None => (s, false, ""),
@@ -67,17 +67,17 @@ pub fn partition(s: &str, sep: char) -> (&str, bool, &str) {
 }
 
 impl Item {
-    pub fn new(path: PathBuf, meta: Meta, body: String, realm: Realm) -> Item {
+    pub(crate) fn new(path: PathBuf, meta: Meta, body: String, realm: Realm) -> Item {
         Item { path, meta, body, realm }
     }
-    pub fn id(&self) -> &str {
+    pub(crate) fn id(&self) -> &str {
         self.meta.str("id")
     }
-    pub fn short(&self) -> String {
+    pub(crate) fn short(&self) -> String {
         let s: Vec<char> = self.id().replace('-', "").chars().collect();
         s[s.len().saturating_sub(SHORT)..].iter().collect()
     }
-    pub fn title(&self) -> String {
+    pub(crate) fn title(&self) -> String {
         if self.meta.has("title") {
             self.meta.str("title").to_string()
         } else {
@@ -85,41 +85,41 @@ impl Item {
             crate::util::clean(&self.path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default())
         }
     }
-    pub fn kind(&self) -> &str {
+    pub(crate) fn kind(&self) -> &str {
         self.meta.str("kind")
     }
-    pub fn is_thought(&self) -> bool {
+    pub(crate) fn is_thought(&self) -> bool {
         self.realm == Realm::Thought
     }
-    pub fn is_engram(&self) -> bool {
+    pub(crate) fn is_engram(&self) -> bool {
         self.realm == Realm::Engram
     }
-    pub fn is_revision(&self) -> bool {
+    pub(crate) fn is_revision(&self) -> bool {
         self.is_thought() && self.kind() == "revision"
     }
     /// Provenance parents: a thought's parents, an engram's formed_from.
-    pub fn sources(&self) -> Vec<String> {
+    pub(crate) fn sources(&self) -> Vec<String> {
         self.meta.list(if self.is_thought() { "parents" } else { "formed_from" })
     }
 }
 
-pub struct Store {
-    pub paths: Paths,
-    pub items: Vec<Item>,
+pub(crate) struct Store {
+    pub(crate) paths: Paths,
+    pub(crate) items: Vec<Item>,
     /// files that are not valid memory items (found by `load`)
-    pub problems: Vec<String>,
+    pub(crate) problems: Vec<String>,
     by_key: HashMap<String, usize>,
     links: HashMap<String, Vec<(String, String)>>,
-    pub superseders: HashMap<String, Vec<usize>>,
+    pub(crate) superseders: HashMap<String, Vec<usize>>,
     /// the inverse: an item's direct predecessors
-    pub supersedes: HashMap<String, Vec<String>>,
+    pub(crate) supersedes: HashMap<String, Vec<String>>,
     /// engram ID → status thoughts, oldest first (the last wins)
-    pub status_acts: HashMap<String, Vec<usize>>,
-    pub resolutions: HashMap<String, Vec<usize>>,
+    pub(crate) status_acts: HashMap<String, Vec<usize>>,
+    pub(crate) resolutions: HashMap<String, Vec<usize>>,
 }
 
 /// Recursive listing like `Path.rglob`: does not descend into symlinked directories.
-pub fn rglob(base: &Path, out: &mut Vec<PathBuf>) {
+pub(crate) fn rglob(base: &Path, out: &mut Vec<PathBuf>) {
     if let Ok(rd) = std::fs::read_dir(base) {
         for e in rd.flatten() {
             let p = base.join(e.file_name());
@@ -137,7 +137,7 @@ fn hidden_part(p: &Path, base: &Path) -> bool {
 }
 
 impl Store {
-    pub fn new(paths: Paths, mut items: Vec<Item>, problems: Vec<String>) -> Store {
+    pub(crate) fn new(paths: Paths, mut items: Vec<Item>, problems: Vec<String>) -> Store {
         items.sort_by(|a, b| a.id().cmp(b.id()));
         let mut s = Store {
             paths,
@@ -154,7 +154,7 @@ impl Store {
         s
     }
 
-    pub fn load(paths: &Paths) -> Store {
+    pub(crate) fn load(paths: &Paths) -> Store {
         let mut out = vec![];
         let mut problems = vec![];
         let mut seen: HashMap<String, PathBuf> = HashMap::new();
@@ -164,7 +164,8 @@ impl Store {
             }
             let mut all = vec![];
             rglob(base, &mut all);
-            let mut mds: Vec<PathBuf> = all.into_iter()
+            let mut mds: Vec<PathBuf> = all
+                .into_iter()
                 .filter(|p| p.file_name().map(|n| n.to_string_lossy().ends_with(".md")).unwrap_or(false))
                 .collect();
             mds.sort();
@@ -182,11 +183,14 @@ impl Store {
                 if !meta.truthy("id") {
                     problems.push(format!(
                         "{} has no front matter `id`; every .md file in thoughts/ and engrams/ (other than {}) must \
-                         be a memory item", paths.rel(&p), {
+                         be a memory item",
+                        paths.rel(&p),
+                        {
                             let mut r = RESERVED.to_vec();
                             r.sort();
                             r.join(", ")
-                        }));
+                        }
+                    ));
                     continue;
                 }
                 let id = meta.str("id").to_string();
@@ -247,10 +251,10 @@ impl Store {
             let pair = (r, tid);
             if op == "+" && !cur.contains(&pair) {
                 cur.push(pair);
-            } else if op == "-" {
-                if let Some(p) = cur.iter().position(|x| *x == pair) {
-                    cur.remove(p);
-                }
+            } else if op == "-"
+                && let Some(p) = cur.iter().position(|x| *x == pair)
+            {
+                cur.remove(p);
             }
         }
         self.links = links;
@@ -258,7 +262,9 @@ impl Store {
         let mut supersedes: HashMap<String, Vec<String>> = HashMap::new();
         for (i, t) in self.items.iter().enumerate() {
             let refs: Vec<String> = if t.is_engram() {
-                self.links.get(t.id()).map(|l| l.iter().filter(|(r, _)| r == "supersedes").map(|(_, x)| x.clone()).collect())
+                self.links
+                    .get(t.id())
+                    .map(|l| l.iter().filter(|(r, _)| r == "supersedes").map(|(_, x)| x.clone()).collect())
                     .unwrap_or_default()
             } else {
                 t.meta.list("supersedes").iter().map(|x| self.canon(x)).collect()
@@ -291,31 +297,33 @@ impl Store {
     }
 
     /// Stored status, unless a newer record supersedes or resolves this item or a status act changes it.
-    pub fn status(&self, i: usize) -> String {
+    pub(crate) fn status(&self, i: usize) -> String {
         let t = &self.items[i];
         let st = t.meta.str("status").to_string();
         if self.superseders.get(t.id()).map(|v| !v.is_empty()).unwrap_or(false) {
             return "superseded".into();
         }
-        if t.is_thought() && t.kind() == "question"
-            && self.resolutions.get(t.id()).map(|v| !v.is_empty()).unwrap_or(false) {
+        if t.is_thought()
+            && t.kind() == "question"
+            && self.resolutions.get(t.id()).map(|v| !v.is_empty()).unwrap_or(false)
+        {
             return "resolved".into();
         }
-        if t.is_engram() {
-            if let Some(acts) = self.status_acts.get(t.id()) {
-                let last = &self.items[*acts.last().unwrap()];
-                return match last.meta.get("sets") {
-                    Some(crate::frontmatter::Val::S(s)) => s.clone(),
-                    Some(_) => String::new(),
-                    None => st,
-                };
-            }
+        if t.is_engram()
+            && let Some(acts) = self.status_acts.get(t.id())
+        {
+            let last = &self.items[*acts.last().unwrap()];
+            return match last.meta.get("sets") {
+                Some(crate::frontmatter::Val::S(s)) => s.clone(),
+                Some(_) => String::new(),
+                None => st,
+            };
         }
         st
     }
 
     /// Effective relations of an engram: declared `links` plus later link-thought assertions/retractions.
-    pub fn links_of(&self, i: usize) -> Vec<(String, String)> {
+    pub(crate) fn links_of(&self, i: usize) -> Vec<(String, String)> {
         let t = &self.items[i];
         if !t.is_engram() {
             return vec![];
@@ -324,7 +332,7 @@ impl Store {
     }
 
     /// IDs of every version this item supersedes, directly or through older versions (nearest first).
-    pub fn earlier_versions(&self, i: usize) -> Vec<String> {
+    pub(crate) fn earlier_versions(&self, i: usize) -> Vec<String> {
         let id = self.items[i].id().to_string();
         let mut out: Vec<String> = vec![];
         let mut frontier: std::collections::VecDeque<String> =
@@ -339,36 +347,36 @@ impl Store {
     }
 
     /// Resolutions of the question with hash h in item i, or of the same text in any earlier version (D4).
-    pub fn resolutions_for(&self, i: usize, h: &str) -> Vec<usize> {
+    pub(crate) fn resolutions_for(&self, i: usize, h: &str) -> Vec<usize> {
         let mut versions = vec![self.items[i].id().to_string()];
         versions.extend(self.earlier_versions(i));
         versions.iter().flat_map(|v| self.resolutions.get(&format!("{v}#{h}")).cloned().unwrap_or_default()).collect()
     }
 
-    pub fn add(&mut self, t: Item) {
+    pub(crate) fn add(&mut self, t: Item) {
         self.items.push(t);
         self.items.sort_by(|a, b| a.id().cmp(b.id()));
         self.reindex();
     }
 
-    pub fn thoughts(&self) -> Vec<usize> {
+    pub(crate) fn thoughts(&self) -> Vec<usize> {
         (0..self.items.len()).filter(|&i| self.items[i].is_thought()).collect()
     }
 
-    pub fn engrams(&self) -> Vec<usize> {
+    pub(crate) fn engrams(&self) -> Vec<usize> {
         (0..self.items.len()).filter(|&i| self.items[i].is_engram()).collect()
     }
 
-    pub fn get(&self, r: &str) -> Option<usize> {
+    pub(crate) fn get(&self, r: &str) -> Option<usize> {
         self.by_key.get(&(r.trim()).to_lowercase()).copied()
     }
 
-    pub fn by_id(&self, id: &str) -> Option<usize> {
+    pub(crate) fn by_id(&self, id: &str) -> Option<usize> {
         self.items.iter().position(|t| t.id() == id)
     }
 
     /// An item by exact ID or alias, or by a unique fragment of its ID.
-    pub fn resolve(&self, r: &str, pool: Option<&[usize]>) -> Result<Option<usize>> {
+    pub(crate) fn resolve(&self, r: &str, pool: Option<&[usize]>) -> Result<Option<usize>> {
         let all: Vec<usize>;
         let pool = match pool {
             Some(p) => p,
@@ -377,31 +385,39 @@ impl Store {
                 &all
             }
         };
-        if let Some(i) = self.get(r) {
-            if pool.contains(&i) {
-                return Ok(Some(i));
-            }
+        if let Some(i) = self.get(r)
+            && pool.contains(&i)
+        {
+            return Ok(Some(i));
         }
         let frag = (r.trim()).to_lowercase().replace('-', "");
-        let hits: Vec<usize> = pool.iter().copied()
-            .filter(|&i| !frag.is_empty() && self.items[i].id().replace('-', "").contains(&frag)).collect();
+        let hits: Vec<usize> = pool
+            .iter()
+            .copied()
+            .filter(|&i| !frag.is_empty() && self.items[i].id().replace('-', "").contains(&frag))
+            .collect();
         if hits.len() > 1 {
             let shorts: Vec<String> = hits.iter().map(|&i| self.items[i].short()).collect();
             let mut uniq = shorts.clone();
             uniq.sort();
             uniq.dedup();
-            let names: Vec<String> = if uniq.len() == shorts.len() { shorts } else {
+            let names: Vec<String> = if uniq.len() == shorts.len() {
+                shorts
+            } else {
                 hits.iter().map(|&i| self.items[i].id().to_string()).collect()
             };
-            let list: Vec<String> = names.iter().zip(&hits)
-                .map(|(n, &i)| format!("{n} ({})", take_chars(&self.items[i].title(), 40))).collect();
+            let list: Vec<String> = names
+                .iter()
+                .zip(&hits)
+                .map(|(n, &i)| format!("{n} ({})", take_chars(&self.items[i].title(), 40)))
+                .collect();
             bail!("'{r}' is ambiguous: {}", list.join(", "));
         }
         Ok(hits.first().copied())
     }
 
     /// Like `resolve`, but the item must exist (realm: "thought", "engram", or None for either).
-    pub fn need(&self, r: &str, realm: Option<Realm>) -> Result<usize> {
+    pub(crate) fn need(&self, r: &str, realm: Option<Realm>) -> Result<usize> {
         let pool = realm.map(|rl| if rl == Realm::Thought { self.thoughts() } else { self.engrams() });
         match self.resolve(r, pool.as_deref())? {
             Some(i) => Ok(i),
@@ -409,22 +425,22 @@ impl Store {
         }
     }
 
-    pub fn refs(&self, i: usize, fld: &str) -> Vec<usize> {
+    pub(crate) fn refs(&self, i: usize, fld: &str) -> Vec<usize> {
         self.items[i].meta.list(fld).iter().filter_map(|r| self.get(r)).collect()
     }
 
     /// Every reference from an item to the older items it came from or acts on (not `summarizes`).
-    pub fn provenance(&self, i: usize) -> Vec<usize> {
+    pub(crate) fn provenance(&self, i: usize) -> Vec<usize> {
         let t = &self.items[i];
         let mut out = vec![];
         for f in ["parents", "revises", "formed_from", "supersedes", "relocates"] {
             out.extend(self.refs(i, f));
         }
         for f in ["answer", "subject"] {
-            if t.meta.truthy(f) {
-                if let Some(x) = self.get(t.meta.str(f)) {
-                    out.push(x);
-                }
+            if t.meta.truthy(f)
+                && let Some(x) = self.get(t.meta.str(f))
+            {
+                out.push(x);
             }
         }
         for key in t.meta.list("resolves") {
@@ -436,15 +452,14 @@ impl Store {
     }
 
     /// The current version of an item: follow superseded-by to the newest version.
-    pub fn latest(&self, mut i: usize) -> usize {
+    pub(crate) fn latest(&self, mut i: usize) -> usize {
         let mut seen: Vec<String> = vec![];
         loop {
             let id = self.items[i].id().to_string();
             match self.superseders.get(&id) {
                 Some(v) if !v.is_empty() && !seen.contains(&id) => {
                     seen.push(id);
-                    i = *v.iter().max_by(|a, b| self.items[**a].id().cmp(self.items[**b].id())
-                        .then(a.cmp(b))).unwrap();
+                    i = *v.iter().max_by(|a, b| self.items[**a].id().cmp(self.items[**b].id()).then(a.cmp(b))).unwrap();
                 }
                 _ => return i,
             }
@@ -452,7 +467,7 @@ impl Store {
     }
 
     /// (literal target, current version) of a relation. `supersedes` always means the literal version.
-    pub fn link_target(&self, r: &str, tid: &str) -> (Option<usize>, Option<usize>) {
+    pub(crate) fn link_target(&self, r: &str, tid: &str) -> (Option<usize>, Option<usize>) {
         let x = self.get(tid);
         let cur = match x {
             None => None,
@@ -463,17 +478,16 @@ impl Store {
     }
 
     /// (relation, source, via) for engrams linking to e, or to an earlier version that e now stands for.
-    pub fn backlinks(&self, e: usize) -> Vec<(String, usize, Option<usize>)> {
+    pub(crate) fn backlinks(&self, e: usize) -> Vec<(String, usize, Option<usize>)> {
         let mut out = vec![];
         for x in self.engrams() {
             for (r, tid) in self.links_of(x) {
                 let (lit, cur) = self.link_target(&r, &tid);
-                if x != e {
-                    if let Some(lit) = lit {
-                        if lit == e || cur == Some(e) {
-                            out.push((r.clone(), x, if lit == e { None } else { Some(lit) }));
-                        }
-                    }
+                if x != e
+                    && let Some(lit) = lit
+                    && (lit == e || cur == Some(e))
+                {
+                    out.push((r.clone(), x, if lit == e { None } else { Some(lit) }));
                 }
             }
         }
@@ -481,14 +495,15 @@ impl Store {
     }
 
     /// Topic directories under engrams/ (no symlinks, no hidden parts), sorted.
-    pub fn topic_dirs(&self) -> Vec<PathBuf> {
+    pub(crate) fn topic_dirs(&self) -> Vec<PathBuf> {
         let base = &self.paths.engrams;
         if !base.is_dir() {
             return vec![];
         }
         let mut all = vec![];
         rglob(base, &mut all);
-        let mut dirs: Vec<PathBuf> = all.into_iter()
+        let mut dirs: Vec<PathBuf> = all
+            .into_iter()
             .filter(|d| d.is_dir() && !is_symlink(d) && self.paths.inside_store(d) && !hidden_part(d, base))
             .collect();
         dirs.sort();
@@ -496,7 +511,7 @@ impl Store {
     }
 
     /// engrams/<topic> → 'topic' ('' for the engrams root).
-    pub fn topic_rel(&self, d: &Path) -> String {
+    pub(crate) fn topic_rel(&self, d: &Path) -> String {
         match rel_parts(d, &self.paths.engrams) {
             Some(parts) if !parts.is_empty() => posix(Path::new(&parts.join("/"))),
             _ => String::new(),
@@ -504,7 +519,7 @@ impl Store {
     }
 
     /// A topic as recorded in topology thoughts' `from` / `to`: 'tooling/cli/', or '/' for the engrams root.
-    pub fn topic_label(&self, d: &Path) -> String {
+    pub(crate) fn topic_label(&self, d: &Path) -> String {
         if crate::paths::norm(d) == crate::paths::norm(&self.paths.engrams) {
             "/".into()
         } else {
@@ -512,7 +527,7 @@ impl Store {
         }
     }
 
-    pub fn parent_dir(&self, i: usize) -> PathBuf {
+    pub(crate) fn parent_dir(&self, i: usize) -> PathBuf {
         self.items[i].path.parent().map(|p| p.to_path_buf()).unwrap_or_default()
     }
 }
@@ -593,11 +608,24 @@ mod tests {
             item(b, "B", Realm::Engram, &[("status", s("decided"))]),
             item(a, "A", Realm::Engram, &[("links", l(&[&format!("relates-to:{b}"), &format!("refines:{b}")]))]),
             item(b2, "B2", Realm::Engram, &[("links", l(&[&format!("supersedes:{b}")]))]),
-            item(lk, "link", Realm::Thought, &[("kind", s("link")), ("subject", s(a)),
-                                              ("asserts", l(&[&format!("depends-on:{b}")]))]),
-            item(un, "unlink", Realm::Thought, &[("kind", s("link")), ("subject", s(a)),
-                                                ("retracts", l(&[&format!("relates-to:{b}")]))]),
-            item(st1, "s1", Realm::Thought, &[("kind", s("status")), ("subject", s(&a[a.len() - 8..])), ("sets", s("decided"))]),
+            item(
+                lk,
+                "link",
+                Realm::Thought,
+                &[("kind", s("link")), ("subject", s(a)), ("asserts", l(&[&format!("depends-on:{b}")]))],
+            ),
+            item(
+                un,
+                "unlink",
+                Realm::Thought,
+                &[("kind", s("link")), ("subject", s(a)), ("retracts", l(&[&format!("relates-to:{b}")]))],
+            ),
+            item(
+                st1,
+                "s1",
+                Realm::Thought,
+                &[("kind", s("status")), ("subject", s(&a[a.len() - 8..])), ("sets", s("decided"))],
+            ),
             item(st2, "s2", Realm::Thought, &[("kind", s("status")), ("subject", s(a)), ("sets", s("abandoned"))]),
             item(q, "Is it?", Realm::Thought, &[("kind", s("question"))]),
             item(res, "r", Realm::Thought, &[("kind", s("resolution")), ("resolves", l(&[q]))]),
@@ -606,7 +634,10 @@ mod tests {
         let ib = t.by_id(b).unwrap();
         let ib2 = t.by_id(b2).unwrap();
         // a link thought's events come later than the declared links; within one item they are sorted
-        assert_eq!(t.links_of(ia), vec![("refines".to_string(), b.to_string()), ("depends-on".to_string(), b.to_string())]);
+        assert_eq!(
+            t.links_of(ia),
+            vec![("refines".to_string(), b.to_string()), ("depends-on".to_string(), b.to_string())]
+        );
         assert_eq!(t.status(ib), "superseded");
         assert_eq!(t.status(ia), "abandoned");
         assert_eq!(t.status(t.by_id(q).unwrap()), "resolved");

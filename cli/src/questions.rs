@@ -8,20 +8,20 @@ use sha1::{Digest, Sha1};
 use std::sync::LazyLock;
 
 /// Content-based key for a question: stable no matter where the bullet sits in the list.
-pub fn question_hash(text: &str) -> String {
+pub(crate) fn question_hash(text: &str) -> String {
     let norm = text.to_lowercase().split_whitespace().collect::<Vec<_>>().join(" ");
     let digest = Sha1::digest(norm.as_bytes());
     digest.iter().map(|b| format!("{b:02x}")).collect::<String>()[..6].to_string()
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct QItem {
+pub(crate) struct QItem {
     /// position (1-based), for legacy `<id>:<n>` keys
-    pub n: usize,
-    pub text: String,
-    pub hash: String,
+    pub(crate) n: usize,
+    pub(crate) text: String,
+    pub(crate) hash: String,
     /// struck through by hand before memory became immutable
-    pub struck: bool,
+    pub(crate) struck: bool,
 }
 
 static HEADING: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)^## Open questions[ \t]*\n").unwrap());
@@ -30,7 +30,7 @@ static NEXT_HEADING: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)^## ").
 static BULLET: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(?:[-*+]|\d+[.)])[ \t]+").unwrap());
 
 /// Bullets under `## Open questions` (continuation lines indented by two spaces join the bullet).
-pub fn question_items(body: &str) -> Vec<QItem> {
+pub(crate) fn question_items(body: &str) -> Vec<QItem> {
     let m = match HEADING.find(body) {
         Some(m) => m,
         None => return vec![],
@@ -57,32 +57,36 @@ pub fn question_items(body: &str) -> Vec<QItem> {
     if let Some(c) = cur {
         texts.push(c);
     }
-    texts.into_iter().enumerate().map(|(i, text)| QItem {
-        n: i + 1,
-        hash: question_hash(&text),
-        struck: text.starts_with("~~") || text == "…" || text == "...",
-        text,
-    }).collect()
+    texts
+        .into_iter()
+        .enumerate()
+        .map(|(i, text)| QItem {
+            n: i + 1,
+            hash: question_hash(&text),
+            struck: text.starts_with("~~") || text == "…" || text == "...",
+            text,
+        })
+        .collect()
 }
 
 #[derive(Debug, Clone)]
-pub struct Question {
-    pub item: usize,
-    pub key: String,
-    pub full_key: String,
-    pub question: String,
-    pub resolved_by: Vec<usize>,
-    pub legacy: bool,
+pub(crate) struct Question {
+    pub(crate) item: usize,
+    pub(crate) key: String,
+    pub(crate) full_key: String,
+    pub(crate) question: String,
+    pub(crate) resolved_by: Vec<usize>,
+    pub(crate) legacy: bool,
 }
 
 impl Question {
-    pub fn is_open(&self) -> bool {
+    pub(crate) fn is_open(&self) -> bool {
         self.resolved_by.is_empty() && !self.legacy
     }
 }
 
 /// Every question in the given items, with its key and how (and by what) it was resolved, if at all.
-pub fn all_questions(store: &Store, items: &[usize]) -> Vec<Question> {
+pub(crate) fn all_questions(store: &Store, items: &[usize]) -> Vec<Question> {
     let mut out = vec![];
     for &i in items {
         let t = &store.items[i];
@@ -111,11 +115,11 @@ pub fn all_questions(store: &Store, items: &[usize]) -> Vec<Question> {
     out
 }
 
-pub fn open_questions(store: &Store, i: usize) -> Vec<String> {
+pub(crate) fn open_questions(store: &Store, i: usize) -> Vec<String> {
     all_questions(store, &[i]).into_iter().filter(|q| q.is_open()).map(|q| q.question).collect()
 }
 
-pub fn resolution_marker(store: &Store, q: &Question) -> String {
+pub(crate) fn resolution_marker(store: &Store, q: &Question) -> String {
     if q.legacy {
         return "✓ resolved (struck through before memory became immutable)".into();
     }
@@ -145,8 +149,8 @@ mod tests {
     }
 
     #[test]
-    fn hash_matches_python() {
-        // python3 -c 'import hashlib; print(hashlib.sha1(b"is it blue?").hexdigest()[:6])'
+    fn hash_is_stable() {
+        // printf 'is it blue?' | shasum -a 1 | cut -c1-6  (stored resolutions refer to questions by this key)
         assert_eq!(question_hash("Is it  blue?"), question_hash("is it blue?"));
         assert_eq!(question_hash("Is it blue?"), "7ca61b");
     }

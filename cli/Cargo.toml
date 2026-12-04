@@ -1,30 +1,32 @@
 [package]
 name = "recall"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
+rust-version = "1.89"
 description = "Record and query sequential (thoughts) and episodic (engrams) memory."
 publish = false
 
-[lib]
-name = "recall"
-path = "src/lib.rs"
-
-[[bin]]
-name = "recall"
-path = "src/main.rs"
-
 [dependencies]
+anyhow = "1"
+clap = { version = "4.5", features = ["derive", "env"] }
+jiff = "1.1"
+libc = "0.2"
 regex = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
 sha1 = "0.10"
 sha2 = "0.10"
-libc = "0.2"
-jiff = "1.1.0"
-uuid = { version = "1.29.3", features = ["v7"] }
-clap = { version = "4.6.10", features = ["derive", "env"] }
-anyhow = "1.0.105"
-shlex = "2.0.1"
+shlex = "2"
 tempfile = "3"
-serde_json = { version = "1", features = ["preserve_order"] }
+uuid = { version = "1.10", features = ["v7"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+unreachable_pub = "warn"
+
+[lints.clippy]
+allow_attributes = "warn"
+dbg_macro = "warn"
+todo = "warn"
 
 [profile.release]
 opt-level = 3

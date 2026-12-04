@@ -1,34 +1,39 @@
 //! Shared harness for the integration tests: the Rust counterpart of the `Store` base class in
 //! tests/test_recall.py. Each test gets a fresh, empty memory store in a temporary git repository, reached
 //! through MEMORY_DIR, so the project's own memory is never touched.
-#![allow(dead_code)]
+#![allow(dead_code, reason = "each test binary uses a different subset of these helpers")]
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 
-pub use serde_json::Value;
+pub(crate) use serde_json::Value;
 
 /// The Rust binary under test.
-pub fn recall_bin() -> PathBuf {
+pub(crate) fn recall_bin() -> PathBuf {
     PathBuf::from(env!("CARGO_BIN_EXE_recall"))
 }
 
 /// The project root (the directory holding bin/recall, thoughts/, engrams/).
-pub fn project_root() -> PathBuf {
+pub(crate) fn project_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_path_buf()
 }
 
 /// Environment variables that change recall's behavior and must not leak in from the developer's shell.
-pub const SCRUBBED_ENV: &[&str] = &[
-    "CLAUDECODE", "AI_AGENT", "THOUGHT_AUTHOR", "THOUGHT_PARENT", "THOUGHT_AGENT", "CLAUDE_CODE_SESSION_ID",
+pub(crate) const SCRUBBED_ENV: &[&str] = &[
+    "CLAUDECODE",
+    "AI_AGENT",
+    "THOUGHT_AUTHOR",
+    "THOUGHT_PARENT",
+    "THOUGHT_AGENT",
+    "CLAUDE_CODE_SESSION_ID",
     "NO_COLOR",
 ];
 
 #[derive(Debug)]
-pub struct Run {
-    pub code: i32,
-    pub stdout: String,
-    pub stderr: String,
+pub(crate) struct Run {
+    pub(crate) code: i32,
+    pub(crate) stdout: String,
+    pub(crate) stderr: String,
 }
 
 impl From<Output> for Run {
@@ -42,19 +47,19 @@ impl From<Output> for Run {
 }
 
 /// A fresh memory store (thoughts/ and engrams/) in a temporary git repository.
-pub struct Mem {
-    pub tmp: tempfile::TempDir,
-    pub dir: PathBuf,
+pub(crate) struct Mem {
+    pub(crate) tmp: tempfile::TempDir,
+    pub(crate) dir: PathBuf,
     /// The recall command line: the binary under test by default; `Mem::with_program` for another one.
-    pub program: Vec<String>,
+    pub(crate) program: Vec<String>,
 }
 
 impl Mem {
-    pub fn new() -> Mem {
+    pub(crate) fn new() -> Mem {
         Mem::with_program(vec![recall_bin().to_string_lossy().into_owned()])
     }
 
-    pub fn with_program(program: Vec<String>) -> Mem {
+    pub(crate) fn with_program(program: Vec<String>) -> Mem {
         let tmp = tempfile::Builder::new().prefix("recall-test-").tempdir().unwrap();
         // Deliberately not canonicalized: on macOS /var is a symlink to /private/var, and a symlink ABOVE the
         // memory root must be accepted (only symlinks inside thoughts/, engrams/, artifacts/ are refused).
@@ -69,23 +74,23 @@ impl Mem {
         m
     }
 
-    pub fn git_run(&self, args: &[&str]) -> Run {
+    pub(crate) fn git_run(&self, args: &[&str]) -> Run {
         Command::new("git").arg("-C").arg(&self.dir).args(args).output().unwrap().into()
     }
 
     /// Run git; panic if it fails.
-    pub fn git(&self, args: &[&str]) -> String {
+    pub(crate) fn git(&self, args: &[&str]) -> String {
         let r = self.git_run(args);
         assert_eq!(r.code, 0, "git {:?} failed:\n{}\n{}", args, r.stdout, r.stderr);
         r.stdout
     }
 
-    pub fn commit(&self, msg: &str) {
+    pub(crate) fn commit(&self, msg: &str) {
         self.git(&["add", "-A"]);
         self.git(&["commit", "-q", "--no-verify", "-m", msg]);
     }
 
-    pub fn command(&self, args: &[&str], env: &[(&str, &str)]) -> Command {
+    pub(crate) fn command(&self, args: &[&str], env: &[(&str, &str)]) -> Command {
         let mut c = Command::new(&self.program[0]);
         c.args(&self.program[1..]).args(args);
         for k in SCRUBBED_ENV {
@@ -99,7 +104,7 @@ impl Mem {
     }
 
     /// Run recall with optional stdin and extra environment variables; never panics on failure.
-    pub fn run_with(&self, args: &[&str], stdin: Option<&str>, env: &[(&str, &str)]) -> Run {
+    pub(crate) fn run_with(&self, args: &[&str], stdin: Option<&str>, env: &[(&str, &str)]) -> Run {
         let mut c = self.command(args, env);
         c.stdout(Stdio::piped()).stderr(Stdio::piped());
         c.stdin(if stdin.is_some() { Stdio::piped() } else { Stdio::null() });
@@ -111,42 +116,42 @@ impl Mem {
         child.wait_with_output().unwrap().into()
     }
 
-    pub fn run(&self, args: &[&str]) -> Run {
+    pub(crate) fn run(&self, args: &[&str]) -> Run {
         self.run_with(args, None, &[])
     }
 
     /// Run recall and require success.
-    pub fn ok(&self, args: &[&str]) -> Run {
+    pub(crate) fn ok(&self, args: &[&str]) -> Run {
         let r = self.run(args);
         assert_eq!(r.code, 0, "recall {} failed ({}):\n{}\n{}", args.join(" "), r.code, r.stdout, r.stderr);
         r
     }
 
     /// Run recall and require failure.
-    pub fn fails(&self, args: &[&str]) -> Run {
+    pub(crate) fn fails(&self, args: &[&str]) -> Run {
         let r = self.run(args);
         assert_ne!(r.code, 0, "recall {} unexpectedly succeeded:\n{}\n{}", args.join(" "), r.stdout, r.stderr);
         r
     }
 
-    pub fn fails_with(&self, args: &[&str], stdin: Option<&str>, env: &[(&str, &str)]) -> Run {
+    pub(crate) fn fails_with(&self, args: &[&str], stdin: Option<&str>, env: &[(&str, &str)]) -> Run {
         let r = self.run_with(args, stdin, env);
         assert_ne!(r.code, 0, "recall {} unexpectedly succeeded:\n{}\n{}", args.join(" "), r.stdout, r.stderr);
         r
     }
 
-    pub fn ok_with(&self, args: &[&str], stdin: Option<&str>, env: &[(&str, &str)]) -> Run {
+    pub(crate) fn ok_with(&self, args: &[&str], stdin: Option<&str>, env: &[(&str, &str)]) -> Run {
         let r = self.run_with(args, stdin, env);
         assert_eq!(r.code, 0, "recall {} failed ({}):\n{}\n{}", args.join(" "), r.code, r.stdout, r.stderr);
         r
     }
 
     /// stdout of a successful run, trimmed.
-    pub fn out(&self, args: &[&str]) -> String {
+    pub(crate) fn out(&self, args: &[&str]) -> String {
         self.ok(args).stdout.trim().to_string()
     }
 
-    pub fn json(&self, args: &[&str]) -> Value {
+    pub(crate) fn json(&self, args: &[&str]) -> Value {
         let out = self.out(args);
         serde_json::from_str(&out).unwrap_or_else(|e| panic!("not JSON ({e}):\n{out}"))
     }
@@ -154,7 +159,7 @@ impl Mem {
     // ------------------------------------------------------------------ builders
 
     /// `recall new` with kind input by default; returns the new ID.
-    pub fn thought(&self, title: &str, kind: &str, parent: Option<&str>, extra: &[&str]) -> String {
+    pub(crate) fn thought(&self, title: &str, kind: &str, parent: Option<&str>, extra: &[&str]) -> String {
         let mut a = vec!["new", "--author", "ai:test", "--kind", kind, "--title", title, "--body", "body"];
         if let Some(p) = parent {
             a.extend(["--parent", p]);
@@ -163,17 +168,17 @@ impl Mem {
         self.out(&a)
     }
 
-    pub fn input(&self, title: &str) -> String {
+    pub(crate) fn input(&self, title: &str) -> String {
         self.thought(title, "input", None, &[])
     }
 
-    pub fn topic(&self, path: &str, parent: &str) -> String {
+    pub(crate) fn topic(&self, path: &str, parent: &str) -> String {
         let desc = format!("About {path}.");
         self.out(&["topic", "new", path, "--description", &desc, "--parent", parent, "--author", "ai:test"])
     }
 
     /// `recall engram new` (kind decision, body "Body." unless given); returns the new ID.
-    pub fn engram(&self, title: &str, src: &str, topic: Option<&str>, body: &str, extra: &[&str]) -> String {
+    pub(crate) fn engram(&self, title: &str, src: &str, topic: Option<&str>, body: &str, extra: &[&str]) -> String {
         let mut a = vec![
             "engram", "new", "--author", "ai:test", "--kind", "decision", "--title", title, "--from", src, "--body",
             body,
@@ -186,12 +191,12 @@ impl Mem {
     }
 
     /// `recall show ID --json --body`.
-    pub fn show(&self, r: &str) -> Value {
+    pub(crate) fn show(&self, r: &str) -> Value {
         self.json(&["show", r, "--json", "--body"])
     }
 
     /// Memory .md files under `realm` ("" for all), sorted, excluding README/INDEX/TEMPLATE and .git.
-    pub fn files(&self, realm: &str) -> Vec<PathBuf> {
+    pub(crate) fn files(&self, realm: &str) -> Vec<PathBuf> {
         let mut out = vec![];
         walk(&self.dir.join(realm), &mut out);
         out.retain(|p| {
@@ -205,7 +210,7 @@ impl Mem {
     }
 
     /// Every path under the store (relative), except .git: for "nothing changed" assertions.
-    pub fn snapshot(&self) -> Vec<PathBuf> {
+    pub(crate) fn snapshot(&self) -> Vec<PathBuf> {
         let mut out = vec![];
         walk_all(&self.dir, &mut out);
         let mut rel: Vec<PathBuf> = out
@@ -217,13 +222,13 @@ impl Mem {
         rel
     }
 
-    pub fn read(&self, rel: &str) -> String {
+    pub(crate) fn read(&self, rel: &str) -> String {
         std::fs::read_to_string(self.dir.join(rel)).unwrap()
     }
 }
 
 /// The last 8 hex digits of an ID: its short form.
-pub fn short(id: &str) -> String {
+pub(crate) fn short(id: &str) -> String {
     let s = id.replace('-', "");
     s[s.len() - 8..].to_string()
 }
@@ -254,6 +259,6 @@ fn walk_all(d: &Path, out: &mut Vec<PathBuf>) {
 }
 
 /// IDs from a JSON array of item records.
-pub fn ids(v: &Value) -> Vec<String> {
+pub(crate) fn ids(v: &Value) -> Vec<String> {
     v.as_array().unwrap().iter().map(|x| x["id"].as_str().unwrap().to_string()).collect()
 }

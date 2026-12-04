@@ -2,57 +2,75 @@
 
 use crate::paths::read_text;
 use crate::render::{generated_start, readme_head};
-use anyhow::Result;
+use anyhow::{Context, Result, bail};
 use clap::Args;
+use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
-use std::process::ExitCode;
+use std::process::{Command, ExitCode};
 
 #[derive(Args, Debug)]
-pub struct MergeDriverArgs {
-    pub base: String,
-    pub ours: String,
-    pub theirs: String,
-    pub path: String,
+pub(crate) struct MergeDriverArgs {
+    /// The common ancestor's version (%O)
+    pub(crate) base: PathBuf,
+    /// Our version (%A); the merge result is written here
+    pub(crate) ours: PathBuf,
+    /// Their version (%B)
+    pub(crate) theirs: PathBuf,
+    /// The path of the file in the repository (%P)
+    pub(crate) path: PathBuf,
+}
+
+/// The outcome of a three-way merge that ran: the merged text (with conflict markers if any).
+struct Merged {
+    text: String,
+    conflicts: bool,
+}
+
+/// Three-way merge of files with `git merge-file -p`.
+///
+/// # Errors
+///
+/// Fails if git cannot be run or reports an error. A merge with conflicts is not an error.
+fn merge_file(ours: &Path, base: &Path, theirs: &Path) -> Result<Merged> {
+    let out = Command::new("git")
+        .args(["merge-file", "-p", "-L", "ours", "-L", "base", "-L", "theirs"])
+        .args([ours, base, theirs].map(OsStr::new))
+        .output()
+        .context("cannot run `git merge-file`")?;
+    // git merge-file exits with the number of conflicts (at most 127); anything else is an error
+    match out.status.code() {
+        Some(n @ 0..=127) => Ok(Merged { text: String::from_utf8_lossy(&out.stdout).into_owned(), conflicts: n > 0 }),
+        _ => bail!("`git merge-file` failed ({}): {}", out.status, String::from_utf8_lossy(&out.stderr).trim()),
+    }
 }
 
 /// Git merge driver for generated files: INDEX.md keeps our side; a topic README keeps our generated listing while
 /// its hand-written description is merged three ways.
-pub fn run(a: &MergeDriverArgs) -> Result<ExitCode> {
-    let ours = PathBuf::from(&a.ours);
-    let base = a.base.clone();
-    let theirs = a.theirs.clone();
-    if Path::new(&a.path).file_name().map(|n| n != "README.md").unwrap_or(true) {
+///
+/// # Errors
+///
+/// Fails, leaving our side untouched, if the merge cannot be run; git then reports the file as conflicted.
+pub(crate) fn run(a: &MergeDriverArgs) -> Result<ExitCode> {
+    if a.path.file_name().is_none_or(|n| n != "README.md") {
         return Ok(ExitCode::SUCCESS);
     }
-    let texts: Vec<String> = [ours.to_string_lossy().into_owned(), base.clone(), theirs.clone()].iter()
-        .map(|x| read_text(Path::new(x)).unwrap_or_default()).collect();
-    let tmp = tempfile::tempdir()?;
-    let mut files = vec![];
-    for (name, text) in ["ours", "base", "theirs"].iter().zip(texts.iter()) {
-        let f = tmp.path().join(name);
-        std::fs::write(&f, format!("{}\n", readme_head(text).trim_end()))?;
-        files.push(f);
-    }
-    let run = |args: Vec<std::ffi::OsString>| -> (i32, String) {
-        let o = std::process::Command::new("git").args(args).output();
-        match o {
-            Ok(o) => (o.status.code().unwrap_or(1), String::from_utf8_lossy(&o.stdout).into_owned()),
-            Err(_) => (1, String::new()),
-        }
+    let ours_text = read_text(&a.ours).with_context(|| format!("cannot read {}", a.ours.display()))?;
+    let Some(listing) = generated_start(&ours_text) else {
+        // no generated listing on our side: an ordinary three-way merge of the whole file
+        let merged = merge_file(&a.ours, &a.base, &a.theirs)?;
+        std::fs::write(&a.ours, &merged.text)?;
+        return Ok(if merged.conflicts { ExitCode::FAILURE } else { ExitCode::SUCCESS });
     };
-    let mut args: Vec<std::ffi::OsString> = ["merge-file", "-p", "-L", "ours", "-L", "base", "-L", "theirs"]
-        .iter().map(|s| s.into()).collect();
-    args.extend(files.iter().map(|f| f.clone().into_os_string()));
-    let mut r = run(args);
-    drop(tmp);
-    match generated_start(&texts[0]) {
-        None => {
-            r = run(vec!["merge-file".into(), "-p".into(), ours.clone().into_os_string(), base.into(), theirs.into()]);
-            std::fs::write(&ours, &r.1)?;
-        }
-        Some(m) => {
-            std::fs::write(&ours, format!("{}\n\n{}", r.1.trim_end(), &texts[0][m..]))?;
-        }
+    // merge only the hand-written descriptions, then put our generated listing back under the result
+    let tmp = tempfile::tempdir()?;
+    let mut heads: Vec<PathBuf> = vec![];
+    for (name, path) in [("ours", &a.ours), ("base", &a.base), ("theirs", &a.theirs)] {
+        let text = read_text(path).unwrap_or_default(); // a side without the file has an empty description
+        let head = tmp.path().join(name);
+        std::fs::write(&head, format!("{}\n", readme_head(&text).trim_end()))?;
+        heads.push(head);
     }
-    Ok(if r.0 != 0 { ExitCode::FAILURE } else { ExitCode::SUCCESS })
+    let merged = merge_file(&heads[0], &heads[1], &heads[2])?;
+    std::fs::write(&a.ours, format!("{}\n\n{}", merged.text.trim_end(), &ours_text[listing..]))?;
+    Ok(if merged.conflicts { ExitCode::FAILURE } else { ExitCode::SUCCESS })
 }

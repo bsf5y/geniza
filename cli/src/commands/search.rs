@@ -1,33 +1,33 @@
 //! `recall search`: query thoughts and engrams.
 
 use crate::commands::args::Output;
-use crate::commands::common::{style, print_json, head};
+use crate::commands::common::{print_json, style};
+use crate::output::{errln, outln};
 use crate::paths::Paths;
 use crate::render::{item_record, line_for};
-use crate::select::{select, Sel};
+use crate::select::{Sel, select};
 use crate::store::Store;
-use crate::{errln, outln};
 use anyhow::Result;
 use clap::Args;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 #[derive(Args, Debug)]
-pub struct SearchArgs {
+pub(crate) struct SearchArgs {
     /// All must match (title, tags, aliases, kind, body, or ID)
-    pub terms: Vec<String>,
+    pub(crate) terms: Vec<String>,
     #[command(flatten)]
-    pub sel: Sel,
+    pub(crate) sel: Sel,
     /// Max results (0 = all)
-    #[arg(long, default_value_t = 25, allow_negative_numbers = true)]
-    pub limit: i64,
+    #[arg(long, default_value_t = 25)]
+    pub(crate) limit: usize,
     /// With no terms, list oldest first (default: newest)
     #[arg(long)]
-    pub oldest_first: bool,
+    pub(crate) oldest_first: bool,
     #[command(flatten)]
-    pub out: Output,
+    pub(crate) out: Output,
 }
 
-pub fn run(p: &Paths, a: SearchArgs) -> Result<()> {
+pub(crate) fn run(p: &Paths, a: SearchArgs) -> Result<()> {
     let store = Store::load(p);
     let sel = crate::select::Sel { terms: a.terms, ..a.sel };
     let mut hits = select(&store, &sel)?;
@@ -36,15 +36,18 @@ pub fn run(p: &Paths, a: SearchArgs) -> Result<()> {
     }
     let total = hits.len();
     if a.limit != 0 {
-        hits = head(&hits, a.limit);
+        hits.truncate(a.limit);
     }
     if a.out.json {
-        let recs: Vec<Value> = hits.iter().map(|(sc, t, snip)| {
-            let mut rec = item_record(&store, *t);
-            rec["score"] = json!(sc);
-            rec["snippet"] = json!(snip);
-            rec
-        }).collect();
+        let recs: Vec<Value> = hits
+            .iter()
+            .map(|(sc, t, snip)| {
+                let mut rec = item_record(&store, *t);
+                rec["score"] = json!(sc);
+                rec["snippet"] = json!(snip);
+                rec
+            })
+            .collect();
         print_json(&json!(recs));
         return Ok(());
     }

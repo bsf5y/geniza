@@ -14,7 +14,7 @@ This project has two kinds of memory, both managed with `bin/recall`:
 What to do:
 
 - **Setup:** `bin/recall` is a symlink to the Rust build in `cli/`. If it fails to run (a fresh clone, or after
-  changes to `cli/`), build it: `cargo build --release --manifest-path cli/Cargo.toml`.
+  changes to `cli/`), build it: `cargo build --release --manifest-path cli/Cargo.toml` (Rust 1.89 or later).
 
 - **Before starting work:** run `bin/recall orient`, a bounded overview (counts, recent inputs, in-flight engrams,
   topics). Drill down only as needed: `bin/recall tree <id> --depth 2`, `bin/recall engrams <topic> --links`.

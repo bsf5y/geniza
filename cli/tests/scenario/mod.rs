@@ -2,34 +2,34 @@
 //! exercises every command (`build_scenario`), hand-crafted legacy items, a legacy file layout, a store with every
 //! kind of hard error, a copy of the project's real memory, and a normalizer that maps a store's volatile values
 //! (IDs, timestamps, digests) to stable placeholders so outputs can be compared with golden files.
-#![allow(dead_code)]
+#![allow(dead_code, reason = "each test binary uses a different subset of these helpers")]
 
-use crate::common::{self, project_root, Mem, Run, Value, SCRUBBED_ENV};
+use crate::common::{self, Mem, Run, SCRUBBED_ENV, Value, project_root};
 use regex::Regex;
 use std::collections::BTreeMap;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-pub const TZ_MAIN: &str = "America/Chicago";
+pub(crate) const TZ_MAIN: &str = "America/Chicago";
 
 /// One implementation: a command line and the environment it always gets.
 #[derive(Clone, Debug)]
-pub struct Side {
-    pub name: String,
-    pub program: Vec<String>,
-    pub env: Vec<(String, String)>,
+pub(crate) struct Side {
+    pub(crate) name: String,
+    pub(crate) program: Vec<String>,
+    pub(crate) env: Vec<(String, String)>,
 }
 
-pub fn sv(a: &[&str]) -> Vec<String> {
+pub(crate) fn sv(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| s.to_string()).collect()
 }
 
-pub fn env_tz(tz: &str) -> Vec<(String, String)> {
+pub(crate) fn env_tz(tz: &str) -> Vec<(String, String)> {
     vec![("TZ".into(), tz.into())]
 }
 
-pub fn shell_join(args: &[String]) -> String {
+pub(crate) fn shell_join(args: &[String]) -> String {
     args.iter()
         .map(|a| {
             if !a.is_empty() && a.chars().all(|c| c.is_ascii_alphanumeric() || "-_./:#@=+,".contains(c)) {
@@ -43,7 +43,7 @@ pub fn shell_join(args: &[String]) -> String {
 }
 
 /// Run one side on a store (cwd = the store, so `git config user.name` reads the store's repo).
-pub fn run_side(side: &Side, dir: &Path, args: &[String], stdin: Option<&str>, env: &[(String, String)]) -> Run {
+pub(crate) fn run_side(side: &Side, dir: &Path, args: &[String], stdin: Option<&str>, env: &[(String, String)]) -> Run {
     let mut c = Command::new(&side.program[0]);
     c.args(&side.program[1..]).args(args).current_dir(dir);
     for k in SCRUBBED_ENV {
@@ -63,37 +63,36 @@ pub fn run_side(side: &Side, dir: &Path, args: &[String], stdin: Option<&str>, e
     child.wait_with_output().unwrap().into()
 }
 
-pub fn git(dir: &Path, args: &[&str]) -> String {
+pub(crate) fn git(dir: &Path, args: &[&str]) -> String {
     let o = Command::new("git").arg("-C").arg(dir).args(args).output().unwrap();
     assert!(o.status.success(), "git {:?} failed: {}", args, String::from_utf8_lossy(&o.stderr));
     String::from_utf8_lossy(&o.stdout).into_owned()
 }
 
-pub fn commit(dir: &Path, msg: &str) {
+pub(crate) fn commit(dir: &Path, msg: &str) {
     git(dir, &["add", "-A"]);
     git(dir, &["commit", "-q", "--no-verify", "--allow-empty", "-m", msg]);
 }
 
-pub fn git_init(dir: &Path) {
+pub(crate) fn git_init(dir: &Path) {
     git(dir, &["init", "-q"]);
     git(dir, &["config", "user.name", "Test User"]);
     git(dir, &["config", "user.email", "test@example.invalid"]);
     git(dir, &["config", "commit.gpgsign", "false"]);
 }
 
-pub fn tempdir(prefix: &str) -> tempfile::TempDir {
+pub(crate) fn tempdir(prefix: &str) -> tempfile::TempDir {
     tempfile::Builder::new().prefix(prefix).tempdir().unwrap()
 }
 
 /// Copy the contents of `src` into `dst` (including .git), preserving everything.
-pub fn copy_tree(src: &Path, dst: &Path) {
+pub(crate) fn copy_tree(src: &Path, dst: &Path) {
     let st = Command::new("cp").arg("-Rp").arg(format!("{}/.", src.display())).arg(dst).status().unwrap();
     assert!(st.success(), "cp {} → {} failed", src.display(), dst.display());
 }
 
-
 /// A readable description of where two texts first differ.
-pub fn first_diff(what: &str, a: &str, b: &str, an: &str, bn: &str) -> String {
+pub(crate) fn first_diff(what: &str, a: &str, b: &str, an: &str, bn: &str) -> String {
     let al: Vec<&str> = a.split('\n').collect();
     let bl: Vec<&str> = b.split('\n').collect();
     let i = (0..al.len().max(bl.len())).find(|&i| al.get(i) != bl.get(i)).unwrap_or(0);
@@ -108,12 +107,11 @@ pub fn first_diff(what: &str, a: &str, b: &str, an: &str, bn: &str) -> String {
     )
 }
 
-
 // --------------------------------------------------------------------------- store contents
 
 /// Every path under `dir` (relative, '/'-separated), except .git: Some(bytes) for files, None for directories.
-pub fn list_tree(dir: &Path) -> BTreeMap<String, Option<Vec<u8>>> {
-    pub fn walk(base: &Path, d: &Path, out: &mut BTreeMap<String, Option<Vec<u8>>>) {
+pub(crate) fn list_tree(dir: &Path) -> BTreeMap<String, Option<Vec<u8>>> {
+    pub(crate) fn walk(base: &Path, d: &Path, out: &mut BTreeMap<String, Option<Vec<u8>>>) {
         let Ok(rd) = std::fs::read_dir(d) else { return };
         for e in rd.flatten() {
             let p = e.path();
@@ -137,7 +135,12 @@ pub fn list_tree(dir: &Path) -> BTreeMap<String, Option<Vec<u8>>> {
     out
 }
 
-pub fn diff_trees(a: &BTreeMap<String, Option<Vec<u8>>>, b: &BTreeMap<String, Option<Vec<u8>>>, an: &str, bn: &str) -> Vec<String> {
+pub(crate) fn diff_trees(
+    a: &BTreeMap<String, Option<Vec<u8>>>,
+    b: &BTreeMap<String, Option<Vec<u8>>>,
+    an: &str,
+    bn: &str,
+) -> Vec<String> {
     let mut out = vec![];
     for (k, v) in a {
         match b.get(k) {
@@ -161,7 +164,7 @@ pub fn diff_trees(a: &BTreeMap<String, Option<Vec<u8>>>, b: &BTreeMap<String, Op
 }
 
 /// IDs of every memory item in a store, sorted (UUIDv7 order is creation order).
-pub fn collect_ids(dir: &Path) -> Vec<String> {
+pub(crate) fn collect_ids(dir: &Path) -> Vec<String> {
     let mut ids = vec![];
     for (path, content) in list_tree(dir) {
         let Some(bytes) = content else { continue };
@@ -173,17 +176,17 @@ pub fn collect_ids(dir: &Path) -> Vec<String> {
             continue;
         }
         let text = String::from_utf8_lossy(&bytes);
-        if let Some(fm) = text.strip_prefix("---\n").and_then(|t| t.split("\n---\n").next()) {
-            if let Some(line) = fm.lines().find(|l| l.starts_with("id:")) {
-                ids.push(line[3..].trim().trim_matches('"').to_string());
-            }
+        if let Some(fm) = text.strip_prefix("---\n").and_then(|t| t.split("\n---\n").next())
+            && let Some(line) = fm.lines().find(|l| l.starts_with("id:"))
+        {
+            ids.push(line[3..].trim().trim_matches('"').to_string());
         }
     }
     ids.sort();
     ids
 }
 
-pub fn short(id: &str) -> String {
+pub(crate) fn short(id: &str) -> String {
     common::short(id)
 }
 
@@ -191,13 +194,13 @@ pub fn short(id: &str) -> String {
 
 /// Maps one store's volatile values (IDs, shorts, timestamps, digests, HHMMSS prefixes, the store path) to stable
 /// placeholders, so two stores written by the same script at different times compare equal.
-pub struct Normalizer {
+pub(crate) struct Normalizer {
     reps: Vec<(String, String)>,
     res: Vec<(Regex, &'static str)>,
 }
 
 impl Normalizer {
-    pub fn new(dir: &Path) -> Normalizer {
+    pub(crate) fn new(dir: &Path) -> Normalizer {
         let ids = collect_ids(dir);
         let mut reps = vec![(dir.to_string_lossy().into_owned(), "<MEM>".to_string())];
         for (i, id) in ids.iter().enumerate() {
@@ -215,12 +218,15 @@ impl Normalizer {
             (Regex::new(r"(?m)^  [0-9a-f]{8} \((thought|engram)\)").unwrap(), "  <UNWRITTEN> ($1)"),
             (Regex::new(r"digest: [0-9a-f]{12}").unwrap(), "digest: <DIGEST>"),
             (Regex::new(r"digest `[0-9a-f]{12}`").unwrap(), "digest `<DIGEST>`"),
-            (Regex::new(r"[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}").unwrap(), "<UNKNOWN-ID>"),
+            (
+                Regex::new(r"[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}").unwrap(),
+                "<UNKNOWN-ID>",
+            ),
         ];
         Normalizer { reps, res }
     }
 
-    pub fn text(&self, s: &str) -> String {
+    pub(crate) fn text(&self, s: &str) -> String {
         let mut s = s.to_string();
         for (from, to) in &self.reps {
             if !from.is_empty() {
@@ -233,7 +239,7 @@ impl Normalizer {
         s
     }
 
-    pub fn tree(&self, dir: &Path) -> BTreeMap<String, Option<Vec<u8>>> {
+    pub(crate) fn tree(&self, dir: &Path) -> BTreeMap<String, Option<Vec<u8>>> {
         let mut out = BTreeMap::new();
         for (k, v) in list_tree(dir) {
             let k2 = self.text(&k);
@@ -252,19 +258,19 @@ impl Normalizer {
 // --------------------------------------------------------------------------- scenario builder
 
 /// Runs a writing script against one store, logging every command and its output.
-pub struct Builder<'a> {
-    pub side: &'a Side,
-    pub dir: PathBuf,
-    pub env: Vec<(String, String)>,
-    pub log: Vec<(Vec<String>, Run)>,
+pub(crate) struct Builder<'a> {
+    pub(crate) side: &'a Side,
+    pub(crate) dir: PathBuf,
+    pub(crate) env: Vec<(String, String)>,
+    pub(crate) log: Vec<(Vec<String>, Run)>,
 }
 
 impl<'a> Builder<'a> {
-    pub fn new(side: &'a Side, dir: &Path) -> Builder<'a> {
+    pub(crate) fn new(side: &'a Side, dir: &Path) -> Builder<'a> {
         Builder { side, dir: dir.to_path_buf(), env: env_tz(TZ_MAIN), log: vec![] }
     }
 
-    pub fn run(&mut self, args: &[&str], stdin: Option<&str>, env: &[(&str, &str)]) -> (i32, String, String) {
+    pub(crate) fn run(&mut self, args: &[&str], stdin: Option<&str>, env: &[(&str, &str)]) -> (i32, String, String) {
         let mut e = self.env.clone();
         e.extend(env.iter().map(|(k, v)| (k.to_string(), v.to_string())));
         let r = run_side(self.side, &self.dir, &sv(args), stdin, &e);
@@ -273,46 +279,50 @@ impl<'a> Builder<'a> {
         res
     }
 
-    pub fn ok_full(&mut self, args: &[&str], stdin: Option<&str>, env: &[(&str, &str)]) -> String {
+    pub(crate) fn ok_full(&mut self, args: &[&str], stdin: Option<&str>, env: &[(&str, &str)]) -> String {
         let (code, out, err) = self.run(args, stdin, env);
         assert_eq!(code, 0, "[{}] recall {} failed ({code}):\n{out}\n{err}", self.side.name, shell_join(&sv(args)));
         out.trim().to_string()
     }
 
-    pub fn ok(&mut self, args: &[&str]) -> String {
+    pub(crate) fn ok(&mut self, args: &[&str]) -> String {
         self.ok_full(args, None, &[])
     }
 
-    pub fn okin(&mut self, args: &[&str], stdin: &str) -> String {
+    pub(crate) fn okin(&mut self, args: &[&str], stdin: &str) -> String {
         self.ok_full(args, Some(stdin), &[])
     }
 
-    pub fn fail_full(&mut self, args: &[&str], stdin: Option<&str>, env: &[(&str, &str)]) {
+    pub(crate) fn fail_full(&mut self, args: &[&str], stdin: Option<&str>, env: &[(&str, &str)]) {
         let (code, out, err) = self.run(args, stdin, env);
-        assert_ne!(code, 0, "[{}] recall {} unexpectedly succeeded:\n{out}\n{err}", self.side.name, shell_join(&sv(args)));
+        assert_ne!(
+            code,
+            0,
+            "[{}] recall {} unexpectedly succeeded:\n{out}\n{err}",
+            self.side.name,
+            shell_join(&sv(args))
+        );
     }
 
-    pub fn fail(&mut self, args: &[&str]) {
+    pub(crate) fn fail(&mut self, args: &[&str]) {
         self.fail_full(args, None, &[])
     }
 
     /// The key of the question in `item` whose text starts with `starts` (from the side's own output; not logged).
-    pub fn qkey(&self, item: &str, starts: &str) -> String {
+    pub(crate) fn qkey(&self, item: &str, starts: &str) -> String {
         let r = run_side(self.side, &self.dir, &sv(&["questions", "--all", "--json", "--id", item]), None, &self.env);
         assert_eq!(r.code, 0, "[{}] questions failed: {}", self.side.name, r.stderr);
         let v: Value = serde_json::from_str(&r.stdout).unwrap();
-        v.as_array()
-            .unwrap()
-            .iter()
-            .find(|q| q["question"].as_str().unwrap().starts_with(starts))
-            .unwrap_or_else(|| panic!("[{}] no question starting with {starts:?} in {item}:\n{}", self.side.name, r.stdout))["key"]
+        v.as_array().unwrap().iter().find(|q| q["question"].as_str().unwrap().starts_with(starts)).unwrap_or_else(
+            || panic!("[{}] no question starting with {starts:?} in {item}:\n{}", self.side.name, r.stdout),
+        )["key"]
             .as_str()
             .unwrap()
             .to_string()
     }
 }
 
-pub const I1_BODY: &str = "## Input (verbatim)\n\nPort recall to Rust; keep café ☕ working.\n\n## Open questions\n\n\
+pub(crate) const I1_BODY: &str = "## Input (verbatim)\n\nPort recall to Rust; keep café ☕ working.\n\n## Open questions\n\n\
 - First question: keep the Python?\n\
 * Second question\n  continued on a second line\n\
 + Third question with `code`\n\
@@ -322,12 +332,13 @@ pub const I1_BODY: &str = "## Input (verbatim)\n\nPort recall to Rust; keep caf�
 - …\n\
 \nNot a question (after the blank line).\n\n## Next\n\n- not a question either\n";
 
-pub const E1_BODY: &str = "## Summary\n\nWe port the CLI to Rust.\n\n## Open questions\n\n- Keep Python as the reference?\n- Which crate parses arguments?\n";
-pub const E1V2_BODY: &str = "## Summary\n\nWe port the CLI to Rust, v2.\n\n## Open questions\n\n- Keep Python as the reference?\n- Which crate parses the arguments, if any?\n- New in v2?\n";
-pub const E1V3_BODY: &str = "## Summary\n\nv3: settled.\n\n## Open questions\n\n- Keep Python as the reference?\n";
+pub(crate) const E1_BODY: &str = "## Summary\n\nWe port the CLI to Rust.\n\n## Open questions\n\n- Keep Python as the reference?\n- Which crate parses arguments?\n";
+pub(crate) const E1V2_BODY: &str = "## Summary\n\nWe port the CLI to Rust, v2.\n\n## Open questions\n\n- Keep Python as the reference?\n- Which crate parses the arguments, if any?\n- New in v2?\n";
+pub(crate) const E1V3_BODY: &str =
+    "## Summary\n\nv3: settled.\n\n## Open questions\n\n- Keep Python as the reference?\n";
 
 /// Input files for `--file` (shared by both sides so paths in messages are identical).
-pub fn make_files(dir: &Path) {
+pub(crate) fn make_files(dir: &Path) {
     std::fs::write(dir.join("my report.txt"), "Report: deploy ok.\n").unwrap();
     std::fs::write(dir.join("data.bin"), (0u8..=255).collect::<Vec<u8>>()).unwrap();
     std::fs::write(dir.join("extra.csv"), "a,b\n1,2\n").unwrap();
@@ -336,112 +347,512 @@ pub fn make_files(dir: &Path) {
     std::fs::write(dir.join("dup").join("my report.txt"), "other\n").unwrap();
 }
 
-pub type Names = BTreeMap<&'static str, String>;
+pub(crate) type Names = BTreeMap<&'static str, String>;
 
 /// The shared writing script: everything a rich store needs. Returns the IDs by name.
-pub fn build_scenario(b: &mut Builder, files: &Path) -> Names {
+pub(crate) fn build_scenario(b: &mut Builder, files: &Path) -> Names {
     let mut n = Names::new();
     let f = |name: &str| files.join(name).to_string_lossy().into_owned();
     let i1 = b.okin(
-        &["new", "--kind", "input", "--title", "Root input: café ☕ — design", "--author", "human:wes-cravens",
-          "--recorded-by", "ai:test", "--tag", "input", "--tag", "port", "--body", "-"],
+        &[
+            "new",
+            "--kind",
+            "input",
+            "--title",
+            "Root input: café ☕ — design",
+            "--author",
+            "human:wes-cravens",
+            "--recorded-by",
+            "ai:test",
+            "--tag",
+            "input",
+            "--tag",
+            "port",
+            "--body",
+            "-",
+        ],
         I1_BODY,
     );
-    let n1 = b.ok(&["new", "--kind", "note", "--title", "Note: \"quoted\" #hash 'single' a: b", "--parent", &i1,
-                    "--author", "ai:test", "--agent", "claude-code:1234-abcd-ef56",
-                    "--body", "Plain body line.\n\nSecond para mentions rust."]);
-    let i2 = b.ok(&["new", "--kind", "input", "--title", "Escape \u{1b}[31mred\u{1b}[0m and\ttab", "--author",
-                    "human:wes-cravens", "--body", "Body with \u{1b}[2J control and rust.\r\nCRLF line."]);
-    let q1 = b.ok(&["new", "--kind", "question", "--title", "Should we port to Rust?", "--parent", &i1, "--author", "ai:test"]);
-    let q2 = b.ok(&["new", "--kind", "question", "--title", "Which license?", "--parent", &i2, "--author", "ai:test",
-                    "--body", "## Open questions\n\n- Nested question inside a question thought?\n"]);
-    b.ok(&["topic", "new", "design/cli", "--parents", "--description", "CLI design: \"commands\" & flags.",
-           "--parent", &i1, "--author", "ai:test"]);
-    b.ok(&["topic", "new", "ops", "--description", "Operations\nacross two lines.", "--parent", &i1, "--author", "ai:test"]);
+    let n1 = b.ok(&[
+        "new",
+        "--kind",
+        "note",
+        "--title",
+        "Note: \"quoted\" #hash 'single' a: b",
+        "--parent",
+        &i1,
+        "--author",
+        "ai:test",
+        "--agent",
+        "claude-code:1234-abcd-ef56",
+        "--body",
+        "Plain body line.\n\nSecond para mentions rust.",
+    ]);
+    let i2 = b.ok(&[
+        "new",
+        "--kind",
+        "input",
+        "--title",
+        "Escape \u{1b}[31mred\u{1b}[0m and\ttab",
+        "--author",
+        "human:wes-cravens",
+        "--body",
+        "Body with \u{1b}[2J control and rust.\r\nCRLF line.",
+    ]);
+    let q1 = b.ok(&[
+        "new",
+        "--kind",
+        "question",
+        "--title",
+        "Should we port to Rust?",
+        "--parent",
+        &i1,
+        "--author",
+        "ai:test",
+    ]);
+    let q2 = b.ok(&[
+        "new",
+        "--kind",
+        "question",
+        "--title",
+        "Which license?",
+        "--parent",
+        &i2,
+        "--author",
+        "ai:test",
+        "--body",
+        "## Open questions\n\n- Nested question inside a question thought?\n",
+    ]);
+    b.ok(&[
+        "topic",
+        "new",
+        "design/cli",
+        "--parents",
+        "--description",
+        "CLI design: \"commands\" & flags.",
+        "--parent",
+        &i1,
+        "--author",
+        "ai:test",
+    ]);
+    b.ok(&[
+        "topic",
+        "new",
+        "ops",
+        "--description",
+        "Operations\nacross two lines.",
+        "--parent",
+        &i1,
+        "--author",
+        "ai:test",
+    ]);
     b.ok(&["topic", "new", "misc", "--description", "Misc.", "--parent", &i2, "--author", "ai:test"]);
-    let e1 = b.ok(&["engram", "new", "--author", "ai:test", "--kind", "decision", "--title", "Use Rust for the CLI",
-                    "--topic", "design", "--from", &i1, "--tag", "rust", "--tag", "cli", "--status", "proposed",
-                    "--body", E1_BODY]);
-    let e2 = b.ok(&["engram", "new", "--author", "ai:test", "--kind", "concept", "--title", "Spawn tree: 'nested' view #1",
-                    "--topic", "design/cli", "--from", &i1, "--from", &n1, "--link", &format!("refines:{}", short(&e1)),
-                    "--tag", "cli", "--body", "A concept.\n\n## Open questions\n\n- Draw DAG edges?\n"]);
-    let e3 = b.ok(&["engram", "new", "--author", "ai:test", "--kind", "outcome", "--title", "Deployed: v1 (on-call)",
-                    "--topic", "ops", "--from", &i2, "--tag", "deploy", "--tag", "infra", "--status", "implemented",
-                    "--body", "Outcome body mentions rust twice: rust."]);
-    let e4 = b.ok(&["engram", "new", "--author", "ai:test", "--kind", "implementation", "--title", "Deploy script",
-                    "--topic", "ops/", "--from", &i2, "--tag", "deploy", "--link", &format!("depends-on:{e1}"),
-                    "--status", "implemented", "--body", "Script."]);
-    let e5 = b.ok(&["engram", "new", "--author", "ai:test", "--kind", "artifact", "--title", "Deploy report",
-                    "--topic", "ops", "--from", &i2, "--tag", "deploy", "--tag", "infra", "--status", "decided",
-                    "--file", &f("my report.txt"), "--file", &f("data.bin"), "--body", "The report."]);
-    let e6 = b.ok(&["engram", "new", "--author", "ai:test", "--kind", "note", "--title", "Monitoring note",
-                    "--topic", "ops", "--from", &i2, "--tag", "monitoring", "--body", "Watch it."]);
-    let e7 = b.okin(&["engram", "new", "--author", "ai:test", "--kind", "note", "--title", "Root note engram",
-                      "--from", &q1, "--status", "exploring", "--body", "-"], "From stdin.\n\n## Open questions\n\n- Root engram question?\n");
-    let e8 = b.ok(&["engram", "new", "--author", "ai:test", "--kind", "implementation", "--title", "To be abandoned",
-                    "--topic", "misc", "--from", &i2, "--body", "Doomed."]);
+    let e1 = b.ok(&[
+        "engram",
+        "new",
+        "--author",
+        "ai:test",
+        "--kind",
+        "decision",
+        "--title",
+        "Use Rust for the CLI",
+        "--topic",
+        "design",
+        "--from",
+        &i1,
+        "--tag",
+        "rust",
+        "--tag",
+        "cli",
+        "--status",
+        "proposed",
+        "--body",
+        E1_BODY,
+    ]);
+    let e2 = b.ok(&[
+        "engram",
+        "new",
+        "--author",
+        "ai:test",
+        "--kind",
+        "concept",
+        "--title",
+        "Spawn tree: 'nested' view #1",
+        "--topic",
+        "design/cli",
+        "--from",
+        &i1,
+        "--from",
+        &n1,
+        "--link",
+        &format!("refines:{}", short(&e1)),
+        "--tag",
+        "cli",
+        "--body",
+        "A concept.\n\n## Open questions\n\n- Draw DAG edges?\n",
+    ]);
+    let e3 = b.ok(&[
+        "engram",
+        "new",
+        "--author",
+        "ai:test",
+        "--kind",
+        "outcome",
+        "--title",
+        "Deployed: v1 (on-call)",
+        "--topic",
+        "ops",
+        "--from",
+        &i2,
+        "--tag",
+        "deploy",
+        "--tag",
+        "infra",
+        "--status",
+        "implemented",
+        "--body",
+        "Outcome body mentions rust twice: rust.",
+    ]);
+    let e4 = b.ok(&[
+        "engram",
+        "new",
+        "--author",
+        "ai:test",
+        "--kind",
+        "implementation",
+        "--title",
+        "Deploy script",
+        "--topic",
+        "ops/",
+        "--from",
+        &i2,
+        "--tag",
+        "deploy",
+        "--link",
+        &format!("depends-on:{e1}"),
+        "--status",
+        "implemented",
+        "--body",
+        "Script.",
+    ]);
+    let e5 = b.ok(&[
+        "engram",
+        "new",
+        "--author",
+        "ai:test",
+        "--kind",
+        "artifact",
+        "--title",
+        "Deploy report",
+        "--topic",
+        "ops",
+        "--from",
+        &i2,
+        "--tag",
+        "deploy",
+        "--tag",
+        "infra",
+        "--status",
+        "decided",
+        "--file",
+        &f("my report.txt"),
+        "--file",
+        &f("data.bin"),
+        "--body",
+        "The report.",
+    ]);
+    let e6 = b.ok(&[
+        "engram",
+        "new",
+        "--author",
+        "ai:test",
+        "--kind",
+        "note",
+        "--title",
+        "Monitoring note",
+        "--topic",
+        "ops",
+        "--from",
+        &i2,
+        "--tag",
+        "monitoring",
+        "--body",
+        "Watch it.",
+    ]);
+    let e7 = b.okin(
+        &[
+            "engram",
+            "new",
+            "--author",
+            "ai:test",
+            "--kind",
+            "note",
+            "--title",
+            "Root note engram",
+            "--from",
+            &q1,
+            "--status",
+            "exploring",
+            "--body",
+            "-",
+        ],
+        "From stdin.\n\n## Open questions\n\n- Root engram question?\n",
+    );
+    let e8 = b.ok(&[
+        "engram",
+        "new",
+        "--author",
+        "ai:test",
+        "--kind",
+        "implementation",
+        "--title",
+        "To be abandoned",
+        "--topic",
+        "misc",
+        "--from",
+        &i2,
+        "--body",
+        "Doomed.",
+    ]);
     let n2 = b.ok(&["new", "--kind", "note", "--title", "Reply to an engram", "--parent", &e3, "--author", "ai:test"]);
-    let n3 = b.ok(&["new", "--kind", "note", "--title", "Two parents, one tree", "--parent", &i1, "--parent", &i2,
-                    "--tag", "x, y", "--tag", "#hash", "--author", "ai:test"]);
-    let n1b = b.ok(&["new", "--kind", "note", "--title", "Note, corrected", "--supersedes", &n1, "--parent", &i1,
-                     "--author", "ai:test"]);
-    let i3 = b.ok(&["new", "--kind", "input", "--title", "Second round", "--author", "human:wes-cravens",
-                    "--body", "## Input (verbatim)\n\nRound two.\n"]);
+    let n3 = b.ok(&[
+        "new",
+        "--kind",
+        "note",
+        "--title",
+        "Two parents, one tree",
+        "--parent",
+        &i1,
+        "--parent",
+        &i2,
+        "--tag",
+        "x, y",
+        "--tag",
+        "#hash",
+        "--author",
+        "ai:test",
+    ]);
+    let n1b = b.ok(&[
+        "new",
+        "--kind",
+        "note",
+        "--title",
+        "Note, corrected",
+        "--supersedes",
+        &n1,
+        "--parent",
+        &i1,
+        "--author",
+        "ai:test",
+    ]);
+    let i3 = b.ok(&[
+        "new",
+        "--kind",
+        "input",
+        "--title",
+        "Second round",
+        "--author",
+        "human:wes-cravens",
+        "--body",
+        "## Input (verbatim)\n\nRound two.\n",
+    ]);
     let k = b.qkey(&e1, "Keep Python");
     b.ok(&["resolve", &k, "--answer", "Yes, as the reference.", "--parent", &i3, "--author", "ai:test"]);
-    let e1v2 = b.ok(&["engram", "supersede", &e1, "--from", &i3, "--status", "decided", "--author", "ai:test", "--body", E1V2_BODY]);
-    let e1v3 = b.ok(&["engram", "supersede", &e1v2, "--from", &i3, "--title", "Use Rust for the CLI (v3)", "--tag", "rust",
-                      "--tag", "core", "--link", &format!("relates-to:{}", short(&e7)), "--author", "ai:test", "--body", E1V3_BODY]);
-    let e5v2 = b.ok(&["engram", "supersede", &e5, "--from", &i3, "--file", &f("extra.csv"), "--author", "ai:test",
-                      "--body", "Deploy report, with the CSV."]);
+    let e1v2 = b.ok(&[
+        "engram",
+        "supersede",
+        &e1,
+        "--from",
+        &i3,
+        "--status",
+        "decided",
+        "--author",
+        "ai:test",
+        "--body",
+        E1V2_BODY,
+    ]);
+    let e1v3 = b.ok(&[
+        "engram",
+        "supersede",
+        &e1v2,
+        "--from",
+        &i3,
+        "--title",
+        "Use Rust for the CLI (v3)",
+        "--tag",
+        "rust",
+        "--tag",
+        "core",
+        "--link",
+        &format!("relates-to:{}", short(&e7)),
+        "--author",
+        "ai:test",
+        "--body",
+        E1V3_BODY,
+    ]);
+    let e5v2 = b.ok(&[
+        "engram",
+        "supersede",
+        &e5,
+        "--from",
+        &i3,
+        "--file",
+        &f("extra.csv"),
+        "--author",
+        "ai:test",
+        "--body",
+        "Deploy report, with the CSV.",
+    ]);
     b.ok(&["engram", "link", &e3, "relates-to", &e7, "--parent", &i3, "--author", "ai:test"]);
     b.ok(&["engram", "link", &short(&e3), "contradicts", &short(&e4), "--parent", &i3, "--author", "ai:test"]);
-    b.ok(&["engram", "unlink", &e3, "relates-to", &e7, "--parent", &i3, "--author", "ai:test", "--body", "No longer related."]);
+    b.ok(&[
+        "engram",
+        "unlink",
+        &e3,
+        "relates-to",
+        &e7,
+        "--parent",
+        &i3,
+        "--author",
+        "ai:test",
+        "--body",
+        "No longer related.",
+    ]);
     b.ok(&["engram", "link", &e2, "depends-on", &e1, "--parent", &i3, "--author", "ai:test"]);
     b.ok(&["engram", "status", &e4, "decided", "--parent", &i3, "--author", "ai:test"]);
     b.ok(&["engram", "status", &e8, "abandoned", "--parent", &i3, "--author", "ai:test"]);
     b.ok(&["resolve", &q2, "--engram", &e3, "--parent", &i3, "--author", "ai:test"]);
-    b.ok(&["resolve", &format!("{}:2", short(&i1)), "--answer", "Legacy positional key.", "--parent", &i3, "--author", "ai:test"]);
+    b.ok(&[
+        "resolve",
+        &format!("{}:2", short(&i1)),
+        "--answer",
+        "Legacy positional key.",
+        "--parent",
+        &i3,
+        "--author",
+        "ai:test",
+    ]);
     let k4 = b.qkey(&i1, "Fourth");
     b.ok(&["resolve", &k4, "--answer", "Both.", "--engram", &e7, "--parent", &i3, "--author", "ai:test"]);
-    let s_stale = b.ok(&["summarize", "--title", "Questions view", "--view", "--thoughts --kind question", "--parent", &i3,
-                         "--author", "ai:test", "--body", "### Detail\n\nSynthesis text.\n"]);
+    let s_stale = b.ok(&[
+        "summarize",
+        "--title",
+        "Questions view",
+        "--view",
+        "--thoughts --kind question",
+        "--parent",
+        &i3,
+        "--author",
+        "ai:test",
+        "--body",
+        "### Detail\n\nSynthesis text.\n",
+    ]);
     b.ok(&["resolve", &q1, "--answer", "Yes.", "--parent", &i3, "--author", "ai:test"]);
-    let s_r = b.ok(&["summarize", "--title", "Inputs: \"all\"", "--view", "--kind input", "--parent", &i3, "--tag",
-                     "overview", "--author", "ai:test"]);
-    let i4 = b.ok(&["new", "--kind", "input", "--title", "Third round: topology & summaries", "--author", "human:wes-cravens"]);
+    let s_r = b.ok(&[
+        "summarize",
+        "--title",
+        "Inputs: \"all\"",
+        "--view",
+        "--kind input",
+        "--parent",
+        &i3,
+        "--tag",
+        "overview",
+        "--author",
+        "ai:test",
+    ]);
+    let i4 = b.ok(&[
+        "new",
+        "--kind",
+        "input",
+        "--title",
+        "Third round: topology & summaries",
+        "--author",
+        "human:wes-cravens",
+    ]);
     b.ok(&["refresh", &s_r, "--author", "ai:test"]);
     b.ok(&["topic", "rename", "misc", "miscellany", "--parent", &i4, "--author", "ai:test"]);
     b.ok(&["topic", "move", "ops", "--under", "design", "--parent", &i4, "--author", "ai:test"]);
-    b.ok(&["topic", "new", "deep/l2/l3/l4/l5", "--parents", "--description", "Too deep.", "--parent", &i4, "--author", "ai:test"]);
+    b.ok(&[
+        "topic",
+        "new",
+        "deep/l2/l3/l4/l5",
+        "--parents",
+        "--description",
+        "Too deep.",
+        "--parent",
+        &i4,
+        "--author",
+        "ai:test",
+    ]);
     b.ok(&["topic", "new", "empty", "--description", "Nothing here.", "--parent", &i4, "--author", "ai:test"]);
     b.ok(&["engram", "move", &e7, "--topic", "miscellany", "--parent", &i4, "--author", "ai:test"]);
     b.ok(&["engram", "move", &e8, "--root", "--parent", &i4, "--author", "ai:test"]);
-    let s_fresh = b.ok(&["summarize", "--title", "Ops view", "--view", "--engrams --topic design/ops", "--parent", &i4,
-                         "--author", "ai:test"]);
-    let s_under = b.ok(&["summarize", "--title", "Under round two", "--view", &format!("--under {} --thoughts", short(&i3)),
-                         "--parent", &i4, "--author", "ai:test"]);
+    let s_fresh = b.ok(&[
+        "summarize",
+        "--title",
+        "Ops view",
+        "--view",
+        "--engrams --topic design/ops",
+        "--parent",
+        &i4,
+        "--author",
+        "ai:test",
+    ]);
+    let s_under = b.ok(&[
+        "summarize",
+        "--title",
+        "Under round two",
+        "--view",
+        &format!("--under {} --thoughts", short(&i3)),
+        "--parent",
+        &i4,
+        "--author",
+        "ai:test",
+    ]);
     b.ok(&["index"]);
-    for (k, v) in [("i1", i1), ("n1", n1), ("i2", i2), ("q1", q1), ("q2", q2), ("e1", e1), ("e2", e2), ("e3", e3),
-                   ("e4", e4), ("e5", e5), ("e6", e6), ("e7", e7), ("e8", e8), ("n2", n2), ("n3", n3), ("n1b", n1b),
-                   ("i3", i3), ("e1v2", e1v2), ("e1v3", e1v3), ("e5v2", e5v2), ("s_stale", s_stale), ("s_r", s_r),
-                   ("i4", i4), ("s_fresh", s_fresh), ("s_under", s_under)] {
+    for (k, v) in [
+        ("i1", i1),
+        ("n1", n1),
+        ("i2", i2),
+        ("q1", q1),
+        ("q2", q2),
+        ("e1", e1),
+        ("e2", e2),
+        ("e3", e3),
+        ("e4", e4),
+        ("e5", e5),
+        ("e6", e6),
+        ("e7", e7),
+        ("e8", e8),
+        ("n2", n2),
+        ("n3", n3),
+        ("n1b", n1b),
+        ("i3", i3),
+        ("e1v2", e1v2),
+        ("e1v3", e1v3),
+        ("e5v2", e5v2),
+        ("s_stale", s_stale),
+        ("s_r", s_r),
+        ("i4", i4),
+        ("s_fresh", s_fresh),
+        ("s_under", s_under),
+    ] {
         n.insert(k, v);
     }
     n
 }
 
-
 // --------------------------------------------------------------------------- hand-crafted items (read scenario)
 
-pub const H_REV: &str = "018fd2a0-1111-7111-8111-111111111111";
-pub const H_ORPHAN: &str = "018fd2a0-2222-7222-8222-222222222222";
-pub const H_ALIASED: &str = "018fd2a0-3333-7333-8333-333333333333";
-pub const H_MUSING: &str = "018fd2a0-4444-7444-8444-444444444444";
-pub const H_THEORY: &str = "018fd2a0-5555-7555-8555-555555555555";
-pub const H_MISPLACED: &str = "018fd2a0-6666-7666-8666-666666666666";
+pub(crate) const H_REV: &str = "018fd2a0-1111-7111-8111-111111111111";
+pub(crate) const H_ORPHAN: &str = "018fd2a0-2222-7222-8222-222222222222";
+pub(crate) const H_ALIASED: &str = "018fd2a0-3333-7333-8333-333333333333";
+pub(crate) const H_MUSING: &str = "018fd2a0-4444-7444-8444-444444444444";
+pub(crate) const H_THEORY: &str = "018fd2a0-5555-7555-8555-555555555555";
+pub(crate) const H_MISPLACED: &str = "018fd2a0-6666-7666-8666-666666666666";
 
-pub fn write_file(dir: &Path, rel: &str, text: &str) {
+pub(crate) fn write_file(dir: &Path, rel: &str, text: &str) {
     let p = dir.join(rel);
     std::fs::create_dir_all(p.parent().unwrap()).unwrap();
     std::fs::write(p, text).unwrap();
@@ -449,35 +860,67 @@ pub fn write_file(dir: &Path, rel: &str, text: &str) {
 
 /// Legacy and unusual items no current writer produces: a revision thought, an orphan, aliases, an unknown kind,
 /// a `Z` timestamp, an engram without formed_from, a misplaced thought, a link to a missing engram.
-pub fn add_handcrafted(dir: &Path, n: &Names) {
-    write_file(dir, "thoughts/2024/06-01/100000-11111111-legacy-revision-of-the-two-parents-note.md", &format!(
-        "---\nid: {H_REV}\ntitle: Legacy revision of the two-parents note\nkind: revision\nstatus: recorded\n\
+pub(crate) fn add_handcrafted(dir: &Path, n: &Names) {
+    write_file(
+        dir,
+        "thoughts/2024/06-01/100000-11111111-legacy-revision-of-the-two-parents-note.md",
+        &format!(
+            "---\nid: {H_REV}\ntitle: Legacy revision of the two-parents note\nkind: revision\nstatus: recorded\n\
          author: ai:legacy\ncreated: 2024-06-01T10:00:00+02:00\nparents: [{}]\nrevises: [{}]\ntags: []\n---\n\n\
-         # Legacy revision\n\nRevised the note.\n", n["i1"], n["n3"]));
-    write_file(dir, "thoughts/2024/06-01/110000-22222222-orphaned-note.md", &format!(
-        "---\nid: {H_ORPHAN}\ntitle: Orphaned note\nkind: note\nstatus: recorded\nauthor: ai:legacy\n\
+         # Legacy revision\n\nRevised the note.\n",
+            n["i1"], n["n3"]
+        ),
+    );
+    write_file(
+        dir,
+        "thoughts/2024/06-01/110000-22222222-orphaned-note.md",
+        &format!(
+            "---\nid: {H_ORPHAN}\ntitle: Orphaned note\nkind: note\nstatus: recorded\nauthor: ai:legacy\n\
          agent: abcdef-123456-7890\ncreated: 2024-06-01T11:00:00+02:00\nparents: [018fd2a0-9999-7999-8999-999999999999]\n\
-         tags: [legacy]  # a comment\n---\n\n# Orphaned note\n\nIts parent is gone. rust\n"));
-    write_file(dir, "engrams/design/legacy-aliased-engram-33333333.md", &format!(
-        "---\nid: {H_ALIASED}\naliases: [old-alias, \"Legacy: name\"]\ntitle: Legacy aliased engram\nkind: concept\n\
+         tags: [legacy]  # a comment\n---\n\n# Orphaned note\n\nIts parent is gone. rust\n"
+        ),
+    );
+    write_file(
+        dir,
+        "engrams/design/legacy-aliased-engram-33333333.md",
+        &format!(
+            "---\nid: {H_ALIASED}\naliases: [old-alias, \"Legacy: name\"]\ntitle: Legacy aliased engram\nkind: concept\n\
          status: decided\nauthor: human:wes-cravens\ncreated: 2024-06-01T12:00:00+02:00\nformed_from: [{}]\n\
          links: [part-of:{}, relates-to:018fd2a0-8888-7888-8888-888888888888]\ntags: [legacy, 'quoted tag']\n---\n\n\
-         # Legacy aliased engram\n\n## Open questions\n\n- Legacy open question?\n- ~~struck~~\n", n["i1"], n["e1v3"]));
-    write_file(dir, "thoughts/2024/06-02/083000-44444444-a-musing.md", &format!(
-        "---\nid: {H_MUSING}\ntitle: \"A musing: with a colon\"\nkind: musing\nstatus: recorded\nauthor: human:someone\n\
-         created: 2024-06-02T08:30:00Z\nparents: []\ntags: []\n---\n\n# A musing\n\n## Summary\n\nA gist paragraph.\n"));
-    write_file(dir, "engrams/untethered-theory-55555555.md", &format!(
-        "---\nid: {H_THEORY}\ntitle: Untethered theory\nkind: theory\nstatus: exploring\nauthor: ai:legacy\n\
-         created: 2024-06-03T09:00:00-05:00\ntags: [deploy]\n---\n\n# Untethered theory\n\nNo source.\n"));
-    write_file(dir, "thoughts/2020/01-01/120000-66666666-misplaced-note.md", &format!(
-        "---\nid: {H_MISPLACED}\ntitle: Misplaced note\nkind: note\nstatus: recorded\nauthor: ai:legacy\n\
-         created: 2024-06-04T12:00:00+00:00\nparents: [{}]\ntags: []\n---\n\n# Misplaced\n", n["e7"]));
+         # Legacy aliased engram\n\n## Open questions\n\n- Legacy open question?\n- ~~struck~~\n",
+            n["i1"], n["e1v3"]
+        ),
+    );
+    write_file(
+        dir,
+        "thoughts/2024/06-02/083000-44444444-a-musing.md",
+        &format!(
+            "---\nid: {H_MUSING}\ntitle: \"A musing: with a colon\"\nkind: musing\nstatus: recorded\nauthor: human:someone\n\
+         created: 2024-06-02T08:30:00Z\nparents: []\ntags: []\n---\n\n# A musing\n\n## Summary\n\nA gist paragraph.\n"
+        ),
+    );
+    write_file(
+        dir,
+        "engrams/untethered-theory-55555555.md",
+        &format!(
+            "---\nid: {H_THEORY}\ntitle: Untethered theory\nkind: theory\nstatus: exploring\nauthor: ai:legacy\n\
+         created: 2024-06-03T09:00:00-05:00\ntags: [deploy]\n---\n\n# Untethered theory\n\nNo source.\n"
+        ),
+    );
+    write_file(
+        dir,
+        "thoughts/2020/01-01/120000-66666666-misplaced-note.md",
+        &format!(
+            "---\nid: {H_MISPLACED}\ntitle: Misplaced note\nkind: note\nstatus: recorded\nauthor: ai:legacy\n\
+         created: 2024-06-04T12:00:00+00:00\nparents: [{}]\ntags: []\n---\n\n# Misplaced\n",
+            n["e7"]
+        ),
+    );
 }
-
 
 /// The rich scenario store, built by `side`, committed, with a baseline, hand-crafted items, and a history
 /// violation (an edit committed and later reverted).
-pub fn scenario_store(side: &Side, files: &Path) -> (Mem, Names) {
+pub(crate) fn scenario_store(side: &Side, files: &Path) -> (Mem, Names) {
     let m = Mem::with_program(side.program.clone());
     let mut b = Builder::new(side, &m.dir);
     let n = build_scenario(&mut b, files);
@@ -501,18 +944,33 @@ pub fn scenario_store(side: &Side, files: &Path) -> (Mem, Names) {
     (m, n)
 }
 
-
 /// A store in a legacy layout: legacy file names, a misplaced date directory, an engram in a hand-made topic
 /// without README, an old generated-marker wording, and an empty date directory.
-pub fn legacy_layout_store(side: &Side) -> Mem {
+pub(crate) fn legacy_layout_store(side: &Side) -> Mem {
     let m = Mem::with_program(side.program.clone());
     let mut b = Builder::new(side, &m.dir);
     let i1 = b.ok(&["new", "--kind", "input", "--title", "Hello: legacy", "--author", "ai:test"]);
     let n1 = b.ok(&["new", "--title", "Child note", "--parent", &i1, "--author", "ai:test"]);
     b.ok(&["topic", "new", "t", "--description", "Topic t.", "--parent", &i1, "--author", "ai:test"]);
-    let e1 = b.ok(&["engram", "new", "--kind", "decision", "--title", "Eng | pipe", "--topic", "t", "--from", &i1,
-                    "--author", "ai:test", "--body", "Body.\n\n## Open questions\n\n- Q?\n"]);
-    let e2 = b.ok(&["engram", "new", "--kind", "note", "--title", "Root eng", "--from", &n1, "--author", "ai:test", "--body", "B."]);
+    let e1 = b.ok(&[
+        "engram",
+        "new",
+        "--kind",
+        "decision",
+        "--title",
+        "Eng | pipe",
+        "--topic",
+        "t",
+        "--from",
+        &i1,
+        "--author",
+        "ai:test",
+        "--body",
+        "Body.\n\n## Open questions\n\n- Q?\n",
+    ]);
+    let e2 = b.ok(&[
+        "engram", "new", "--kind", "note", "--title", "Root eng", "--from", &n1, "--author", "ai:test", "--body", "B.",
+    ]);
     b.ok(&["summarize", "--title", "All", "--view=--engrams", "--parent", &i1, "--author", "ai:test"]);
     b.ok(&["index"]);
     commit(&m.dir, "store");
@@ -540,42 +998,110 @@ pub fn legacy_layout_store(side: &Side) -> Mem {
     m
 }
 
-
 /// A store with every kind of hard error. Returns it with the ID of its valid input thought.
-pub fn broken_store(side: &Side) -> (Mem, String) {
+pub(crate) fn broken_store(side: &Side) -> (Mem, String) {
     let m = Mem::with_program(side.program.clone());
     let mut b = Builder::new(side, &m.dir);
     let i1 = b.ok(&["new", "--kind", "input", "--title", "Start", "--author", "ai:test"]);
     let n1 = b.ok(&["new", "--title", "Child", "--parent", &i1, "--author", "ai:test"]);
     let n2 = b.ok(&["new", "--title", "Staged victim", "--parent", &i1, "--author", "ai:test"]);
-    let e1 = b.ok(&["engram", "new", "--kind", "note", "--title", "E1", "--from", &i1, "--author", "ai:test", "--body", "b"]);
-    let e2 = b.ok(&["engram", "new", "--kind", "note", "--title", "E2 deleted", "--from", &i1, "--author", "ai:test", "--body", "b"]);
+    let e1 = b
+        .ok(&["engram", "new", "--kind", "note", "--title", "E1", "--from", &i1, "--author", "ai:test", "--body", "b"]);
+    let e2 = b.ok(&[
+        "engram",
+        "new",
+        "--kind",
+        "note",
+        "--title",
+        "E2 deleted",
+        "--from",
+        &i1,
+        "--author",
+        "ai:test",
+        "--body",
+        "b",
+    ]);
     commit(&m.dir, "store");
     let fm = |id: &str, extra: &str| {
-        format!("---\nid: {id}\ntitle: T {id}\nkind: note\nstatus: recorded\nauthor: ai:x\ncreated: 2024-01-01T00:00:00+00:00\n{extra}---\n\nbody\n")
+        format!(
+            "---\nid: {id}\ntitle: T {id}\nkind: note\nstatus: recorded\nauthor: ai:x\ncreated: 2024-01-01T00:00:00+00:00\n{extra}---\n\nbody\n"
+        )
     };
     write_file(&m.dir, "thoughts/2024/bad/no-id.md", "no front matter\n");
     let child = m.files("thoughts").into_iter().find(|p| p.to_string_lossy().contains(&short(&n1))).unwrap();
     std::fs::copy(&child, m.dir.join("thoughts/2024/bad/duplicate.md")).unwrap();
     write_file(&m.dir, "engrams/bad-uuid.md", "---\nid: NOT-A-UUID\ntitle: Bad\nkind: note\n---\n");
-    write_file(&m.dir, "engrams/bad-created.md", &fm("018fd2a0-0001-7000-8000-000000000001", "")
-        .replace("2024-01-01T00:00:00+00:00", "yesterday"));
-    write_file(&m.dir, "thoughts/2024/bad/cyc-a.md", &fm("018fd2a0-0002-7000-8000-000000000002", "parents: [018fd2a0-0003-7000-8000-000000000003]\n"));
-    write_file(&m.dir, "thoughts/2024/bad/cyc-b.md", &fm("018fd2a0-0003-7000-8000-000000000003", "parents: [018fd2a0-0002-7000-8000-000000000002]\n"));
-    write_file(&m.dir, "engrams/part-a.md", &fm("018fd2a0-0004-7000-8000-000000000004",
-        &format!("formed_from: [{i1}]\nlinks: [part-of:018fd2a0-0005-7000-8000-000000000005]\nparents: [{i1}]\n")));
-    write_file(&m.dir, "engrams/part-b.md", &fm("018fd2a0-0005-7000-8000-000000000005",
-        &format!("formed_from: [{i1}]\nlinks: [part-of:018fd2a0-0004-7000-8000-000000000004, bogus:{e1}, relates-to:{i1}]\n")));
-    write_file(&m.dir, "thoughts/2024/bad/links.md", &fm("018fd2a0-0006-7000-8000-000000000006",
-        &format!("links: [relates-to:{e1}]\nsets: decided\nanswer: {n1}\n")));
-    write_file(&m.dir, "thoughts/2024/bad/status.md", &fm("018fd2a0-0007-7000-8000-000000000007",
-        &format!("subject: {i1}\nsets: superseded\n")).replace("kind: note", "kind: status"));
-    write_file(&m.dir, "thoughts/2024/bad/link.md", &fm("018fd2a0-0008-7000-8000-000000000008",
-        &format!("subject: {e1}\nasserts: [bogus:{e1}, relates-to:{n1}]\n")).replace("kind: note", "kind: link"));
-    write_file(&m.dir, "thoughts/2024/bad/summary.md", &fm("018fd2a0-0009-7000-8000-000000000009",
-        "summarizes: [018fd2a0-0099-7000-8000-000000000099]\nview: --thoughts\n").replace("kind: note", "kind: summary"));
-    write_file(&m.dir, "thoughts/2024/bad/sup.md", &fm("018fd2a0-000a-7000-8000-00000000000a",
-        &format!("supersedes: [{e1}]\nresolves: [{i1}#abcdef]\n")).replace("kind: note", "kind: resolution"));
+    write_file(
+        &m.dir,
+        "engrams/bad-created.md",
+        &fm("018fd2a0-0001-7000-8000-000000000001", "").replace("2024-01-01T00:00:00+00:00", "yesterday"),
+    );
+    write_file(
+        &m.dir,
+        "thoughts/2024/bad/cyc-a.md",
+        &fm("018fd2a0-0002-7000-8000-000000000002", "parents: [018fd2a0-0003-7000-8000-000000000003]\n"),
+    );
+    write_file(
+        &m.dir,
+        "thoughts/2024/bad/cyc-b.md",
+        &fm("018fd2a0-0003-7000-8000-000000000003", "parents: [018fd2a0-0002-7000-8000-000000000002]\n"),
+    );
+    write_file(
+        &m.dir,
+        "engrams/part-a.md",
+        &fm(
+            "018fd2a0-0004-7000-8000-000000000004",
+            &format!("formed_from: [{i1}]\nlinks: [part-of:018fd2a0-0005-7000-8000-000000000005]\nparents: [{i1}]\n"),
+        ),
+    );
+    write_file(
+        &m.dir,
+        "engrams/part-b.md",
+        &fm(
+            "018fd2a0-0005-7000-8000-000000000005",
+            &format!(
+                "formed_from: [{i1}]\nlinks: [part-of:018fd2a0-0004-7000-8000-000000000004, bogus:{e1}, relates-to:{i1}]\n"
+            ),
+        ),
+    );
+    write_file(
+        &m.dir,
+        "thoughts/2024/bad/links.md",
+        &fm(
+            "018fd2a0-0006-7000-8000-000000000006",
+            &format!("links: [relates-to:{e1}]\nsets: decided\nanswer: {n1}\n"),
+        ),
+    );
+    write_file(
+        &m.dir,
+        "thoughts/2024/bad/status.md",
+        &fm("018fd2a0-0007-7000-8000-000000000007", &format!("subject: {i1}\nsets: superseded\n"))
+            .replace("kind: note", "kind: status"),
+    );
+    write_file(
+        &m.dir,
+        "thoughts/2024/bad/link.md",
+        &fm(
+            "018fd2a0-0008-7000-8000-000000000008",
+            &format!("subject: {e1}\nasserts: [bogus:{e1}, relates-to:{n1}]\n"),
+        )
+        .replace("kind: note", "kind: link"),
+    );
+    write_file(
+        &m.dir,
+        "thoughts/2024/bad/summary.md",
+        &fm(
+            "018fd2a0-0009-7000-8000-000000000009",
+            "summarizes: [018fd2a0-0099-7000-8000-000000000099]\nview: --thoughts\n",
+        )
+        .replace("kind: note", "kind: summary"),
+    );
+    write_file(
+        &m.dir,
+        "thoughts/2024/bad/sup.md",
+        &fm("018fd2a0-000a-7000-8000-00000000000a", &format!("supersedes: [{e1}]\nresolves: [{i1}#abcdef]\n"))
+            .replace("kind: note", "kind: resolution"),
+    );
     std::fs::create_dir_all(m.dir.join("thoughts/2024/bad/dir.md")).unwrap();
     // edit (unstaged), edit (staged), delete
     let e1p = m.files("engrams").into_iter().find(|p| p.to_string_lossy().contains(&short(&e1))).unwrap();
@@ -588,10 +1114,9 @@ pub fn broken_store(side: &Side) -> (Mem, String) {
     (m, i1)
 }
 
-
 /// A temp copy of the project's own memory (never written in place), as a fresh git repository with one commit,
 /// plus hook stubs and .gitattributes so the installation warnings of `check` are exercised.
-pub fn real_memory_copy() -> tempfile::TempDir {
+pub(crate) fn real_memory_copy() -> tempfile::TempDir {
     let t = tempdir("recall-parity-real-");
     let root = project_root();
     for name in ["thoughts", "engrams", "artifacts"] {
@@ -614,4 +1139,3 @@ pub fn real_memory_copy() -> tempfile::TempDir {
     std::os::unix::fs::symlink("../../bin/hooks/pre-commit", t.path().join(".git/hooks/pre-commit")).unwrap();
     t
 }
-

@@ -1,52 +1,52 @@
 //! Selections: the terms and filters shared by search, summarize (as a stored view), and questions.
 
-use crate::store::{partition, Store};
+use crate::store::{Store, partition};
 use crate::timeutil::{instant, time_bound};
 use crate::util::{clean, take_chars};
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use clap::{Args, Parser};
 
 /// The filters of a selection (search terms are positional where a command takes them).
 #[derive(Args, Debug, Clone, Default, PartialEq)]
-pub struct Sel {
+pub(crate) struct Sel {
     #[arg(skip)]
-    pub terms: Vec<String>,
+    pub(crate) terms: Vec<String>,
     /// Only thoughts
     #[arg(long, conflicts_with = "engrams")]
-    pub thoughts: bool,
+    pub(crate) thoughts: bool,
     /// Only engrams
     #[arg(long)]
-    pub engrams: bool,
+    pub(crate) engrams: bool,
     /// Kind (repeatable)
     #[arg(long)]
-    pub kind: Vec<String>,
+    pub(crate) kind: Vec<String>,
     /// Status (repeatable)
     #[arg(long)]
-    pub status: Vec<String>,
+    pub(crate) status: Vec<String>,
     /// 'human', 'ai', a full author (ai:claude), or a name (claude); exact (repeatable)
     #[arg(long)]
-    pub author: Vec<String>,
+    pub(crate) author: Vec<String>,
     /// Required tag (repeatable)
     #[arg(long)]
-    pub tag: Vec<String>,
+    pub(crate) tag: Vec<String>,
     /// Only these items (repeatable)
     #[arg(long)]
-    pub id: Vec<String>,
+    pub(crate) id: Vec<String>,
     /// Engrams in this topic path or below
     #[arg(long)]
-    pub topic: Option<String>,
+    pub(crate) topic: Option<String>,
     /// Engrams with this outgoing relation, optionally to a target: refines[:ID]
     #[arg(long)]
-    pub rel: Option<String>,
+    pub(crate) rel: Option<String>,
     /// Only items descending (by provenance) from this thought or engram
     #[arg(long)]
-    pub under: Option<String>,
+    pub(crate) under: Option<String>,
     /// Created at/after: a date (2026-12-04, 2026-12, 2026; local time) or a timestamp
     #[arg(long)]
-    pub since: Option<String>,
+    pub(crate) since: Option<String>,
     /// Created at/before: a date (the whole period is included) or a timestamp
     #[arg(long)]
-    pub until: Option<String>,
+    pub(crate) until: Option<String>,
 }
 
 /// A stored view: terms and filters, as `recall search` takes them.
@@ -60,7 +60,7 @@ struct View {
 
 impl Sel {
     /// The command-line form of a selection, stored as a summary's view definition.
-    pub fn tokens(&self) -> Vec<String> {
+    pub(crate) fn tokens(&self) -> Vec<String> {
         let mut toks = self.terms.clone();
         if self.thoughts {
             toks.push("--thoughts".into());
@@ -68,15 +68,25 @@ impl Sel {
         if self.engrams {
             toks.push("--engrams".into());
         }
-        for (flag, v) in [("--kind", &self.kind), ("--status", &self.status), ("--author", &self.author),
-                          ("--tag", &self.tag), ("--id", &self.id)] {
+        for (flag, v) in [
+            ("--kind", &self.kind),
+            ("--status", &self.status),
+            ("--author", &self.author),
+            ("--tag", &self.tag),
+            ("--id", &self.id),
+        ] {
             for x in v {
                 toks.push(flag.into());
                 toks.push(x.clone());
             }
         }
-        for (flag, v) in [("--topic", &self.topic), ("--rel", &self.rel), ("--under", &self.under),
-                          ("--since", &self.since), ("--until", &self.until)] {
+        for (flag, v) in [
+            ("--topic", &self.topic),
+            ("--rel", &self.rel),
+            ("--under", &self.under),
+            ("--since", &self.since),
+            ("--until", &self.until),
+        ] {
             if let Some(x) = nonempty(v) {
                 toks.push(flag.into());
                 toks.push(x.clone());
@@ -86,7 +96,7 @@ impl Sel {
     }
 
     /// The view definition stored in a summary: the tokens, shell-quoted.
-    pub fn to_view(&self) -> Result<String> {
+    pub(crate) fn to_view(&self) -> Result<String> {
         Ok(shlex::try_join(self.tokens().iter().map(String::as_str))?)
     }
 }
@@ -96,7 +106,7 @@ fn nonempty(v: &Option<String>) -> Option<&String> {
 }
 
 /// Parse a stored view definition (shell words, then the selection arguments).
-pub fn parse_selection(view: &str) -> Result<Sel> {
+pub(crate) fn parse_selection(view: &str) -> Result<Sel> {
     let toks = shlex::split(view).ok_or_else(|| anyhow!("invalid stored view '{view}': unbalanced quotes"))?;
     let v = View::try_parse_from(toks).map_err(|e| {
         let msg = e.to_string();
@@ -107,33 +117,31 @@ pub fn parse_selection(view: &str) -> Result<Sel> {
 }
 
 /// `human` / `ai` (or `human:` / `ai:`) match the kind; anything else must equal the full author or its name.
-pub fn author_matches(author: &str, x: &str) -> bool {
+pub(crate) fn author_matches(author: &str, x: &str) -> bool {
     let (kind, _, name) = partition(author, ':');
     let x = x.trim();
     let xr = x.trim_end_matches(':');
     author == x || (xr == kind && (xr == "human" || xr == "ai")) || x == name
 }
 
-pub fn matches_filters(store: &Store, i: usize, a: &Sel) -> Result<bool> {
+pub(crate) fn matches_filters(store: &Store, i: usize, a: &Sel) -> Result<bool> {
     let t = &store.items[i];
     let m = &t.meta;
     if (a.thoughts && !t.is_thought()) || (a.engrams && !t.is_engram()) {
         return Ok(false);
     }
-    if !a.kind.is_empty()
-        && !a.kind.iter().any(|x| x == t.kind()) {
-            return Ok(false);
-        }
+    if !a.kind.is_empty() && !a.kind.iter().any(|x| x == t.kind()) {
+        return Ok(false);
+    }
     if !a.status.is_empty() {
         let st = store.status(i);
         if !a.status.contains(&st) {
             return Ok(false);
         }
     }
-    if !a.author.is_empty()
-        && !a.author.iter().any(|x| author_matches(m.str("author"), x)) {
-            return Ok(false);
-        }
+    if !a.author.is_empty() && !a.author.iter().any(|x| author_matches(m.str("author"), x)) {
+        return Ok(false);
+    }
     if !a.tag.is_empty() {
         let have = m.list("tags");
         if !a.tag.iter().all(|x| have.contains(x)) {
@@ -169,10 +177,11 @@ pub fn matches_filters(store: &Store, i: usize, a: &Sel) -> Result<bool> {
         let (r, _, target) = partition(relspec, ':');
         let frag = target.to_lowercase().replace('-', "");
         let hit = store.links_of(i).iter().any(|(lr, tid)| {
-            lr == r && (frag.is_empty() || {
-                let (lit, cur) = store.link_target(lr, tid);
-                [lit, cur].iter().flatten().any(|&x| store.items[x].id().replace('-', "").contains(&frag))
-            })
+            lr == r
+                && (frag.is_empty() || {
+                    let (lit, cur) = store.link_target(lr, tid);
+                    [lit, cur].iter().flatten().any(|&x| store.items[x].id().replace('-', "").contains(&frag))
+                })
         });
         if !hit {
             return Ok(false);
@@ -207,7 +216,7 @@ fn count(hay: &str, needle: &str) -> usize {
 }
 
 /// All terms must match somewhere. Title hits weigh most, then tags/aliases/kind, then the body.
-pub fn score(store: &Store, i: usize, terms: &[String]) -> (i64, String) {
+pub(crate) fn score(store: &Store, i: usize, terms: &[String]) -> (usize, String) {
     let t = &store.items[i];
     let title = t.title().to_lowercase();
     let body = t.body.to_lowercase();
@@ -215,14 +224,14 @@ pub fn score(store: &Store, i: usize, terms: &[String]) -> (i64, String) {
     keys_v.extend(t.meta.list("aliases"));
     keys_v.push(t.kind().to_string());
     let keys = keys_v.join(" ").to_lowercase();
-    let mut total = 0i64;
+    let mut total = 0;
     let mut snippet = String::new();
     for term in terms {
         let hit = 5 * count(&title, term) + 3 * count(&keys, term) + count(&body, term);
         if hit == 0 && !t.id().contains(term.as_str()) {
             return (0, String::new());
         }
-        total += if hit == 0 { 1 } else { hit as i64 };
+        total += hit.max(1);
         if snippet.is_empty() && body.contains(term.as_str()) {
             for line in t.body.lines() {
                 if line.to_lowercase().contains(term.as_str()) && !line.starts_with('#') && !line.starts_with('>') {
@@ -236,7 +245,7 @@ pub fn score(store: &Store, i: usize, terms: &[String]) -> (i64, String) {
 }
 
 /// (score, item, snippet) for items matching a selection; chronological if there are no terms.
-pub fn select(store: &Store, a: &Sel) -> Result<Vec<(i64, usize, String)>> {
+pub(crate) fn select(store: &Store, a: &Sel) -> Result<Vec<(usize, usize, String)>> {
     let terms: Vec<String> = a.terms.iter().map(|x| x.to_lowercase()).collect();
     let ids: Option<Vec<String>> = if a.id.is_empty() {
         None
@@ -245,10 +254,10 @@ pub fn select(store: &Store, a: &Sel) -> Result<Vec<(i64, usize, String)>> {
     };
     let mut hits = vec![];
     for i in 0..store.items.len() {
-        if let Some(ids) = &ids {
-            if !ids.iter().any(|x| x == store.items[i].id()) {
-                continue;
-            }
+        if let Some(ids) = &ids
+            && !ids.iter().any(|x| x == store.items[i].id())
+        {
+            continue;
         }
         if !matches_filters(store, i, a)? {
             continue;
@@ -261,7 +270,7 @@ pub fn select(store: &Store, a: &Sel) -> Result<Vec<(i64, usize, String)>> {
     if terms.is_empty() {
         hits.sort_by(|x, y| store.items[x.1].id().cmp(store.items[y.1].id()));
     } else {
-        hits.sort_by(|x, y| (-x.0, store.items[x.1].id()).cmp(&(-y.0, store.items[y.1].id())));
+        hits.sort_by(|x, y| y.0.cmp(&x.0).then_with(|| store.items[x.1].id().cmp(store.items[y.1].id())));
     }
     Ok(hits)
 }
@@ -284,10 +293,14 @@ mod tests {
     #[test]
     fn since_until_compare_instants() {
         // Smaller items: --since/--until compare instants, not strings, across UTC offsets.
-        let st = Store::new(Paths::new(Path::new("/m")), vec![
-            item("a", "2026-12-04T23:30:00-06:00"), // 05:30Z
-            item("b", "2026-12-05T01:00:00+05:00"), // 20:00Z
-        ], vec![]);
+        let st = Store::new(
+            Paths::new(Path::new("/m")),
+            vec![
+                item("a", "2026-12-04T23:30:00-06:00"), // 05:30Z
+                item("b", "2026-12-05T01:00:00+05:00"), // 20:00Z
+            ],
+            vec![],
+        );
         let sel = |flags: &str| -> Result<Vec<String>> {
             let a = parse_selection(flags)?;
             let mut out = vec![];
@@ -323,9 +336,22 @@ mod tests {
             .unwrap();
         let view = s.to_view().unwrap();
         assert_eq!(parse_selection(&view).unwrap(), s);
-        assert_eq!(shlex::split(&view).unwrap(),
-                   ["blue", "two words", "--engrams", "--kind", "decision", "--kind", "note", "--topic", "meta", "--rel",
-                    "refines:ab"]);
+        assert_eq!(
+            shlex::split(&view).unwrap(),
+            [
+                "blue",
+                "two words",
+                "--engrams",
+                "--kind",
+                "decision",
+                "--kind",
+                "note",
+                "--topic",
+                "meta",
+                "--rel",
+                "refines:ab"
+            ]
+        );
         let quoted = Sel { terms: vec!["it's".into(), "".into(), "a\"b\\c".into()], ..Sel::default() };
         assert_eq!(parse_selection(&quoted.to_view().unwrap()).unwrap(), quoted);
         let e = parse_selection("--kind").unwrap_err().to_string();

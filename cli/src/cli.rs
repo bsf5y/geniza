@@ -4,6 +4,7 @@ use crate::commands::ancestry::{self, AncestryArgs};
 use crate::commands::check::{self, CheckArgs};
 use crate::commands::engram::{self, EngramCommand};
 use crate::commands::engrams::{self, EngramsArgs};
+use crate::commands::index;
 use crate::commands::merge_driver::{self, MergeDriverArgs};
 use crate::commands::new::{self, NewArgs};
 use crate::commands::orient::{self, OrientArgs};
@@ -13,26 +14,29 @@ use crate::commands::show::{self, ShowArgs};
 use crate::commands::summaries::{self, RefreshArgs, SummariesArgs, SummarizeArgs};
 use crate::commands::topic::{self, TopicCommand};
 use crate::commands::tree::{self, TreeArgs};
-use crate::commands::index;
 use crate::paths::Paths;
 use crate::store::Store;
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 use clap::{CommandFactory, Parser, Subcommand};
 use std::process::ExitCode;
 
 #[derive(Parser, Debug)]
-#[command(name = "recall", version, about = "Record and query sequential (thoughts) and episodic (engrams) memory.",
-          args_conflicts_with_subcommands = true)]
-pub struct Cli {
+#[command(
+    name = "recall",
+    version,
+    about = "Record and query sequential (thoughts) and episodic (engrams) memory.",
+    args_conflicts_with_subcommands = true
+)]
+pub(crate) struct Cli {
     #[command(subcommand)]
-    pub command: Option<Command>,
+    pub(crate) command: Option<Command>,
     /// With no command: `tree` (an ID as the first argument shows that item's tree).
     #[command(flatten)]
-    pub tree: TreeArgs,
+    pub(crate) tree: TreeArgs,
 }
 
 #[derive(Subcommand, Debug)]
-pub enum Command {
+pub(crate) enum Command {
     /// Spawn tree of thoughts with the engrams they formed (default)
     Tree(TreeArgs),
     /// A bounded overview to start work: counts, recent inputs, in-flight engrams
@@ -74,9 +78,27 @@ pub enum Command {
 // ------------------------------------------------------------------ dispatch
 
 impl Command {
+    /// Whether the command writes to memory, and so must hold the write lock.
     fn writes(&self) -> bool {
-        matches!(self, Command::New(_) | Command::Resolve(_) | Command::Summarize(_) | Command::Refresh(_)
-            | Command::Engram(_) | Command::Topic(_) | Command::Index)
+        match self {
+            Command::New(_)
+            | Command::Resolve(_)
+            | Command::Summarize(_)
+            | Command::Refresh(_)
+            | Command::Topic(_)
+            | Command::Index => true,
+            Command::Engram(e) => !matches!(e, EngramCommand::Show(_)),
+            Command::Tree(_)
+            | Command::Orient(_)
+            | Command::Search(_)
+            | Command::Show(_)
+            | Command::Questions(_)
+            | Command::Summaries(_)
+            | Command::Ancestry(_)
+            | Command::Engrams(_)
+            | Command::Check(_)
+            | Command::MergeDriver(_) => false,
+        }
     }
 }
 
@@ -124,25 +146,28 @@ fn run(cli: Cli) -> Result<ExitCode> {
         Some(cmd) => cmd,
         None => {
             // `recall <word>`: a word that is neither a command nor an item is most likely a mistyped command
-            if let Some(id) = &cli.tree.id {
-                if Store::load(&paths).resolve(id, None)?.is_none() {
-                    let names: Vec<String> = Cli::command().get_subcommands().map(|c| c.get_name().to_string())
-                        .filter(|n| n != "help").collect();
-                    bail!("unknown command '{id}' (commands: {}; or pass a thought or engram ID)", names.join(", "));
-                }
+            if let Some(id) = &cli.tree.id
+                && Store::load(&paths).resolve(id, None)?.is_none()
+            {
+                let names: Vec<String> = Cli::command()
+                    .get_subcommands()
+                    .map(|c| c.get_name().to_string())
+                    .filter(|n| n != "help")
+                    .collect();
+                bail!("unknown command '{id}' (commands: {}; or pass a thought or engram ID)", names.join(", "));
             }
             Command::Tree(cli.tree)
         }
     };
-    let _lock = if cmd.writes() { crate::write::lock_memory(&paths) } else { None };
+    let _lock = if cmd.writes() { Some(crate::write::lock_memory(&paths)?) } else { None };
     dispatch(&paths, cmd)
 }
 
-pub fn main() -> ExitCode {
+pub(crate) fn main() -> ExitCode {
     let code = match run(Cli::parse()) {
         Ok(code) => code,
         Err(err) => {
-            crate::errln!("recall: {err:#}");
+            crate::output::errln!("recall: {err:#}");
             ExitCode::FAILURE
         }
     };
@@ -173,9 +198,16 @@ mod tests {
 
     #[test]
     fn exclusive_and_required_options() {
-        for argv in [&["recall", "engram", "move", "x"][..], &["recall", "engram", "move", "x", "--topic", "t", "--root"],
-                     &["recall", "search", "--thoughts", "--engrams"], &["recall", "new", "--title", "t", "--kind", "bogus"],
-                     &["recall", "search", "--t", "x"]] {
+        for argv in [
+            &["recall", "engram", "move", "x"][..],
+            &["recall", "engram", "move", "x", "--topic", "t", "--root"],
+            &["recall", "search", "--thoughts", "--engrams"],
+            &["recall", "new", "--title", "t", "--kind", "bogus"],
+            &["recall", "search", "--t", "x"],
+            &["recall", "search", "--limit", "-1"],
+            &["recall", "orient", "--recent", "-1"],
+            &["recall", "--depth", "-1"],
+        ] {
             assert!(Cli::try_parse_from(argv).is_err(), "{argv:?}");
         }
     }

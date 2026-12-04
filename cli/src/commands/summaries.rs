@@ -1,8 +1,9 @@
 //! `recall summarize`, `summaries`, and `refresh`: summaries as materialized views.
 
 use crate::commands::args::{Output, WriterArgs};
-use crate::commands::common::{style, print_json, body_text, cause_ids, Make, make, s_list};
+use crate::commands::common::{Make, body_text, cause_ids, make, print_json, s_list, style};
 use crate::frontmatter::Val;
+use crate::output::{errln, outln};
 use crate::paths::Paths;
 use crate::render::{BANNER, item_record, line_for};
 use crate::select::parse_selection;
@@ -10,46 +11,47 @@ use crate::store::{Item, Realm, Store};
 use crate::summary::{freshness, materialize, synthesis_of};
 use crate::validate::{file_name_item, thought_dir_item};
 use crate::write::apply;
-use crate::{errln, outln};
-use anyhow::{bail, Result};
+use anyhow::{Result, bail};
 use clap::Args;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 #[derive(Args, Debug)]
-pub struct SummarizeArgs {
+pub(crate) struct SummarizeArgs {
+    /// Title of the summary
     #[arg(long)]
-    pub title: String,
+    pub(crate) title: String,
     /// Search terms and filters, quoted, e.g. "--under e7c5b703 --tag meta"
     #[arg(long, allow_hyphen_values = true)]
-    pub view: String,
+    pub(crate) view: String,
     #[command(flatten)]
-    pub w: WriterArgs,
+    pub(crate) w: WriterArgs,
 }
 
 #[derive(Args, Debug)]
-pub struct SummariesArgs {
+pub(crate) struct SummariesArgs {
     /// Only stale or broken summaries
     #[arg(long)]
-    pub stale: bool,
+    pub(crate) stale: bool,
     /// Include superseded versions
     #[arg(long)]
-    pub all: bool,
+    pub(crate) all: bool,
     #[command(flatten)]
-    pub out: Output,
+    pub(crate) out: Output,
 }
 
 #[derive(Args, Debug)]
-pub struct RefreshArgs {
-    pub ids: Vec<String>,
+pub(crate) struct RefreshArgs {
+    /// Summaries to refresh (default: every stale one)
+    pub(crate) ids: Vec<String>,
     /// Create a new version even if fresh
     #[arg(long)]
-    pub force: bool,
+    pub(crate) force: bool,
     /// (--parent is unused: a new version keeps the old version's parents)
     #[command(flatten)]
-    pub w: WriterArgs,
+    pub(crate) w: WriterArgs,
 }
 
-pub fn summarize(p: &Paths, a: &SummarizeArgs) -> Result<()> {
+pub(crate) fn summarize(p: &Paths, a: &SummarizeArgs) -> Result<()> {
     let mut store = Store::load(p);
     let mut sel = parse_selection(&a.view)?;
     if let Some(u) = sel.under.clone().filter(|u| !u.is_empty()) {
@@ -57,9 +59,12 @@ pub fn summarize(p: &Paths, a: &SummarizeArgs) -> Result<()> {
     }
     sel.id = cause_ids(&store, &sel.id, None, None)?;
     let view = sel.to_view()?;
-    let parents = cause_ids(&store, &a.w.parent,
-                            Some("a summary is a thought and needs --parent: the input that asked for it"),
-                            Some(Realm::Thought))?;
+    let parents = cause_ids(
+        &store,
+        &a.w.parent,
+        Some("a summary is a thought and needs --parent: the input that asked for it"),
+        Some(Realm::Thought),
+    )?;
     let synthesis = body_text(a.w.body.as_deref())?;
     let title = &a.title;
     let mut t = make(p, &a.w.who, &[], Make::thought(title, "summary", Some(String::new()), parents))?;
@@ -68,7 +73,8 @@ pub fn summarize(p: &Paths, a: &SummarizeArgs) -> Result<()> {
     tags.extend(a.w.tag.iter().cloned());
     t.meta.set_list("tags", tags);
     t.path = thought_dir_item(p, &t).join(file_name_item(&t));
-    let synth = synthesis.filter(|x| !x.is_empty())
+    let synth = synthesis
+        .filter(|x| !x.is_empty())
         .unwrap_or_else(|| "*(none yet: a new version from `bin/recall refresh --body -` can add one)*".into());
     t.body = format!("\n# {title}\n\n{BANNER}\n\n## View\n\n\n## Synthesis\n\n{}\n\n", synth.trim());
     materialize(&store, &mut t, &parse_selection(&view)?)?;
@@ -81,7 +87,7 @@ pub fn summarize(p: &Paths, a: &SummarizeArgs) -> Result<()> {
     Ok(())
 }
 
-pub fn run(p: &Paths, a: &SummariesArgs) -> Result<()> {
+pub(crate) fn run(p: &Paths, a: &SummariesArgs) -> Result<()> {
     let store = Store::load(p);
     let mut rows = vec![];
     for t in store.thoughts() {
@@ -94,27 +100,33 @@ pub fn run(p: &Paths, a: &SummariesArgs) -> Result<()> {
         rows.retain(|r| r.1 != "fresh");
     }
     if a.out.json {
-        let recs: Vec<Value> = rows.iter().map(|(t, st, d)| {
-            let mut rec = item_record(&store, *t);
-            rec["view"] = json!(store.items[*t].meta.str("view"));
-            rec["freshness"] = json!(st);
-            rec["detail"] = json!(d);
-            rec
-        }).collect();
+        let recs: Vec<Value> = rows
+            .iter()
+            .map(|(t, st, d)| {
+                let mut rec = item_record(&store, *t);
+                rec["view"] = json!(store.items[*t].meta.str("view"));
+                rec["freshness"] = json!(st);
+                rec["detail"] = json!(d);
+                rec
+            })
+            .collect();
         print_json(&json!(recs));
         return Ok(());
     }
     let s = style(&a.out);
     for (t, st, d) in &rows {
         outln!("{}", line_for(&store, *t, &s, false, true));
-        outln!("    {}  {d}  {}", s.s(st, &["1", if st == "fresh" { "32" } else { "31" }]),
-               s.s(&format!("view: {}", store.items[*t].meta.str("view")), &["2"]));
+        outln!(
+            "    {}  {d}  {}",
+            s.s(st, &["1", if st == "fresh" { "32" } else { "31" }]),
+            s.s(&format!("view: {}", store.items[*t].meta.str("view")), &["2"])
+        );
     }
     errln!("{} summar{}", rows.len(), if rows.len() == 1 { "y" } else { "ies" });
     Ok(())
 }
 
-pub fn refresh(p: &Paths, a: &RefreshArgs) -> Result<()> {
+pub(crate) fn refresh(p: &Paths, a: &RefreshArgs) -> Result<()> {
     let ids = &a.ids;
     if (a.force || a.w.body.is_some()) && ids.is_empty() {
         bail!("--force and --body apply to the summaries you name: pass their IDs (`recall summaries` lists them)");
@@ -129,7 +141,10 @@ pub fn refresh(p: &Paths, a: &RefreshArgs) -> Result<()> {
     } else {
         let mut v = vec![];
         for t in store.thoughts() {
-            if store.items[t].kind() == "summary" && store.status(t) != "superseded" && freshness(&store, t)?.0 == "stale" {
+            if store.items[t].kind() == "summary"
+                && store.status(t) != "superseded"
+                && freshness(&store, t)?.0 == "stale"
+            {
                 v.push(t);
             }
         }
@@ -157,7 +172,8 @@ pub fn refresh(p: &Paths, a: &RefreshArgs) -> Result<()> {
         let synthesis = new_synthesis.clone().unwrap_or_else(|| synthesis_of(&o.body));
         let title = o.title();
         let mut m = Make::thought(&title, "summary", Some(String::new()), o.meta.list("parents"));
-        m.extra = vec![("supersedes", s_list(vec![o.id().to_string()])), ("view", Val::S(o.meta.str("view").to_string()))];
+        m.extra =
+            vec![("supersedes", s_list(vec![o.id().to_string()])), ("view", Val::S(o.meta.str("view").to_string()))];
         let mut t = make(p, &a.w.who, &o.meta.list("tags"), m)?;
         t.path = thought_dir_item(p, &t).join(file_name_item(&t));
         t.body = format!("\n# {title}\n\n{BANNER}\n\n## View\n\n\n## Synthesis\n\n{synthesis}\n\n");

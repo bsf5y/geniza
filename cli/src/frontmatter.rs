@@ -1,30 +1,68 @@
-//! YAML-subset front matter: parsing and writing, matching `bin/recall` byte for byte.
+//! YAML-subset front matter: parsing and writing. This module defines the on-disk format of memory files, which
+//! are immutable, so what it reads and writes must stay stable.
 
 use crate::util::clean;
 use regex::Regex;
 use std::sync::LazyLock;
 
 /// The order fields are written in; unknown fields follow in insertion order.
-pub const FIELD_ORDER: &[&str] = &[
-    "id", "aliases", "title", "kind", "status", "author", "agent", "recorded_by", "created", "parents", "supersedes",
-    "revises", "resolves", "answer", "subject", "asserts", "retracts", "sets", "relocates", "from", "to",
-    "summarizes", "view", "materialized", "digest", "formed_from", "links", "files", "tags",
+pub(crate) const FIELD_ORDER: &[&str] = &[
+    "id",
+    "aliases",
+    "title",
+    "kind",
+    "status",
+    "author",
+    "agent",
+    "recorded_by",
+    "created",
+    "parents",
+    "supersedes",
+    "revises",
+    "resolves",
+    "answer",
+    "subject",
+    "asserts",
+    "retracts",
+    "sets",
+    "relocates",
+    "from",
+    "to",
+    "summarizes",
+    "view",
+    "materialized",
+    "digest",
+    "formed_from",
+    "links",
+    "files",
+    "tags",
 ];
 /// Fields that are always lists after parsing.
-pub const LIST_FIELDS: &[&str] = &[
-    "aliases", "parents", "supersedes", "revises", "resolves", "asserts", "retracts", "relocates", "summarizes",
-    "formed_from", "links", "files", "tags",
+pub(crate) const LIST_FIELDS: &[&str] = &[
+    "aliases",
+    "parents",
+    "supersedes",
+    "revises",
+    "resolves",
+    "asserts",
+    "retracts",
+    "relocates",
+    "summarizes",
+    "formed_from",
+    "links",
+    "files",
+    "tags",
 ];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Val {
+pub(crate) enum Val {
     S(String),
     L(Vec<String>),
 }
 
 impl Val {
-    /// Python truthiness: a non-empty string or list.
-    pub fn truthy(&self) -> bool {
+    /// Whether the value is a non-empty string or list.
+    pub(crate) fn truthy(&self) -> bool {
         match self {
             Val::S(s) => !s.is_empty(),
             Val::L(l) => !l.is_empty(),
@@ -32,54 +70,48 @@ impl Val {
     }
 }
 
-/// Front matter fields in insertion order (a Python dict).
+/// Front matter fields, in the order they appear in the file.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Meta(pub Vec<(String, Val)>);
+pub(crate) struct Meta(pub Vec<(String, Val)>);
 
 impl Meta {
-    pub fn get(&self, k: &str) -> Option<&Val> {
+    pub(crate) fn get(&self, k: &str) -> Option<&Val> {
         self.0.iter().find(|(key, _)| key == k).map(|(_, v)| v)
     }
-    pub fn has(&self, k: &str) -> bool {
+    pub(crate) fn has(&self, k: &str) -> bool {
         self.get(k).is_some()
     }
     /// A string field ("" if missing or a list).
-    pub fn str(&self, k: &str) -> &str {
+    pub(crate) fn str(&self, k: &str) -> &str {
         match self.get(k) {
             Some(Val::S(s)) => s,
             _ => "",
         }
     }
     /// A list field (empty if missing; a string field reads as a one-item list).
-    pub fn list(&self, k: &str) -> Vec<String> {
+    pub(crate) fn list(&self, k: &str) -> Vec<String> {
         match self.get(k) {
             Some(Val::L(l)) => l.clone(),
             Some(Val::S(s)) if !s.is_empty() => vec![s.clone()],
             _ => vec![],
         }
     }
-    pub fn list_ref(&self, k: &str) -> &[String] {
-        match self.get(k) {
-            Some(Val::L(l)) => l,
-            _ => &[],
-        }
-    }
-    /// Python truthiness of `meta.get(k)`.
-    pub fn truthy(&self, k: &str) -> bool {
+    /// Whether field `k` is present and non-empty.
+    pub(crate) fn truthy(&self, k: &str) -> bool {
         self.get(k).map(Val::truthy).unwrap_or(false)
     }
-    /// Set a field, keeping its position if it exists (like a dict assignment).
-    pub fn set(&mut self, k: &str, v: Val) {
+    /// Set a field, keeping its position if it exists.
+    pub(crate) fn set(&mut self, k: &str, v: Val) {
         if let Some(slot) = self.0.iter_mut().find(|(key, _)| key == k) {
             slot.1 = v;
         } else {
             self.0.push((k.to_string(), v));
         }
     }
-    pub fn set_str(&mut self, k: &str, v: impl Into<String>) {
+    pub(crate) fn set_str(&mut self, k: &str, v: impl Into<String>) {
         self.set(k, Val::S(v.into()));
     }
-    pub fn set_list(&mut self, k: &str, v: Vec<String>) {
+    pub(crate) fn set_list(&mut self, k: &str, v: Vec<String>) {
         self.set(k, Val::L(v));
     }
 }
@@ -166,7 +198,7 @@ fn split_list(inner: &str) -> Vec<String> {
 }
 
 /// Parse `---\n…\n---\n` front matter; returns (meta, body). No front matter: (empty, text).
-pub fn parse_front_matter(text: &str) -> (Meta, String) {
+pub(crate) fn parse_front_matter(text: &str) -> (Meta, String) {
     if !text.starts_with("---\n") {
         return (Meta::default(), text.to_string());
     }
@@ -176,8 +208,7 @@ pub fn parse_front_matter(text: &str) -> (Meta, String) {
     };
     let mut meta = Meta::default();
     for line in text[4..end].lines() {
-        if line.trim().is_empty() || line.trim_start().starts_with('#')
-            || !line.contains(':') {
+        if line.trim().is_empty() || line.trim_start().starts_with('#') || !line.contains(':') {
             continue;
         }
         let (key, raw) = line.split_once(':').unwrap();
@@ -202,20 +233,20 @@ pub fn parse_front_matter(text: &str) -> (Meta, String) {
 }
 
 static YAML_SPECIAL: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(concat!(
-            r"^(?i:true|false|yes|no|on|off|y|n|null|~|[-+]?(\d[\d_]*(\.\d*)?|\.\d+)([eE][-+]?\d+)?|",
-            r"0x[0-9a-f]+|0o[0-7]+|[-+]?\.(inf|nan)|[-+]?\d[\d_]*(:[0-5]?\d)+(\.\d*)?|\d{4}-\d\d?-\d\d?)$"
-        ))
-        .unwrap()
+    Regex::new(concat!(
+        r"^(?i:true|false|yes|no|on|off|y|n|null|~|[-+]?(\d[\d_]*(\.\d*)?|\.\d+)([eE][-+]?\d+)?|",
+        r"0x[0-9a-f]+|0o[0-7]+|[-+]?\.(inf|nan)|[-+]?\d[\d_]*(:[0-5]?\d)+(\.\d*)?|\d{4}-\d\d?-\d\d?)$"
+    ))
+    .unwrap()
 });
 
-/// Python's `\w` (str.isalnum() or underscore), approximately.
+/// A character that never needs quoting: alphanumeric or an underscore.
 fn is_word(c: char) -> bool {
     c == '_' || c.is_alphanumeric()
 }
 
 /// A value as valid YAML that reads back as the same string: plain if that is unambiguous, else quoted.
-pub fn scalar(v: &str) -> String {
+pub(crate) fn scalar(v: &str) -> String {
     let plain = v.chars().all(|c| is_word(c) || ".:@+-/ ".contains(c))
         && v == v.trim()
         && !v.starts_with(['-', ':', '@'])
@@ -229,7 +260,7 @@ pub fn scalar(v: &str) -> String {
 }
 
 /// Write front matter: FIELD_ORDER first, then any other fields in insertion order.
-pub fn dump_front_matter(meta: &Meta) -> String {
+pub(crate) fn dump_front_matter(meta: &Meta) -> String {
     let mut keys: Vec<&str> = FIELD_ORDER.iter().copied().filter(|k| meta.has(k)).collect();
     keys.extend(meta.0.iter().map(|(k, _)| k.as_str()).filter(|k| !FIELD_ORDER.contains(k)));
     let mut lines = vec![];
@@ -250,8 +281,15 @@ mod tests {
     /// A tiny deterministic PRNG (xorshift), so the property test needs no dependency.
     struct Rng(u64);
     impl Rng {
-        fn next(&mut self) -> u64 { self.0 ^= self.0 << 13; self.0 ^= self.0 >> 7; self.0 ^= self.0 << 17; self.0 }
-        fn below(&mut self, n: usize) -> usize { (self.next() % n as u64) as usize }
+        fn next(&mut self) -> u64 {
+            self.0 ^= self.0 << 13;
+            self.0 ^= self.0 >> 7;
+            self.0 ^= self.0 << 17;
+            self.0
+        }
+        fn below(&mut self, n: usize) -> usize {
+            (self.next() % n as u64) as usize
+        }
         fn text(&mut self, alphabet: &[char], n: usize) -> String {
             let len = self.below(n + 1);
             (0..len).map(|_| alphabet[self.below(alphabet.len())]).collect()
@@ -259,9 +297,15 @@ mod tests {
     }
     const ALPHABET: &str = "abc XYZ09-_.:,#'\"\\[]{}@&*!|>%`?/é→ ";
 
-    fn meta(pairs: Vec<(&str, Val)>) -> Meta { Meta(pairs.into_iter().map(|(k, v)| (k.to_string(), v)).collect()) }
-    fn s(x: &str) -> Val { Val::S(x.to_string()) }
-    fn l(xs: &[&str]) -> Val { Val::L(xs.iter().map(|x| x.to_string()).collect()) }
+    fn meta(pairs: Vec<(&str, Val)>) -> Meta {
+        Meta(pairs.into_iter().map(|(k, v)| (k.to_string(), v)).collect())
+    }
+    fn s(x: &str) -> Val {
+        Val::S(x.to_string())
+    }
+    fn l(xs: &[&str]) -> Val {
+        Val::L(xs.iter().map(|x| x.to_string()).collect())
+    }
 
     #[test]
     fn round_trip_property() {
@@ -273,11 +317,13 @@ mod tests {
             let title = if title.is_empty() { "t".to_string() } else { title };
             let agent = rng.text(&alphabet, 10).trim().to_string();
             let n = rng.below(5);
-            let tags: Vec<String> = (0..n).map(|_| rng.text(&alphabet, 8).trim().to_string())
-                .filter(|x| !x.is_empty()).collect();
+            let tags: Vec<String> =
+                (0..n).map(|_| rng.text(&alphabet, 8).trim().to_string()).filter(|x| !x.is_empty()).collect();
             let m = Meta(vec![
                 ("id".into(), s("01a24179-7cfe-76d5-9e48-d8bd4e4c5e86")),
-                ("title".into(), Val::S(title)), ("agent".into(), Val::S(agent)), ("tags".into(), Val::L(tags)),
+                ("title".into(), Val::S(title)),
+                ("agent".into(), Val::S(agent)),
+                ("tags".into(), Val::L(tags)),
             ]);
             let text = dump_front_matter(&m) + "\nbody\n";
             let (parsed, body) = parse_front_matter(&text);
@@ -323,21 +369,44 @@ mod tests {
         for plain in ["abc", "Input the tree", "a.b/c@d+e-f", "ai:test", "2026-12-04T10:52:45-06:00", "é", ""] {
             assert_eq!(scalar(plain), plain, "{plain:?} should stay plain");
         }
-        for (v, q) in [("Input: the tree", "\"Input: the tree\""), ("yes", "\"yes\""), ("No", "\"No\""),
-                       ("null", "\"null\""), ("~", "\"~\""), ("12", "\"12\""), ("1.5", "\"1.5\""),
-                       ("10:30", "\"10:30\""), ("2026-12-04", "\"2026-12-04\""), ("a #b", "\"a #b\""),
-                       ("a:", "\"a:\""), ("-a", "\"-a\""), ("@x", "\"@x\""), (":x", "\":x\""),
-                       ("0x1F", "\"0x1F\""), (".inf", "\".inf\""), (" a", "\" a\""), ("a\"b\\", "\"a\\\"b\\\\\"")] {
+        for (v, q) in [
+            ("Input: the tree", "\"Input: the tree\""),
+            ("yes", "\"yes\""),
+            ("No", "\"No\""),
+            ("null", "\"null\""),
+            ("~", "\"~\""),
+            ("12", "\"12\""),
+            ("1.5", "\"1.5\""),
+            ("10:30", "\"10:30\""),
+            ("2026-12-04", "\"2026-12-04\""),
+            ("a #b", "\"a #b\""),
+            ("a:", "\"a:\""),
+            ("-a", "\"-a\""),
+            ("@x", "\"@x\""),
+            (":x", "\":x\""),
+            ("0x1F", "\"0x1F\""),
+            (".inf", "\".inf\""),
+            (" a", "\" a\""),
+            ("a\"b\\", "\"a\\\"b\\\\\""),
+        ] {
             assert_eq!(scalar(v), q, "{v:?}");
         }
     }
 
     #[test]
     fn dump_orders_fields_and_writes_empty_values_bare() {
-        let m = meta(vec![("zzz", s("last")), ("title", s("T")), ("id", s("i")), ("agent", s("")),
-                          ("tags", l(&["a b", "c:"])), ("parents", l(&[]))]);
-        assert_eq!(dump_front_matter(&m),
-                   "---\nid: i\ntitle: T\nagent:\nparents: []\ntags: [a b, \"c:\"]\nzzz: last\n---\n");
+        let m = meta(vec![
+            ("zzz", s("last")),
+            ("title", s("T")),
+            ("id", s("i")),
+            ("agent", s("")),
+            ("tags", l(&["a b", "c:"])),
+            ("parents", l(&[])),
+        ]);
+        assert_eq!(
+            dump_front_matter(&m),
+            "---\nid: i\ntitle: T\nagent:\nparents: []\ntags: [a b, \"c:\"]\nzzz: last\n---\n"
+        );
     }
 
     #[test]
@@ -353,26 +422,54 @@ mod tests {
         for _ in 0..1500 {
             let t: String = (0..1 + rng.below(25)).map(|_| alphabet[rng.below(alphabet.len())]).collect();
             let t = if t.trim().is_empty() { "t".to_string() } else { t.trim().to_string() };
-            let tags = (0..rng.below(4)).map(|_| {
-                let x: String = (0..1 + rng.below(6)).map(|_| alphabet[rng.below(alphabet.len())]).collect();
-                if x.trim().is_empty() { "x".to_string() } else { x.trim().to_string() }
-            }).collect();
+            let tags = (0..rng.below(4))
+                .map(|_| {
+                    let x: String = (0..1 + rng.below(6)).map(|_| alphabet[rng.below(alphabet.len())]).collect();
+                    if x.trim().is_empty() { "x".to_string() } else { x.trim().to_string() }
+                })
+                .collect();
             cases.push((t, tags));
         }
-        for t in ["Input: the tree is", "yes", "No", "null", "~", "12", "1.5", "10:30", "2026-12-04", "a #b", "a:",
-                  "-a", "@x", ":x", "0x1F", ".inf"] {
+        for t in [
+            "Input: the tree is",
+            "yes",
+            "No",
+            "null",
+            "~",
+            "12",
+            "1.5",
+            "10:30",
+            "2026-12-04",
+            "a #b",
+            "a:",
+            "-a",
+            "@x",
+            ":x",
+            "0x1F",
+            ".inf",
+        ] {
             cases.push((t.to_string(), vec![]));
         }
-        let docs: Vec<String> = cases.iter().map(|(t, tags)| {
-            let d = dump_front_matter(&Meta(vec![("title".into(), Val::S(t.clone())), ("tags".into(), Val::L(tags.clone()))]));
-            d[4..d.len() - 4].to_string()
-        }).collect();
+        let docs: Vec<String> = cases
+            .iter()
+            .map(|(t, tags)| {
+                let d = dump_front_matter(&Meta(vec![
+                    ("title".into(), Val::S(t.clone())),
+                    ("tags".into(), Val::L(tags.clone())),
+                ]));
+                d[4..d.len() - 4].to_string()
+            })
+            .collect();
         let script = "require 'yaml'; require 'json'; out = JSON.parse(STDIN.read).map { |d| \
                       begin; YAML.safe_load(d, permitted_classes: [Date, Time]); rescue => e; {'error' => e.message}; \
                       end }; puts JSON.generate(out, allow_nan: true)";
         let input = crate_json_array(&docs);
-        let mut child = std::process::Command::new("ruby").args(["-e", script])
-            .stdin(std::process::Stdio::piped()).stdout(std::process::Stdio::piped()).spawn().unwrap();
+        let mut child = std::process::Command::new("ruby")
+            .args(["-e", script])
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .spawn()
+            .unwrap();
         use std::io::Write;
         child.stdin.take().unwrap().write_all(input.as_bytes()).unwrap();
         let out = child.wait_with_output().unwrap();

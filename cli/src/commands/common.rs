@@ -3,27 +3,27 @@
 use crate::commands::args::{Output, Who, WriterArgs};
 use crate::frontmatter::{Meta, Val};
 use crate::ids::new_id;
+use crate::output::outln;
 use crate::paths::Paths;
 use crate::render::{BANNER, Style, dumps};
 use crate::store::{Item, Realm, Store};
 use crate::timeutil::now_iso;
 use crate::util::{clean, slugify};
-use crate::outln;
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result, bail};
 use serde_json::Value;
 use std::io::IsTerminal;
 use std::path::PathBuf;
 use std::sync::LazyLock;
 
-pub const IN_FLIGHT: &[&str] = &["exploring", "proposed", "decided"];
-pub const TOPOLOGY_NEEDS_CAUSE: &str =
+pub(crate) const IN_FLIGHT: &[&str] = &["exploring", "proposed", "decided"];
+pub(crate) const TOPOLOGY_NEEDS_CAUSE: &str =
     "a topology change is recorded as a thought and needs --parent: the input that caused it";
 
 pub(crate) fn env(k: &str) -> Option<String> {
     std::env::var(k).ok().filter(|v| !v.is_empty())
 }
 
-pub fn color_on(out: &Output) -> bool {
+pub(crate) fn color_on(out: &Output) -> bool {
     std::io::stdout().is_terminal() && !out.no_color && std::env::var_os("NO_COLOR").is_none()
 }
 
@@ -35,24 +35,20 @@ pub(crate) fn print_json(v: &Value) {
     outln!("{}", dumps(v));
 }
 
-/// Python list slicing `xs[:n]`.
-pub(crate) fn head<T: Clone>(xs: &[T], n: i64) -> Vec<T> {
-    let len = xs.len() as i64;
-    let end = if n < 0 { (len + n).max(0) } else { n.min(len) };
-    xs[..end as usize].to_vec()
-}
-
 pub(crate) fn sort_by_id(store: &Store, v: &mut [usize]) {
     v.sort_by(|a, b| store.items[*a].id().cmp(store.items[*b].id()));
 }
 
 /// The author when --author (or $THOUGHT_AUTHOR) is not given: the git user, for humans only.
-pub fn default_author() -> Result<String> {
+pub(crate) fn default_author() -> Result<String> {
     if env("CLAUDECODE").is_some() || env("AI_AGENT").is_some() {
         bail!("AI agents must pass --author ai:<name> (or set THOUGHT_AUTHOR)");
     }
-    let name = std::process::Command::new("git").args(["config", "user.name"]).output()
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
+    let name = std::process::Command::new("git")
+        .args(["config", "user.name"])
+        .output()
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .unwrap_or_default();
     if name.is_empty() {
         bail!("cannot determine author; pass --author human:<name>");
     }
@@ -60,17 +56,17 @@ pub fn default_author() -> Result<String> {
 }
 
 /// The agent when --agent (or $THOUGHT_AGENT) is not given: the Claude Code session, for AI authors.
-pub fn default_agent(author: &str) -> String {
-    if author.starts_with("ai:") {
-        if let Some(s) = env("CLAUDE_CODE_SESSION_ID") {
-            return format!("claude-code:{s}");
-        }
+pub(crate) fn default_agent(author: &str) -> String {
+    if author.starts_with("ai:")
+        && let Some(s) = env("CLAUDE_CODE_SESSION_ID")
+    {
+        return format!("claude-code:{s}");
     }
     String::new()
 }
 
 /// --body: the text, '-' for stdin, or None.
-pub fn body_text(body: Option<&str>) -> Result<Option<String>> {
+pub(crate) fn body_text(body: Option<&str>) -> Result<Option<String>> {
     match body {
         Some("-") => Ok(Some(std::io::read_to_string(std::io::stdin()).context("reading --body from stdin")?)),
         b => Ok(b.map(str::to_string)),
@@ -83,37 +79,51 @@ pub(crate) fn given(refs: &[String]) -> impl Iterator<Item = &String> {
 }
 
 /// Resolve references (from --parent/--from or $THOUGHT_PARENT) to full IDs; `required` is the error if none.
-pub fn cause_ids(store: &Store, refs: &[String], required: Option<&str>, realm: Option<Realm>) -> Result<Vec<String>> {
-    let out: Vec<String> = given(refs).map(|r| Ok(store.items[store.need(r, realm)?].id().to_string()))
-        .collect::<Result<_>>()?;
+pub(crate) fn cause_ids(
+    store: &Store,
+    refs: &[String],
+    required: Option<&str>,
+    realm: Option<Realm>,
+) -> Result<Vec<String>> {
+    let out: Vec<String> =
+        given(refs).map(|r| Ok(store.items[store.need(r, realm)?].id().to_string())).collect::<Result<_>>()?;
     if let (true, Some(msg)) = (out.is_empty(), required) {
         bail!("{msg}");
     }
     Ok(out)
 }
 
-pub struct Make<'a> {
-    pub realm: Realm,
-    pub title: &'a str,
-    pub kind: &'a str,
-    pub status: &'a str,
-    pub text: Option<String>,
-    pub parents: Vec<String>,
-    pub formed_from: Vec<String>,
-    pub links: Vec<String>,
-    pub extra: Vec<(&'a str, Val)>,
+pub(crate) struct Make<'a> {
+    pub(crate) realm: Realm,
+    pub(crate) title: &'a str,
+    pub(crate) kind: &'a str,
+    pub(crate) status: &'a str,
+    pub(crate) text: Option<String>,
+    pub(crate) parents: Vec<String>,
+    pub(crate) formed_from: Vec<String>,
+    pub(crate) links: Vec<String>,
+    pub(crate) extra: Vec<(&'a str, Val)>,
 }
 
 impl<'a> Make<'a> {
-    pub fn thought(title: &'a str, kind: &'a str, text: Option<String>, parents: Vec<String>) -> Make<'a> {
-        Make { realm: Realm::Thought, title, kind, status: "recorded", text, parents, formed_from: vec![], links: vec![],
-               extra: vec![] }
+    pub(crate) fn thought(title: &'a str, kind: &'a str, text: Option<String>, parents: Vec<String>) -> Make<'a> {
+        Make {
+            realm: Realm::Thought,
+            title,
+            kind,
+            status: "recorded",
+            text,
+            parents,
+            formed_from: vec![],
+            links: vec![],
+            extra: vec![],
+        }
     }
 }
 
 static AUTHOR: LazyLock<regex::Regex> = LazyLock::new(|| regex::Regex::new(r"^(human|ai):\S+$").unwrap());
 
-pub fn make(p: &Paths, who: &Who, tags: &[String], m: Make) -> Result<Item> {
+pub(crate) fn make(p: &Paths, who: &Who, tags: &[String], m: Make) -> Result<Item> {
     let author = match who.author.as_ref().filter(|x| !x.is_empty()) {
         Some(x) => x.clone(),
         None => default_author()?,
@@ -151,18 +161,27 @@ pub fn make(p: &Paths, who: &Who, tags: &[String], m: Make) -> Result<Item> {
 }
 
 /// A thought recording an act on memory (resolution, link, topology change).
-pub fn record_change(store: &Store, w: &WriterArgs, kind: &str, title: &str, default_text: &str,
-                     extra: Vec<(&str, Val)>) -> Result<Item> {
-    let parents = cause_ids(store, &w.parent,
-                            Some("this act is recorded as a thought and needs --parent: the input that caused it"),
-                            Some(Realm::Thought))?;
+pub(crate) fn record_change(
+    store: &Store,
+    w: &WriterArgs,
+    kind: &str,
+    title: &str,
+    default_text: &str,
+    extra: Vec<(&str, Val)>,
+) -> Result<Item> {
+    let parents = cause_ids(
+        store,
+        &w.parent,
+        Some("this act is recorded as a thought and needs --parent: the input that caused it"),
+        Some(Realm::Thought),
+    )?;
     let text = body_text(w.body.as_deref())?.unwrap_or_else(|| default_text.to_string());
     let mut m = Make::thought(title, kind, Some(text), parents);
     m.extra = extra;
     make(&store.paths, &w.who, &w.tag, m)
 }
 
-pub fn need_topic_dir(p: &Paths, path: &str, must_exist: bool) -> Result<PathBuf> {
+pub(crate) fn need_topic_dir(p: &Paths, path: &str, must_exist: bool) -> Result<PathBuf> {
     let c = path.trim().trim_matches('/');
     let d = if c.is_empty() { p.engrams.clone() } else { crate::paths::norm(&p.engrams.join(c)) };
     let parts = crate::paths::rel_parts(&d, &p.engrams).unwrap_or_default();

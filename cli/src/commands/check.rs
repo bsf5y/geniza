@@ -1,25 +1,26 @@
 //! `recall check`: validate graphs and layout; suggest topology changes.
 
 use crate::commands::common::print_json;
+use crate::output::{errln, outln};
 use crate::paths::Paths;
 use crate::store::Store;
 use crate::validate::{hard_errors, history_errors, soft_findings};
-use crate::{errln, outln};
 use anyhow::Result;
 use clap::Args;
 use serde_json::json;
 use std::process::ExitCode;
 
 #[derive(Args, Debug)]
-pub struct CheckArgs {
+pub(crate) struct CheckArgs {
     /// Also audit every commit since the baseline in .memory-baseline for edited or deleted memory
     #[arg(long)]
-    pub history: bool,
+    pub(crate) history: bool,
+    /// Machine-readable output, for agents
     #[arg(long)]
-    pub json: bool,
+    pub(crate) json: bool,
 }
 
-pub fn run(p: &Paths, a: &CheckArgs) -> Result<ExitCode> {
+pub(crate) fn run(p: &Paths, a: &CheckArgs) -> Result<ExitCode> {
     let store = Store::load(p);
     let mut errs = hard_errors(&store);
     if a.history {
@@ -39,7 +40,14 @@ pub fn run(p: &Paths, a: &CheckArgs) -> Result<ExitCode> {
             outln!("{label}: {x}");
         }
     }
-    errln!("checked {} thoughts, {} engrams, {} topics: {} error(s), {} warning(s), {} suggestion(s)",
-           store.thoughts().len(), store.engrams().len(), store.topic_dirs().len(), errs.len(), warns.len(), hints.len());
+    errln!(
+        "checked {} thoughts, {} engrams, {} topics: {} error(s), {} warning(s), {} suggestion(s)",
+        store.thoughts().len(),
+        store.engrams().len(),
+        store.topic_dirs().len(),
+        errs.len(),
+        warns.len(),
+        hints.len()
+    );
     Ok(code)
 }

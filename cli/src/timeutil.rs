@@ -1,42 +1,41 @@
 //! Time handling on `jiff`: stored timestamps (`created`, `materialized`) are RFC 3339 with an offset; user-given
 //! `--since`/`--until` bounds may also be civil dates or datetimes, read in the system time zone (`TZ` honored).
 
-use anyhow::{anyhow, bail, Result};
+use anyhow::{Result, anyhow, bail};
 use jiff::civil::{Date, DateTime};
 use jiff::fmt::temporal::Pieces;
 use jiff::tz::TimeZone;
 use jiff::{Timestamp, ToSpan, ZonedDateTime};
 
 /// Now, in the system time zone, as stored in `created`: `2026-12-04T11:29:00-06:00`.
-pub fn now_iso() -> String {
+pub(crate) fn now_iso() -> String {
     ZonedDateTime::now().strftime("%Y-%m-%dT%H:%M:%S%:z").to_string()
 }
 
 /// A stored timestamp with the offset it was recorded in, or None unless it is RFC 3339 with an offset.
-pub fn parse_stored(text: &str) -> Option<ZonedDateTime> {
+pub(crate) fn parse_stored(text: &str) -> Option<ZonedDateTime> {
     let ts: Timestamp = text.parse().ok()?;
     let offset = Pieces::parse(text).ok()?.to_numeric_offset()?;
     Some(ts.to_zoned_datetime(TimeZone::fixed(offset)))
 }
 
 /// The instant of a stored timestamp.
-pub fn instant(text: &str) -> Option<Timestamp> {
+pub(crate) fn instant(text: &str) -> Option<Timestamp> {
     parse_stored(text).map(|z| z.timestamp())
 }
 
 /// A --since/--until bound. A date or partial date (2026, 2026-12, 2026-12-04) is a period in local time:
 /// --since takes its start, --until the start of the next period (exclusive). A timestamp is taken as is, a
 /// datetime without an offset as local time; --until includes that instant.
-pub fn time_bound(text: &str, end: bool) -> Result<Timestamp> {
+pub(crate) fn time_bound(text: &str, end: bool) -> Result<Timestamp> {
     let text = text.trim();
     let parts: Vec<&str> = text.split('-').collect();
-    let is_num = |s: &str, len: std::ops::RangeInclusive<usize>| {
-        len.contains(&s.len()) && s.bytes().all(|b| b.is_ascii_digit())
-    };
+    let is_num =
+        |s: &str, len: std::ops::RangeInclusive<usize>| len.contains(&s.len()) && s.bytes().all(|b| b.is_ascii_digit());
     if parts.len() <= 3 && is_num(parts[0], 4..=4) && parts[1..].iter().all(|p| is_num(p, 1..=2)) {
         let num = |k: usize| parts.get(k).map_or(Ok(1), |x| x.parse::<i8>());
-        let start = Date::new(parts[0].parse()?, num(1)?, num(2)?)
-            .map_err(|e| anyhow!("'{text}' is not a valid date: {e}"))?;
+        let start =
+            Date::new(parts[0].parse()?, num(1)?, num(2)?).map_err(|e| anyhow!("'{text}' is not a valid date: {e}"))?;
         let period = match parts.len() {
             1 => 1.year(),
             2 => 1.month(),
@@ -56,7 +55,7 @@ pub fn time_bound(text: &str, end: bool) -> Result<Timestamp> {
 }
 
 /// How an item's `created` is shown: a local date and time, or a date padded to the same width.
-pub fn when(created: &str) -> String {
+pub(crate) fn when(created: &str) -> String {
     if let Some(ts) = instant(created) {
         return ts.to_zoned_datetime(TimeZone::system()).strftime("%Y-%m-%d %H:%M").to_string();
     }
@@ -108,8 +107,10 @@ mod tests {
         assert_eq!(time_bound("2026-12", true).unwrap(), time_bound("2027-01-01", false).unwrap());
         assert_eq!(time_bound("2026", true).unwrap(), time_bound("2027", false).unwrap());
         assert_eq!(time_bound("2026-2-3", false).unwrap(), time_bound("2026-02-03", false).unwrap());
-        assert_eq!(time_bound("2026-12-04T10:00", false).unwrap(),
-                   "2026-12-04T10:00".parse::<DateTime>().unwrap().to_zoned_datetime(TimeZone::system()).unwrap().timestamp());
+        assert_eq!(
+            time_bound("2026-12-04T10:00", false).unwrap(),
+            "2026-12-04T10:00".parse::<DateTime>().unwrap().to_zoned_datetime(TimeZone::system()).unwrap().timestamp()
+        );
         for bad in ["yesterday", "2026-13", "2026-02-30"] {
             assert!(time_bound(bad, false).is_err(), "{bad}");
         }

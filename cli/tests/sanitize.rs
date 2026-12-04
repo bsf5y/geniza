@@ -1,6 +1,5 @@
 //! Terminal-escape hardening: names that come from the filesystem
 //! (topic directories, file stems used as titles) never reach the terminal with control characters.
-//! The retired Python bin/recall printed these unsanitized.
 mod common;
 use common::*;
 
@@ -16,18 +15,29 @@ fn filesystem_names_with_control_characters_are_neutralized() {
     let src = m.files("engrams")[0].clone();
     std::fs::rename(&src, evil.join(src.file_name().unwrap())).unwrap();
     // an item without a title: its title falls back to the file stem, which carries an escape sequence
-    let id = recall::ids::new_id();
+    let id = uuid::Uuid::now_v7().to_string();
     let created = m.show(&inp)["created"].as_str().unwrap().to_string();
     let day = m.files("thoughts")[0].parent().unwrap().to_path_buf();
-    std::fs::write(day.join("t\u{1b}]0;pwn\u{7}.md"),
-                   format!("---\nid: {id}\nkind: note\nauthor: ai:test\ncreated: {created}\nparents: [{inp}]\n---\n\nx\n"))
-        .unwrap();
-    for args in [vec!["orient", "--no-color"], vec!["check"], vec!["tree", "--no-color"], vec!["search", "--no-color"],
-                 vec!["show", &id, "--no-color"], vec!["engrams", "--no-color"]] {
+    std::fs::write(
+        day.join("t\u{1b}]0;pwn\u{7}.md"),
+        format!("---\nid: {id}\nkind: note\nauthor: ai:test\ncreated: {created}\nparents: [{inp}]\n---\n\nx\n"),
+    )
+    .unwrap();
+    for args in [
+        vec!["orient", "--no-color"],
+        vec!["check"],
+        vec!["tree", "--no-color"],
+        vec!["search", "--no-color"],
+        vec!["show", &id, "--no-color"],
+        vec!["engrams", "--no-color"],
+    ] {
         let r = m.run(&args);
         for (what, text) in [("stdout", &r.stdout), ("stderr", &r.stderr)] {
-            assert!(!text.contains('\u{1b}') && !text.contains('\u{7}'),
-                    "recall {} leaked a control character on {what}:\n{text:?}", args.join(" "));
+            assert!(
+                !text.contains('\u{1b}') && !text.contains('\u{7}'),
+                "recall {} leaked a control character on {what}:\n{text:?}",
+                args.join(" ")
+            );
         }
     }
 }

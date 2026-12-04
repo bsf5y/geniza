@@ -1,30 +1,31 @@
 //! `recall new`: record a thought.
 
 use crate::commands::args::WriterArgs;
-use crate::commands::common::{body_text, cause_ids, Make, make, s_list};
+use crate::commands::common::{Make, body_text, cause_ids, make, s_list};
+use crate::output::outln;
 use crate::paths::Paths;
 use crate::store::{Realm, Store};
 use crate::validate::NEW_THOUGHT_KINDS;
 use crate::write::apply;
-use crate::outln;
 use anyhow::Result;
-use clap::builder::PossibleValuesParser;
 use clap::Args;
+use clap::builder::PossibleValuesParser;
 
 #[derive(Args, Debug)]
-pub struct NewArgs {
+pub(crate) struct NewArgs {
+    /// Title of the thought
     #[arg(long)]
-    pub title: String,
+    pub(crate) title: String,
     #[arg(long, default_value = "note", value_parser = PossibleValuesParser::new(NEW_THOUGHT_KINDS))]
-    pub kind: String,
+    pub(crate) kind: String,
     /// Older thought this one replaces (repeatable)
     #[arg(long)]
-    pub supersedes: Vec<String>,
+    pub(crate) supersedes: Vec<String>,
     #[command(flatten)]
-    pub w: WriterArgs,
+    pub(crate) w: WriterArgs,
 }
 
-pub fn run(p: &Paths, a: &NewArgs) -> Result<()> {
+pub(crate) fn run(p: &Paths, a: &NewArgs) -> Result<()> {
     let mut store = Store::load(p);
     let sup = cause_ids(&store, &a.supersedes, None, Some(Realm::Thought))?;
     let text = body_text(a.w.body.as_deref())?;
