@@ -1,0 +1,27 @@
+[package]
+name = "recall"
+version = "0.1.0"
+edition = "2021"
+description = "Record and query sequential (thoughts) and episodic (engrams) memory: a Rust port of bin/recall."
+publish = false
+
+[lib]
+name = "recall"
+path = "src/lib.rs"
+
+[[bin]]
+name = "recall"
+path = "src/main.rs"
+
+[dependencies]
+regex = "1"
+sha1 = "0.10"
+sha2 = "0.10"
+libc = "0.2"
+
+[dev-dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+tempfile = "3"
+
+[profile.release]
+opt-level = 3
