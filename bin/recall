@@ -4,45 +4,50 @@
 Memory has two parts, both Markdown files with YAML-subset front matter:
 
   thoughts/YYYY/MM-DD/  WORKING (sequential) MEMORY: the stream of thinking.
-                        input · note · question · revision · topology
+                        input · note · question · resolution · link · topology · summary (· legacy revision)
   engrams/<topic>/...   EPISODIC MEMORY: durable records of what was concluded.
                         concept · decision · outcome · implementation · artifact · note
 
+MEMORY IS IMMUTABLE. A thought or engram is never edited or deleted after it is written; it can only be
+superseded by a newer item. Everything that looks like a change is a new record:
+  - a new version of an engram links `supersedes:<old>` (`engram supersede`); a thought sets `supersedes`
+  - relations added later are `link` thoughts that assert or retract `subject rel target`
+  - answers are `resolution` thoughts that point at the question (`resolves`) and optionally an answer engram
+  - a refreshed summary is a new summary that supersedes the old one
+Status such as superseded or resolved is DERIVED from these records, never written back. Files may be
+relocated by topology commands (content unchanged). `check` enforces immutability against git HEAD.
+
 Graphs:
-  Provenance (must be a DAG, checked on every write):
-    thought.parents      the thought(s) that started the thinker, or the thought/engram a reply answers
-                         (a thought may be prompted by recalling an engram)
-    thought.revises      (revision thoughts) the thought(s)/engram(s) that a revision changed
-    engram.formed_from   the thought(s) an engram was formed from
+  Provenance (must be a DAG, checked on every write): thought.parents, engram.formed_from, and every
+  reference a newer item makes to an older one (supersedes, resolves, answer, subject, relocates, legacy revises).
   Core topology of engrams: the directory tree under engrams/ (a topic is a directory with a README).
-  Engram relations: `links: [rel:<engram id>, ...]` from a controlled vocabulary (RELATIONS). Hierarchical
-  relations must each be acyclic; associative ones may form cycles.
+  Engram relations: from a controlled vocabulary (RELATIONS), declared at creation (`links`) or by link
+  thoughts. Hierarchical relations must each be acyclic; associative ones may form cycles.
 
-Every change to memory is itself thinking: revising, linking, or moving an engram, and creating,
-renaming, or moving a topic, each record a thought under the input that caused them.
+Questions: bullets under `## Open questions`, or `question` thoughts. A bullet's key is
+<item>#<hash>, where the hash covers the question text, so keys never shift. A question is resolved when a
+resolution thought resolves its key; `recall questions --all` shows who resolved it and with which answer.
 
-Summaries are materialized views. A `summary` thought stores a view definition (`view`: the same
-terms and filters as `search`), the sources it covered (`summarizes`), and a digest of those sources'
-versions, so staleness can be detected. Its generated Digest section is rebuilt by `refresh`, and an
-optional hand-written Synthesis is kept across refreshes. SOURCE MATERIAL IS NEVER DELETED: a summary
-only adds to memory, and a missing source is a `check` error.
+Summaries are materialized views: a `summary` thought stores a view definition (`view`), the sources it
+selected (`summarizes`), and a digest of them. SOURCE MATERIAL IS NEVER DELETED.
 
 Commands:
   recall search [TERMS...] [filters] [--json]     Query thoughts and engrams (all terms must match)
   recall show ID [--body] [--json]                Any thought or engram: provenance, relations, revisions
   recall ancestry ID                              Provenance chain from an item back to its roots
   recall questions [filters] [--json]             Unresolved open questions in thoughts and engrams
-  recall resolve KEY --answer A --parent IN       Resolve one (KEY: <id>:<n> for a bullet, <id> for a question thought)
+  recall resolve KEY --parent IN (--answer A | --engram E)
+                                                  Resolve one with a resolution thought (KEY: <id>#<hash>, <id>:<n>, or a question <id>)
   recall summarize --title T --view "TERMS/filters" --parent IN [--body SYNTHESIS]
                                                   Create a summary (a materialized view); sources are kept
   recall summaries [--stale]                      List summaries and whether they are fresh
-  recall refresh [ID...]                          Re-materialize stale summaries (all by default)
+  recall refresh [ID...]                          New versions of stale summaries (all by default); old ones are kept
   recall [tree] [ID]                                 Spawn tree of thoughts, with the engrams they formed
-  recall new --title T --kind input|note|question    Record a thought; prints its ID
-  recall revise ID... --title T --parent IN          Record a revision of thought(s)/engram(s) edited in place
+  recall new --title T --kind input|note|question [--supersedes ID]   Record a thought; prints its ID
   recall engrams [TOPIC] [--links]                   Core topology with its engrams
   recall engram new --title T --kind K --topic P --from THOUGHT [--link rel:ID]...
-  recall engram show ID                              Provenance, relations, backlinks, revisions
+  recall engram supersede OLD --from IN [--title T] [--status S] --body -   New version of an engram
+  recall engram show ID                              Provenance, relations, backlinks, versions
   recall engram link|unlink ID REL TARGET --parent IN
   recall engram move ID... (--topic P | --root) --parent IN
   recall topic new PATH --description D --parent IN
@@ -72,11 +77,16 @@ MEM = Path(os.environ.get("MEMORY_DIR") or Path(__file__).resolve().parent.paren
 THOUGHTS, ENGRAMS = MEM / "thoughts", MEM / "engrams"
 RESERVED = {"README.md", "INDEX.md", "TEMPLATE.md"}
 FIELD_ORDER = ["id", "aliases", "title", "kind", "status", "author", "agent", "recorded_by", "created", "updated",
-               "parents", "revises", "summarizes", "view", "materialized", "digest", "formed_from", "links", "tags"]
-LIST_FIELDS = {"aliases", "parents", "revises", "summarizes", "formed_from", "links", "tags"}
+               "parents", "supersedes", "revises", "resolves", "answer", "subject", "asserts", "retracts", "relocates",
+               "summarizes", "view", "materialized", "digest", "formed_from", "links", "tags"]
+LIST_FIELDS = {"aliases", "parents", "supersedes", "revises", "resolves", "asserts", "retracts", "relocates",
+               "summarizes", "formed_from", "links", "tags"}
 # `summary`: a materialized view over thoughts/engrams (see `summarize`); its sources are never deleted.
-THOUGHT_KINDS = ["input", "note", "question", "revision", "topology", "summary"]
-NEW_THOUGHT_KINDS = ["input", "note", "question"]  # revision/topology/summary come from their own commands
+THOUGHT_KINDS = ["input", "note", "question", "resolution", "link", "topology", "summary", "revision"]
+NEW_THOUGHT_KINDS = ["input", "note", "question"]  # the others come from their own commands
+# fields that only one thought kind may carry
+KIND_FIELDS = {"resolves": "resolution", "answer": "resolution", "subject": "link", "asserts": "link",
+               "retracts": "link", "relocates": "topology", "summarizes": "summary", "revises": "revision"}
 ENGRAM_KINDS = ["concept", "decision", "outcome", "implementation", "artifact", "note"]
 STATUSES = ["recorded", "resolved", "exploring", "proposed", "decided", "implemented", "superseded", "abandoned"]
 # relation: (inverse name shown on the target, acyclic?)
@@ -237,6 +247,7 @@ class Item:
     body: str
     realm: str  # "thought" or "engram"
     children: list[Item] = field(default_factory=list)
+    _store: Store | None = field(default=None, repr=False, compare=False)
 
     @property
     def id(self) -> str: return self.meta.get("id", "")
@@ -258,7 +269,22 @@ class Item:
         return self.meta.get("parents" if self.is_thought else "formed_from", [])
     @property
     def links(self) -> list[tuple[str, str]]:
-        return [(r, t) for x in self.meta.get("links", []) for r, _, t in [x.partition(":")]]
+        """Effective relations of an engram: declared `links` plus later link-thought assertions/retractions."""
+        if not self.is_engram:
+            return []
+        if self._store is None:
+            return [(r, t) for x in self.meta.get("links", []) for r, _, t in [x.partition(":")]]
+        return self._store.links_of(self)
+    @property
+    def status(self) -> str:
+        """Stored status, unless a newer record supersedes or resolves this item (derived, never written)."""
+        st = self.meta.get("status", "")
+        if self._store is not None:
+            if self._store.superseders.get(self.id):
+                return "superseded"
+            if self.is_thought and self.kind == "question" and self._store.resolutions.get(self.id):
+                return "resolved"
+        return st
 
     def sort_key(self):
         return self.id  # UUIDv7 embeds creation time, so ID order is chronological order
@@ -310,6 +336,49 @@ class Store:
             # Fallback only: sources must never be deleted, but if one goes missing, reads degrade to its summary.
             for a in t.meta.get("summarizes", []):
                 self.by_key.setdefault(a.lower(), t)
+        for t in self.items:
+            t._store = self
+        self._derive()
+
+    def _derive(self) -> None:
+        """Effective relations, supersession, and resolutions, all computed from append-only records."""
+        def canon(ref: str) -> str:
+            x = self.get(ref)
+            return x.id if x else ref
+        events = []  # (when, subject, op, relation, target), in chronological order of the asserting item
+        for e in self.items:
+            if e.is_engram:
+                for spec in e.meta.get("links", []):
+                    r, _, tid = spec.partition(":")
+                    events.append((e.id, e.id, "+", r, canon(tid)))
+            elif e.kind == "link" and e.meta.get("subject"):
+                subj = canon(e.meta["subject"])
+                for op, fld in (("+", "asserts"), ("-", "retracts")):
+                    for spec in e.meta.get(fld, []):
+                        r, _, tid = spec.partition(":")
+                        events.append((e.id, subj, op, r, canon(tid)))
+        self._links: dict[str, list[tuple[str, str]]] = {}
+        for _, subj, op, r, tid in sorted(events):
+            cur = self._links.setdefault(subj, [])
+            if op == "+" and (r, tid) not in cur:
+                cur.append((r, tid))
+            elif op == "-" and (r, tid) in cur:
+                cur.remove((r, tid))
+        self.superseders: dict[str, list[Item]] = {}
+        for t in self.items:
+            refs = [tid for r, tid in self._links.get(t.id, []) if r == "supersedes"] if t.is_engram \
+                else [canon(x) for x in t.meta.get("supersedes", [])]
+            for tid in refs:
+                self.superseders.setdefault(tid, []).append(t)
+        self.resolutions: dict[str, list[Item]] = {}
+        for t in self.items:
+            if t.is_thought and t.kind == "resolution":
+                for key in t.meta.get("resolves", []):
+                    ref, sep, h = key.partition("#")
+                    self.resolutions.setdefault(canon(ref) + sep + h, []).append(t)
+
+    def links_of(self, e: Item) -> list[tuple[str, str]]:
+        return list(self._links.get(e.id, []))
 
     def add(self, t: Item) -> None:
         self.items.append(t)
@@ -346,8 +415,20 @@ class Store:
         return [x for r in t.meta.get(fld, []) if (x := self.get(r)) is not None]
 
     def provenance(self, t: Item) -> list[Item]:
-        # `summarizes` is a view reference, not provenance: a refreshed view may cover newer thoughts.
-        return self.refs(t, "parents") + self.refs(t, "revises") + self.refs(t, "formed_from")
+        """Every reference from an item to the older items it came from or acts on. `summarizes` is a view
+        reference, not provenance (a refreshed view may cover newer thoughts); engram relations have their own checks."""
+        out = []
+        for f in ("parents", "revises", "formed_from", "supersedes", "relocates"):
+            out += self.refs(t, f)
+        for f in ("answer", "subject"):
+            x = self.get(t.meta.get(f, "")) if t.meta.get(f) else None
+            if x is not None:
+                out.append(x)
+        for key in t.meta.get("resolves", []):
+            x = self.get(key.partition("#")[0])
+            if x is not None:
+                out.append(x)
+        return [x for x in out if x is not t]
 
     def backlinks(self, e: Item) -> list[tuple[str, Item]]:
         return [(r, x) for x in self.engrams for r, tid in x.links if self.get(tid) is e]
@@ -404,10 +485,27 @@ def hard_errors(store: Store) -> list[str]:
             for f in ("formed_from", "links"):
                 if t.meta.get(f):
                     errs.append(f"{where}: thoughts cannot have `{f}`")
-            if t.meta.get("revises") and not t.is_revision:
-                errs.append(f"{where}: only revision thoughts may have `revises`")
-            if t.meta.get("summarizes") and t.kind != "summary":
-                errs.append(f"{where}: only summary thoughts may have `summarizes`")
+            for f, k in KIND_FIELDS.items():
+                if t.meta.get(f) and t.kind != k:
+                    errs.append(f"{where}: only {k} thoughts may have `{f}`")
+            for x in store.refs(t, "supersedes"):
+                if not x.is_thought:
+                    errs.append(f"{where}: a thought can only supersede thoughts (engrams use `engram supersede`)")
+            if t.meta.get("answer"):
+                x = store.get(t.meta["answer"])
+                if x is not None and not x.is_engram:
+                    errs.append(f"{where}: answer {x.short} is not an engram")
+            if t.kind == "link":
+                subj = store.get(t.meta.get("subject", ""))
+                if subj is None or not subj.is_engram:
+                    errs.append(f"{where}: link subject must be an existing engram")
+                for spec in t.meta.get("asserts", []) + t.meta.get("retracts", []):
+                    r, _, tid = spec.partition(":")
+                    x = store.get(tid)
+                    if r not in RELATIONS:
+                        errs.append(f"{where}: unknown relation '{r}'")
+                    if x is not None and (not x.is_engram or x is subj):
+                        errs.append(f"{where}: {r} → {x.short} must be another engram")
             for r in t.meta.get("summarizes", []) if t.kind == "summary" else []:
                 x = store.get(r)
                 if x is None or x is t:
@@ -423,7 +521,8 @@ def hard_errors(store: Store) -> list[str]:
             for x in store.refs(t, "formed_from"):
                 if not x.is_thought:
                     errs.append(f"{where}: formed_from {x.short} is not a thought")
-            for r, tid in t.links:
+            for spec in t.meta.get("links", []):
+                r, _, tid = spec.partition(":")
                 x = store.get(tid)
                 if r not in RELATIONS:
                     errs.append(f"{where}: unknown relation '{r}' (allowed: {', '.join(RELATIONS)})")
@@ -431,6 +530,37 @@ def hard_errors(store: Store) -> list[str]:
                     errs.append(f"{where}: {r} → {x.short}, which is not an engram")
                 if x is t:
                     errs.append(f"{where}: links to itself")
+    errs += immutability_errors(store)
+    return errs
+
+
+def immutability_errors(store: Store) -> list[str]:
+    """Memory is immutable: compared with git HEAD, no memory file may be modified or deleted.
+    Relocations (topology moves) are fine as long as the content is byte-identical."""
+    def git(*a) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(MEM), *a], capture_output=True)
+    try:
+        if git("rev-parse", "--verify", "HEAD").returncode != 0:
+            return []
+        out = git("diff", "--name-status", "--no-renames", "HEAD", "--", "thoughts", "engrams").stdout.decode()
+    except OSError:
+        return []
+    current = {t.path.name: t.path for t in store.items}
+    errs = []
+    for line in out.splitlines():
+        st, _, path = line.partition("\t")
+        name = Path(path).name
+        if not name.endswith(".md") or name in RESERVED:
+            continue
+        if st[0] in "MT":
+            errs.append(f"{path} was edited. Memory is immutable: restore it (`git restore {path}`) and record "
+                        f"a new version instead (`engram supersede`, or a thought with `--supersedes`)")
+        elif st[0] == "D":
+            moved = current.get(name)
+            if moved is None:
+                errs.append(f"{path} was deleted. Memory is never deleted: restore it (`git restore {path}`)")
+            elif moved.read_bytes() != git("show", f"HEAD:{path}").stdout:
+                errs.append(f"{path} was edited while being moved to {rel(moved)}. Memory is immutable")
     return errs
 
 
@@ -451,8 +581,15 @@ def soft_findings(store: Store) -> tuple[list[str], list[str]]:
                 warns.append(f"{t.short}: misplaced at {rel(t.path)}; `index` moves it to {rel(thought_dir(t))}/")
             if t.is_revision and not t.meta.get("parents"):
                 warns.append(f"{t.short}: revision has no parent (the input that caused it)")
-            if t.kind == "summary" and freshness(store, t)[0] == "stale":
+            if t.kind == "summary" and t.status != "superseded" and freshness(store, t)[0] == "stale":
                 warns.append(f"{t.short}: summary '{t.title}' is stale; run `bin/recall refresh`")
+            for key in t.meta.get("resolves", []):
+                ref, sep, h = key.partition("#")
+                x = store.get(ref)
+                if x is None:
+                    warns.append(f"{t.short}: resolves {key}, which does not exist")
+                elif sep and not any(q["hash"] == h for q in question_items(x)):
+                    warns.append(f"{t.short}: resolves {key}, but {x.short} has no question with hash {h}")
         else:
             if t.kind not in ENGRAM_KINDS:
                 warns.append(f"{t.short}: '{t.kind}' is not an engram kind ({', '.join(ENGRAM_KINDS)})")
@@ -460,10 +597,6 @@ def soft_findings(store: Store) -> tuple[list[str], list[str]]:
                 warns.append(f"{t.short}: engram has no formed_from (which thought produced it?)")
             if t.path.parent != ENGRAMS and not (t.path.parent / "README.md").exists():
                 warns.append(f"{t.short}: topic {topic_rel(t.path.parent)}/ has no README (use `topic new`)")
-            for r, tid in t.links:
-                x = store.get(tid)
-                if r == "supersedes" and x is not None and x.meta.get("status") != "superseded":
-                    warns.append(f"{t.short} supersedes {x.short}, but {x.short} is not marked superseded")
     dirs = store.topic_dirs()
     for d in dirs:
         here = [e for e in store.engrams if e.path.parent == d]
@@ -488,17 +621,17 @@ def rewrite(t: Item) -> None:
     safe_write(t.path, dump_front_matter(t.meta) + t.body)
 
 
-def apply(store: Store, new: list[Item], changed: list[Item]) -> None:
-    """Validate everything in memory, then write. New thoughts go to their date directory;
-    new engrams must already carry their target path (their topic)."""
+def apply(store: Store, new: list[Item]) -> None:
+    """Validate everything in memory, then write the NEW items. Existing memory is never rewritten.
+    New thoughts go to their date directory; new engrams must already carry their target path (their topic)."""
     for t in new:
         store.add(t)
     errs = hard_errors(store)
     if errs:
         die("refusing to write; memory would be invalid:\n  " + "\n  ".join(errs))
-    for t in changed:
-        rewrite(t)
     for t in new:
+        if t.path.exists() and t.path.name != "pending.md":
+            die(f"refusing to overwrite {rel(t.path)}: memory is immutable")
         if t.is_thought:
             t.path = thought_dir(t) / file_name(t)
         ensure_dir(t.path.parent)
@@ -563,20 +696,20 @@ def cause_ids(store: Store, args, required: str | None = None, realm: str | None
 
 
 def make(store: Store, args, realm: str, *, title: str, kind: str, status: str, text: str | None,
-         parents=(), revises=(), formed_from=(), links=()) -> Item:
+         parents=(), formed_from=(), links=(), extra: dict | None = None) -> Item:
     author = args.author or default_author()
     if not re.fullmatch(r"(human|ai):\S+", author):
         die("--author must look like human:<name> or ai:<name>")
-    now = now_iso()
     meta = {"id": str(uuid.uuid7()), "aliases": [], "title": _clean(title), "kind": kind, "status": status,
             "author": author, "agent": args.agent if args.agent is not None else default_agent(author),
-            "created": now, "updated": now}
+            "created": now_iso()}  # no `updated`: memory is immutable
     if getattr(args, "recorded_by", None):
         meta["recorded_by"] = args.recorded_by
     if realm == "thought":
-        meta |= {"parents": list(parents), "revises": list(revises)}
+        meta |= {"parents": list(parents)}
     else:
         meta |= {"formed_from": list(formed_from), "links": list(links)}
+    meta |= extra or {}
     meta["tags"] = getattr(args, "tag", None) or []
     if text is None and realm == "engram":
         tpl = ENGRAMS / "TEMPLATE.md"
@@ -586,15 +719,12 @@ def make(store: Store, args, realm: str, *, title: str, kind: str, status: str, 
     return Item(THOUGHTS / "pending.md", meta, body, realm)
 
 
-def record_change(store: Store, args, kind: str, title: str, default_text: str, targets=()) -> Item:
-    """A thought recording a change to memory (a revision or a topology change)."""
-    parents = cause_ids(store, args, "this change is recorded as a thought and needs --parent: the input that caused it")
+def record_change(store: Store, args, kind: str, title: str, default_text: str, extra: dict | None = None) -> Item:
+    """A thought recording an act on memory (resolution, link, topology change). Nothing existing is modified."""
+    parents = cause_ids(store, args, "this act is recorded as a thought and needs --parent: the input that caused it")
     text = body_text(args)
-    t = make(store, args, "thought", title=title, kind=kind, status="recorded",
-             text=default_text if text is None else text, parents=parents, revises=[x.id for x in targets])
-    for x in targets:
-        x.meta["updated"] = t.meta["created"]
-    return t
+    return make(store, args, "thought", title=title, kind=kind, status="recorded",
+                text=default_text if text is None else text, parents=parents, extra=extra)
 
 
 def need_topic_dir(path: str, must_exist: bool = True) -> Path:
@@ -641,7 +771,7 @@ def when(created: str) -> str:
 
 def line_for(t: Item, s: Style, store: Store, orphan: bool = False, show_place: bool = True) -> str:
     m = t.meta
-    dim = m.get("status") in ("superseded", "abandoned")
+    dim = t.status in ("superseded", "abandoned")
     parts = [s(t.short, "2" if dim else "33"), s(when(m.get("created", "")), "2"),
              s(m.get("author", "?"), *(("2",) if dim else author_codes(m.get("author", ""))))]
     if m.get("agent"):
@@ -654,14 +784,16 @@ def line_for(t: Item, s: Style, store: Store, orphan: bool = False, show_place: 
     elif t.is_engram:
         parts.insert(0, s("❖", "1", "34"))
         parts.append(s(t.title, "2") if dim else s(t.title, "1"))
-        parts.append(s(f"[{t.kind}/{m.get('status', '?')}]", "2"))
+        parts.append(s(f"[{t.kind}/{t.status or '?'}]", "2"))
         if show_place:
             parts.append(s(rel(t.path.parent) + "/", "34"))
     else:
-        if t.kind == "topology":
-            parts.insert(0, s("▸", "1", "35"))
+        glyph = {"topology": ("▸", "35"), "resolution": ("✓", "32"), "link": ("⇄", "35"), "summary": ("Σ", "36")}
+        if t.kind in glyph:
+            parts.insert(0, s(glyph[t.kind][0], "1", glyph[t.kind][1]))
         parts.append(s(t.title, "2") if dim else t.title)
-        parts.append(s(f"[{t.kind}]", "2"))
+        parts.append(s(f"[{t.kind}" + ("/superseded" if t.status == "superseded" else "")
+                       + ("/resolved" if t.status == "resolved" else "") + "]", "2"))
     if m.get("aliases"):
         parts.append(s("(" + ", ".join(m["aliases"]) + ")", "2"))
     if orphan:
@@ -801,21 +933,17 @@ def cmd_tree(args) -> None:
 
 def cmd_new(args) -> None:
     store = Store.load()
+    sup = [store.need(x, "thought").id for x in args.supersedes or []]
     t = make(store, args, "thought", title=args.title, kind=args.kind, status="recorded", text=body_text(args),
-             parents=cause_ids(store, args, realm=None))
-    apply(store, [t], [])
+             parents=cause_ids(store, args, realm=None), extra={"supersedes": sup} if sup else None)
+    apply(store, [t])
     print(t.id)
 
 
 def cmd_revise(args) -> None:
-    store = Store.load()
-    targets = [store.need(r) for r in args.targets]
-    for t in targets:
-        if t.is_revision:
-            die(f"{t.short} is itself a revision; revise what it changed")
-    rev = record_change(store, args, "revision", args.title, "", targets)
-    apply(store, [rev], targets)
-    print(rev.id)
+    die("memory is immutable, so nothing is edited in place any more. To change an engram, create a new version: "
+        "`recall engram supersede <id> --from <input> --body -`. To correct a thought: "
+        "`recall new --supersedes <id> …`")
 
 
 # --------------------------------------------------------------------------- commands: query
@@ -824,10 +952,11 @@ def item_record(store: Store, t: Item, **extra) -> dict:
     """A JSON-friendly view of an item, for agents."""
     m = t.meta
     rec = {"id": t.id, "short": t.short, "realm": t.realm, "kind": t.kind, "title": t.title,
-           "status": m.get("status", ""), "author": m.get("author", ""), "agent": m.get("agent", ""),
-           "created": m.get("created", ""), "updated": m.get("updated", ""), "path": rel(t.path),
+           "status": t.status, "author": m.get("author", ""), "agent": m.get("agent", ""),
+           "created": m.get("created", ""), "path": rel(t.path),
            "aliases": m.get("aliases", []), "tags": m.get("tags", [])}
-    for f in ("parents", "revises", "summarizes", "formed_from"):
+    for f in ("parents", "supersedes", "revises", "resolves", "answer", "subject", "asserts", "retracts",
+              "relocates", "summarizes", "formed_from"):
         if m.get(f):
             rec[f] = m[f]
     if t.is_engram:
@@ -907,7 +1036,7 @@ def matches_filters(store: Store, t: Item, a) -> bool:
         return False
     if a.kind and t.kind not in a.kind:
         return False
-    if a.status and m.get("status") not in a.status:
+    if a.status and t.status not in a.status:
         return False
     if a.author:
         au = m.get("author", "")
@@ -981,9 +1110,15 @@ def cmd_show(args) -> None:
     store = Store.load()
     t = store.need(args.id)
     derived = [x for x in store.items if t.id in x.sources and x is not t]
-    revised_by = [x for x in store.thoughts if t.id in x.meta.get("revises", [])]
+    revised_by = [x for x in store.thoughts if t.id in x.meta.get("revises", [])]  # legacy (pre-immutability)
+    acts = [x for x in store.thoughts if x is not t and t.id in [store.get(r).id for r in
+            ([x.meta.get("subject")] if x.meta.get("subject") else []) + x.meta.get("relocates", []) if store.get(r)]]
+    qs = all_questions(store, [t])
     if args.json:
-        rec = item_record(store, t, children=[x.id for x in derived], revised_by=[x.id for x in revised_by])
+        rec = item_record(store, t, children=[x.id for x in derived], revised_by=[x.id for x in revised_by],
+                          superseded_by=[x.id for x in store.superseders.get(t.id, [])], acted_on_by=[x.id for x in acts],
+                          questions=[{"key": q["key"], "question": q["question"], "open": is_open(q),
+                                      "resolved_by": [r.id for r in q["resolved_by"]]} for q in qs])
         if t.is_engram:
             rec["backlinks"] = [{"relation": r, "source": x.id} for r, x in store.backlinks(t)]
         if args.body:
@@ -998,8 +1133,8 @@ def cmd_show(args) -> None:
         state, detail = freshness(store, t)
         print(label("view") + f"recall search {t.meta.get('view', '')}")
         print(label("freshness") + s(f"{state}: {detail}", "32" if state == "fresh" else "31"))
-    for f, name in (("parents", "parent"), ("formed_from", "formed from"), ("revises", "revises"),
-                    ("summarizes", "summarizes")):
+    for f, name in (("parents", "parent"), ("formed_from", "formed from"), ("supersedes", "supersedes"),
+                    ("revises", "revises"), ("relocates", "relocates"), ("summarizes", "summarizes")):
         for x in store.refs(t, f):
             print(label(name) + line_for(x, s, store))
     for r, tid in t.links:
@@ -1010,8 +1145,21 @@ def cmd_show(args) -> None:
             print(s(f"  {RELATIONS.get(r, (r,))[0]:<12}← ", "35") + line_for(x, s, store))
     for x in derived:
         print(label("formed" if x.is_engram else "child") + line_for(x, s, store))
+    for f, name in (("answer", "answer"), ("subject", "subject")):
+        x = store.get(t.meta.get(f, "")) if t.meta.get(f) else None
+        if x:
+            print(label(name) + line_for(x, s, store))
+    for key in t.meta.get("resolves", []):
+        print(label("resolves") + key)
+    for x in store.superseders.get(t.id, []):
+        print(label("superseded by") + line_for(x, s, store))
     for x in revised_by:
         print(label("revised by") + line_for(x, s, store))
+    for x in acts:
+        print(label(x.kind) + line_for(x, s, store))
+    for q in qs:
+        mark = s("open", "33") if is_open(q) else s(resolution_marker(store, q), "32")
+        print(label("question") + f"{q['key']}  {q['question']}  {mark}")
     if t.meta.get("tags"):
         print(label("tags") + ", ".join(t.meta["tags"]))
     if args.body:
@@ -1049,50 +1197,64 @@ def cmd_questions(args) -> None:
     store = Store.load()
     items = [t for _, t, _ in select(store, args)]
     if not args.status:  # questions on superseded/abandoned items are moot unless asked for explicitly
-        items = [t for t in items if t.meta.get("status") not in ("superseded", "abandoned")]
-    qs = unresolved(store, items)
+        items = [t for t in items if t.status not in ("superseded", "abandoned")]
+    qs = [q for q in all_questions(store, items) if args.all or is_open(q)]
     if args.json:
-        print(json.dumps([{"key": k, "question": q, "item": item_record(store, t)} for t, k, q in qs], indent=2))
+        print(json.dumps([{"key": q["key"], "full_key": q["full_key"], "question": q["question"], "open": is_open(q),
+                           "resolved_by": [r.id for r in q["resolved_by"]],
+                           "answers": [r.meta["answer"] for r in q["resolved_by"] if r.meta.get("answer")],
+                           "item": item_record(store, q["item"])} for q in qs], indent=2))
         return
     s = Style(color_on(args))
     last = None
-    for t, k, q in qs:
-        if t is not last:
-            print(line_for(t, s, store))
-            last = t
-        print(f"    {s(k, '1', '33')}  {q}")
-    print(f"{len(qs)} unresolved question(s) in {len({t.id for t, _, _ in qs})} item(s)", file=sys.stderr)
+    for q in qs:
+        if q["item"] is not last:
+            print(line_for(q["item"], s, store))
+            last = q["item"]
+        print(f"    {s(q['key'], '1', '33' if is_open(q) else '2')}  {q['question'] if is_open(q) else s(q['question'], '2')}")
+        if not is_open(q):
+            print("      " + s(resolution_marker(store, q), "32"))
+    n_open = sum(is_open(q) for q in qs)
+    print(f"{n_open} unresolved question(s) in {len({q['item'].id for q in qs if is_open(q)})} item(s)"
+          + (f"; {len(qs) - n_open} resolved shown" if args.all else ""), file=sys.stderr)
+
+
+def find_question(store: Store, key: str) -> dict:
+    """Accepts <id>#<hash>, a legacy positional <id>:<n>, or the ID of a question thought."""
+    ref, sep, h = key.partition("#")
+    ref, colon, n = ref.partition(":")
+    t = store.need(ref)
+    qs = all_questions(store, [t])
+    if sep:
+        hit = [q for q in qs if q["full_key"] == f"{t.id}#{h}"]
+    elif colon:
+        it = next((x for x in question_items(t) if str(x["n"]) == n), None)
+        hit = [q for q in qs if it and q["full_key"] == f"{t.id}#{it['hash']}"]
+    else:
+        hit = [q for q in qs if q["full_key"] == t.id]
+        if not hit:
+            die(f"{t.short} is not a question thought; use a key like {t.short}#<hash> (see `recall questions --id {t.short}`)")
+    if not hit:
+        die(f"no question '{key}' (see `recall questions --id {t.short} --all`)")
+    return hit[0]
 
 
 def cmd_resolve(args) -> None:
+    """Resolving is an act, so it is a thought. The answer is its text, and/or an engram it points to."""
     store = Store.load()
-    ref, _, n = args.key.partition(":")
-    t = store.need(ref)
-    when_ = dt.date.today().isoformat()
-    answer = _clean(args.answer.strip())
-    if args.by:
-        answer += f" (see `{store.need(args.by).short}`)"
-    if n:
-        it = next((x for x in question_items(t) if str(x["n"]) == n), None)
-        if it is None:
-            die(f"{t.short} has no open-questions bullet {n} (see `recall questions --id {t.short}`)")
-        if it["resolved"]:
-            die(f"{t.short}:{n} is already resolved")
-        question = it["text"]
-        t.body = t.body[:it["start"]] + f"- ~~{question}~~\n  **Resolved {when_}:** {answer}" + t.body[it["end"]:]
-        title = f"Resolved question {t.short}:{n}"
-    else:
-        if not (t.is_thought and t.kind == "question"):
-            die(f"{t.short} is not a question thought; resolve a bullet with KEY {t.short}:<n>")
-        if t.meta.get("status") == "resolved":
-            die(f"{t.short} is already resolved")
-        question = t.title
-        t.meta["status"] = "resolved"
-        t.body = t.body.rstrip("\n") + f"\n\n## Resolution\n\n**Resolved {when_}:** {answer}\n"
-        title = f"Resolved question {t.short}"
-    rev = record_change(store, args, "revision", title, f"**Q:** {_clean(question)}\n\n**A:** {answer}", [t])
-    apply(store, [rev], [t])
-    print(rev.id)
+    q = find_question(store, args.key)
+    if not is_open(q):
+        die(f"{q['key']} is already resolved: {resolution_marker(store, q)}")
+    if not (args.answer or args.engram):
+        die("give the answer as text (--answer) and/or as an engram that holds it (--engram)")
+    answer = store.need(args.engram, "engram") if args.engram else None
+    text = f"**Q** ({q['key']}): {q['question']}\n\n**A:** " + (_clean(args.answer.strip()) if args.answer else "")
+    if answer:
+        text += f"{' ' if args.answer else ''}See engram `{answer.short}` ({answer.title})."
+    t = record_change(store, args, "resolution", f"Resolved {q['key']}: {q['question'][:60]}", text,
+                      {"resolves": [q["full_key"]], **({"answer": answer.id} if answer else {})})
+    apply(store, [t])
+    print(t.id)
 
 
 # --------------------------------------------------------------------------- commands: summaries
@@ -1142,11 +1304,11 @@ def digest_section(store: Store, s_item: Item, sources: list[Item]) -> str:
         where = f" · `{rel(t.path.parent)}/`" if t.is_engram else ""
         link = os.path.relpath(t.path, s_item.path.parent)
         block = [f"### `{t.short}` [{t.title}]({link})", "",
-                 f"*{t.realm} · {t.kind}/{m.get('status', '')} · {m.get('author', '')} · {m.get('created', '')}{where}*"]
+                 f"*{t.realm} · {t.kind}/{t.status} · {m.get('author', '')} · {m.get('created', '')}{where}*"]
         g = gist(t)
         if g:
             block += ["", g]
-        qs = open_questions(t)
+        qs = open_questions(store, t)
         if qs:
             block += ["", "Open questions:", *[f"- {q}" for q in qs]]
         blocks.append("\n".join(block) + "\n")
@@ -1165,7 +1327,7 @@ def view_section(s_item: Item) -> str:
 def materialize(store: Store, s_item: Item, a) -> None:
     sources = summary_sources(store, s_item, a)
     now = now_iso()
-    s_item.meta.update(summarizes=[t.id for t in sources], materialized=now, digest=sources_digest(sources), updated=now)
+    s_item.meta.update(summarizes=[t.id for t in sources], materialized=now, digest=sources_digest(sources))
     body = s_item.body
     body = re.sub(r"^## View[ \t]*\n.*?(?=^## )", lambda _: view_section(s_item), body, count=1, flags=re.S | re.M)
     cut = body.find("## Digest")
@@ -1188,18 +1350,19 @@ def cmd_summarize(args) -> None:
     t.meta["tags"] = ["summary", *(args.tag or [])]
     t.path = thought_dir(t) / file_name(t)
     t.body = (f"\n# {args.title}\n\n{BANNER}\n\n## View\n\n\n## Synthesis\n\n"
-              f"{(synthesis or '*(none yet. Write one here, then record it with `bin/recall revise`.)*').strip()}\n\n")
+              f"{(synthesis or '*(none yet: a new version from `bin/recall refresh --body -` can add one)*').strip()}\n\n")
     materialize(store, t, parse_selection(view))
     if not t.meta["summarizes"]:
         die("the view selects nothing; refine the terms/filters")
-    apply(store, [t], [])
+    apply(store, [t])
     print(t.id)
 
 
 def cmd_summaries(args) -> None:
     import json
     store = Store.load()
-    rows = [(t, *freshness(store, t)) for t in store.thoughts if t.kind == "summary"]
+    rows = [(t, *freshness(store, t)) for t in store.thoughts
+            if t.kind == "summary" and (args.all or t.status != "superseded")]
     if args.stale:
         rows = [r for r in rows if r[1] != "fresh"]
     if args.json:
@@ -1214,23 +1377,39 @@ def cmd_summaries(args) -> None:
 
 
 def cmd_refresh(args) -> None:
-    """Re-materializing a view is deterministic recomputation (like `index`), so it is not recorded as a thought."""
+    """Memory is immutable, so refreshing creates a NEW summary that supersedes the stale one (which is kept).
+    The new version keeps the view, tags, and parents; its synthesis is carried over unless --body replaces it."""
     store = Store.load()
+    current = [t for t in store.thoughts if t.kind == "summary" and t.status != "superseded"]
     targets = [store.need(x, "thought") for x in args.ids] if args.ids else \
-        [t for t in store.thoughts if t.kind == "summary" and freshness(store, t)[0] == "stale"]
-    for t in targets:
-        if t.kind != "summary":
-            die(f"{t.short} is not a summary")
-        state, detail = freshness(store, t)
+        [t for t in current if freshness(store, t)[0] == "stale"]
+    made = []
+    for old in targets:
+        if old.kind != "summary":
+            die(f"{old.short} is not a summary")
+        if old.status == "superseded":
+            die(f"{old.short} is already superseded by {', '.join(x.short for x in store.superseders[old.id])}")
+        state, detail = freshness(store, old)
         if state == "broken":
-            die(f"{t.short}: {detail}")
-        if state == "fresh" and not args.force:
-            print(f"{t.short} is fresh", file=sys.stderr)
+            die(f"{old.short}: {detail}")
+        if state == "fresh" and not args.force and args.body is None:
+            print(f"{old.short} is fresh", file=sys.stderr)
             continue
-        materialize(store, t, parse_selection(t.meta.get("view", "")))
-        rewrite(t)
-        print(f"refreshed {t.short}: {len(t.meta['summarizes'])} source(s)", file=sys.stderr)
-    if not targets:
+        m = re.search(r"^## Synthesis[ \t]*\n(.*?)(?=^## )", old.body, re.S | re.M)
+        synthesis = body_text(args) if args.body is not None else (m.group(1).strip() if m else "")
+        args.agent = getattr(args, "agent", None)
+        t = make(store, args, "thought", title=old.title, kind="summary", status="recorded", text="",
+                 parents=old.meta.get("parents", []),
+                 extra={"supersedes": [old.id], "view": old.meta.get("view", "")})
+        t.meta["tags"] = list(old.meta.get("tags", []))
+        t.path = thought_dir(t) / file_name(t)
+        t.body = f"\n# {old.title}\n\n{BANNER}\n\n## View\n\n\n## Synthesis\n\n{synthesis}\n\n"
+        materialize(store, t, parse_selection(t.meta["view"]))
+        made.append(t)
+        print(f"{old.short} → new version {t.short}: {len(t.meta['summarizes'])} source(s)", file=sys.stderr)
+    if made:
+        apply(store, made)
+    elif not targets:
         print("no stale summaries", file=sys.stderr)
 
 
@@ -1256,7 +1435,34 @@ def cmd_engram_new(args) -> None:
     e = make(store, args, "engram", title=args.title, kind=args.kind, status=args.status or "exploring",
              text=body_text(args), formed_from=formed, links=parse_links(store, args.link))
     e.path = d / file_name(e)
-    apply(store, [e], [])
+    apply(store, [e])
+    print(e.id)
+
+
+def cmd_engram_supersede(args) -> None:
+    """A new version of an engram. It keeps the old one's topic, kind, tags, and relations (unless overridden),
+    adds `supersedes:<old>`, and is formed from the input that caused the change. The old version is kept."""
+    store = Store.load()
+    old = store.need(args.id, "engram")
+    if old.status == "superseded":
+        die(f"{old.short} is already superseded by {', '.join(x.short for x in store.superseders[old.id])}; "
+            f"supersede the newest version instead")
+    refs = args.from_ or ([os.environ["THOUGHT_PARENT"]] if os.environ.get("THOUGHT_PARENT") else [])
+    if not refs:
+        die("a new version is formed from the thought that caused it: pass --from <thought id>")
+    text = body_text(args)
+    if text is None:
+        die("give the new version's body with --body (use '-' for stdin); the old body is not copied silently")
+    carried = [f"{r}:{tid}" for r, tid in old.links if r != "supersedes"]
+    links = carried + [f"supersedes:{old.id}"] + parse_links(store, args.link)
+    e = make(store, args, "engram", title=args.title or old.title, kind=args.kind or old.kind,
+             status=args.status or old.meta.get("status", "exploring"), text=text,
+             formed_from=[store.need(r, "thought").id for r in refs], links=list(dict.fromkeys(links)))
+    e.meta["aliases"] = []
+    e.meta["tags"] = args.tag or list(old.meta.get("tags", []))
+    d = need_topic_dir(args.topic) if args.topic else old.path.parent
+    e.path = d / file_name(e)
+    apply(store, [e])
     print(e.id)
 
 
@@ -1273,51 +1479,49 @@ def cmd_engram_show(args) -> None:  # kept for compatibility; `show` covers both
         print(s(f"  {r:<13} → ", "35") + (line_for(x, s, store) if x else s(f"{tid} (missing)", "31")))
     for r, x in store.backlinks(e):
         print(s(f"  {RELATIONS.get(r, (r,))[0]:<13} ← ", "35") + line_for(x, s, store))
-    for x in store.thoughts:
-        if e.id in x.meta.get("revises", []):
-            print(s("  revised by    ", "2") + line_for(x, s, store))
+    for x in store.superseders.get(e.id, []):
+        print(s("  superseded by ", "2") + line_for(x, s, store))
     if e.meta.get("tags"):
         print(s("  tags          ", "2") + ", ".join(e.meta["tags"]))
 
 
 def cmd_engram_link(args, unlink: bool = False) -> None:
+    """Relations added or removed after an engram exists are `link` thoughts; the engram itself never changes."""
     store = Store.load()
     e = store.need(args.id, "engram")
     if args.relation not in RELATIONS:
         die(f"unknown relation '{args.relation}' (allowed: {', '.join(RELATIONS)})")
     target = store.need(args.target, "engram")
     spec = f"{args.relation}:{target.id}"
-    links = e.meta.get("links", [])
-    if unlink:
-        if spec not in links:
-            die(f"{e.short} has no {args.relation} link to {target.short}")
-        e.meta["links"] = [x for x in links if x != spec]
-        title = f"Unlinked {e.short} {args.relation} {target.short}"
-    else:
-        if spec in links:
-            die(f"{e.short} already {args.relation} {target.short}")
-        e.meta["links"] = links + [spec]
-        title = f"Linked {e.short} {args.relation} {target.short}"
-    rev = record_change(store, args, "revision", title, f"'{e.title}' {args.relation} '{target.title}'.", [e])
-    apply(store, [rev], [e])
-    print(rev.id)
+    present = (args.relation, target.id) in e.links
+    if unlink and not present:
+        die(f"{e.short} has no {args.relation} link to {target.short}")
+    if not unlink and present:
+        die(f"{e.short} already {args.relation} {target.short}")
+    verb = "Retracted" if unlink else "Linked"
+    t = record_change(store, args, "link", f"{verb} {e.short} {args.relation} {target.short}",
+                      f"'{e.title}' {args.relation} '{target.title}'.",
+                      {"subject": e.id, ("retracts" if unlink else "asserts"): [spec]})
+    apply(store, [t])
+    print(t.id)
 
 
 def cmd_engram_move(args) -> None:
+    """Relocation changes placement in the core topology, not content: files are moved unchanged."""
     store = Store.load()
     engrams = [store.need(r, "engram") for r in args.ids]
     d = ENGRAMS if args.root else need_topic_dir(args.topic)
     where = (topic_rel(d) or "the engrams root") + "/"
-    rev = record_change(store, args, "revision", f"Moved {len(engrams)} engram(s) to {where}",
-                        "\n".join(f"- {e.short} {e.title}: {topic_rel(e.path.parent) or 'root'}/ → {where}"
-                                  for e in engrams), engrams)
-    apply(store, [rev], engrams)
+    t = record_change(store, args, "topology", f"Moved {len(engrams)} engram(s) to {where}",
+                      "\n".join(f"- {e.short} {e.title}: {topic_rel(e.path.parent) or 'root'}/ → {where}"
+                                 for e in engrams), {"relocates": [e.id for e in engrams]})
+    apply(store, [t])
     for e in engrams:
         if e.path.parent != d:
             dest = d / e.path.name
             safe_rename(e.path, dest)
             print(f"moved {rel(e.path)} → {rel(dest)}", file=sys.stderr)
-    print(rev.id)
+    print(t.id)
 
 
 def cmd_engrams(args) -> None:
@@ -1333,7 +1537,7 @@ TOPOLOGY_NEEDS_CAUSE = "a topology change is recorded as a thought and needs --p
 
 def topology_change(store: Store, args, title: str, text: str) -> None:
     t = record_change(store, args, "topology", title, text)
-    apply(store, [t], [])
+    apply(store, [t])
     print(t.id)
 
 
@@ -1401,9 +1605,14 @@ def md_link(t: Item, base: Path) -> str:
     return f"[{t.title.replace('|', chr(92) + '|')}]({os.path.relpath(t.path, base)})"
 
 
+def question_hash(text: str) -> str:
+    """Content-based key for a question: stable no matter where the bullet sits in the list."""
+    return hashlib.sha1(" ".join(text.lower().split()).encode()).hexdigest()[:6]
+
+
 def question_items(t: Item) -> list[dict]:
-    """Bullets under `## Open questions`, numbered over *all* bullets (resolved too), so keys stay stable.
-    Each item: n, text, resolved, and its character span in the body (for `resolve`)."""
+    """Bullets under `## Open questions`: n (position, for legacy `<id>:<n>` keys), text, hash, and
+    `struck` (struck through by hand before memory became immutable)."""
     m = re.search(r"^## Open questions[ \t]*\n", t.body, re.M)
     if not m:
         return []
@@ -1425,24 +1634,42 @@ def question_items(t: Item) -> list[dict]:
     if cur:
         items.append(cur)
     for n, it in enumerate(items, 1):
-        it["n"], it["resolved"] = n, it["text"].startswith("~~") or it["text"] in ("…", "...")
+        it["n"], it["hash"] = n, question_hash(it["text"])
+        it["struck"] = it["text"].startswith("~~") or it["text"] in ("…", "...")
     return items
 
 
-def open_questions(t: Item) -> list[str]:
-    return [it["text"] for it in question_items(t) if not it["resolved"]]
-
-
-def unresolved(store: Store, items: list[Item]) -> list[tuple[Item, str, str]]:
-    """(item, key, question) for every unresolved question in the given items."""
+def all_questions(store: Store, items: list[Item]) -> list[dict]:
+    """Every question in the given items, with its key and how (and by what) it was resolved, if at all."""
     out = []
     for t in items:
-        if t.is_thought and t.kind == "question" and t.meta.get("status") != "resolved":
-            out.append((t, t.short, t.title))
+        if t.is_thought and t.kind == "question":
+            res = store.resolutions.get(t.id, [])
+            out.append({"item": t, "key": t.short, "full_key": t.id, "question": _clean(t.title),
+                        "resolved_by": res, "legacy": False})
         for it in question_items(t):
-            if not it["resolved"]:
-                out.append((t, f"{t.short}:{it['n']}", _clean(it["text"])))
+            res = store.resolutions.get(f"{t.id}#{it['hash']}", [])
+            out.append({"item": t, "key": f"{t.short}#{it['hash']}", "full_key": f"{t.id}#{it['hash']}",
+                        "question": _clean(it["text"]), "resolved_by": res, "legacy": it["struck"] and not res})
     return out
+
+
+def is_open(q: dict) -> bool:
+    return not q["resolved_by"] and not q["legacy"]
+
+
+def open_questions(store: Store, t: Item) -> list[str]:
+    return [q["question"] for q in all_questions(store, [t]) if is_open(q)]
+
+
+def resolution_marker(store: Store, q: dict) -> str:
+    if q["legacy"]:
+        return "✓ resolved (struck through before memory became immutable)"
+    parts = []
+    for r in q["resolved_by"]:
+        ans = store.get(r.meta.get("answer", "")) if r.meta.get("answer") else None
+        parts.append(f"✓ resolved by `{r.short}`" + (f" · answer `{ans.short}` {ans.title}" if ans else ""))
+    return "; ".join(parts)
 
 
 def engram_table(store: Store, engrams: list[Item], base: Path) -> list[str]:
@@ -1453,7 +1680,7 @@ def engram_table(store: Store, engrams: list[Item], base: Path) -> list[str]:
         formed = ", ".join(f"`{x.short}`" for x in store.refs(e, "formed_from")) or "—"
         links = ", ".join(f"{r} `{x.short}`" for r, tid in e.links if (x := store.get(tid))) or "—"
         rows.append(f"| `{e.short}` | {', '.join(m.get('aliases', [])) or '—'} | {md_link(e, base)} | {e.kind} | "
-                    f"{m.get('status', '')} | {topic_rel(e.path.parent) or '—'} | {formed} | {links} | "
+                    f"{e.status} | {topic_rel(e.path.parent) or '—'} | {formed} | {links} | "
                     f"{', '.join(m.get('tags', []))} |")
     return rows
 
@@ -1488,7 +1715,7 @@ def cmd_index(args) -> None:
     else:
         out.append("*(none)*")
     out += ["", "## Open questions in thoughts", ""]
-    out += [f"- `{k}` {q}" for _, k, q in unresolved(store, store.thoughts)] or ["- —"]
+    out += [f"- `{q['key']}` {q['question']}" for q in all_questions(store, store.thoughts) if is_open(q)] or ["- —"]
     safe_write(THOUGHTS / "INDEX.md", "\n".join(out) + "\n")
 
     dirs = store.topic_dirs()
@@ -1520,14 +1747,18 @@ def cmd_index(args) -> None:
         out.append("*(none yet)*")
     out += ["", "## By status", ""]
     for st in STATUSES:
-        ids = [f"`{e.short}`" for e in engrams if e.meta.get("status") == st]
+        ids = [f"`{e.short}`" for e in engrams if e.status == st]
         if ids:
             out.append(f"- **{st}:** {', '.join(ids)}")
     out += ["", "## By tag", ""]
     for tag in sorted({tag for e in engrams for tag in e.meta.get("tags", [])}):
         out.append(f"- **{tag}:** " + ", ".join(f"`{e.short}`" for e in engrams if tag in e.meta.get("tags", [])))
     out += ["", "## Open questions", ""]
-    out += [f"- `{k}` {q}" for _, k, q in unresolved(store, engrams)] or ["- —"]
+    live = [e for e in engrams if e.status not in ("superseded", "abandoned")]
+    out += [f"- `{q['key']}` {q['question']}" for q in all_questions(store, live) if is_open(q)] or ["- —"]
+    out += ["", "## Resolved questions", ""]
+    out += [f"- `{q['key']}` {q['question']} — {resolution_marker(store, q)}"
+            for q in all_questions(store, engrams + store.thoughts) if q["resolved_by"]] or ["- —"]
     safe_write(ENGRAMS / "INDEX.md", "\n".join(out) + "\n")
     print(f"indexed {len(store.thoughts)} thoughts, {len(engrams)} engrams, {len(dirs)} topics", file=sys.stderr)
 
@@ -1575,14 +1806,15 @@ def main(argv: list[str]) -> None:
     p = sub.add_parser("questions", help="unresolved open questions in thoughts and engrams")
     add_selection_args(p, terms=False)
     p.set_defaults(terms=[])
+    p.add_argument("--all", action="store_true", help="also show resolved questions, with who resolved them")
     p.add_argument("--json", action="store_true")
     p.add_argument("--no-color", action="store_true")
     p.set_defaults(func=cmd_questions)
 
     p = sub.add_parser("resolve", help="resolve an open question (records a revision)")
-    p.add_argument("key", help="<id>:<n> for an open-questions bullet, or <id> for a question thought")
-    p.add_argument("--answer", required=True)
-    p.add_argument("--by", help="the thought or engram that answers it")
+    p.add_argument("key", help="<id>#<hash> (from `recall questions`), legacy <id>:<n>, or a question thought <id>")
+    p.add_argument("--answer", help="the answer as text")
+    p.add_argument("--engram", help="an engram that holds the answer (form it first when the answer is durable)")
     add_writer_args(p, "the input that resolved it (default: $THOUGHT_PARENT)")
     p.set_defaults(func=cmd_resolve)
 
@@ -1594,13 +1826,15 @@ def main(argv: list[str]) -> None:
 
     p = sub.add_parser("summaries", help="list summaries and their freshness")
     p.add_argument("--stale", action="store_true", help="only stale or broken summaries")
+    p.add_argument("--all", action="store_true", help="include superseded versions")
     p.add_argument("--json", action="store_true")
     p.add_argument("--no-color", action="store_true")
     p.set_defaults(func=cmd_summaries)
 
-    p = sub.add_parser("refresh", help="re-materialize summaries (default: all stale ones)")
+    p = sub.add_parser("refresh", help="new versions of stale summaries (default: all); old versions are kept")
     p.add_argument("ids", nargs="*")
-    p.add_argument("--force", action="store_true", help="refresh even if fresh")
+    p.add_argument("--force", action="store_true", help="create a new version even if fresh")
+    add_writer_args(p, "unused: a new version keeps the old version's parents")
     p.set_defaults(func=cmd_refresh)
 
     p = sub.add_parser("ancestry", help="provenance chain from an item back to its roots")
@@ -1611,10 +1845,11 @@ def main(argv: list[str]) -> None:
     p = sub.add_parser("new", help="record a thought; prints its ID")
     p.add_argument("--title", required=True)
     p.add_argument("--kind", choices=NEW_THOUGHT_KINDS, default="note")
+    p.add_argument("--supersedes", action="append", help="older thought this one replaces (repeatable)")
     add_writer_args(p)
     p.set_defaults(func=cmd_new)
 
-    p = sub.add_parser("revise", help="record a revision of thought(s)/engram(s) edited in place")
+    p = sub.add_parser("revise", help="(retired: memory is immutable; use `engram supersede` or `new --supersedes`)")
     p.add_argument("targets", nargs="+")
     p.add_argument("--title", required=True)
     add_writer_args(p, cause)
@@ -1641,7 +1876,22 @@ def main(argv: list[str]) -> None:
     p.add_argument("--tag", action="append")
     p.add_argument("--body", help="body text, or '-' for stdin (default: engrams/TEMPLATE.md)")
     p.set_defaults(func=cmd_engram_new)
-    p = esub.add_parser("show", help="provenance, relations, backlinks, and revisions of an engram")
+    p = esub.add_parser("supersede", help="create a new version of an engram (the old one is kept)")
+    p.add_argument("id")
+    p.add_argument("--from", dest="from_", action="append", help="the thought that caused the new version")
+    p.add_argument("--title")
+    p.add_argument("--kind", choices=ENGRAM_KINDS)
+    p.add_argument("--status", choices=STATUSES)
+    p.add_argument("--topic", help="place the new version elsewhere (default: next to the old one)")
+    p.add_argument("--link", action="append", help="additional relation:engram")
+    p.add_argument("--author")
+    p.add_argument("--agent")
+    p.add_argument("--recorded-by")
+    p.add_argument("--tag", action="append", help="replace the tags (default: keep the old ones)")
+    p.add_argument("--body", required=True, help="the new version's full body, or '-' for stdin")
+    p.set_defaults(func=cmd_engram_supersede)
+
+    p = esub.add_parser("show", help="provenance, relations, backlinks, and versions of an engram")
     p.add_argument("id")
     p.add_argument("--no-color", action="store_true")
     p.set_defaults(func=cmd_engram_show)
