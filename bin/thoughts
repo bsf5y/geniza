@@ -64,6 +64,14 @@ def _strip_comment(v: str) -> str:
     return v
 
 
+CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f-\x9f]")
+
+
+def _clean(v: str) -> str:
+    """Neutralize C0/C1 control characters (e.g. ESC, CSI, CR) so metadata can't drive the terminal."""
+    return CONTROL_CHARS.sub("?", v)
+
+
 def parse_front_matter(text: str) -> tuple[dict, str]:
     if not text.startswith("---\n"):
         return {}, text
@@ -77,9 +85,9 @@ def parse_front_matter(text: str) -> tuple[dict, str]:
         key, _, raw = line.partition(":")
         val = _strip_comment(raw.strip())
         if val.startswith("[") and val.endswith("]"):
-            meta[key.strip()] = [_unquote(x.strip()) for x in val[1:-1].split(",") if x.strip()]
+            meta[key.strip()] = [_clean(_unquote(x.strip())) for x in val[1:-1].split(",") if x.strip()]
         else:
-            meta[key.strip()] = _unquote(val)
+            meta[key.strip()] = _clean(_unquote(val))
     for k in LIST_FIELDS:
         v = meta.get(k)
         meta[k] = v if isinstance(v, list) else ([v] if v else [])
@@ -131,9 +139,27 @@ class Thought:
         return self.id
 
 
+def inside_store(p: Path) -> bool:
+    """True if p is a real (non-symlinked) path that resolves inside the store."""
+    rel = p.relative_to(ROOT) if p.is_relative_to(ROOT) else None
+    if rel is None or any((ROOT / Path(*rel.parts[:i + 1])).is_symlink() for i in range(len(rel.parts))):
+        return False
+    return p.resolve().is_relative_to(ROOT.resolve())
+
+
+def safe_write(p: Path, text: str) -> None:
+    if not inside_store(p):
+        sys.exit(f"thoughts: refusing to write {p}: symlinked or outside the thoughts directory")
+    fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o644)
+    with os.fdopen(fd, "w") as f:
+        f.write(text)
+
+
 def load() -> list[Thought]:
     out = []
     for p in sorted(ROOT.rglob("*.md")):
+        if not inside_store(p):
+            continue
         if p.name in NON_THOUGHTS or any(part.startswith(".") for part in p.relative_to(ROOT).parts):
             continue
         meta, body = parse_front_matter(p.read_text())
@@ -398,7 +424,7 @@ def now_iso() -> str:
 
 
 def rewrite(t: Thought) -> None:
-    t.path.write_text(dump_front_matter(t.meta) + t.body)
+    safe_write(t.path, dump_front_matter(t.meta) + t.body)
 
 
 def cmd_new(args, revises: list[str] | None = None) -> None:
@@ -435,7 +461,7 @@ def cmd_new(args, revises: list[str] | None = None) -> None:
         sys.exit("thoughts: --topic must be inside the thoughts directory")
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{tid}-{slugify(args.title)}.md"
-    path.write_text(dump_front_matter(meta) + body)
+    safe_write(path, dump_front_matter(meta) + body)
     print(tid)
     print(f"created {path.relative_to(ROOT.parent)}", file=sys.stderr)
     for ref in revises or []:  # the revised thoughts now carry a later `updated`
@@ -524,7 +550,7 @@ def cmd_index(args) -> None:
     roots, xrefs, orphans, revs = build_forest(everything)
     thoughts = [t for t in everything if not t.is_revision]
     revisions = [t for t in everything if t.is_revision]
-    dirs = {t.path.parent for t in thoughts} | {p for p in ROOT.rglob("*") if p.is_dir()
+    dirs = {t.path.parent for t in thoughts} | {p for p in ROOT.rglob("*") if p.is_dir() and inside_store(p)
                                                 and not any(x.startswith(".") for x in p.relative_to(ROOT).parts)}
     topics = sorted(dirs - {ROOT})  # the root is the inbox, never a topic: its README is hand-written
 
@@ -543,7 +569,7 @@ def cmd_index(args) -> None:
             body += ["", "## Subtopics", ""] + [f"- [`{x.name}/`]({x.name}/) — {topic_description(x / 'README.md')}"
                                                 for x in subdirs]
         body += ["", f"Back to [all thoughts]({os.path.relpath(ROOT / 'INDEX.md', d)})."]
-        readme.write_text("\n".join(body) + "\n")
+        safe_write(readme, "\n".join(body) + "\n")
 
     out = [
         "# Thoughts Index", "",
@@ -579,7 +605,7 @@ def cmd_index(args) -> None:
     out += ["", "## Open questions (across thoughts)", ""]
     qs = [(t, q) for t in thoughts for q in open_questions(t)]
     out += [f"- {q} (`{t.short}`)" for t, q in qs] or ["- —"]
-    (ROOT / "INDEX.md").write_text("\n".join(out) + "\n")
+    safe_write(ROOT / "INDEX.md", "\n".join(out) + "\n")
     print(f"indexed {len(thoughts)} thoughts and {len(revisions)} revisions in {len(topics)} topic directories",
           file=sys.stderr)
 
