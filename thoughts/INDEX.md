@@ -85,7 +85,8 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 │       │   │   │       ├── Σ  ef48dd4d  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Memory system design (engrams in meta/)  [summary/superseded]
 │       │   │   │       ├── Σ  805b46b9  2026-12-04 07:29  ai:claude-opus-5-5  #e3c091  Memory system design (engrams in meta/)  [summary/superseded]
 │       │   │   │       ├── Σ  911b5f7a  2026-12-04 07:30  ai:claude-opus-5-5  #e3c091  Memory system design (engrams in meta/)  [summary/superseded]
-│       │   │   │       └── Σ  d7f89d63  2026-12-04 08:35  ai:claude-opus-5-5  #987f39  Memory system design (engrams in meta/)  [summary]
+│       │   │   │       ├── Σ  d7f89d63  2026-12-04 08:35  ai:claude-opus-5-5  #987f39  Memory system design (engrams in meta/)  [summary/superseded]
+│       │   │   │       └── Σ  f916a40a  2026-12-04 08:47  ai:claude-opus-5-5  #987f39  Memory system design (engrams in meta/)  [summary]
 │       │   │   ├── ❖  9ffeee5a  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Design for future compaction of working memory  [decision/decided]  engrams/meta/
 │       │   │   │   └── ✎  revised 2×:  57f7508f bd0d49a2  (latest 2026-12-04 07:06)
 │       │   │   ├── ✎  371727bb  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Open questions answered: CLI renamed to recall; compaction deferred by design  → revises ce150f54
@@ -200,6 +201,7 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 | `4e4c5e86` | 2026-12-04T08:33:30-06:00 | input | human:wes-cravens | [Input: execute the project review hand-off (REVIEW-2026-12-04.md)](2026/12-04/083330-4e4c5e86-input-execute-the-project-review-hand-off-review-2.md) | `9dbf923a` | — |
 | `d7f89d63` | 2026-12-04T08:35:40-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-04/083540-d7f89d63-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
 | `15bcb20b` | 2026-12-04T08:44:59-06:00 | input | human:wes-cravens | [Input: D1 migration covers all seven files with invalid YAML](2026/12-04/084459-15bcb20b-input-d1-migration-covers-all-seven-files-with-inv.md) | `4e4c5e86` | — |
+| `f916a40a` | 2026-12-04T08:47:29-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-04/084729-f916a40a-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
 
 ## Summaries (materialized views)
 
@@ -210,6 +212,7 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 | `805b46b9` | [Memory system design (engrams in meta/)](2026/12-04/072939-805b46b9-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 13 | stale |
 | `911b5f7a` | [Memory system design (engrams in meta/)](2026/12-04/073040-911b5f7a-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 14 | stale |
 | `d7f89d63` | [Memory system design (engrams in meta/)](2026/12-04/083540-d7f89d63-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 14 | stale |
+| `f916a40a` | [Memory system design (engrams in meta/)](2026/12-04/084729-f916a40a-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 16 | fresh |
 
 ## Open questions in thoughts
 
