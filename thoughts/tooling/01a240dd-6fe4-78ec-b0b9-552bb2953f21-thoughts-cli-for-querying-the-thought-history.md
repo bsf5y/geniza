@@ -1,20 +1,22 @@
 ---
-id: T0004
+id: 01a240dd-6fe4-78ec-b0b9-552bb2953f21
+aliases: [T0004]
 title: "`thoughts` CLI for querying the thought history"
-status: proposed
 kind: decision
-tags: [tooling, cli, memory, retrieval]
-author: human:wes-cravens
-recorded_by: ai:claude-opus-5-5
-created: 2026-12-04
-updated: 2026-12-04
-parent:
+status: decided
+author: ai:claude-opus-5-5
+agent: claude-code:9efb2654-907f-4966-910b-ec2519e3c091
+created: 2026-12-04T05:43:03-06:00
+updated: 2026-12-04T06:21:12-06:00
+parents: [01a240dc-f452-7d56-9651-4d0f7783b1e6]
+revises: []
 supersedes: []
 superseded_by: []
-related: [T0001, T0003, T0005]
+related: [01a240d2-3993-7f96-91bb-ad138375e982, 01a240d9-e98e-7754-a971-31d7fa42a153, 01a240e1-8352-72d8-a10f-1fa88650fc9e, 01a240f3-606c-7781-a116-022f2394f9ed]
+tags: [tooling, cli, memory, retrieval]
 ---
 
-# T0004 — `thoughts` CLI for querying the thought history
+# `thoughts` CLI for querying the thought history
 
 > Provisional: this thought may be elaborated, reduced, or superseded by later thoughts.
 
@@ -61,7 +63,11 @@ T0004  2026-12-04 11:15  human:wes-cravens   `thoughts` CLI                     
   and commands accept any unique fragment of an ID or a legacy `T####` alias.
 - **Roots** (thoughts with no `parents`) are listed chronologically, and
   **children** are nested under their parent, also chronologically.
-- **Ordering:** by the full `created` timestamp, then by ID if two match.
+- **Ordering:** by ID. A UUIDv7 contains its creation time, so ID order is chronological order.
+- **Revisions:** a revision node appears with a `✎` under the input that caused it,
+  followed by `→ revises <ids>`. Each revised thought gets a one-line `✎ revised N×: <ids>` summary.
+  `--expand-revisions` shows one marker per revision, interleaved chronologically,
+  and `--no-revisions` hides them all.
 - **Originator highlighting:** a `human:` originator is shown bold green and
   an `ai:` originator bold cyan, with a different color for each agent name.
   The agent instance (`#b7`) appears in a muted color, so you can tell apart
@@ -81,7 +87,9 @@ T0004  2026-12-04 11:15  human:wes-cravens   `thoughts` CLI                     
 | 1 | `new` | **Create a thought** with the UUIDv7 ID, `created` timestamp, `parents`, `author`, and `agent` filled in, and print the new ID. A thinker can pass that ID to any sub-agent it spawns. Parent and agent default to the `THOUGHT_PARENT` and `THOUGHT_AGENT` environment variables |
 | 1 | `tree [ID]` | Whole forest, or just the subtree under one thought |
 | 1 | `--depth N` | Limit how deep the tree is printed |
-| 1 | `migrate` | One-time run of the T0005 migration plan |
+| 1 | ~~`migrate`~~ | ~~One-time run of the T0005 migration plan~~. Ran as one-off scripts instead |
+| 1 | `revise TARGET… --parent INPUT` | Record a revision node for thought(s) edited in place, and bump their `updated` |
+| 1 | `--no-revisions`, `--expand-revisions` | Control how revisions are shown |
 | 2 | `ancestry ID` | Print the chain from a thought up to its root (the reverse of `tree`) |
 | 2 | `--flat` | Chronological list with no nesting (a timeline of all agents) |
 | 2 | `--author human\|ai\|<name>`, `--agent`, `--status`, `--tag`, `--since` | Filter while keeping ancestors, so matches stay in context |
@@ -89,20 +97,12 @@ T0004  2026-12-04 11:15  human:wes-cravens   `thoughts` CLI                     
 | 2 | `show ID` | Print one thought |
 | 2 | `--json` | Nested output for AI agents and scripts |
 | 3 | `check` | Check front matter, parent references, cycles, and links |
-| 3 | `index` | Regenerate `INDEX.md` and topic READMEs (needed once many agents are writing at once; see T0005) |
+| 1 | `index` | Regenerate `INDEX.md` and topic READMEs (needed once many agents are writing at once; see T0005). Moved up from phase 3 |
+| later | `tap` | **Note to ourselves:** connect thinkers outside this repo (other tools and machines, outside our "consciousness") to the mind. An external tool would attach to a parent thought ID, receive the ID and agent context it needs, and send back thoughts that get recorded as children of that parent. Deferred until the internal tooling is solid |
 
 ## Open questions
 
-- Should the tool live at `bin/thoughts`, or somewhere else such as `tools/`?
+- ~~Should the tool live at `bin/thoughts`, or somewhere else such as `tools/`?~~ It lives at `bin/thoughts`.
 - ~~Should `new` move into phase 1?~~ Yes. UUIDv7 IDs and timestamps can't
   reasonably be written by hand, so the viewer can't be useful until there's a
   reliable way to create correctly formed thoughts.
-
-## Revision log
-
-- 2026-12-04 — ai:claude-opus-5-5 — created as a proposal at the project owner's request
-- 2026-12-04 — ai:claude-opus-5-5 — corrected the meaning of "tree": it is now the spawn tree (T0005),
-  not the topic folders. The topic-folder view moved to `--by-topic`. Added `ancestry`, `new`, and orphan handling.
-  Separated `author` and `recorded_by`.
-- 2026-12-04 — ai:claude-opus-5-5 — aligned with the decided T0005: UUIDv7 IDs with short forms, the `parents` list
-  with cross-references, and `new` plus `migrate` moved into phase 1.

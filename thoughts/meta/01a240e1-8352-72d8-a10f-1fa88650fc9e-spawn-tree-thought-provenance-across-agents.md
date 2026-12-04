@@ -1,20 +1,22 @@
 ---
-id: T0005
-title: Spawn tree — thought provenance across agents
-status: decided
+id: 01a240e1-8352-72d8-a10f-1fa88650fc9e
+aliases: [T0005]
+title: "Spawn tree — thought provenance across agents"
 kind: decision
-tags: [memory, provenance, agents, schema]
-author: human:wes-cravens
-recorded_by: ai:claude-opus-5-5
-created: 2026-12-04
-updated: 2026-12-04
-parent:
-supersedes: []          # once migration runs, partially supersedes T0001 (sequential IDs) and the README's filename rule
+status: implemented
+author: ai:claude-opus-5-5
+agent: claude-code:9efb2654-907f-4966-910b-ec2519e3c091
+created: 2026-12-04T05:47:30-06:00
+updated: 2026-12-04T06:21:12-06:00
+parents: [01a240e1-018e-7e69-aa51-9220a00c3d73]
+revises: []
+supersedes: []
 superseded_by: []
-related: [T0001, T0003, T0004]
+related: [01a240d2-3993-7f96-91bb-ad138375e982, 01a240d9-e98e-7754-a971-31d7fa42a153, 01a240dd-6fe4-78ec-b0b9-552bb2953f21]
+tags: [memory, provenance, agents, schema]
 ---
 
-# T0005 — Spawn tree: thought provenance across agents
+# Spawn tree: thought provenance across agents
 
 > Provisional: this thought may be elaborated, reduced, or superseded by later thoughts.
 
@@ -47,9 +49,18 @@ thoughts CLI (T0004). Then, on 2026-12-04, they answered this thought's open que
   input thought and records zero or more thoughts.
 - **Edge:** `parent → child`, meaning *the child was recorded by a thinker that
   the parent thought started*.
-- **Roots:** thoughts with no parent. Typically these are a human's input that
-  is not a response to anything in the store.
+- **Roots:** thoughts with no parent: input that doesn't reply to anything in
+  the store, such as a human starting new work.
+- **Replies:** human input that replies to a thought is a **child of that
+  thought**. A conversation therefore forms a chain:
+  input → AI result → human reply → AI result → …
 - **Siblings:** thoughts with the same parent, in chronological order.
+- **Revisions are nodes:** when a thinker changes an existing thought, it
+  edits the thought in place *and* records a `kind: revision` node. The node's
+  parent is the input that caused the change, and its `revises` field lists
+  the thought(s) it changed. A revision therefore shows up in the tree twice:
+  as a node under its cause, and as a `✎` marker under each thought it revised.
+  Revision nodes replace the per-file `## Revision log` sections.
 - **Three independent views:** a thought's spawn tree (where it came from),
   its topic folder (T0003, what it's about), and its supersedes/related links
   (how the reasoning evolved).
@@ -61,7 +72,17 @@ thoughts CLI (T0004). Then, on 2026-12-04, they answered this thought's open que
 | Input text from a human to an agent | **Always.** It is the parent of everything the agent does |
 | Conclusions, results, decisions, artifacts | **Always** |
 | Questions and intermediate reasoning | Optional. Record them only if they're worth keeping on their own |
-| Input text from an AI agent to a sub-agent | **Proposed: always.** This extends rule 1 to AI-to-AI spawning. Recording the spawn prompt gives the sub-agent a parent ID that exists at the moment it is spawned |
+| Input text from an AI agent to a sub-agent | **Always** (owner confirmed). Recording the spawn prompt gives the sub-agent a parent ID that exists at the moment it is spawned |
+| Reflex activity: simple commands such as `/commit` | **Never.** See *Reflex activity* below |
+
+### Reflex activity
+
+Simple commands, such as `/commit`, are **reflex activity**, not thoughts.
+The project's infrastructure records reflex activity: a `/commit` is tracked
+by git, for example. The thoughts store records only thinking (inputs that
+start thinkers, and the conclusions, results, and artifacts they produce).
+The artifacts a reflex produces still live in their own systems (commits,
+builds, and so on).
 
 ### ID format: UUIDv7 (decided)
 
@@ -88,7 +109,8 @@ thoughts CLI (T0004). Then, on 2026-12-04, they answered this thought's open que
 | `id`          | UUIDv7                                                                  |
 | `aliases`     | Other IDs for this thought (e.g. legacy `T0001`)                        |
 | `parents`     | **List** of parent thought IDs. Usually 0 or 1 entries; see below       |
-| `kind`        | `input` \| `concept` \| `decision` \| `implementation` \| `artifact` \| `question` |
+| `kind`        | `input` \| `concept` \| `decision` \| `implementation` \| `artifact` \| `question` \| `revision` |
+| `revises`     | Revision nodes only: the thought(s) this revision changed               |
 | `author`      | The originator only: `human:<name>` or `ai:<name>`                      |
 | `agent`       | ID of this specific thinker (agent instance or session), so concurrent thinkers with the same name can be told apart |
 | `recorded_by` | Optional: who wrote the file, if not the author                         |
@@ -137,15 +159,8 @@ tree view clean until a real multi-parent case turns up.
 
 ## Open questions
 
-- Should AI-to-sub-agent spawn prompts always be recorded, as proposed above?
-- How do thinkers that don't run in this repo learn their parent ID?
-  (Possibly an environment variable such as `THOUGHT_PARENT`, set by whatever spawns them.)
-- Should trivial commands (e.g. `/commit`) count as input thoughts? Their
-  results (commits) are already recorded in git.
-
-## Revision log
-
-- 2026-12-04 — ai:claude-opus-5-5 — created from the project owner's clarification of the T0004 tree
-- 2026-12-04 — ai:claude-opus-5-5 — status set to decided based on the owner's answers. Input text is a thought
-  and an agent process is a thinker. `parent` became the list `parents`. UUIDv7 chosen as the ID format. Added
-  what-to-record guidance and the migration plan.
+- ~~Should AI-to-sub-agent spawn prompts always be recorded?~~ Yes.
+- ~~Should trivial commands (e.g. `/commit`) count as input thoughts?~~ No.
+  They are reflex activity.
+- ~~How do thinkers outside this repo learn their parent ID?~~ Deferred: the
+  internal tooling comes first. Future idea: a `thoughts tap` command (see the CLI proposal, T0004).

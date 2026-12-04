@@ -1,18 +1,21 @@
 ---
-id: T0000
+id: 00000000-0000-7000-8000-000000000000   # UUIDv7; `bin/thoughts new` fills this in
+aliases: []
 title: Short title
-status: exploring        # exploring | proposed | decided | implemented | superseded | abandoned
-kind: concept            # concept | decision | implementation | question
-tags: []
-author: human:name       # or ai:model-name
-created: YYYY-MM-DD
+kind: concept            # input | concept | decision | implementation | artifact | question  (revision: use `revise`)
+status: exploring        # recorded | exploring | proposed | decided | implemented | superseded | abandoned
+author: human:name       # the originator: human:<name> or ai:<name>
+agent:                   # ID of this thinker instance or session
+created: YYYY-MM-DD      # full ISO 8601 timestamp when known
 updated: YYYY-MM-DD
+parents: []              # thought(s) that started this thinker, or that a human reply answers
 supersedes: []
 superseded_by: []
 related: []
+tags: []
 ---
 
-# T0000 — Short title
+# {title}
 
 > Provisional: this thought may be elaborated, reduced, or superseded by later thoughts.
 
@@ -31,7 +34,3 @@ The substance: the concept, the decision and its rationale, or the implementatio
 ## Open questions
 
 - …
-
-## Revision log
-
-- YYYY-MM-DD — author — created
