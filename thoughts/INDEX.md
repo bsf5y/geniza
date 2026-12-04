@@ -124,6 +124,7 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
             │   └── ❖  de61cdd1  2026-12-04 08:46  ai:claude-opus-5-5  #987f39  D1: one sanctioned migration quotes seven invalid YAML titles  [decision/implemented]  engrams/meta/
             ├── ❖  b2342a1b  2026-12-04 08:46  ai:claude-opus-5-5  #987f39  D2: thought files are named time-short-slug, engram files slug-short  [decision/implemented]  engrams/meta/
             ├── ❖  fc5f7dea  2026-12-04 08:49  ai:claude-opus-5-5  #987f39  D5: immutability is audited over git history from a baseline commit  [decision/implemented]  engrams/tooling/git/hooks/
+            ├── ❖  30ec3528  2026-12-04 08:50  ai:claude-opus-5-5  #987f39  D4: a question's resolution carries across versions of the item  [decision/implemented]  engrams/meta/
             └── ↳ de61cdd1 D1: one sanctioned migration quotes seven invalid YAML titles (also from here; drawn under its first source)
 ```
 
@@ -213,7 +214,7 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 | `805b46b9` | [Memory system design (engrams in meta/)](2026/12-04/072939-805b46b9-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 13 | stale |
 | `911b5f7a` | [Memory system design (engrams in meta/)](2026/12-04/073040-911b5f7a-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 14 | stale |
 | `d7f89d63` | [Memory system design (engrams in meta/)](2026/12-04/083540-d7f89d63-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 14 | stale |
-| `f916a40a` | [Memory system design (engrams in meta/)](2026/12-04/084729-f916a40a-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 16 | fresh |
+| `f916a40a` | [Memory system design (engrams in meta/)](2026/12-04/084729-f916a40a-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 16 | stale |
 
 ## Open questions in thoughts
 

@@ -158,7 +158,8 @@ never shift.
 **Only thoughts resolve questions.** `bin/recall resolve <key> --parent <input> --answer "…"` records a
 `resolution` thought. When the answer is worth remembering on its own, form it as an engram first and pass
 `--engram <id>`. The question's file is never touched. `bin/recall questions --all` and `bin/recall show` mark it
-`✓ resolved by <thought> · answer <engram>`.
+`✓ resolved by <thought> · answer <engram>`. A resolution carries over to later versions: when an engram is
+superseded, a question whose text is unchanged stays resolved in the new version (edit the text to reopen it).
 
 ## Rules for humans and agents
 

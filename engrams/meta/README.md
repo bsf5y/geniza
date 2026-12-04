@@ -24,5 +24,6 @@ Engrams about the memory system itself: its purpose, conventions, provenance mod
 | `b23bb83d` | — | [Engram topics can nest; agents decide if and when](engram-topics-can-nest-agents-decide-if-and-when-b23bb83d.md) | decision | implemented | meta | `95962d2f` | refines `fa42a153`, refines `ce150f54`, supersedes `69500580` | topology, layout |
 | `de61cdd1` | — | [D1: one sanctioned migration quotes seven invalid YAML titles](d1-one-sanctioned-migration-quotes-seven-invalid-y-de61cdd1.md) | decision | implemented | meta | `15bcb20b`, `4e4c5e86` | relates-to `523ae848`, relates-to `277d0712` | memory, immutability, migration, review |
 | `b2342a1b` | — | [D2: thought files are named time-short-slug, engram files slug-short](d2-thought-files-are-named-time-short-slug-engram-b2342a1b.md) | decision | implemented | meta | `4e4c5e86` | relates-to `fa42a153`, relates-to `277d0712` | memory, conventions, migration, review |
+| `30ec3528` | — | [D4: a question's resolution carries across versions of the item](d4-a-question-s-resolution-carries-across-versions-30ec3528.md) | decision | implemented | meta | `4e4c5e86` | refines `90bb7347`, relates-to `277d0712` | memory, questions, review |
 
 Up: [engrams index](../INDEX.md).

@@ -293,6 +293,34 @@ class EngramTests(Store):
                             "--body", "b", "--status", st, ok=False)
 
 
+class QuestionTests(Store):
+    def test_resolution_carries_to_new_version(self):
+        """D4 / defect 5: a resolved question stays resolved in a later version that asks the same thing."""
+        inp = self.thought("Input")
+        body = "Text.\n\n## Open questions\n\n- Is it blue?\n- Is it red?\n"
+        e = self.engram("E", inp, body=body)
+        qs = {q["question"]: q["key"] for q in json.loads(self.out("questions", "--json"))}
+        self.out("resolve", qs["Is it blue?"], "--answer", "yes", "--parent", inp, "--author", "ai:test")
+        e2 = self.out("engram", "supersede", e, "--from", inp, "--author", "ai:test", "--body",
+                      "Text v2.\n\n## Open questions\n\n- Is it blue?\n- Is it red?\n- Is it new?\n")
+        e3 = self.out("engram", "supersede", e2, "--from", inp, "--author", "ai:test", "--body", body)
+        for v in (e2, e3):
+            got = {q["question"]: q["open"] for q in self.show(v)["questions"]}
+            self.assertFalse(got["Is it blue?"], v)
+            self.assertTrue(got["Is it red?"], v)
+        self.run_recall("resolve", f"{e3}#{recall.question_hash('Is it blue?')}", "--answer", "again",
+                        "--parent", inp, "--author", "ai:test", ok=False)
+
+    def test_changed_question_text_does_not_carry(self):
+        inp = self.thought("Input")
+        e = self.engram("E", inp, body="## Open questions\n\n- Is it blue?\n")
+        key = json.loads(self.out("questions", "--json"))[0]["key"]
+        self.out("resolve", key, "--answer", "yes", "--parent", inp, "--author", "ai:test")
+        e2 = self.out("engram", "supersede", e, "--from", inp, "--author", "ai:test", "--body",
+                      "## Open questions\n\n- Is it really blue?\n")
+        self.assertEqual(len(json.loads(self.out("questions", "--json", "--id", e2))), 1)
+
+
 class CheckTests(Store):
     """Defect 7: check reports files that are not valid memory items."""
 

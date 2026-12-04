@@ -27,7 +27,8 @@ Graphs:
 
 Questions: bullets under `## Open questions`, or `question` thoughts. A bullet's key is
 <item>#<hash>, where the hash covers the question text, so keys never shift. A question is resolved when a
-resolution thought resolves its key; `recall questions --all` shows who resolved it and with which answer.
+resolution thought resolves its key, or the same text in an earlier version of the item; `recall questions --all`
+shows who resolved it and with which answer.
 
 Summaries are materialized views: a `summary` thought stores a view definition (`view`), the sources it
 selected (`summarizes`), and a digest of them. SOURCE MATERIAL IS NEVER DELETED.
@@ -429,17 +430,34 @@ class Store:
             elif op == "-" and (r, tid) in cur:
                 cur.remove((r, tid))
         self.superseders: dict[str, list[Item]] = {}
+        self.supersedes: dict[str, list[str]] = {}  # the inverse: an item's direct predecessors
         for t in self.items:
             refs = [tid for r, tid in self._links.get(t.id, []) if r == "supersedes"] if t.is_engram \
                 else [canon(x) for x in t.meta.get("supersedes", [])]
             for tid in refs:
                 self.superseders.setdefault(tid, []).append(t)
+                self.supersedes.setdefault(t.id, []).append(tid)
         self.resolutions: dict[str, list[Item]] = {}
         for t in self.items:
             if t.is_thought and t.kind == "resolution":
                 for key in t.meta.get("resolves", []):
                     ref, sep, h = key.partition("#")
                     self.resolutions.setdefault(canon(ref) + sep + h, []).append(t)
+
+    def earlier_versions(self, t: Item) -> list[str]:
+        """IDs of every version this item supersedes, directly or through older versions (nearest first)."""
+        out, frontier = [], list(self.supersedes.get(t.id, []))
+        while frontier:
+            x = frontier.pop(0)
+            if x not in out and x != t.id:
+                out.append(x)
+                frontier += self.supersedes.get(x, [])
+        return out
+
+    def resolutions_for(self, t: Item, h: str) -> list[Item]:
+        """Resolutions of the question with hash h in t, or of the same question text in any earlier version of t:
+        a resolution carries across versions as long as the question is unchanged (decision D4)."""
+        return [r for v in [t.id, *self.earlier_versions(t)] for r in self.resolutions.get(f"{v}#{h}", [])]
 
     def links_of(self, e: Item) -> list[tuple[str, str]]:
         return list(self._links.get(e.id, []))
@@ -1877,7 +1895,7 @@ def all_questions(store: Store, items: list[Item]) -> list[dict]:
             out.append({"item": t, "key": t.short, "full_key": t.id, "question": _clean(t.title),
                         "resolved_by": res, "legacy": False})
         for it in question_items(t):
-            res = store.resolutions.get(f"{t.id}#{it['hash']}", [])
+            res = store.resolutions_for(t, it["hash"])
             out.append({"item": t, "key": f"{t.short}#{it['hash']}", "full_key": f"{t.id}#{it['hash']}",
                         "question": _clean(it["text"]), "resolved_by": res, "legacy": it["struck"] and not res})
     return out
