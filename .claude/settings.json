@@ -1,0 +1,7 @@
+{
+  "enabledPlugins": {
+    "context7@anthropic-plugin-directory": true,
+    "beautiful-rust@beautiful-rust": true,
+    "rust-analyzer-lsp@claude-plugins-official": true
+  }
+}
