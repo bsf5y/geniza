@@ -21,14 +21,22 @@ Graphs:
 Every change to memory is itself thinking: revising, linking, or moving an engram, and creating,
 renaming, or moving a topic, each record a thought under the input that caused them.
 
-Compaction (future): thoughts are all kept for now, but the model is ready for compaction. A `summary`
-thought lists the thoughts it condenses in `summarizes`. Any reference to a summarized ID resolves to its
-summary, so provenance, formed_from, and revises links stay valid after the originals are archived.
+Summaries are materialized views. A `summary` thought stores a view definition (`view`: the same
+terms and filters as `search`), the sources it covered (`summarizes`), and a digest of those sources'
+versions, so staleness can be detected. Its generated Digest section is rebuilt by `refresh`, and an
+optional hand-written Synthesis is kept across refreshes. SOURCE MATERIAL IS NEVER DELETED: a summary
+only adds to memory, and a missing source is a `check` error.
 
 Commands:
   recall search [TERMS...] [filters] [--json]     Query thoughts and engrams (all terms must match)
   recall show ID [--body] [--json]                Any thought or engram: provenance, relations, revisions
   recall ancestry ID                              Provenance chain from an item back to its roots
+  recall questions [filters] [--json]             Unresolved open questions in thoughts and engrams
+  recall resolve KEY --answer A --parent IN       Resolve one (KEY: <id>:<n> for a bullet, <id> for a question thought)
+  recall summarize --title T --view "TERMS/filters" --parent IN [--body SYNTHESIS]
+                                                  Create a summary (a materialized view); sources are kept
+  recall summaries [--stale]                      List summaries and whether they are fresh
+  recall refresh [ID...]                          Re-materialize stale summaries (all by default)
   recall [tree] [ID]                                 Spawn tree of thoughts, with the engrams they formed
   recall new --title T --kind input|note|question    Record a thought; prints its ID
   recall revise ID... --title T --parent IN          Record a revision of thought(s)/engram(s) edited in place
@@ -64,13 +72,13 @@ MEM = Path(os.environ.get("MEMORY_DIR") or Path(__file__).resolve().parent.paren
 THOUGHTS, ENGRAMS = MEM / "thoughts", MEM / "engrams"
 RESERVED = {"README.md", "INDEX.md", "TEMPLATE.md"}
 FIELD_ORDER = ["id", "aliases", "title", "kind", "status", "author", "agent", "recorded_by", "created", "updated",
-               "parents", "revises", "summarizes", "formed_from", "links", "tags"]
+               "parents", "revises", "summarizes", "view", "materialized", "digest", "formed_from", "links", "tags"]
 LIST_FIELDS = {"aliases", "parents", "revises", "summarizes", "formed_from", "links", "tags"}
-# `summary` is reserved for future compaction: a summary thought condenses the thoughts in `summarizes`.
+# `summary`: a materialized view over thoughts/engrams (see `summarize`); its sources are never deleted.
 THOUGHT_KINDS = ["input", "note", "question", "revision", "topology", "summary"]
 NEW_THOUGHT_KINDS = ["input", "note", "question"]  # revision/topology/summary come from their own commands
 ENGRAM_KINDS = ["concept", "decision", "outcome", "implementation", "artifact", "note"]
-STATUSES = ["recorded", "exploring", "proposed", "decided", "implemented", "superseded", "abandoned"]
+STATUSES = ["recorded", "resolved", "exploring", "proposed", "decided", "implemented", "superseded", "abandoned"]
 # relation: (inverse name shown on the target, acyclic?)
 RELATIONS = {
     "part-of": ("has-part", True),
@@ -299,7 +307,7 @@ class Store:
         for t in self.items:
             for a in t.meta.get("aliases", []):
                 self.by_key.setdefault(a.lower(), t)
-            # Compaction: once a summarized thought is archived, references to it resolve to its summary.
+            # Fallback only: sources must never be deleted, but if one goes missing, reads degrade to its summary.
             for a in t.meta.get("summarizes", []):
                 self.by_key.setdefault(a.lower(), t)
 
@@ -338,8 +346,8 @@ class Store:
         return [x for r in t.meta.get(fld, []) if (x := self.get(r)) is not None]
 
     def provenance(self, t: Item) -> list[Item]:
-        out = self.refs(t, "parents") + self.refs(t, "revises") + self.refs(t, "formed_from")
-        return out + [x for x in self.refs(t, "summarizes") if x is not t]
+        # `summarizes` is a view reference, not provenance: a refreshed view may cover newer thoughts.
+        return self.refs(t, "parents") + self.refs(t, "revises") + self.refs(t, "formed_from")
 
     def backlinks(self, e: Item) -> list[tuple[str, Item]]:
         return [(r, x) for x in self.engrams for r, tid in x.links if self.get(tid) is e]
@@ -400,6 +408,11 @@ def hard_errors(store: Store) -> list[str]:
                 errs.append(f"{where}: only revision thoughts may have `revises`")
             if t.meta.get("summarizes") and t.kind != "summary":
                 errs.append(f"{where}: only summary thoughts may have `summarizes`")
+            for r in t.meta.get("summarizes", []) if t.kind == "summary" else []:
+                x = store.get(r)
+                if x is None or x is t:
+                    errs.append(f"{where}: summary source {r} is missing. Source material must never be deleted; "
+                                f"restore it (e.g. from git)")
             for x in store.refs(t, "revises"):
                 if x.is_revision:
                     errs.append(f"{where}: revises {x.short}, which is itself a revision")
@@ -438,6 +451,8 @@ def soft_findings(store: Store) -> tuple[list[str], list[str]]:
                 warns.append(f"{t.short}: misplaced at {rel(t.path)}; `index` moves it to {rel(thought_dir(t))}/")
             if t.is_revision and not t.meta.get("parents"):
                 warns.append(f"{t.short}: revision has no parent (the input that caused it)")
+            if t.kind == "summary" and freshness(store, t)[0] == "stale":
+                warns.append(f"{t.short}: summary '{t.title}' is stale; run `bin/recall refresh`")
         else:
             if t.kind not in ENGRAM_KINDS:
                 warns.append(f"{t.short}: '{t.kind}' is not an engram kind ({', '.join(ENGRAM_KINDS)})")
@@ -821,6 +836,71 @@ def item_record(store: Store, t: Item, **extra) -> dict:
     return rec | extra
 
 
+VIEW_FLAGS = [("thoughts", "--thoughts", "flag"), ("engrams", "--engrams", "flag"), ("kind", "--kind", "list"),
+              ("status", "--status", "list"), ("author", "--author", "list"), ("tag", "--tag", "list"),
+              ("id", "--id", "list"), ("topic", "--topic", "one"), ("rel", "--rel", "one"),
+              ("under", "--under", "one"), ("since", "--since", "one"), ("until", "--until", "one")]
+
+
+def add_selection_args(p, terms: bool = True) -> None:
+    """Terms and filters shared by search, summarize (as a stored view), and questions."""
+    if terms:
+        p.add_argument("terms", nargs="*", help="all must match (title, tags, aliases, kind, body, or ID)")
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--thoughts", action="store_true", help="only thoughts")
+    g.add_argument("--engrams", action="store_true", help="only engrams")
+    p.add_argument("--kind", action="append", help="kind (repeatable)")
+    p.add_argument("--status", action="append", help="status (repeatable)")
+    p.add_argument("--author", action="append", help="'human', 'ai', or a name (repeatable)")
+    p.add_argument("--tag", action="append", help="required tag (repeatable)")
+    p.add_argument("--id", action="append", help="only these items (repeatable)")
+    p.add_argument("--topic", help="engrams in this topic path or below")
+    p.add_argument("--rel", help="engrams with this outgoing relation, optionally to a target: refines[:ID]")
+    p.add_argument("--under", help="only items descending (by provenance) from this thought or engram")
+    p.add_argument("--since", help="created on/after (ISO date prefix, e.g. 2026-12-04)")
+    p.add_argument("--until", help="created on/before (ISO date prefix)")
+
+
+def selection_tokens(a) -> list[str]:
+    """The command-line form of a selection, stored as a summary's view definition."""
+    toks = list(getattr(a, "terms", []) or [])
+    for dest, flag, how in VIEW_FLAGS:
+        v = getattr(a, dest, None)
+        if how == "flag" and v:
+            toks.append(flag)
+        elif how == "list" and v:
+            for x in v:
+                toks += [flag, x]
+        elif how == "one" and v:
+            toks += [flag, v]
+    return toks
+
+
+def parse_selection(view: str):
+    import shlex
+    p = argparse.ArgumentParser(prog="view", add_help=False, exit_on_error=False)
+    add_selection_args(p)
+    try:
+        return p.parse_args(shlex.split(view))
+    except (argparse.ArgumentError, ValueError, SystemExit) as e:
+        die(f"invalid stored view '{view}': {e}")
+
+
+def select(store: Store, a) -> list[tuple[int, Item, str]]:
+    """(score, item, snippet) for items matching a selection; chronological if there are no terms."""
+    terms = [x.lower() for x in getattr(a, "terms", []) or []]
+    ids = {store.need(x).id for x in a.id} if getattr(a, "id", None) else None
+    hits = []
+    for t in store.items:
+        if ids is not None and t.id not in ids or not matches_filters(store, t, a):
+            continue
+        sc, snip = score(t, terms) if terms else (1, "")
+        if sc:
+            hits.append((sc, t, snip))
+    hits.sort(key=(lambda h: (-h[0], h[1].id)) if terms else (lambda h: h[1].id))
+    return hits
+
+
 def matches_filters(store: Store, t: Item, a) -> bool:
     m = t.meta
     if a.thoughts and not t.is_thought or a.engrams and not t.is_engram:
@@ -882,15 +962,7 @@ def score(t: Item, terms: list[str]) -> tuple[int, str]:
 def cmd_search(args) -> None:
     import json
     store = Store.load()
-    terms = [x.lower() for x in args.terms]
-    hits = []
-    for t in store.items:
-        if not matches_filters(store, t, args):
-            continue
-        sc, snip = score(t, terms) if terms else (1, "")
-        if sc:
-            hits.append((sc, t, snip))
-    hits.sort(key=(lambda h: (-h[0], h[1].id)) if terms else (lambda h: h[1].id))
+    hits = select(store, args)
     total = len(hits)
     hits = hits[:args.limit] if args.limit else hits
     if args.json:
@@ -922,6 +994,10 @@ def cmd_show(args) -> None:
     label = lambda k: s(f"  {k:<14}", "2")
     print(line_for(t, s, store))
     print(label("file") + rel(t.path))
+    if t.kind == "summary":
+        state, detail = freshness(store, t)
+        print(label("view") + f"recall search {t.meta.get('view', '')}")
+        print(label("freshness") + s(f"{state}: {detail}", "32" if state == "fresh" else "31"))
     for f, name in (("parents", "parent"), ("formed_from", "formed from"), ("revises", "revises"),
                     ("summarizes", "summarizes")):
         for x in store.refs(t, f):
@@ -964,6 +1040,198 @@ def cmd_ancestry(args) -> None:
         print(s(f"also descends from ({len(others)}):", "2"))
         for x in sorted(others, key=Item.sort_key):
             print("  " + line_for(x, s, store))
+
+
+# --------------------------------------------------------------------------- commands: questions
+
+def cmd_questions(args) -> None:
+    import json
+    store = Store.load()
+    items = [t for _, t, _ in select(store, args)]
+    if not args.status:  # questions on superseded/abandoned items are moot unless asked for explicitly
+        items = [t for t in items if t.meta.get("status") not in ("superseded", "abandoned")]
+    qs = unresolved(store, items)
+    if args.json:
+        print(json.dumps([{"key": k, "question": q, "item": item_record(store, t)} for t, k, q in qs], indent=2))
+        return
+    s = Style(color_on(args))
+    last = None
+    for t, k, q in qs:
+        if t is not last:
+            print(line_for(t, s, store))
+            last = t
+        print(f"    {s(k, '1', '33')}  {q}")
+    print(f"{len(qs)} unresolved question(s) in {len({t.id for t, _, _ in qs})} item(s)", file=sys.stderr)
+
+
+def cmd_resolve(args) -> None:
+    store = Store.load()
+    ref, _, n = args.key.partition(":")
+    t = store.need(ref)
+    when_ = dt.date.today().isoformat()
+    answer = _clean(args.answer.strip())
+    if args.by:
+        answer += f" (see `{store.need(args.by).short}`)"
+    if n:
+        it = next((x for x in question_items(t) if str(x["n"]) == n), None)
+        if it is None:
+            die(f"{t.short} has no open-questions bullet {n} (see `recall questions --id {t.short}`)")
+        if it["resolved"]:
+            die(f"{t.short}:{n} is already resolved")
+        question = it["text"]
+        t.body = t.body[:it["start"]] + f"- ~~{question}~~\n  **Resolved {when_}:** {answer}" + t.body[it["end"]:]
+        title = f"Resolved question {t.short}:{n}"
+    else:
+        if not (t.is_thought and t.kind == "question"):
+            die(f"{t.short} is not a question thought; resolve a bullet with KEY {t.short}:<n>")
+        if t.meta.get("status") == "resolved":
+            die(f"{t.short} is already resolved")
+        question = t.title
+        t.meta["status"] = "resolved"
+        t.body = t.body.rstrip("\n") + f"\n\n## Resolution\n\n**Resolved {when_}:** {answer}\n"
+        title = f"Resolved question {t.short}"
+    rev = record_change(store, args, "revision", title, f"**Q:** {_clean(question)}\n\n**A:** {answer}", [t])
+    apply(store, [rev], [t])
+    print(rev.id)
+
+
+# --------------------------------------------------------------------------- commands: summaries
+
+DIGEST_MARK = "<!-- generated by `bin/recall refresh`: everything below is replaced on every refresh -->"
+
+
+def summary_sources(store: Store, s_item: Item, a) -> list[Item]:
+    """The items a view selects, excluding summaries (a view never summarizes summaries)."""
+    return sorted((t for _, t, _ in select(store, a) if t.kind != "summary" and t is not s_item), key=Item.sort_key)
+
+
+def sources_digest(sources: list[Item]) -> str:
+    return hashlib.sha1("\n".join(f"{t.id}|{t.meta.get('updated', '')}" for t in sources).encode()).hexdigest()[:12]
+
+
+def freshness(store: Store, s_item: Item) -> tuple[str, str]:
+    missing = [r for r in s_item.meta.get("summarizes", []) if store.get(r) in (None, s_item)]
+    if missing:
+        return "broken", f"{len(missing)} source(s) missing; source material must never be deleted"
+    current = summary_sources(store, s_item, parse_selection(s_item.meta.get("view", "")))
+    if sources_digest(current) == s_item.meta.get("digest"):
+        return "fresh", f"{len(current)} source(s) as of {s_item.meta.get('materialized', '?')}"
+    before = set(s_item.meta.get("summarizes", []))
+    now = {t.id for t in current}
+    parts = [f"{len(now - before)} new", f"{len(before - now)} no longer matching",
+             f"{sum(1 for t in current if t.id in before and t.meta.get('updated', '') > s_item.meta.get('materialized', ''))} updated"]
+    return "stale", ", ".join(parts) + " since " + s_item.meta.get("materialized", "?")
+
+
+def gist(t: Item, limit: int = 600) -> str:
+    for heading in ("## Summary", "## Input (verbatim)"):
+        m = re.search(rf"^{re.escape(heading)}[ \t]*\n(.*?)(?=^## |\Z)", t.body, re.S | re.M)
+        if m and m.group(1).strip():
+            text = m.group(1).strip()
+            break
+    else:
+        paras = [p.strip() for p in t.body.split("\n\n") if p.strip() and not p.strip().startswith(("#", ">"))]
+        text = paras[0] if paras else ""
+    return text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0] + " …"
+
+
+def digest_section(store: Store, s_item: Item, sources: list[Item]) -> str:
+    blocks = [f"## Digest\n\n{DIGEST_MARK}\n"]
+    for t in sources:
+        m = t.meta
+        where = f" · `{rel(t.path.parent)}/`" if t.is_engram else ""
+        link = os.path.relpath(t.path, s_item.path.parent)
+        block = [f"### `{t.short}` [{t.title}]({link})", "",
+                 f"*{t.realm} · {t.kind}/{m.get('status', '')} · {m.get('author', '')} · {m.get('created', '')}{where}*"]
+        g = gist(t)
+        if g:
+            block += ["", g]
+        qs = open_questions(t)
+        if qs:
+            block += ["", "Open questions:", *[f"- {q}" for q in qs]]
+        blocks.append("\n".join(block) + "\n")
+    if not sources:
+        blocks.append("*(the view currently selects nothing)*\n")
+    return "\n".join(blocks)
+
+
+def view_section(s_item: Item) -> str:
+    n = len(s_item.meta.get("summarizes", []))
+    return (f"## View\n\n`bin/recall search {s_item.meta.get('view', '')}` → {n} source(s), materialized "
+            f"{s_item.meta.get('materialized', '')} (digest `{s_item.meta.get('digest', '')}`). Sources are never "
+            f"deleted; run `bin/recall refresh {s_item.short}` when this view is stale.\n\n")
+
+
+def materialize(store: Store, s_item: Item, a) -> None:
+    sources = summary_sources(store, s_item, a)
+    now = now_iso()
+    s_item.meta.update(summarizes=[t.id for t in sources], materialized=now, digest=sources_digest(sources), updated=now)
+    body = s_item.body
+    body = re.sub(r"^## View[ \t]*\n.*?(?=^## )", lambda _: view_section(s_item), body, count=1, flags=re.S | re.M)
+    cut = body.find("## Digest")
+    s_item.body = (body[:cut] if cut >= 0 else body.rstrip("\n") + "\n\n") + digest_section(store, s_item, sources)
+
+
+def cmd_summarize(args) -> None:
+    import shlex
+    store = Store.load()
+    sel = parse_selection(args.view)
+    if sel.under:  # store full IDs so the view stays unambiguous as memory grows
+        sel.under = store.need(sel.under).id
+    if sel.id:
+        sel.id = [store.need(x).id for x in sel.id]
+    view = shlex.join(selection_tokens(sel))
+    parents = cause_ids(store, args, "a summary is a thought and needs --parent: the input that asked for it")
+    synthesis = body_text(args)
+    t = make(store, args, "thought", title=args.title, kind="summary", status="recorded", text="", parents=parents)
+    t.meta["view"] = view
+    t.meta["tags"] = ["summary", *(args.tag or [])]
+    t.path = thought_dir(t) / file_name(t)
+    t.body = (f"\n# {args.title}\n\n{BANNER}\n\n## View\n\n\n## Synthesis\n\n"
+              f"{(synthesis or '*(none yet. Write one here, then record it with `bin/recall revise`.)*').strip()}\n\n")
+    materialize(store, t, parse_selection(view))
+    if not t.meta["summarizes"]:
+        die("the view selects nothing; refine the terms/filters")
+    apply(store, [t], [])
+    print(t.id)
+
+
+def cmd_summaries(args) -> None:
+    import json
+    store = Store.load()
+    rows = [(t, *freshness(store, t)) for t in store.thoughts if t.kind == "summary"]
+    if args.stale:
+        rows = [r for r in rows if r[1] != "fresh"]
+    if args.json:
+        print(json.dumps([item_record(store, t, view=t.meta.get("view", ""), freshness=st, detail=d)
+                          for t, st, d in rows], indent=2))
+        return
+    s = Style(color_on(args))
+    for t, st, d in rows:
+        print(line_for(t, s, store))
+        print(f"    {s(st, '1', '32' if st == 'fresh' else '31')}  {d}  {s('view: ' + t.meta.get('view', ''), '2')}")
+    print(f"{len(rows)} summar{'y' if len(rows) == 1 else 'ies'}", file=sys.stderr)
+
+
+def cmd_refresh(args) -> None:
+    """Re-materializing a view is deterministic recomputation (like `index`), so it is not recorded as a thought."""
+    store = Store.load()
+    targets = [store.need(x, "thought") for x in args.ids] if args.ids else \
+        [t for t in store.thoughts if t.kind == "summary" and freshness(store, t)[0] == "stale"]
+    for t in targets:
+        if t.kind != "summary":
+            die(f"{t.short} is not a summary")
+        state, detail = freshness(store, t)
+        if state == "broken":
+            die(f"{t.short}: {detail}")
+        if state == "fresh" and not args.force:
+            print(f"{t.short} is fresh", file=sys.stderr)
+            continue
+        materialize(store, t, parse_selection(t.meta.get("view", "")))
+        rewrite(t)
+        print(f"refreshed {t.short}: {len(t.meta['summarizes'])} source(s)", file=sys.stderr)
+    if not targets:
+        print("no stale summaries", file=sys.stderr)
 
 
 # --------------------------------------------------------------------------- commands: engrams
@@ -1133,21 +1401,48 @@ def md_link(t: Item, base: Path) -> str:
     return f"[{t.title.replace('|', chr(92) + '|')}]({os.path.relpath(t.path, base)})"
 
 
-def open_questions(t: Item) -> list[str]:
-    m = re.search(r"^## Open questions\s*\n(.*?)(?=^## |\Z)", t.body, re.S | re.M)
+def question_items(t: Item) -> list[dict]:
+    """Bullets under `## Open questions`, numbered over *all* bullets (resolved too), so keys stay stable.
+    Each item: n, text, resolved, and its character span in the body (for `resolve`)."""
+    m = re.search(r"^## Open questions[ \t]*\n", t.body, re.M)
     if not m:
         return []
-    items, cur = [], None
-    for line in m.group(1).splitlines():
+    start = m.end()
+    nxt = re.search(r"^## ", t.body[start:], re.M)
+    end = start + nxt.start() if nxt else len(t.body)
+    items, cur, pos = [], None, start
+    for line in t.body[start:end].split("\n"):
         if line.startswith("- "):
             if cur:
                 items.append(cur)
-            cur = line[2:].strip()
+            cur = {"start": pos, "end": pos + len(line), "text": line[2:].strip()}
         elif cur is not None and line.startswith("  ") and line.strip():
-            cur += " " + line.strip()
+            cur["end"], cur["text"] = pos + len(line), cur["text"] + " " + line.strip()
+        elif cur is not None and not line.strip():
+            items.append(cur)
+            cur = None
+        pos += len(line) + 1
     if cur:
         items.append(cur)
-    return [q for q in items if not q.startswith("~~") and q not in ("…", "...")]
+    for n, it in enumerate(items, 1):
+        it["n"], it["resolved"] = n, it["text"].startswith("~~") or it["text"] in ("…", "...")
+    return items
+
+
+def open_questions(t: Item) -> list[str]:
+    return [it["text"] for it in question_items(t) if not it["resolved"]]
+
+
+def unresolved(store: Store, items: list[Item]) -> list[tuple[Item, str, str]]:
+    """(item, key, question) for every unresolved question in the given items."""
+    out = []
+    for t in items:
+        if t.is_thought and t.kind == "question" and t.meta.get("status") != "resolved":
+            out.append((t, t.short, t.title))
+        for it in question_items(t):
+            if not it["resolved"]:
+                out.append((t, f"{t.short}:{it['n']}", _clean(it["text"])))
+    return out
 
 
 def engram_table(store: Store, engrams: list[Item], base: Path) -> list[str]:
@@ -1184,6 +1479,16 @@ def cmd_index(args) -> None:
         rv = ", ".join(f"`{x.short}`" for x in store.refs(t, "revises")) or "—"
         out.append(f"| `{t.short}` | {t.meta.get('created', '')} | {t.kind} | {t.meta.get('author', '')} | "
                    f"{md_link(t, THOUGHTS)} | {par} | {rv} |")
+    out += ["", "## Summaries (materialized views)", ""]
+    sums = [t for t in store.thoughts if t.kind == "summary"]
+    if sums:
+        out += ["| ID | Summary | View | Sources | Freshness |", "|----|---------|------|---------|-----------|"]
+        out += [f"| `{t.short}` | {md_link(t, THOUGHTS)} | `{t.meta.get('view', '')}` | {len(t.meta.get('summarizes', []))} | "
+                f"{freshness(store, t)[0]} |" for t in sums]
+    else:
+        out.append("*(none)*")
+    out += ["", "## Open questions in thoughts", ""]
+    out += [f"- `{k}` {q}" for _, k, q in unresolved(store, store.thoughts)] or ["- —"]
     safe_write(THOUGHTS / "INDEX.md", "\n".join(out) + "\n")
 
     dirs = store.topic_dirs()
@@ -1222,7 +1527,7 @@ def cmd_index(args) -> None:
     for tag in sorted({tag for e in engrams for tag in e.meta.get("tags", [])}):
         out.append(f"- **{tag}:** " + ", ".join(f"`{e.short}`" for e in engrams if tag in e.meta.get("tags", [])))
     out += ["", "## Open questions", ""]
-    out += [f"- {q} (`{e.short}`)" for e in engrams for q in open_questions(e)] or ["- —"]
+    out += [f"- `{k}` {q}" for _, k, q in unresolved(store, engrams)] or ["- —"]
     safe_write(ENGRAMS / "INDEX.md", "\n".join(out) + "\n")
     print(f"indexed {len(store.thoughts)} thoughts, {len(engrams)} engrams, {len(dirs)} topics", file=sys.stderr)
 
@@ -1254,19 +1559,7 @@ def main(argv: list[str]) -> None:
     p.set_defaults(func=cmd_tree)
 
     p = sub.add_parser("search", help="query thoughts and engrams")
-    p.add_argument("terms", nargs="*", help="all must match (title, tags, aliases, kind, body, or ID)")
-    g = p.add_mutually_exclusive_group()
-    g.add_argument("--thoughts", action="store_true", help="only thoughts")
-    g.add_argument("--engrams", action="store_true", help="only engrams")
-    p.add_argument("--kind", action="append", help="kind (repeatable)")
-    p.add_argument("--status", action="append", help="status (repeatable)")
-    p.add_argument("--author", action="append", help="'human', 'ai', or a name (repeatable)")
-    p.add_argument("--tag", action="append", help="required tag (repeatable)")
-    p.add_argument("--topic", help="engrams in this topic path or below")
-    p.add_argument("--rel", help="engrams with this outgoing relation, optionally to a target: refines[:ID]")
-    p.add_argument("--under", help="only items descending (by provenance) from this thought or engram")
-    p.add_argument("--since", help="created on/after (ISO date prefix, e.g. 2026-12-04)")
-    p.add_argument("--until", help="created on/before (ISO date prefix)")
+    add_selection_args(p)
     p.add_argument("--limit", type=int, default=25, help="max results (0 = all)")
     p.add_argument("--json", action="store_true", help="machine-readable output for agents")
     p.add_argument("--no-color", action="store_true")
@@ -1278,6 +1571,37 @@ def main(argv: list[str]) -> None:
     p.add_argument("--json", action="store_true")
     p.add_argument("--no-color", action="store_true")
     p.set_defaults(func=cmd_show)
+
+    p = sub.add_parser("questions", help="unresolved open questions in thoughts and engrams")
+    add_selection_args(p, terms=False)
+    p.set_defaults(terms=[])
+    p.add_argument("--json", action="store_true")
+    p.add_argument("--no-color", action="store_true")
+    p.set_defaults(func=cmd_questions)
+
+    p = sub.add_parser("resolve", help="resolve an open question (records a revision)")
+    p.add_argument("key", help="<id>:<n> for an open-questions bullet, or <id> for a question thought")
+    p.add_argument("--answer", required=True)
+    p.add_argument("--by", help="the thought or engram that answers it")
+    add_writer_args(p, "the input that resolved it (default: $THOUGHT_PARENT)")
+    p.set_defaults(func=cmd_resolve)
+
+    p = sub.add_parser("summarize", help="create a summary: a materialized view (sources are never deleted)")
+    p.add_argument("--title", required=True)
+    p.add_argument("--view", required=True, help='search terms and filters, quoted, e.g. "--under e7c5b703 --tag meta"')
+    add_writer_args(p, "the input that asked for the summary (default: $THOUGHT_PARENT)")
+    p.set_defaults(func=cmd_summarize)
+
+    p = sub.add_parser("summaries", help="list summaries and their freshness")
+    p.add_argument("--stale", action="store_true", help="only stale or broken summaries")
+    p.add_argument("--json", action="store_true")
+    p.add_argument("--no-color", action="store_true")
+    p.set_defaults(func=cmd_summaries)
+
+    p = sub.add_parser("refresh", help="re-materialize summaries (default: all stale ones)")
+    p.add_argument("ids", nargs="*")
+    p.add_argument("--force", action="store_true", help="refresh even if fresh")
+    p.set_defaults(func=cmd_refresh)
 
     p = sub.add_parser("ancestry", help="provenance chain from an item back to its roots")
     p.add_argument("id")
@@ -1361,7 +1685,7 @@ def main(argv: list[str]) -> None:
     p = sub.add_parser("index", help="regenerate INDEX.md files and topic READMEs")
     p.set_defaults(func=cmd_index)
 
-    if not argv or argv[0] not in {"tree", "search", "show", "ancestry", "new", "revise", "engrams", "engram", "topic", "check", "index",
+    if not argv or argv[0] not in {"tree", "search", "show", "ancestry", "questions", "resolve", "summarize", "summaries", "refresh", "new", "revise", "engrams", "engram", "topic", "check", "index",
                                    "-h", "--help"}:
         argv = ["tree", *argv]
     args = ap.parse_args(argv)
