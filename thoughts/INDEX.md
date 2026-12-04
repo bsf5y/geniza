@@ -109,7 +109,12 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 ├── ✓  70fe1a71  2026-12-04 07:42  ai:claude-fable-5-2  #e84ffb  Resolved 890b4a74#be53b4: What is the project meant to produce?  [resolution]
 ├── ▸  441a419e  2026-12-04 07:42  ai:claude-fable-5-2  #e84ffb  Created topic reviews/  [topology]
 └── ❖  277d0712  2026-12-04 07:42  ai:claude-fable-5-2  #e84ffb  Project review: human browsing, derived state, and tool defects  [outcome/proposed]  engrams/reviews/
-    └── 03ff369f  2026-12-04 08:04  human:wes-cravens  Input: write the review findings to a Markdown file for the coding agent  [input]
+    ├── 03ff369f  2026-12-04 08:04  human:wes-cravens  Input: write the review findings to a Markdown file for the coding agent  [input]
+    └── 9dbf923a  2026-12-04 08:14  human:wes-cravens  Input: all six review recommendations accepted; commit between fixes; D3 last  [input]
+        ├── ✓  9edd94d7  2026-12-04 08:14  ai:claude-fable-5-2  #e84ffb  Resolved 277d0712#c531f6: Should human-facing derived state live in generated pages, o  [resolution]
+        ├── ✓  bd476450  2026-12-04 08:14  ai:claude-fable-5-2  #e84ffb  Resolved 277d0712#87ec2c: Which file-name scheme: slug first with the short ID as suff  [resolution]
+        ├── ✓  215d29c7  2026-12-04 08:14  ai:claude-fable-5-2  #e84ffb  Resolved 277d0712#c9ae68: Should immutability be audited over git history from a basel  [resolution]
+        └── ✓  3f932cea  2026-12-04 08:14  ai:claude-fable-5-2  #e84ffb  Resolved 277d0712#d34f50: Should a question's resolution carry over to later versions   [resolution]
 ```
 
 ## Timeline
@@ -179,6 +184,11 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 | `70fe1a71` | 2026-12-04T07:42:56-06:00 | resolution | ai:claude-fable-5-2 | [Resolved 890b4a74#be53b4: What is the project meant to produce?](2026/12-04/01a2414b-32d2-7743-94a4-e8c270fe1a71-resolved-890b4a74-be53b4-what-is-the-project-meant.md) | `2538c308` | — |
 | `441a419e` | 2026-12-04T07:42:57-06:00 | topology | ai:claude-fable-5-2 | [Created topic reviews/](2026/12-04/01a2414b-339a-704a-8721-23d3441a419e-created-topic-reviews.md) | `2538c308` | — |
 | `03ff369f` | 2026-12-04T08:04:15-06:00 | input | human:wes-cravens | [Input: write the review findings to a Markdown file for the coding agent](2026/12-04/01a2415e-b6c6-7796-ad7d-089a03ff369f-input-write-the-review-findings-to-a-markdown-file.md) | `277d0712` | — |
+| `9dbf923a` | 2026-12-04T08:14:23-06:00 | input | human:wes-cravens | [Input: all six review recommendations accepted; commit between fixes; D3 last](2026/12-04/01a24167-fa1d-7614-a94e-9f489dbf923a-input-all-six-review-recommendations-accepted-comm.md) | `277d0712` | — |
+| `9edd94d7` | 2026-12-04T08:14:28-06:00 | resolution | ai:claude-fable-5-2 | [Resolved 277d0712#c531f6: Should human-facing derived state live in generated pages, o](2026/12-04/01a24168-0e8c-75a2-b63f-e1819edd94d7-resolved-277d0712-c531f6-should-human-facing-deriv.md) | `9dbf923a` | — |
+| `bd476450` | 2026-12-04T08:14:28-06:00 | resolution | ai:claude-fable-5-2 | [Resolved 277d0712#87ec2c: Which file-name scheme: slug first with the short ID as suff](2026/12-04/01a24168-0f2c-7671-896a-80e1bd476450-resolved-277d0712-87ec2c-which-file-name-scheme-sl.md) | `9dbf923a` | — |
+| `215d29c7` | 2026-12-04T08:14:28-06:00 | resolution | ai:claude-fable-5-2 | [Resolved 277d0712#c9ae68: Should immutability be audited over git history from a basel](2026/12-04/01a24168-0fc8-7405-9d0a-538f215d29c7-resolved-277d0712-c9ae68-should-immutability-be-au.md) | `9dbf923a` | — |
+| `3f932cea` | 2026-12-04T08:14:28-06:00 | resolution | ai:claude-fable-5-2 | [Resolved 277d0712#d34f50: Should a question's resolution carry over to later versions ](2026/12-04/01a24168-1062-7472-9ba2-562f3f932cea-resolved-277d0712-d34f50-should-a-question-s-resol.md) | `9dbf923a` | — |
 
 ## Summaries (materialized views)
 

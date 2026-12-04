@@ -152,10 +152,6 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - `9ffeee5a#a75494` Who compacts: a dedicated agent with its own thoughts recorded, or a human-reviewed step?
 - `35f89f1e#373e20` Should a summary's synthesis be flagged in its body (not only by `summaries`) when the view goes stale?
 - `35f89f1e#36b76e` Should engram topics carry a standing summary that `index` keeps fresh automatically?
-- `277d0712#c531f6` Should human-facing derived state live in generated pages, or in a generated region of each file that the immutability check excludes?
-- `277d0712#87ec2c` Which file-name scheme: slug first with the short ID as suffix, or the short ID first?
-- `277d0712#c9ae68` Should immutability be audited over git history from a baseline commit, not only against `HEAD`?
-- `277d0712#d34f50` Should a question's resolution carry over to later versions of the engram that asks it?
 
 ## Resolved questions
 
@@ -165,3 +161,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - `a57af20f#0faa1f` Should an answer that *changes* a decision always produce a revision of that decision too, linked from the resolution thought? — ✓ resolved by `c1c9afdb` · answer `523ae848` Memory is immutable: supersede, never edit
 - `523ae848#8a6953` Enforcement compares against `HEAD`, so an edit that gets *committed* escapes detection afterwards. Should a pre-commit hook run `bin/recall check`? (Same idea as `9b96aedb#2554ad`.) — ✓ resolved by `7d3280f0` · answer `0d756d45` Project pre-commit hook runs recall check
 - `69500580#d6fcd5` Should `meta/` be split, and along which lines: provenance, topology, immutability, summaries? — ✓ resolved by `92e1975d` · answer `b23bb83d` Engram topics can nest; agents decide if and when
+- `277d0712#c531f6` Should human-facing derived state live in generated pages, or in a generated region of each file that the immutability check excludes? — ✓ resolved by `9edd94d7`
+- `277d0712#87ec2c` Which file-name scheme: slug first with the short ID as suffix, or the short ID first? — ✓ resolved by `bd476450`
+- `277d0712#c9ae68` Should immutability be audited over git history from a baseline commit, not only against `HEAD`? — ✓ resolved by `215d29c7`
+- `277d0712#d34f50` Should a question's resolution carry over to later versions of the engram that asks it? — ✓ resolved by `3f932cea`
