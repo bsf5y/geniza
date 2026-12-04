@@ -346,6 +346,18 @@ class TimeFilterTests(unittest.TestCase):
             sel("--since", "yesterday")
 
 
+class AmbiguityTests(unittest.TestCase):
+    def test_colliding_short_ids_are_shown_in_full(self):
+        """Smaller items: when candidates share a short ID, the message gives full IDs."""
+        ids = ["01a24179-7cfe-76d5-9e48-aaaa4e4c5e86", "01a24179-7cff-76d5-9e48-bbbb4e4c5e86"]
+        items = [recall.Item(Path(f"{i}.md"), {"id": x, "title": f"T{i}"}, "", "thought") for i, x in enumerate(ids)]
+        store = recall.Store(items)
+        with self.assertRaises(SystemExit) as cm:
+            store.resolve("4e4c5e86")
+        self.assertIn(ids[0], str(cm.exception))
+        self.assertIn(ids[1], str(cm.exception))
+
+
 class FrontMatterTests(unittest.TestCase):
     def test_round_trip_property(self):
         """Defect 4 / B2: whatever dump_front_matter writes, parse_front_matter reads back unchanged."""

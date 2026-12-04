@@ -555,7 +555,9 @@ class Store:
         frag = ref.strip().lower().replace("-", "")
         hits = [t for t in pool if frag and frag in t.id.replace("-", "")]
         if len(hits) > 1:
-            die(f"'{ref}' is ambiguous ({', '.join(h.short for h in hits)})")
+            shorts = [h.short for h in hits]
+            names = shorts if len(set(shorts)) == len(shorts) else [h.id for h in hits]  # full IDs if shorts collide
+            die(f"'{ref}' is ambiguous: " + ", ".join(f"{n} ({h.title[:40]})" for n, h in zip(names, hits)))
         return hits[0] if hits else None
 
     def need(self, ref: str, realm: str | None = None) -> Item:
