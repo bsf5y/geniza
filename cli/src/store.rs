@@ -2,11 +2,11 @@
 //! (effective relations, supersession, status acts, resolutions). Items are addressed by index into
 //! `Store::items`, which is kept sorted by ID (UUIDv7 order is creation order).
 
-use crate::error::Res;
+use anyhow::Result;
 use crate::frontmatter::{parse_front_matter, Meta};
 use crate::paths::{is_symlink, posix, read_text, rel_parts, Paths, RESERVED};
-use crate::util::{lower, py_strip, take_chars};
-use crate::die;
+use crate::util::take_chars;
+use anyhow::bail;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
@@ -59,7 +59,7 @@ pub struct Item {
 }
 
 /// `ref.partition(sep)`: (head, found, tail).
-pub fn partition<'a>(s: &'a str, sep: char) -> (&'a str, bool, &'a str) {
+pub fn partition(s: &str, sep: char) -> (&str, bool, &str) {
     match s.split_once(sep) {
         Some((a, b)) => (a, true, b),
         None => (s, false, ""),
@@ -204,11 +204,11 @@ impl Store {
     fn reindex(&mut self) {
         self.by_key.clear();
         for (i, t) in self.items.iter().enumerate() {
-            self.by_key.insert(lower(t.id()), i);
+            self.by_key.insert(t.id().to_lowercase(), i);
         }
         for (i, t) in self.items.iter().enumerate() {
             for a in t.meta.list("aliases") {
-                self.by_key.entry(lower(&a)).or_insert(i);
+                self.by_key.entry(a.to_lowercase()).or_insert(i);
             }
         }
         self.derive();
@@ -360,7 +360,7 @@ impl Store {
     }
 
     pub fn get(&self, r: &str) -> Option<usize> {
-        self.by_key.get(&lower(py_strip(r))).copied()
+        self.by_key.get(&(r.trim()).to_lowercase()).copied()
     }
 
     pub fn by_id(&self, id: &str) -> Option<usize> {
@@ -368,7 +368,7 @@ impl Store {
     }
 
     /// An item by exact ID or alias, or by a unique fragment of its ID.
-    pub fn resolve(&self, r: &str, pool: Option<&[usize]>) -> Res<Option<usize>> {
+    pub fn resolve(&self, r: &str, pool: Option<&[usize]>) -> Result<Option<usize>> {
         let all: Vec<usize>;
         let pool = match pool {
             Some(p) => p,
@@ -382,7 +382,7 @@ impl Store {
                 return Ok(Some(i));
             }
         }
-        let frag = lower(py_strip(r)).replace('-', "");
+        let frag = (r.trim()).to_lowercase().replace('-', "");
         let hits: Vec<usize> = pool.iter().copied()
             .filter(|&i| !frag.is_empty() && self.items[i].id().replace('-', "").contains(&frag)).collect();
         if hits.len() > 1 {
@@ -395,17 +395,17 @@ impl Store {
             };
             let list: Vec<String> = names.iter().zip(&hits)
                 .map(|(n, &i)| format!("{n} ({})", take_chars(&self.items[i].title(), 40))).collect();
-            die!("'{r}' is ambiguous: {}", list.join(", "));
+            bail!("'{r}' is ambiguous: {}", list.join(", "));
         }
         Ok(hits.first().copied())
     }
 
     /// Like `resolve`, but the item must exist (realm: "thought", "engram", or None for either).
-    pub fn need(&self, r: &str, realm: Option<Realm>) -> Res<usize> {
+    pub fn need(&self, r: &str, realm: Option<Realm>) -> Result<usize> {
         let pool = realm.map(|rl| if rl == Realm::Thought { self.thoughts() } else { self.engrams() });
         match self.resolve(r, pool.as_deref())? {
             Some(i) => Ok(i),
-            None => die!("no {} matches '{r}'", realm.map(|x| x.name()).unwrap_or("thought or engram")),
+            None => bail!("no {} matches '{r}'", realm.map(|x| x.name()).unwrap_or("thought or engram")),
         }
     }
 
@@ -550,7 +550,8 @@ mod tests {
         let ids = ["01a24179-7cfe-76d5-9e48-aaaa4e4c5e86", "01a24179-7cff-76d5-9e48-bbbb4e4c5e86"];
         let st = store(ids.iter().enumerate().map(|(i, x)| item(x, &format!("T{i}"), Realm::Thought, &[])).collect());
         match st.resolve("4e4c5e86", None) {
-            Err(crate::error::Fail::Die(msg)) => {
+            Err(e) => {
+                let msg = e.to_string();
                 assert!(msg.contains(ids[0]) && msg.contains(ids[1]), "{msg}");
             }
             other => panic!("{other:?}"),
@@ -564,8 +565,8 @@ mod tests {
             item("01a24179-7cfe-76d5-9e48-aaaa00000002", "Second", Realm::Engram, &[]),
         ]);
         match st.resolve("aaaa", None) {
-            Err(crate::error::Fail::Die(msg)) => {
-                assert_eq!(msg, "'aaaa' is ambiguous: 00000001 (First), 00000002 (Second)")
+            Err(e) => {
+                assert_eq!(e.to_string(), "'aaaa' is ambiguous: 00000001 (First), 00000002 (Second)")
             }
             other => panic!("{other:?}"),
         }

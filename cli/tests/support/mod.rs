@@ -1,40 +1,11 @@
 //! Helpers for cli.rs and cli_extended.rs (kept apart from common/mod.rs, which another suite also uses).
-#![allow(dead_code, unused_macros)]
+#![allow(dead_code)]
 
 use std::path::Path;
 
-use crate::common::{have_python, Mem};
+use crate::common::Mem;
 
-/// A test body: it receives the store constructor (`Mem::new` for Rust, `Mem::python` for Python).
-pub type Mk = fn() -> Mem;
-
-/// Run the Python variants only when asked to (RECALL_TEST_PYTHON=1) and python3 exists.
-pub fn python_enabled() -> bool {
-    std::env::var("RECALL_TEST_PYTHON").map(|v| v == "1").unwrap_or(false) && have_python()
-}
-
-/// Two #[test]s per body: `rust_<name>` against the Rust binary, `python_<name>` against bin/recall.
-/// Usage: `dual! { body_fn => rust_body_fn, python_body_fn; ... }`.
-macro_rules! dual {
-    ($($body:ident => $r:ident, $p:ident;)*) => {
-        $(
-            #[test]
-            fn $r() {
-                $body(crate::common::Mem::new)
-            }
-            #[test]
-            fn $p() {
-                if !crate::support::python_enabled() {
-                    eprintln!("skipped: set RECALL_TEST_PYTHON=1 (and have python3) to run the Python variant");
-                    return;
-                }
-                $body(crate::common::Mem::python)
-            }
-        )*
-    };
-}
-
-/// The content key of an open question, computed as bin/recall does (sha1 of the whitespace-collapsed,
+/// The content key of an open question, computed as recall does (sha1 of the whitespace-collapsed,
 /// lowercased text; first 6 hex digits). Local, so the tests do not depend on the library being implemented.
 pub fn qhash(text: &str) -> String {
     use sha1::{Digest, Sha1};
@@ -64,12 +35,9 @@ pub fn uuid7_now(bump: u64, tail: u64) -> String {
     format!("{}-{}-7000-8000-{tail:012x}", &h[..8], &h[8..])
 }
 
-/// The current local time as an ISO 8601 timestamp with offset (via `date`, to avoid a time crate).
+/// The current local time as an RFC 3339 timestamp with offset, as recall stores `created`.
 pub fn now_iso() -> String {
-    let out = std::process::Command::new("date").arg("+%Y-%m-%dT%H:%M:%S%z").output().unwrap();
-    let s = String::from_utf8(out.stdout).unwrap().trim().to_string();
-    let (head, off) = s.split_at(s.len() - 5);
-    format!("{head}{}:{}", &off[..3], &off[3..])
+    jiff::ZonedDateTime::now().strftime("%Y-%m-%dT%H:%M:%S%:z").to_string()
 }
 
 pub fn write(p: &Path, text: &str) {

@@ -1,4 +1,3 @@
-fn main() {
-    let argv: Vec<String> = std::env::args().skip(1).collect();
-    std::process::exit(recall::cli::main(argv));
+fn main() -> std::process::ExitCode {
+    recall::cli::main()
 }

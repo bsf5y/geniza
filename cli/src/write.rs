@@ -1,38 +1,36 @@
 //! Writing memory: validate in memory first, then create files exclusively (never overwriting), all or none.
 
-use crate::error::{Fail, Res};
+use anyhow::{anyhow, bail, Result};
 use crate::frontmatter::dump_front_matter;
 use crate::paths::Paths;
 use crate::store::{Item, Store};
 use crate::validate::{expected_path, file_name, hard_errors, thought_dir};
-use crate::{die, errln};
+use crate::errln;
 use std::fs::OpenOptions;
 use std::io::Write;
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 
-/// Python's OSError text: `[Errno N] message: 'src' -> 'dst'`.
-pub fn os_error(e: &std::io::Error, src: &Path, dst: Option<&Path>) -> String {
-    let code = e.raw_os_error().unwrap_or(0);
-    let msg = unsafe { std::ffi::CStr::from_ptr(libc::strerror(code)) }.to_string_lossy().into_owned();
+/// An I/O error with the path(s) involved: `message: 'src' -> 'dst'`.
+pub fn os_error(e: &std::io::Error, src: &Path, dst: Option<&Path>) -> anyhow::Error {
     match dst {
-        Some(d) => format!("[Errno {code}] {msg}: '{}' -> '{}'", src.display(), d.display()),
-        None => format!("[Errno {code}] {msg}: '{}'", src.display()),
+        Some(d) => anyhow!("{e}: '{}' -> '{}'", src.display(), d.display()),
+        None => anyhow!("{e}: '{}'", src.display()),
     }
 }
 
-pub fn ensure_dir(p: &Paths, d: &Path) -> Res<()> {
+pub fn ensure_dir(p: &Paths, d: &Path) -> Result<()> {
     if !p.inside_store(d) {
-        die!("refusing to create {}: symlinked or outside thoughts/ and engrams/", d.display());
+        bail!("refusing to create {}: symlinked or outside thoughts/ and engrams/", d.display());
     }
-    std::fs::create_dir_all(d).map_err(|e| Fail::Die(os_error(&e, d, None)))?;
+    std::fs::create_dir_all(d).map_err(|e| os_error(&e, d, None))?;
     Ok(())
 }
 
 /// Replace a generated or hand-described file (INDEX.md, a topic README) atomically.
-pub fn safe_write(p: &Paths, path: &Path, text: &str) -> Res<()> {
+pub fn safe_write(p: &Paths, path: &Path, text: &str) -> Result<()> {
     if !p.inside_store(path) {
-        die!("refusing to write {}: symlinked or outside thoughts/ and engrams/", path.display());
+        bail!("refusing to write {}: symlinked or outside thoughts/ and engrams/", path.display());
     }
     let name = path.file_name().unwrap().to_string_lossy();
     let tmp = path.parent().unwrap().join(format!(".{name}.{}.tmp", std::process::id()));
@@ -44,18 +42,18 @@ pub fn safe_write(p: &Paths, path: &Path, text: &str) -> Res<()> {
         std::fs::rename(&tmp, path)
     })();
     let _ = std::fs::remove_file(&tmp);
-    r.map_err(|e| Fail::Die(os_error(&e, &tmp, None)))
+    r.map_err(|e| os_error(&e, &tmp, None))
 }
 
 /// Add NEW items to the store and validate the result; nothing is written yet. Returns their IDs.
-pub fn stage(store: &mut Store, new: Vec<Item>) -> Res<Vec<String>> {
+pub fn stage(store: &mut Store, new: Vec<Item>) -> Result<Vec<String>> {
     let ids: Vec<String> = new.iter().map(|t| t.id().to_string()).collect();
     for t in new {
         store.add(t);
     }
     let errs = hard_errors(store);
     if !errs.is_empty() {
-        die!("refusing to write; memory would be invalid:\n  {}", errs.join("\n  "));
+        bail!("refusing to write; memory would be invalid:\n  {}", errs.join("\n  "));
     }
     for id in &ids {
         let i = store.by_id(id).unwrap();
@@ -64,7 +62,7 @@ pub fn stage(store: &mut Store, new: Vec<Item>) -> Res<Vec<String>> {
             store.items[i].path = path;
         }
         if store.items[i].path.exists() {
-            die!("refusing to overwrite {}: memory is immutable", store.paths.rel(&store.items[i].path));
+            bail!("refusing to overwrite {}: memory is immutable", store.paths.rel(&store.items[i].path));
         }
     }
     Ok(ids)
@@ -77,27 +75,27 @@ pub fn staged(store: &Store, ids: &[String]) -> Vec<Item> {
 
 /// Write staged items, all or none: each goes to a hidden temporary file beside its target, then is hard-linked
 /// into place (which fails if the target exists). If any step fails, what was done is undone.
-pub fn write_items(p: &Paths, new: &[Item]) -> Res<()> {
+pub fn write_items(p: &Paths, new: &[Item]) -> Result<()> {
     let mut temps: Vec<PathBuf> = vec![];
     let mut placed: Vec<PathBuf> = vec![];
-    let result = (|| -> Res<()> {
+    let result = (|| -> Result<()> {
         for t in new {
             let parent = t.path.parent().unwrap().to_path_buf();
             ensure_dir(p, &parent)?;
             let name = t.path.file_name().unwrap().to_string_lossy();
             let tmp = parent.join(format!(".{name}.{}.tmp", std::process::id()));
             if !p.inside_store(&tmp) {
-                die!("refusing to write {}: symlinked or outside thoughts/ and engrams/", p.rel(&tmp));
+                bail!("refusing to write {}: symlinked or outside thoughts/ and engrams/", p.rel(&tmp));
             }
             let mut f = OpenOptions::new().write(true).create_new(true).custom_flags(libc::O_NOFOLLOW).mode(0o644)
-                .open(&tmp).map_err(|e| Fail::Die(format!("nothing written: {}", os_error(&e, &tmp, None))))?;
+                .open(&tmp).map_err(|e| os_error(&e, &tmp, None).context("nothing written"))?;
             temps.push(tmp.clone());
             f.write_all((dump_front_matter(&t.meta) + &t.body).as_bytes())
-                .map_err(|e| Fail::Die(format!("nothing written: {}", os_error(&e, &tmp, None))))?;
+                .map_err(|e| os_error(&e, &tmp, None).context("nothing written"))?;
         }
         for (t, tmp) in new.iter().zip(temps.iter()) {
             std::fs::hard_link(tmp, &t.path)
-                .map_err(|e| Fail::Die(format!("nothing written: {}", os_error(&e, tmp, Some(&t.path)))))?;
+                .map_err(|e| os_error(&e, tmp, Some(&t.path)).context("nothing written"))?;
             placed.push(t.path.clone());
         }
         Ok(())
@@ -118,45 +116,44 @@ pub fn write_items(p: &Paths, new: &[Item]) -> Res<()> {
 }
 
 /// Validate everything in memory, then write the NEW items.
-pub fn apply(store: &mut Store, new: Vec<Item>) -> Res<Vec<String>> {
+pub fn apply(store: &mut Store, new: Vec<Item>) -> Result<Vec<String>> {
     let ids = stage(store, new)?;
     write_items(&store.paths.clone(), &staged(store, &ids))?;
     Ok(ids)
 }
 
-pub fn safe_rename(p: &Paths, src: &Path, dest: &Path) -> Res<()> {
+pub fn safe_rename(p: &Paths, src: &Path, dest: &Path) -> Result<()> {
     if !(p.inside_store(src) && p.inside_store(dest.parent().unwrap())) || dest.exists() {
-        die!("refusing to move {} → {}", src.display(), dest.display());
+        bail!("refusing to move {} → {}", src.display(), dest.display());
     }
     ensure_dir(p, dest.parent().unwrap())?;
-    std::fs::rename(src, dest).map_err(|e| Fail::Die(os_error(&e, src, Some(dest))))
+    std::fs::rename(src, dest).map_err(|e| os_error(&e, src, Some(dest)))
 }
 
 /// Rename every (src, dest), after checking all of them first; undo the done ones if a rename fails.
-pub fn move_all(p: &Paths, moves: &[(PathBuf, PathBuf)]) -> Res<()> {
+pub fn move_all(p: &Paths, moves: &[(PathBuf, PathBuf)]) -> Result<()> {
     for (src, dest) in moves {
         if !(p.inside_store(src) && p.inside_store(dest.parent().unwrap())) || dest.exists() {
-            die!("refusing to move {} → {}", p.rel(src), p.rel(dest));
+            bail!("refusing to move {} → {}", p.rel(src), p.rel(dest));
         }
     }
     let mut done: Vec<(PathBuf, PathBuf)> = vec![];
     for (src, dest) in moves {
         match safe_rename(p, src, dest) {
             Ok(()) => done.push((src.clone(), dest.clone())),
-            Err(Fail::Die(e)) => {
+            Err(e) => {
                 for (s, d) in done.iter().rev() {
                     let _ = std::fs::rename(d, s);
                 }
-                die!("move failed and was undone: {e}");
+                bail!("move failed and was undone: {e}");
             }
-            Err(e) => return Err(e),
         }
     }
     Ok(())
 }
 
 /// Keep thoughts in their date layout and every file under its canonical name; remove empty date directories.
-pub fn sync_layout(store: &mut Store) -> Res<()> {
+pub fn sync_layout(store: &mut Store) -> Result<()> {
     let p = store.paths.clone();
     for i in 0..store.items.len() {
         let dest = expected_path(store, i);
@@ -183,12 +180,14 @@ pub const LOCK_FILE: &str = ".recall.lock";
 
 /// Serialize writers with an exclusive lock held for the whole run (None where it cannot be taken).
 pub fn lock_memory(p: &Paths) -> Option<std::fs::File> {
-    use std::os::unix::io::AsRawFd;
     let f = OpenOptions::new().append(true).create(true).open(p.mem.join(LOCK_FILE)).ok()?;
-    let fd = f.as_raw_fd();
-    if unsafe { libc::flock(fd, libc::LOCK_EX | libc::LOCK_NB) } != 0 {
-        errln!("recall: waiting for another recall process to finish writing…");
-        unsafe { libc::flock(fd, libc::LOCK_EX) };
+    match f.try_lock() {
+        Ok(()) => {}
+        Err(std::fs::TryLockError::WouldBlock) => {
+            errln!("recall: waiting for another recall process to finish writing…");
+            f.lock().ok()?;
+        }
+        Err(std::fs::TryLockError::Error(_)) => return None,
     }
     Some(f)
 }
@@ -227,7 +226,7 @@ mod tests {
         meta.set_str("title", "Hello: world");
         meta.set_str("id", "x");
         let a = Item::new(p.thoughts.join("2026/12-04/a.md"), meta, "\nbody\n".into(), Realm::Thought);
-        write_items(&p, &[a.clone()]).unwrap();
+        write_items(&p, std::slice::from_ref(&a)).unwrap();
         assert_eq!(std::fs::read_to_string(&a.path).unwrap(), "---\nid: x\ntitle: \"Hello: world\"\n---\n\nbody\n");
         assert_eq!(std::fs::read_dir(a.path.parent().unwrap()).unwrap().count(), 1); // no temporary left behind
     }

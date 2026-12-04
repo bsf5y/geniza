@@ -1,40 +1,8 @@
-//! UUIDv7 identifiers (RFC 9562): 48-bit Unix milliseconds, version 7, variant 10, random bits; kept strictly
-//! increasing within this process so that items made in the same millisecond still sort in creation order.
-
-use std::io::Read;
-use std::sync::Mutex;
-
-static LAST: Mutex<u128> = Mutex::new(0);
-
-fn random_bytes() -> [u8; 10] {
-    let mut b = [0u8; 10];
-    if let Ok(mut f) = std::fs::File::open("/dev/urandom") {
-        if f.read_exact(&mut b).is_ok() {
-            return b;
-        }
-    }
-    // fall back to the clock and the address of a local, hashed (never expected on Unix)
-    let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
-    let x = (t ^ (&b as *const _ as u128)).to_le_bytes();
-    b.copy_from_slice(&x[..10]);
-    b
-}
+//! UUIDv7 identifiers (RFC 9562), from the `uuid` crate: its shared v7 context keeps them strictly increasing
+//! within this process, so items made in the same millisecond still sort in creation order.
 
 pub fn new_id() -> String {
-    let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_millis();
-    let rand = random_bytes().iter().fold(0u128, |acc, &x| acc << 8 | x as u128); // 80 bits
-    let mut n: u128 = (ms & ((1 << 48) - 1)) << 80
-        | 7 << 76
-        | ((rand >> 62) & 0xFFF) << 64
-        | 0b10 << 62
-        | (rand & ((1 << 62) - 1));
-    let mut last = LAST.lock().unwrap();
-    if n <= *last {
-        n = *last + 1; // same millisecond (or a clock step back): count up from the last ID
-    }
-    *last = n;
-    let h = format!("{n:032x}");
-    format!("{}-{}-{}-{}-{}", &h[..8], &h[8..12], &h[12..16], &h[16..20], &h[20..])
+    uuid::Uuid::now_v7().to_string()
 }
 
 #[cfg(test)]

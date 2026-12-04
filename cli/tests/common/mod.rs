@@ -64,11 +64,6 @@ impl Mem {
         Mem::with_program(vec![recall_bin().to_string_lossy().into_owned()])
     }
 
-    /// A store driven by the Python implementation (`python3 bin/recall`).
-    pub fn python() -> Mem {
-        Mem::with_program(vec!["python3".into(), python_recall().to_string_lossy().into_owned()])
-    }
-
     pub fn with_program(program: Vec<String>) -> Mem {
         let tmp = tempfile::Builder::new().prefix("recall-test-").tempdir().unwrap();
         // Deliberately not canonicalized: on macOS /var is a symlink to /private/var, and a symlink ABOVE the

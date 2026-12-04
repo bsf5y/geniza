@@ -1,298 +1,531 @@
-//! Command-line entry point: the argparse-compatible parser tree, the default command, locking, and exit codes.
+//! Command-line interface: the clap command tree, the default command (`tree`), locking, and exit codes.
 
-use crate::args::{Args, Kind, Nargs, Parser, Stop, V};
 use crate::commands::*;
-use crate::error::Fail;
 use crate::paths::Paths;
-use crate::select::add_selection_args;
-use crate::store::{relation_names, Store};
-use crate::validate::{BASELINE_FILE, ENGRAM_KINDS, ENGRAM_STATUSES, NEW_THOUGHT_KINDS};
+use crate::select::Sel;
+use crate::store::Store;
+use crate::validate::{ENGRAM_KINDS, ENGRAM_STATUSES, NEW_THOUGHT_KINDS};
+use anyhow::{bail, Result};
+use clap::builder::PossibleValuesParser;
+use clap::{Args, CommandFactory, Parser, Subcommand};
+use std::process::ExitCode;
 
-const WRITING_COMMANDS: &[&str] = &["new", "resolve", "summarize", "refresh", "engram", "topic", "index"];
-
-fn writer_args(p: &mut Parser, parent_help: &str) {
-    p.opt(&["--parent"], Kind::Append).help(parent_help);
-    p.opt(&["--author"], Kind::One).help("human:<name> or ai:<name> (default: $THOUGHT_AUTHOR, else git user)");
-    p.opt(&["--agent"], Kind::One).help("thinker instance ID (default: $THOUGHT_AGENT or the Claude Code session)");
-    p.opt(&["--recorded-by"], Kind::One).help("who wrote the file, if not the author");
-    p.opt(&["--tag"], Kind::Append).help("tag (repeatable)");
-    p.opt(&["--body"], Kind::One).help("body text, or '-' to read from stdin");
+#[derive(Parser, Debug)]
+#[command(name = "recall", version, about = "Record and query sequential (thoughts) and episodic (engrams) memory.",
+          args_conflicts_with_subcommands = true)]
+pub struct Cli {
+    #[command(subcommand)]
+    pub command: Option<Command>,
+    /// With no command: `tree` (an ID as the first argument shows that item's tree).
+    #[command(flatten)]
+    pub tree: TreeArgs,
 }
 
-fn sub(name: &str) -> Parser {
-    Parser::new(&format!("recall {name}"))
+#[derive(Subcommand, Debug)]
+pub enum Command {
+    /// Spawn tree of thoughts with the engrams they formed (default)
+    Tree(TreeArgs),
+    /// A bounded overview to start work: counts, recent inputs, in-flight engrams
+    Orient(OrientArgs),
+    /// Query thoughts and engrams
+    Search(SearchArgs),
+    /// A thought or engram with its provenance, relations, and versions
+    Show(ShowArgs),
+    /// Unresolved open questions in thoughts and engrams
+    Questions(QuestionsArgs),
+    /// Resolve an open question (records a resolution thought)
+    Resolve(ResolveArgs),
+    /// Create a summary: a materialized view (sources are never deleted)
+    Summarize(SummarizeArgs),
+    /// List summaries and their freshness
+    Summaries(SummariesArgs),
+    /// New versions of stale summaries (default: all); old versions are kept
+    Refresh(RefreshArgs),
+    /// Provenance chain from an item back to its roots
+    Ancestry(AncestryArgs),
+    /// Record a thought; prints its ID
+    New(NewArgs),
+    /// Show the core topology and its engrams
+    Engrams(EngramsArgs),
+    /// Form, inspect, relate, or move engrams
+    #[command(subcommand)]
+    Engram(EngramCommand),
+    /// Change the core topology of engrams (each change is a thought)
+    #[command(subcommand)]
+    Topic(TopicCommand),
+    /// Validate graphs and layout; suggest topology changes
+    Check(CheckArgs),
+    /// Git merge driver for generated files (see .gitattributes)
+    MergeDriver(MergeDriverArgs),
+    /// Regenerate INDEX.md files and topic READMEs
+    Index,
 }
 
-pub fn build() -> Parser {
-    let mut ap = Parser::new("recall");
-    ap.description = Some("Record and query sequential (thoughts) and episodic (engrams) memory.".into());
-    let cause = "the input that caused this change (default: $THOUGHT_PARENT)";
-    let mut cmds: Vec<(String, Option<String>, Parser)> = vec![];
-    let mut add = |name: &str, help: &str, p: Parser| cmds.push((name.into(), Some(help.into()), p));
+#[derive(Subcommand, Debug)]
+pub enum EngramCommand {
+    /// Form an engram from thought(s); prints its ID
+    New(EngramNewArgs),
+    /// Create a new version of an engram (the old one is kept)
+    Supersede(EngramSupersedeArgs),
+    /// Same as `recall show` (any thought or engram)
+    Show(ShowArgs),
+    /// Link two engrams (records a link thought)
+    Link(LinkArgs),
+    /// Unlink two engrams (records a link thought)
+    Unlink(LinkArgs),
+    /// Change an engram's status (records a status thought; no new version)
+    Status(StatusArgs),
+    /// Move engram(s) to another topic (records a topology thought)
+    Move(EngramMoveArgs),
+}
 
-    let mut p = sub("tree");
-    p.pos("id", Nargs::Optional);
-    p.opt(&["--depth"], Kind::Int);
-    p.opt(&["--no-color"], Kind::Flag);
-    p.opt(&["--no-revisions"], Kind::Flag).help("hide revision thoughts and ✎ markers");
-    p.opt(&["--expand-revisions"], Kind::Flag).help("one ✎ marker per revision instead of a summary");
-    p.opt(&["--no-engrams"], Kind::Flag).help("thoughts only");
-    p.opt(&["--json"], Kind::Flag).help("nested records, for agents");
-    add("tree", "spawn tree of thoughts with the engrams they formed (default)", p);
+#[derive(Subcommand, Debug)]
+pub enum TopicCommand {
+    /// Create a topic directory (topics nest: e.g. tooling/git/hooks)
+    New(TopicNewArgs),
+    /// Rename a topic directory
+    Rename(TopicRenameArgs),
+    /// Move a topic directory
+    Move(TopicMoveArgs),
+}
 
-    let mut p = sub("orient");
-    p.opt(&["--recent"], Kind::Int).default(V::Int(5)).help("how many recent inputs to show (default 5)");
-    p.opt(&["--json"], Kind::Flag);
-    p.opt(&["--no-color"], Kind::Flag);
-    add("orient", "a bounded overview to start work: counts, recent inputs, in-flight engrams", p);
+// ------------------------------------------------------------------ shared argument groups
 
-    let mut p = sub("search");
-    add_selection_args(&mut p, true);
-    p.opt(&["--limit"], Kind::Int).default(V::Int(25)).help("max results (0 = all)");
-    p.opt(&["--oldest-first"], Kind::Flag).help("with no terms, list oldest first (default: newest)");
-    p.opt(&["--json"], Kind::Flag).help("machine-readable output for agents");
-    p.opt(&["--no-color"], Kind::Flag);
-    add("search", "query thoughts and engrams", p);
+/// Output format of read commands.
+#[derive(Args, Debug, Clone, Default)]
+pub struct Output {
+    /// Machine-readable output, for agents
+    #[arg(long)]
+    pub json: bool,
+    /// No ANSI colors (also: $NO_COLOR, or stdout not a terminal)
+    #[arg(long)]
+    pub no_color: bool,
+}
 
-    let show = |prog: &str| {
-        let mut p = Parser::new(prog);
-        p.pos("id", Nargs::One);
-        p.opt(&["--body"], Kind::Flag).help("also print the body");
-        p.opt(&["--json"], Kind::Flag);
-        p.opt(&["--no-color"], Kind::Flag);
-        p
-    };
-    add("show", "a thought or engram with its provenance, relations, and versions", show("recall show"));
+/// Who records an item. Empty values (e.g. an empty environment variable) count as unset.
+#[derive(Args, Debug, Clone, Default)]
+pub struct Who {
+    /// human:<name> or ai:<name> (default: git user, for humans)
+    #[arg(long, env = "THOUGHT_AUTHOR")]
+    pub author: Option<String>,
+    /// Thinker instance ID (default: the Claude Code session)
+    #[arg(long, env = "THOUGHT_AGENT")]
+    pub agent: Option<String>,
+    /// Who wrote the file, if not the author
+    #[arg(long)]
+    pub recorded_by: Option<String>,
+}
 
-    let mut p = sub("questions");
-    add_selection_args(&mut p, false);
-    p.opt(&["--all"], Kind::Flag).help("also show resolved questions, with who resolved them");
-    p.opt(&["--json"], Kind::Flag);
-    p.opt(&["--no-color"], Kind::Flag);
-    add("questions", "unresolved open questions in thoughts and engrams", p);
+/// The arguments of commands that record a thought.
+#[derive(Args, Debug, Clone, Default)]
+pub struct WriterArgs {
+    /// The input that caused this (repeatable)
+    #[arg(long, env = "THOUGHT_PARENT")]
+    pub parent: Vec<String>,
+    #[command(flatten)]
+    pub who: Who,
+    /// Tag (repeatable)
+    #[arg(long)]
+    pub tag: Vec<String>,
+    /// Body text, or '-' to read from stdin
+    #[arg(long)]
+    pub body: Option<String>,
+}
 
-    let mut p = sub("resolve");
-    p.pos("key", Nargs::One).help("<id>#<hash> (from `recall questions`), legacy <id>:<n>, or a question thought <id>");
-    p.opt(&["--answer"], Kind::One).help("the answer as text");
-    p.opt(&["--engram"], Kind::One).help("an engram that holds the answer (form it first when the answer is durable)");
-    writer_args(&mut p, "the input that resolved it (default: $THOUGHT_PARENT)");
-    add("resolve", "resolve an open question (records a resolution thought)", p);
+// ------------------------------------------------------------------ per-command arguments
 
-    let mut p = sub("summarize");
-    p.opt(&["--title"], Kind::One).required();
-    p.opt(&["--view"], Kind::One).required().help("search terms and filters, quoted, e.g. \"--under e7c5b703 --tag meta\"");
-    writer_args(&mut p, "the input that asked for the summary (default: $THOUGHT_PARENT)");
-    add("summarize", "create a summary: a materialized view (sources are never deleted)", p);
+#[derive(Args, Debug, Clone, Default)]
+pub struct TreeArgs {
+    /// Show the tree under this thought or engram
+    pub id: Option<String>,
+    /// Levels to show below each root
+    #[arg(long)]
+    pub depth: Option<i64>,
+    /// Hide revision thoughts and ✎ markers
+    #[arg(long)]
+    pub no_revisions: bool,
+    /// One ✎ marker per revision instead of a summary
+    #[arg(long)]
+    pub expand_revisions: bool,
+    /// Thoughts only
+    #[arg(long)]
+    pub no_engrams: bool,
+    #[command(flatten)]
+    pub out: Output,
+}
 
-    let mut p = sub("summaries");
-    p.opt(&["--stale"], Kind::Flag).help("only stale or broken summaries");
-    p.opt(&["--all"], Kind::Flag).help("include superseded versions");
-    p.opt(&["--json"], Kind::Flag);
-    p.opt(&["--no-color"], Kind::Flag);
-    add("summaries", "list summaries and their freshness", p);
+#[derive(Args, Debug)]
+pub struct OrientArgs {
+    /// How many recent inputs to show
+    #[arg(long, default_value_t = 5, allow_negative_numbers = true)]
+    pub recent: i64,
+    #[command(flatten)]
+    pub out: Output,
+}
 
-    let mut p = sub("refresh");
-    p.pos("ids", Nargs::Star);
-    p.opt(&["--force"], Kind::Flag).help("create a new version even if fresh");
-    writer_args(&mut p, "unused: a new version keeps the old version's parents");
-    add("refresh", "new versions of stale summaries (default: all); old versions are kept", p);
+#[derive(Args, Debug)]
+pub struct SearchArgs {
+    /// All must match (title, tags, aliases, kind, body, or ID)
+    pub terms: Vec<String>,
+    #[command(flatten)]
+    pub sel: Sel,
+    /// Max results (0 = all)
+    #[arg(long, default_value_t = 25, allow_negative_numbers = true)]
+    pub limit: i64,
+    /// With no terms, list oldest first (default: newest)
+    #[arg(long)]
+    pub oldest_first: bool,
+    #[command(flatten)]
+    pub out: Output,
+}
 
-    let mut p = sub("ancestry");
-    p.pos("id", Nargs::One);
-    p.opt(&["--json"], Kind::Flag);
-    p.opt(&["--no-color"], Kind::Flag);
-    add("ancestry", "provenance chain from an item back to its roots", p);
+#[derive(Args, Debug)]
+pub struct ShowArgs {
+    pub id: String,
+    /// Also print the body
+    #[arg(long)]
+    pub body: bool,
+    #[command(flatten)]
+    pub out: Output,
+}
 
-    let mut p = sub("new");
-    p.opt(&["--title"], Kind::One).required();
-    p.opt(&["--kind"], Kind::One).choices(NEW_THOUGHT_KINDS).default(V::Str("note".into()));
-    p.opt(&["--supersedes"], Kind::Append).help("older thought this one replaces (repeatable)");
-    writer_args(&mut p, "parent thought (repeatable; default: $THOUGHT_PARENT)");
-    add("new", "record a thought; prints its ID", p);
+#[derive(Args, Debug)]
+pub struct QuestionsArgs {
+    #[command(flatten)]
+    pub sel: Sel,
+    /// Also show resolved questions, with who resolved them
+    #[arg(long)]
+    pub all: bool,
+    #[command(flatten)]
+    pub out: Output,
+}
 
-    let mut p = sub("engrams");
-    p.pos("topic", Nargs::Optional);
-    p.opt(&["--links"], Kind::Flag).help("show each engram's relations");
-    p.opt(&["--json"], Kind::Flag).help("nested topics with their engrams (links included)");
-    p.opt(&["--no-color"], Kind::Flag);
-    add("engrams", "show the core topology and its engrams", p);
+#[derive(Args, Debug)]
+pub struct ResolveArgs {
+    /// <id>#<hash> (from `recall questions`), legacy <id>:<n>, or a question thought <id>
+    pub key: String,
+    /// The answer as text
+    #[arg(long)]
+    pub answer: Option<String>,
+    /// An engram that holds the answer (form it first when the answer is durable)
+    #[arg(long)]
+    pub engram: Option<String>,
+    #[command(flatten)]
+    pub w: WriterArgs,
+}
 
-    // engram
-    let mut ecmds: Vec<(String, Option<String>, Parser)> = vec![];
-    let mut p = sub("engram new");
-    p.opt(&["--title"], Kind::One).required();
-    p.opt(&["--kind"], Kind::One).choices(ENGRAM_KINDS).required();
-    p.opt(&["--status"], Kind::One).choices(ENGRAM_STATUSES).help("default: exploring (superseded is derived, never set)");
-    p.opt(&["--topic"], Kind::One).help("topic path under engrams/ (default: the engrams root)");
-    p.opt(&["--from"], Kind::Append).help("source thought (repeatable; default: $THOUGHT_PARENT)");
-    p.opt(&["--link"], Kind::Append).help("relation:engram (repeatable), e.g. refines:5c4f6cda");
-    p.opt(&["--author"], Kind::One);
-    p.opt(&["--agent"], Kind::One);
-    p.opt(&["--recorded-by"], Kind::One);
-    p.opt(&["--tag"], Kind::Append);
-    p.opt(&["--body"], Kind::One).required()
-        .help("body text, or '-' for stdin (engrams are immutable; see engrams/TEMPLATE.md for sections)");
-    p.opt(&["--file"], Kind::Append).help("copy a file (any type) into artifacts/<short>/ and record its sha256 (repeatable)");
-    ecmds.push(("new".into(), Some("form an engram from thought(s); prints its ID".into()), p));
-    let mut p = sub("engram supersede");
-    p.pos("id", Nargs::One);
-    p.opt(&["--from"], Kind::Append).help("the thought that caused the new version");
-    p.opt(&["--title"], Kind::One);
-    p.opt(&["--kind"], Kind::One).choices(ENGRAM_KINDS);
-    p.opt(&["--status"], Kind::One).choices(ENGRAM_STATUSES).help("default: the old version's status");
-    p.opt(&["--topic"], Kind::One).help("place the new version elsewhere (default: next to the old one)");
-    p.opt(&["--link"], Kind::Append).help("additional relation:engram");
-    p.opt(&["--author"], Kind::One);
-    p.opt(&["--agent"], Kind::One);
-    p.opt(&["--recorded-by"], Kind::One);
-    p.opt(&["--tag"], Kind::Append).help("replace the tags (default: keep the old ones)");
-    p.opt(&["--body"], Kind::One).required().help("the new version's full body, or '-' for stdin");
-    p.opt(&["--file"], Kind::Append).help("add a file (the old version's files carry over)");
-    ecmds.push(("supersede".into(), Some("create a new version of an engram (the old one is kept)".into()), p));
-    ecmds.push(("show".into(), Some("same as `recall show` (any thought or engram)".into()), show("recall engram show")));
-    for name in ["link", "unlink"] {
-        let mut p = sub(&format!("engram {name}"));
-        p.pos("id", Nargs::One);
-        p.pos("relation", Nargs::One).help(&relation_names().join(", "));
-        p.pos("target", Nargs::One);
-        writer_args(&mut p, cause);
-        ecmds.push((name.into(), Some(format!("{name} two engrams (records a link thought)")), p));
+#[derive(Args, Debug)]
+pub struct SummarizeArgs {
+    #[arg(long)]
+    pub title: String,
+    /// Search terms and filters, quoted, e.g. "--under e7c5b703 --tag meta"
+    #[arg(long, allow_hyphen_values = true)]
+    pub view: String,
+    #[command(flatten)]
+    pub w: WriterArgs,
+}
+
+#[derive(Args, Debug)]
+pub struct SummariesArgs {
+    /// Only stale or broken summaries
+    #[arg(long)]
+    pub stale: bool,
+    /// Include superseded versions
+    #[arg(long)]
+    pub all: bool,
+    #[command(flatten)]
+    pub out: Output,
+}
+
+#[derive(Args, Debug)]
+pub struct RefreshArgs {
+    pub ids: Vec<String>,
+    /// Create a new version even if fresh
+    #[arg(long)]
+    pub force: bool,
+    /// (--parent is unused: a new version keeps the old version's parents)
+    #[command(flatten)]
+    pub w: WriterArgs,
+}
+
+#[derive(Args, Debug)]
+pub struct AncestryArgs {
+    pub id: String,
+    #[command(flatten)]
+    pub out: Output,
+}
+
+#[derive(Args, Debug)]
+pub struct NewArgs {
+    #[arg(long)]
+    pub title: String,
+    #[arg(long, default_value = "note", value_parser = PossibleValuesParser::new(NEW_THOUGHT_KINDS))]
+    pub kind: String,
+    /// Older thought this one replaces (repeatable)
+    #[arg(long)]
+    pub supersedes: Vec<String>,
+    #[command(flatten)]
+    pub w: WriterArgs,
+}
+
+#[derive(Args, Debug)]
+pub struct EngramsArgs {
+    pub topic: Option<String>,
+    /// Show each engram's relations
+    #[arg(long)]
+    pub links: bool,
+    #[command(flatten)]
+    pub out: Output,
+}
+
+#[derive(Args, Debug)]
+pub struct EngramNewArgs {
+    #[arg(long)]
+    pub title: String,
+    #[arg(long, value_parser = PossibleValuesParser::new(ENGRAM_KINDS))]
+    pub kind: String,
+    /// Default: exploring (superseded is derived, never set)
+    #[arg(long, value_parser = PossibleValuesParser::new(ENGRAM_STATUSES))]
+    pub status: Option<String>,
+    /// Topic path under engrams/ (default: the engrams root)
+    #[arg(long)]
+    pub topic: Option<String>,
+    /// Source thought (repeatable)
+    #[arg(long, env = "THOUGHT_PARENT")]
+    pub from: Vec<String>,
+    /// relation:engram (repeatable), e.g. refines:5c4f6cda
+    #[arg(long)]
+    pub link: Vec<String>,
+    #[command(flatten)]
+    pub who: Who,
+    #[arg(long)]
+    pub tag: Vec<String>,
+    /// Body text, or '-' for stdin (engrams are immutable; see engrams/TEMPLATE.md for sections)
+    #[arg(long)]
+    pub body: String,
+    /// Copy a file (any type) into artifacts/<short>/ and record its sha256 (repeatable)
+    #[arg(long)]
+    pub file: Vec<String>,
+}
+
+#[derive(Args, Debug)]
+pub struct EngramSupersedeArgs {
+    pub id: String,
+    /// The thought that caused the new version
+    #[arg(long, env = "THOUGHT_PARENT")]
+    pub from: Vec<String>,
+    #[arg(long)]
+    pub title: Option<String>,
+    #[arg(long, value_parser = PossibleValuesParser::new(ENGRAM_KINDS))]
+    pub kind: Option<String>,
+    /// Default: the old version's status
+    #[arg(long, value_parser = PossibleValuesParser::new(ENGRAM_STATUSES))]
+    pub status: Option<String>,
+    /// Place the new version elsewhere (default: next to the old one)
+    #[arg(long)]
+    pub topic: Option<String>,
+    /// Additional relation:engram
+    #[arg(long)]
+    pub link: Vec<String>,
+    #[command(flatten)]
+    pub who: Who,
+    /// Replace the tags (default: keep the old ones)
+    #[arg(long)]
+    pub tag: Vec<String>,
+    /// The new version's full body, or '-' for stdin
+    #[arg(long)]
+    pub body: String,
+    /// Add a file (the old version's files carry over)
+    #[arg(long)]
+    pub file: Vec<String>,
+}
+
+#[derive(Args, Debug)]
+pub struct LinkArgs {
+    pub id: String,
+    /// One of the relations (see engrams/README.md), e.g. refines
+    pub relation: String,
+    pub target: String,
+    #[command(flatten)]
+    pub w: WriterArgs,
+}
+
+#[derive(Args, Debug)]
+pub struct StatusArgs {
+    pub id: String,
+    #[arg(value_parser = PossibleValuesParser::new(ENGRAM_STATUSES))]
+    pub status: String,
+    #[command(flatten)]
+    pub w: WriterArgs,
+}
+
+#[derive(Args, Debug)]
+pub struct EngramMoveArgs {
+    #[arg(required = true)]
+    pub ids: Vec<String>,
+    #[arg(long, required_unless_present = "root", conflicts_with = "root")]
+    pub topic: Option<String>,
+    #[arg(long)]
+    pub root: bool,
+    #[command(flatten)]
+    pub w: WriterArgs,
+}
+
+#[derive(Args, Debug)]
+pub struct TopicNewArgs {
+    /// e.g. memory, or a nested path such as tooling/git/hooks
+    pub path: String,
+    #[arg(long)]
+    pub description: String,
+    /// Also create missing intermediate topics (each recorded)
+    #[arg(long)]
+    pub parents: bool,
+    #[command(flatten)]
+    pub w: WriterArgs,
+}
+
+#[derive(Args, Debug)]
+pub struct TopicRenameArgs {
+    pub path: String,
+    pub name: String,
+    #[command(flatten)]
+    pub w: WriterArgs,
+}
+
+#[derive(Args, Debug)]
+pub struct TopicMoveArgs {
+    pub path: String,
+    #[arg(long, required_unless_present = "root", conflicts_with = "root")]
+    pub under: Option<String>,
+    #[arg(long)]
+    pub root: bool,
+    #[command(flatten)]
+    pub w: WriterArgs,
+}
+
+#[derive(Args, Debug)]
+pub struct CheckArgs {
+    /// Also audit every commit since the baseline in .memory-baseline for edited or deleted memory
+    #[arg(long)]
+    pub history: bool,
+    #[arg(long)]
+    pub json: bool,
+}
+
+#[derive(Args, Debug)]
+pub struct MergeDriverArgs {
+    pub base: String,
+    pub ours: String,
+    pub theirs: String,
+    pub path: String,
+}
+
+// ------------------------------------------------------------------ dispatch
+
+impl Command {
+    fn writes(&self) -> bool {
+        matches!(self, Command::New(_) | Command::Resolve(_) | Command::Summarize(_) | Command::Refresh(_)
+            | Command::Engram(_) | Command::Topic(_) | Command::Index)
     }
-    let mut p = sub("engram status");
-    p.pos("id", Nargs::One);
-    p.pos("status", Nargs::One).choices(ENGRAM_STATUSES);
-    writer_args(&mut p, cause);
-    ecmds.push(("status".into(), Some("change an engram's status (records a status thought; no new version)".into()), p));
-    let mut p = sub("engram move");
-    p.pos("ids", Nargs::Plus);
-    p.opt(&["--topic"], Kind::One);
-    p.opt(&["--root"], Kind::Flag);
-    p.group(&["topic", "root"], true);
-    writer_args(&mut p, cause);
-    ecmds.push(("move".into(), Some("move engram(s) to another topic (records a topology thought)".into()), p));
-    let mut ep = sub("engram");
-    ep.sub = Some(("engram_cmd".into(), true, ecmds));
-    add("engram", "form, inspect, relate, or move engrams", ep);
-
-    // topic
-    let mut tcmds: Vec<(String, Option<String>, Parser)> = vec![];
-    let mut p = sub("topic new");
-    p.pos("path", Nargs::One).help("e.g. memory, or a nested path such as tooling/git/hooks");
-    p.opt(&["--description"], Kind::One).required();
-    p.opt(&["--parents"], Kind::Flag).help("also create missing intermediate topics (each recorded)");
-    writer_args(&mut p, cause);
-    tcmds.push(("new".into(), Some("create a topic directory (topics nest: e.g. tooling/git/hooks)".into()), p));
-    let mut p = sub("topic rename");
-    p.pos("path", Nargs::One);
-    p.pos("name", Nargs::One);
-    writer_args(&mut p, cause);
-    tcmds.push(("rename".into(), Some("rename a topic directory".into()), p));
-    let mut p = sub("topic move");
-    p.pos("path", Nargs::One);
-    p.opt(&["--under"], Kind::One);
-    p.opt(&["--root"], Kind::Flag);
-    p.group(&["under", "root"], true);
-    writer_args(&mut p, cause);
-    tcmds.push(("move".into(), Some("move a topic directory".into()), p));
-    let mut tp = sub("topic");
-    tp.sub = Some(("topic_cmd".into(), true, tcmds));
-    add("topic", "change the core topology of engrams (each change is a thought)", tp);
-
-    let mut p = sub("check");
-    p.opt(&["--history"], Kind::Flag).help(&format!(
-        "also audit every commit since the baseline in {BASELINE_FILE} for edited or deleted memory"));
-    p.opt(&["--json"], Kind::Flag);
-    add("check", "validate graphs and layout; suggest topology changes", p);
-    let mut p = sub("merge-driver");
-    for name in ["base", "ours", "theirs", "path"] {
-        p.pos(name, Nargs::One);
-    }
-    add("merge-driver", "git merge driver for generated files (see .gitattributes)", p);
-    add("index", "regenerate INDEX.md files and topic READMEs", sub("index"));
-
-    ap.sub = Some(("cmd".into(), false, cmds));
-    ap
 }
 
-fn dispatch(p: &Paths, a: &Args) -> Result<(), Fail> {
-    match a.str("cmd").as_deref().unwrap_or("tree") {
-        "tree" => cmd_tree(p, a),
-        "orient" => cmd_orient(p, a),
-        "search" => cmd_search(p, a),
-        "show" => cmd_show(p, a),
-        "questions" => cmd_questions(p, a),
-        "resolve" => cmd_resolve(p, a),
-        "summarize" => cmd_summarize(p, a),
-        "summaries" => cmd_summaries(p, a),
-        "refresh" => cmd_refresh(p, a),
-        "ancestry" => cmd_ancestry(p, a),
-        "new" => cmd_new(p, a),
-        "engrams" => cmd_engrams(p, a),
-        "engram" => match a.str("engram_cmd").as_deref().unwrap_or("") {
-            "new" => cmd_engram_new(p, a),
-            "supersede" => cmd_engram_supersede(p, a),
-            "show" => cmd_show(p, a),
-            "link" => cmd_engram_link(p, a, false),
-            "unlink" => cmd_engram_link(p, a, true),
-            "status" => cmd_engram_status(p, a),
-            _ => cmd_engram_move(p, a),
-        },
-        "topic" => match a.str("topic_cmd").as_deref().unwrap_or("") {
-            "new" => cmd_topic_new(p, a),
-            "rename" => cmd_topic_rename(p, a),
-            _ => cmd_topic_move(p, a),
-        },
-        "check" => cmd_check(p, a),
-        "merge-driver" => cmd_merge_driver(p, a),
-        _ => cmd_index(p, a),
+fn ok(r: Result<()>) -> Result<ExitCode> {
+    r.map(|()| ExitCode::SUCCESS)
+}
+
+fn dispatch(p: &Paths, cmd: Command) -> Result<ExitCode> {
+    match cmd {
+        Command::Tree(a) => ok(cmd_tree(p, &a)),
+        Command::Orient(a) => ok(cmd_orient(p, &a)),
+        Command::Search(a) => ok(cmd_search(p, a)),
+        Command::Show(a) => ok(cmd_show(p, &a)),
+        Command::Questions(a) => ok(cmd_questions(p, &a)),
+        Command::Resolve(a) => ok(cmd_resolve(p, &a)),
+        Command::Summarize(a) => ok(cmd_summarize(p, &a)),
+        Command::Summaries(a) => ok(cmd_summaries(p, &a)),
+        Command::Refresh(a) => ok(cmd_refresh(p, &a)),
+        Command::Ancestry(a) => ok(cmd_ancestry(p, &a)),
+        Command::New(a) => ok(cmd_new(p, &a)),
+        Command::Engrams(a) => ok(cmd_engrams(p, &a)),
+        Command::Engram(e) => ok(match e {
+            EngramCommand::New(a) => cmd_engram_new(p, &a),
+            EngramCommand::Supersede(a) => cmd_engram_supersede(p, &a),
+            EngramCommand::Show(a) => cmd_show(p, &a),
+            EngramCommand::Link(a) => cmd_engram_link(p, &a, false),
+            EngramCommand::Unlink(a) => cmd_engram_link(p, &a, true),
+            EngramCommand::Status(a) => cmd_engram_status(p, &a),
+            EngramCommand::Move(a) => cmd_engram_move(p, &a),
+        }),
+        Command::Topic(t) => ok(match t {
+            TopicCommand::New(a) => cmd_topic_new(p, &a),
+            TopicCommand::Rename(a) => cmd_topic_rename(p, &a),
+            TopicCommand::Move(a) => cmd_topic_move(p, &a),
+        }),
+        Command::Check(a) => cmd_check(p, &a),
+        Command::MergeDriver(a) => cmd_merge_driver(&a),
+        Command::Index => ok(cmd_index(p)),
     }
 }
 
-fn run(argv: Vec<String>) -> Result<(), Fail> {
+fn run(cli: Cli) -> Result<ExitCode> {
     let paths = Paths::from_env();
-    let ap = build();
-    let cmds = &ap.sub.as_ref().unwrap().2;
-    let names: Vec<&str> = cmds.iter().map(|(n, _, _)| n.as_str()).collect();
-    let tree = &cmds.iter().find(|(n, _, _)| n == "tree").unwrap().2;
-    let tree_options: Vec<String> = ["-h", "--help"].iter().map(|s| s.to_string())
-        .chain(tree.opts.iter().flat_map(|o| o.flags.clone())).collect();
-    let mut argv = argv;
-    match argv.first().cloned() {
-        None => argv.insert(0, "tree".into()),
-        Some(first) if tree_options.contains(&first) && first != "-h" && first != "--help" => argv.insert(0, "tree".into()),
-        Some(first) if !first.starts_with('-') && !names.contains(&first.as_str()) => {
-            if Store::load(&paths).resolve(&first, None)?.is_none() {
-                return Err(Fail::Die(format!(
-                    "unknown command '{first}' (commands: {}; or pass a thought or engram ID)", names.join(", "))));
+    let cmd = match cli.command {
+        Some(cmd) => cmd,
+        None => {
+            // `recall <word>`: a word that is neither a command nor an item is most likely a mistyped command
+            if let Some(id) = &cli.tree.id {
+                if Store::load(&paths).resolve(id, None)?.is_none() {
+                    let names: Vec<String> = Cli::command().get_subcommands().map(|c| c.get_name().to_string())
+                        .filter(|n| n != "help").collect();
+                    bail!("unknown command '{id}' (commands: {}; or pass a thought or engram ID)", names.join(", "));
+                }
             }
-            argv.insert(0, "tree".into());
-        }
-        _ => {}
-    }
-    let args = ap.parse(&argv).map_err(Fail::Args)?;
-    let cmd = args.str("cmd").unwrap_or_default();
-    let _lock = if WRITING_COMMANDS.contains(&cmd.as_str()) { crate::write::lock_memory(&paths) } else { None };
-    dispatch(&paths, &args)
-}
-
-pub fn main(argv: Vec<String>) -> i32 {
-    use std::io::Write;
-    let code = match run(argv) {
-        Ok(()) => 0,
-        Err(Fail::Die(msg)) => {
-            let _ = writeln!(std::io::stderr(), "recall: {msg}");
-            1
-        }
-        Err(Fail::Exit(n)) => n,
-        Err(Fail::Args(Stop::Help(text))) => {
-            let _ = write!(std::io::stdout(), "{text}");
-            0
-        }
-        Err(Fail::Args(Stop::Error { usage, prog, msg })) => {
-            let _ = write!(std::io::stderr(), "{usage}{prog}: error: {msg}\n");
-            2
+            Command::Tree(cli.tree)
         }
     };
+    let _lock = if cmd.writes() { crate::write::lock_memory(&paths) } else { None };
+    dispatch(&paths, cmd)
+}
+
+pub fn main() -> ExitCode {
+    let code = match run(Cli::parse()) {
+        Ok(code) => code,
+        Err(err) => {
+            crate::errln!("recall: {err:#}");
+            ExitCode::FAILURE
+        }
+    };
+    use std::io::Write;
     let _ = std::io::stdout().flush();
     code
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cli_definition_is_valid() {
+        Cli::command().debug_assert();
+    }
+
+    #[test]
+    fn default_command_is_tree() {
+        let c = Cli::try_parse_from(["recall", "--depth", "2"]).unwrap();
+        assert!(c.command.is_none());
+        assert_eq!(c.tree.depth, Some(2));
+        let c = Cli::try_parse_from(["recall", "0190abcd"]).unwrap();
+        assert_eq!(c.tree.id.as_deref(), Some("0190abcd"));
+        let c = Cli::try_parse_from(["recall", "orient", "--recent", "3"]).unwrap();
+        assert!(matches!(c.command, Some(Command::Orient(OrientArgs { recent: 3, .. }))));
+    }
+
+    #[test]
+    fn exclusive_and_required_options() {
+        for argv in [&["recall", "engram", "move", "x"][..], &["recall", "engram", "move", "x", "--topic", "t", "--root"],
+                     &["recall", "search", "--thoughts", "--engrams"], &["recall", "new", "--title", "t", "--kind", "bogus"],
+                     &["recall", "search", "--t", "x"]] {
+            assert!(Cli::try_parse_from(argv).is_err(), "{argv:?}");
+        }
+    }
 }

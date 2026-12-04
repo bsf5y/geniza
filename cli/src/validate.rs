@@ -1,18 +1,19 @@
 //! Validation: hard errors (block any write), immutability against git HEAD and in history, and soft findings
 //! (warnings and topology suggestions).
 
-use crate::error::Res;
+use anyhow::Result;
 use crate::frontmatter::parse_front_matter;
 use crate::paths::{is_memory_path, Paths};
 use crate::questions::question_items;
 use crate::store::{is_relation, partition, relation_names, Item, Store, RELATIONS};
 use crate::summary::freshness;
-use crate::util::{py_strip, slugify, splitlines};
+use crate::util::slugify;
 use regex::Regex;
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::LazyLock;
 
 pub const THOUGHT_KINDS: &[&str] =
     &["input", "note", "question", "resolution", "link", "status", "topology", "summary", "revision"];
@@ -93,24 +94,22 @@ fn describe_cycle(store: &Store, ids: &[String]) -> String {
     }).collect::<Vec<_>>().join(" → ")
 }
 
-fn uuid7_re() -> Regex {
-    Regex::new(r"^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$").unwrap()
-}
+static UUID7: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$").unwrap());
+static CREATED: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\d{4}-\d\d-\d\dT[\d:.]+([+-]\d\d:\d\d|Z)$").unwrap());
 
 /// Violations that block any write.
 pub fn hard_errors(store: &Store) -> Vec<String> {
     let p = &store.paths;
     let mut errs = store.problems.clone();
-    let uuid7 = uuid7_re();
-    let created_re = Regex::new(r"^\d{4}-\d\d-\d\dT[\d:.]+([+-]\d\d:\d\d|Z)$").unwrap();
     for t in &store.items {
-        if !uuid7.is_match(t.id()) {
+        if !UUID7.is_match(t.id()) {
             errs.push(format!("{}: id '{}' is not a lowercase UUIDv7", p.rel(&t.path), t.id()));
         }
         let missing: Vec<&str> = REQUIRED_FIELDS.iter().copied().filter(|f| !t.meta.truthy(f)).collect();
         if !missing.is_empty() {
             errs.push(format!("{}: missing required field(s): {}", p.rel(&t.path), missing.join(", ")));
-        } else if !created_re.is_match(t.meta.str("created")) {
+        } else if !CREATED.is_match(t.meta.str("created")) || crate::timeutil::parse_stored(t.meta.str("created")).is_none() {
             errs.push(format!("{}: created '{}' is not an ISO 8601 timestamp with offset", p.rel(&t.path),
                               t.meta.str("created")));
         }
@@ -282,7 +281,7 @@ pub fn immutability_errors(store: &Store) -> Vec<String> {
     let current: HashMap<String, PathBuf> = store.items.iter().map(|t| (t.id().to_string(), t.path.clone())).collect();
     let mut errs: Vec<String> = vec![];
     for (where_, out) in &diffs {
-        let entries: Vec<(String, String)> = splitlines(out).iter().map(|l| {
+        let entries: Vec<(String, String)> = out.lines().map(|l| {
             let (a, _, b) = partition(l, '\t');
             (a.to_string(), b.to_string())
         }).collect();
@@ -346,7 +345,7 @@ pub fn history_baseline(p: &Paths) -> Option<String> {
         return None;
     }
     let text = crate::paths::read_text(&f).unwrap_or_default();
-    splitlines(&text).into_iter().find(|x| !py_strip(x).is_empty() && !x.starts_with('#')).map(|x| py_strip(x).to_string())
+    text.lines().into_iter().find(|x| !x.trim().is_empty() && !x.starts_with('#')).map(|x| x.trim().to_string())
 }
 
 /// After the baseline commit, no commit may modify a memory file or delete one, except to relocate it unchanged.
@@ -367,11 +366,11 @@ pub fn history_errors(p: &Paths) -> Vec<String> {
     args.extend(crate::paths::MEMORY_DIRS);
     let log = String::from_utf8_lossy(&git_out(p, &args)).into_owned();
     let blob = |rev: &str| -> String {
-        py_strip(&String::from_utf8_lossy(&git_out(p, &["rev-parse", "--verify", "--quiet", rev]))).to_string()
+        String::from_utf8_lossy(&git_out(p, &["rev-parse", "--verify", "--quiet", rev])).trim().to_string()
     };
     let mut errs = vec![];
     for chunk in log.split('\0').skip(1) {
-        let lines = splitlines(py_strip(chunk));
+        let lines: Vec<&str> = chunk.trim().lines().collect();
         if lines.is_empty() {
             continue;
         }
@@ -414,33 +413,34 @@ pub fn hook_installed(p: &Paths, name: &str) -> Option<bool> {
     if code != 0 {
         return None;
     }
-    let dir = py_strip(&out).to_string();
+    let dir = out.trim().to_string();
     let hook = if Path::new(&dir).is_absolute() { PathBuf::from(&dir) } else { p.mem.join(&dir) }.join("hooks").join(name);
     let target = p.mem.join("bin").join("hooks").join(name);
     Some(hook.exists() && target.exists() && crate::paths::resolve(&hook) == crate::paths::resolve(&target))
 }
 
 /// When an item was created: its `created`, else the time its UUIDv7 carries (local time).
-pub fn created_at_item(t: &Item) -> crate::timeutil::DateTime {
-    if let Some(d) = crate::timeutil::parse_iso(t.meta.str("created")) {
-        return d;
+/// The wall-clock time is the one recorded (in the stored offset), so a file's place never depends on where it is read.
+pub fn created_at_item(t: &Item) -> jiff::ZonedDateTime {
+    if let Some(z) = crate::timeutil::parse_stored(t.meta.str("created")) {
+        return z;
     }
     let hex: String = t.id().replace('-', "").chars().take(12).collect();
     let ms = i64::from_str_radix(&hex, 16).unwrap_or(0);
-    crate::timeutil::local_from_instant(ms * 1000)
+    jiff::Timestamp::from_millisecond(ms).unwrap_or_default().to_zoned_datetime(jiff::tz::TimeZone::system())
 }
 
 /// A thought's date directory: thoughts/YYYY/MM-DD.
 pub fn thought_dir_item(p: &Paths, t: &Item) -> PathBuf {
     let d = created_at_item(t);
-    p.thoughts.join(format!("{:04}", d.year)).join(format!("{:02}-{:02}", d.month, d.day))
+    p.thoughts.join(d.strftime("%Y").to_string()).join(d.strftime("%m-%d").to_string())
 }
 
 /// Thoughts: `<HHMMSS>-<short>-<slug>.md`; engrams: `<slug>-<short>.md`.
 pub fn file_name_item(t: &Item) -> String {
     if t.is_thought() {
         let d = created_at_item(t);
-        format!("{:02}{:02}{:02}-{}-{}.md", d.hour, d.minute, d.second, t.short(), slugify(&t.title()))
+        format!("{}-{}-{}.md", d.strftime("%H%M%S"), t.short(), slugify(&t.title()))
     } else {
         format!("{}-{}.md", slugify(&t.title()), t.short())
     }
@@ -468,7 +468,7 @@ pub fn item_file_entries(t: &Item) -> Vec<(String, String)> {
 }
 
 /// Warnings and topology suggestions.
-pub fn soft_findings(store: &Store) -> Res<(Vec<String>, Vec<String>)> {
+pub fn soft_findings(store: &Store) -> Result<(Vec<String>, Vec<String>)> {
     let p = &store.paths;
     let mut warns: Vec<String> = vec![];
     let mut hints: Vec<String> = vec![];
@@ -602,7 +602,7 @@ pub fn soft_findings(store: &Store) -> Res<(Vec<String>, Vec<String>)> {
                 }
             }
         }
-        counts.sort_by(|a, b| b.1.cmp(&a.1));
+        counts.sort_by_key(|c| std::cmp::Reverse(c.1));
         for (tag, n) in counts {
             if n >= EMERGE_AT && n < here.len() && !GENERIC_TAGS.contains(&tag.as_str()) && !taken.contains(&slugify(&tag)) {
                 let prefix = if is_root { String::new() } else { crate::util::clean(&format!("{}/", store.topic_rel(d))) };

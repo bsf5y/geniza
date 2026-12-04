@@ -1,22 +1,25 @@
-//! The commands. Each mirrors a `cmd_*` function in `bin/recall`.
+//! The commands, one `cmd_*` function each, taking the parsed arguments from `cli`.
 
-use crate::args::Args;
-use crate::error::{Fail, Res};
+use crate::cli::*;
+use anyhow::{bail, Context, Result};
 use crate::frontmatter::{Meta, Val};
 use crate::ids::new_id;
-use crate::json::J;
 use crate::paths::{read_text, relpath, Paths};
 use crate::questions::{all_questions, question_items, resolution_marker, Question};
 use crate::render::*;
-use crate::select::{parse_selection, select, shlex_join, Sel};
+use crate::select::{parse_selection, select};
 use crate::store::{inverse, is_relation, partition, relation_names, Item, Realm, Store};
 use crate::summary::{freshness, materialize, synthesis_of};
 use crate::timeutil::now_iso;
-use crate::util::{clean, clean_text, py_rstrip, py_strip, slugify, take_chars};
+use crate::util::{clean, clean_text, slugify, take_chars};
 use crate::validate::*;
 use crate::write::*;
-use crate::{die, errln, outln};
+use crate::{errln, outln};
+use serde_json::{json, Value};
+use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+use std::sync::LazyLock;
 
 pub const IN_FLIGHT: &[&str] = &["exploring", "proposed", "decided"];
 pub const TOPOLOGY_NEEDS_CAUSE: &str =
@@ -26,12 +29,16 @@ fn env(k: &str) -> Option<String> {
     std::env::var(k).ok().filter(|v| !v.is_empty())
 }
 
-pub fn color_on(a: &Args) -> bool {
-    (unsafe { libc::isatty(1) == 1 }) && !a.flag("no_color") && std::env::var_os("NO_COLOR").is_none()
+pub fn color_on(out: &Output) -> bool {
+    std::io::stdout().is_terminal() && !out.no_color && std::env::var_os("NO_COLOR").is_none()
 }
 
-fn style(a: &Args) -> Style {
-    Style { on: color_on(a) }
+fn style(out: &Output) -> Style {
+    Style { on: color_on(out) }
+}
+
+fn print_json(v: &Value) {
+    outln!("{}", dumps(v));
 }
 
 /// Python list slicing `xs[:n]`.
@@ -47,25 +54,21 @@ fn sort_by_id(store: &Store, v: &mut [usize]) {
 
 // ------------------------------------------------------------------ writing helpers
 
-pub fn default_author() -> Res<String> {
-    if let Some(a) = env("THOUGHT_AUTHOR") {
-        return Ok(a);
-    }
+/// The author when --author (or $THOUGHT_AUTHOR) is not given: the git user, for humans only.
+pub fn default_author() -> Result<String> {
     if env("CLAUDECODE").is_some() || env("AI_AGENT").is_some() {
-        die!("AI agents must pass --author ai:<name> (or set THOUGHT_AUTHOR)");
+        bail!("AI agents must pass --author ai:<name> (or set THOUGHT_AUTHOR)");
     }
     let name = std::process::Command::new("git").args(["config", "user.name"]).output()
-        .map(|o| py_strip(&String::from_utf8_lossy(&o.stdout)).to_string()).unwrap_or_default();
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string()).unwrap_or_default();
     if name.is_empty() {
-        die!("cannot determine author; pass --author human:<name>");
+        bail!("cannot determine author; pass --author human:<name>");
     }
     Ok(format!("human:{}", slugify(&name)))
 }
 
+/// The agent when --agent (or $THOUGHT_AGENT) is not given: the Claude Code session, for AI authors.
 pub fn default_agent(author: &str) -> String {
-    if let Some(a) = env("THOUGHT_AGENT") {
-        return a;
-    }
     if author.starts_with("ai:") {
         if let Some(s) = env("CLAUDE_CODE_SESSION_ID") {
             return format!("claude-code:{s}");
@@ -74,33 +77,25 @@ pub fn default_agent(author: &str) -> String {
     String::new()
 }
 
-/// --body: the text, '-' for stdin (read on every call, as Python does), or None.
-pub fn body_text(a: &Args) -> Option<String> {
-    let b = a.str("body")?;
-    if b == "-" {
-        let mut s = String::new();
-        use std::io::Read;
-        let _ = std::io::stdin().read_to_string(&mut s);
-        Some(s)
-    } else {
-        Some(b)
+/// --body: the text, '-' for stdin, or None.
+pub fn body_text(body: Option<&str>) -> Result<Option<String>> {
+    match body {
+        Some("-") => Ok(Some(std::io::read_to_string(std::io::stdin()).context("reading --body from stdin")?)),
+        b => Ok(b.map(str::to_string)),
     }
 }
 
-/// Parent IDs from --parent or $THOUGHT_PARENT.
-pub fn cause_ids(store: &Store, a: &Args, required: Option<&str>, realm: Option<Realm>) -> Res<Vec<String>> {
-    let refs = match a.list("parent").filter(|l| !l.is_empty()) {
-        Some(l) => l,
-        None => env("THOUGHT_PARENT").map(|p| vec![p]).unwrap_or_default(),
-    };
-    if refs.is_empty() {
-        if let Some(msg) = required {
-            die!("{msg}");
-        }
-    }
-    let mut out = vec![];
-    for r in refs {
-        out.push(store.items[store.need(&r, realm)?].id().to_string());
+/// The given references, without empty ones (an empty $THOUGHT_PARENT counts as unset).
+fn given(refs: &[String]) -> impl Iterator<Item = &String> {
+    refs.iter().filter(|r| !r.is_empty())
+}
+
+/// Resolve references (from --parent/--from or $THOUGHT_PARENT) to full IDs; `required` is the error if none.
+pub fn cause_ids(store: &Store, refs: &[String], required: Option<&str>, realm: Option<Realm>) -> Result<Vec<String>> {
+    let out: Vec<String> = given(refs).map(|r| Ok(store.items[store.need(r, realm)?].id().to_string()))
+        .collect::<Result<_>>()?;
+    if let (true, Some(msg)) = (out.is_empty(), required) {
+        bail!("{msg}");
     }
     Ok(out)
 }
@@ -124,14 +119,15 @@ impl<'a> Make<'a> {
     }
 }
 
-pub fn make(p: &Paths, a: &Args, m: Make) -> Res<Item> {
-    let author = match a.str("author") {
-        Some(x) if !x.is_empty() => x,
-        _ => default_author()?,
+static AUTHOR: LazyLock<regex::Regex> = LazyLock::new(|| regex::Regex::new(r"^(human|ai):\S+$").unwrap());
+
+pub fn make(p: &Paths, who: &Who, tags: &[String], m: Make) -> Result<Item> {
+    let author = match who.author.as_ref().filter(|x| !x.is_empty()) {
+        Some(x) => x.clone(),
+        None => default_author()?,
     };
-    let re = regex::Regex::new(r"^(human|ai):\S+$").unwrap();
-    if !re.is_match(&author) {
-        die!("--author must look like human:<name> or ai:<name>");
+    if !AUTHOR.is_match(&author) {
+        bail!("--author must look like human:<name> or ai:<name>");
     }
     let mut meta = Meta::default();
     meta.set_str("id", new_id());
@@ -140,9 +136,9 @@ pub fn make(p: &Paths, a: &Args, m: Make) -> Res<Item> {
     meta.set_str("kind", m.kind);
     meta.set_str("status", m.status);
     meta.set_str("author", author.clone());
-    meta.set_str("agent", a.str("agent").unwrap_or_else(|| default_agent(&author)));
+    meta.set_str("agent", who.agent.clone().filter(|x| !x.is_empty()).unwrap_or_else(|| default_agent(&author)));
     meta.set_str("created", now_iso());
-    if let Some(r) = a.str("recorded_by").filter(|r| !r.is_empty()) {
+    if let Some(r) = who.recorded_by.clone().filter(|r| !r.is_empty()) {
         meta.set_str("recorded_by", r);
     }
     if m.realm == Realm::Thought {
@@ -154,34 +150,35 @@ pub fn make(p: &Paths, a: &Args, m: Make) -> Res<Item> {
     for (k, v) in m.extra {
         meta.set(k, v);
     }
-    meta.set_list("tags", a.list("tag").unwrap_or_default());
+    meta.set_list("tags", tags.to_vec());
     if m.text.is_none() && m.realm == Realm::Engram {
-        die!("an engram needs its body (--body TEXT, or --body - for stdin); engrams/TEMPLATE.md shows the sections");
+        bail!("an engram needs its body (--body TEXT, or --body - for stdin); engrams/TEMPLATE.md shows the sections");
     }
-    let body = format!("\n# {}\n\n{BANNER}\n\n{}\n", m.title, py_rstrip(m.text.as_deref().unwrap_or("")));
+    let body = format!("\n# {}\n\n{BANNER}\n\n{}\n", m.title, (m.text.as_deref().unwrap_or("")).trim_end());
     Ok(Item::new(p.thoughts.join("pending.md"), meta, body, m.realm))
 }
 
 /// A thought recording an act on memory (resolution, link, topology change).
-pub fn record_change(store: &Store, a: &Args, kind: &str, title: &str, default_text: &str,
-                     extra: Vec<(&str, Val)>) -> Res<Item> {
-    let parents = cause_ids(store, a, Some("this act is recorded as a thought and needs --parent: the input that caused it"),
+pub fn record_change(store: &Store, w: &WriterArgs, kind: &str, title: &str, default_text: &str,
+                     extra: Vec<(&str, Val)>) -> Result<Item> {
+    let parents = cause_ids(store, &w.parent,
+                            Some("this act is recorded as a thought and needs --parent: the input that caused it"),
                             Some(Realm::Thought))?;
-    let text = body_text(a).unwrap_or_else(|| default_text.to_string());
+    let text = body_text(w.body.as_deref())?.unwrap_or_else(|| default_text.to_string());
     let mut m = Make::thought(title, kind, Some(text), parents);
     m.extra = extra;
-    make(&store.paths, a, m)
+    make(&store.paths, &w.who, &w.tag, m)
 }
 
-pub fn need_topic_dir(p: &Paths, path: &str, must_exist: bool) -> Res<PathBuf> {
-    let c = py_strip(path).trim_matches('/');
+pub fn need_topic_dir(p: &Paths, path: &str, must_exist: bool) -> Result<PathBuf> {
+    let c = path.trim().trim_matches('/');
     let d = if c.is_empty() { p.engrams.clone() } else { crate::paths::norm(&p.engrams.join(c)) };
     let parts = crate::paths::rel_parts(&d, &p.engrams).unwrap_or_default();
     if !p.inside_store(&d) || parts.iter().any(|x| x.starts_with('.') || x == "..") {
-        die!("'{path}' is not a valid topic path under engrams/");
+        bail!("'{path}' is not a valid topic path under engrams/");
     }
     if must_exist && !d.is_dir() {
-        die!("topic {path}/ does not exist (create it with `topic new`)");
+        bail!("topic {path}/ does not exist (create it with `topic new`)");
     }
     Ok(d)
 }
@@ -192,25 +189,25 @@ fn s_list(v: Vec<String>) -> Val {
 
 // ------------------------------------------------------------------ thoughts
 
-pub fn cmd_tree(p: &Paths, a: &Args) -> Res<()> {
+pub fn cmd_tree(p: &Paths, a: &TreeArgs) -> Result<()> {
     let store = Store::load(p);
-    let roots = match a.str("id") {
-        Some(id) => Some(vec![store.need(&id, None)?]),
+    let roots = match &a.id {
+        Some(id) => Some(vec![store.need(id, None)?]),
         None => None,
     };
-    if a.flag("json") {
-        outln!("{}", tree_json(&store, roots, a.int("depth"), !a.flag("no_revisions"), !a.flag("no_engrams")).dumps());
+    if a.out.json {
+        print_json(&tree_json(&store, roots, a.depth, !a.no_revisions, !a.no_engrams));
         return Ok(());
     }
-    let lines = render_tree(&store, &style(a), roots, a.int("depth"), !a.flag("no_revisions"),
-                            a.flag("expand_revisions"), !a.flag("no_engrams"));
+    let lines = render_tree(&store, &style(&a.out), roots, a.depth, !a.no_revisions, a.expand_revisions,
+                            !a.no_engrams);
     outln!("{}", lines.join("\n"));
     Ok(())
 }
 
-pub fn cmd_orient(p: &Paths, a: &Args) -> Res<()> {
+pub fn cmd_orient(p: &Paths, a: &OrientArgs) -> Result<()> {
     let store = Store::load(p);
-    let recent = a.int("recent").unwrap_or(5);
+    let recent = a.recent;
     let live: Vec<usize> = store.engrams().into_iter().filter(|&e| store.status(e) != "superseded").collect();
     let alive: Vec<usize> = (0..store.items.len()).filter(|&i| {
         let s = store.status(i);
@@ -252,24 +249,28 @@ pub fn cmd_orient(p: &Paths, a: &Args) -> Res<()> {
     let n_engrams = store.engrams().len();
     let in_flight = head(&flight, 8);
     let topics_shown = head(&topics, 15);
-    if a.flag("json") {
-        let counts = J::obj().with("thoughts", n_thoughts).with("engrams", live.len())
-            .with("superseded_engrams", n_engrams - live.len()).with("topics", dirs.len())
-            .with("open_questions", qs.len()).with("questions_in_items", item_ids.len()).with("stale_summaries", stale as usize);
-        let rec = J::obj().with("counts", counts).with("inputs_total", inputs.len()).with("in_flight_total", flight.len())
-            .with("recent_inputs", J::Arr(recent_inputs.iter().map(|(t, es, more)| {
-                item_record(&store, *t)
-                    .with("engrams", J::Arr(es.iter().map(|&e| J::from(store.items[e].id())).collect()))
-                    .with("more_children", *more)
-            }).collect()))
-            .with("in_flight", J::Arr(in_flight.iter().map(|&e| item_record(&store, e)).collect()))
-            .with("topics", J::Arr(topics_shown.iter().map(|(path, n, k)| {
-                J::obj().with("topic", path.clone()).with("current", *n).with("superseded", *k)
-            }).collect()));
-        outln!("{}", rec.dumps());
+    if a.out.json {
+        print_json(&json!({
+            "counts": {
+                "thoughts": n_thoughts, "engrams": live.len(), "superseded_engrams": n_engrams - live.len(),
+                "topics": dirs.len(), "open_questions": qs.len(), "questions_in_items": item_ids.len(),
+                "stale_summaries": stale,
+            },
+            "inputs_total": inputs.len(),
+            "in_flight_total": flight.len(),
+            "recent_inputs": recent_inputs.iter().map(|(t, es, more)| {
+                let mut rec = item_record(&store, *t);
+                rec["engrams"] = json!(ids(&store, es));
+                rec["more_children"] = json!(more);
+                rec
+            }).collect::<Vec<_>>(),
+            "in_flight": in_flight.iter().map(|&e| item_record(&store, e)).collect::<Vec<_>>(),
+            "topics": topics_shown.iter().map(|(path, n, k)| json!({"topic": path, "current": n, "superseded": k}))
+                .collect::<Vec<_>>(),
+        }));
         return Ok(());
     }
-    let s = style(a);
+    let s = style(&a.out);
     let h = |t: &str| s.s(t, &["1"]);
     outln!("{}: {} thoughts; {} current engrams ({} superseded, hidden) in {} topics", h("Memory"), n_thoughts,
            live.len(), n_engrams - live.len(), dirs.len());
@@ -308,21 +309,16 @@ pub fn cmd_orient(p: &Paths, a: &Args) -> Res<()> {
     Ok(())
 }
 
-pub fn cmd_new(p: &Paths, a: &Args) -> Res<()> {
+pub fn cmd_new(p: &Paths, a: &NewArgs) -> Result<()> {
     let mut store = Store::load(p);
-    let mut sup = vec![];
-    for x in a.list_or_empty("supersedes") {
-        sup.push(store.items[store.need(&x, Some(Realm::Thought))?].id().to_string());
-    }
-    let text = body_text(a);
-    let parents = cause_ids(&store, a, None, None)?;
-    let title = a.str("title").unwrap();
-    let kind = a.str("kind").unwrap_or_else(|| "note".into());
-    let mut m = Make::thought(&title, &kind, text, parents);
+    let sup = cause_ids(&store, &a.supersedes, None, Some(Realm::Thought))?;
+    let text = body_text(a.w.body.as_deref())?;
+    let parents = cause_ids(&store, &a.w.parent, None, None)?;
+    let mut m = Make::thought(&a.title, &a.kind, text, parents);
     if !sup.is_empty() {
         m.extra = vec![("supersedes", s_list(sup))];
     }
-    let t = make(p, a, m)?;
+    let t = make(p, &a.w.who, &a.w.tag, m)?;
     let id = t.id().to_string();
     apply(&mut store, vec![t])?;
     outln!("{id}");
@@ -331,26 +327,28 @@ pub fn cmd_new(p: &Paths, a: &Args) -> Res<()> {
 
 // ------------------------------------------------------------------ query
 
-pub fn cmd_search(p: &Paths, a: &Args) -> Res<()> {
+pub fn cmd_search(p: &Paths, a: SearchArgs) -> Result<()> {
     let store = Store::load(p);
-    let sel = Sel::from_args(a);
+    let sel = crate::select::Sel { terms: a.terms, ..a.sel };
     let mut hits = select(&store, &sel)?;
-    if sel.terms.is_empty() && !a.flag("oldest_first") {
+    if sel.terms.is_empty() && !a.oldest_first {
         hits.reverse();
     }
     let total = hits.len();
-    let limit = a.int("limit").unwrap_or(25);
-    if limit != 0 {
-        hits = head(&hits, limit);
+    if a.limit != 0 {
+        hits = head(&hits, a.limit);
     }
-    if a.flag("json") {
-        let recs: Vec<J> = hits.iter().map(|(sc, t, snip)| {
-            item_record(&store, *t).with("score", *sc).with("snippet", snip.clone())
+    if a.out.json {
+        let recs: Vec<Value> = hits.iter().map(|(sc, t, snip)| {
+            let mut rec = item_record(&store, *t);
+            rec["score"] = json!(sc);
+            rec["snippet"] = json!(snip);
+            rec
         }).collect();
-        outln!("{}", J::Arr(recs).dumps());
+        print_json(&json!(recs));
         return Ok(());
     }
-    let s = style(a);
+    let s = style(&a.out);
     for (_, t, snip) in &hits {
         outln!("{}", line_for(&store, *t, &s, false, true));
         if !snip.is_empty() {
@@ -361,9 +359,9 @@ pub fn cmd_search(p: &Paths, a: &Args) -> Res<()> {
     Ok(())
 }
 
-pub fn cmd_show(p: &Paths, a: &Args) -> Res<()> {
+pub fn cmd_show(p: &Paths, a: &ShowArgs) -> Result<()> {
     let store = Store::load(p);
-    let t = store.need(&a.str("id").unwrap(), None)?;
+    let t = store.need(&a.id, None)?;
     let it = &store.items[t];
     let id = it.id().to_string();
     let derived: Vec<usize> = (0..store.items.len()).filter(|&x| x != t && store.items[x].sources().contains(&id)).collect();
@@ -380,32 +378,31 @@ pub fn cmd_show(p: &Paths, a: &Args) -> Res<()> {
     }).collect();
     let qs = all_questions(&store, &[t]);
     let superseded_by = store.superseders.get(&id).cloned().unwrap_or_default();
-    let ids = |v: &[usize]| J::Arr(v.iter().map(|&x| J::from(store.items[x].id())).collect());
-    if a.flag("json") {
-        let mut rec = item_record(&store, t)
-            .with("children", ids(&derived))
-            .with("revised_by", ids(&revised_by))
-            .with("superseded_by", ids(&superseded_by))
-            .with("acted_on_by", ids(&acts))
-            .with("questions", J::Arr(qs.iter().map(|q| J::obj().with("key", q.key.clone())
-                .with("question", q.question.clone()).with("open", q.is_open())
-                .with("resolved_by", ids(&q.resolved_by))).collect()));
+    if a.out.json {
+        let mut rec = item_record(&store, t);
+        rec["children"] = json!(ids(&store, &derived));
+        rec["revised_by"] = json!(ids(&store, &revised_by));
+        rec["superseded_by"] = json!(ids(&store, &superseded_by));
+        rec["acted_on_by"] = json!(ids(&store, &acts));
+        rec["questions"] = qs.iter().map(|q| json!({
+            "key": q.key, "question": q.question, "open": q.is_open(), "resolved_by": ids(&store, &q.resolved_by),
+        })).collect();
         if it.is_engram() {
-            rec.set("backlinks", J::Arr(store.backlinks(t).into_iter().map(|(r, x, via)| {
-                let mut b = J::obj().with("relation", r).with("source", store.items[x].id());
+            rec["backlinks"] = store.backlinks(t).into_iter().map(|(r, x, via)| {
+                let mut b = json!({"relation": r, "source": store.items[x].id()});
                 if let Some(v) = via {
-                    b.set("via", store.items[v].id());
+                    b["via"] = json!(store.items[v].id());
                 }
                 b
-            }).collect()));
+            }).collect();
         }
-        if a.flag("body") {
-            rec.set("body", it.body.clone());
+        if a.body {
+            rec["body"] = json!(it.body);
         }
-        outln!("{}", rec.dumps());
+        print_json(&rec);
         return Ok(());
     }
-    let s = style(a);
+    let s = style(&a.out);
     let label = |k: &str| s.s(&format!("  {k:<14}"), &["2"]);
     let line = |x: usize| line_for(&store, x, &s, false, true);
     outln!("{}", line(t));
@@ -471,17 +468,17 @@ pub fn cmd_show(p: &Paths, a: &Args) -> Res<()> {
     if it.meta.truthy("tags") {
         outln!("{}{}", label("tags"), it.meta.list("tags").join(", "));
     }
-    if a.flag("body") {
+    if a.body {
         outln!();
-        outln!("{}", clean_text(py_strip(&it.body)));
+        outln!("{}", clean_text(it.body.trim()));
     }
     Ok(())
 }
 
-pub fn cmd_ancestry(p: &Paths, a: &Args) -> Res<()> {
+pub fn cmd_ancestry(p: &Paths, a: &AncestryArgs) -> Result<()> {
     let store = Store::load(p);
-    let t = store.need(&a.str("id").unwrap(), None)?;
-    let s = style(a);
+    let t = store.need(&a.id, None)?;
+    let s = style(&a.out);
     let mut chain: Vec<usize> = vec![];
     let mut n = Some(t);
     while let Some(x) = n {
@@ -506,11 +503,9 @@ pub fn cmd_ancestry(p: &Paths, a: &Args) -> Res<()> {
     }
     sort_by_id(&store, &mut others);
     chain.reverse();
-    if a.flag("json") {
-        let rec = J::obj()
-            .with("chain", J::Arr(chain.iter().map(|&x| item_record(&store, x)).collect()))
-            .with("also_descends_from", J::Arr(others.iter().map(|&x| item_record(&store, x)).collect()));
-        outln!("{}", rec.dumps());
+    if a.out.json {
+        let records = |v: &[usize]| v.iter().map(|&x| item_record(&store, x)).collect::<Vec<_>>();
+        print_json(&json!({"chain": records(&chain), "also_descends_from": records(&others)}));
         return Ok(());
     }
     for (depth, &x) in chain.iter().enumerate() {
@@ -528,30 +523,28 @@ pub fn cmd_ancestry(p: &Paths, a: &Args) -> Res<()> {
 
 // ------------------------------------------------------------------ questions
 
-pub fn cmd_questions(p: &Paths, a: &Args) -> Res<()> {
+pub fn cmd_questions(p: &Paths, a: &QuestionsArgs) -> Result<()> {
     let store = Store::load(p);
-    let sel = Sel::from_args(a);
-    let mut items: Vec<usize> = select(&store, &sel)?.into_iter().map(|(_, t, _)| t).collect();
-    if sel.status.as_ref().map(|s| s.is_empty()).unwrap_or(true) {
+    let mut items: Vec<usize> = select(&store, &a.sel)?.into_iter().map(|(_, t, _)| t).collect();
+    if a.sel.status.is_empty() {
         items.retain(|&t| {
             let s = store.status(t);
             s != "superseded" && s != "abandoned"
         });
     }
-    let qs: Vec<Question> = all_questions(&store, &items).into_iter().filter(|q| a.flag("all") || q.is_open()).collect();
-    if a.flag("json") {
-        let recs: Vec<J> = qs.iter().map(|q| {
-            J::obj().with("key", q.key.clone()).with("full_key", q.full_key.clone()).with("question", q.question.clone())
-                .with("open", q.is_open())
-                .with("resolved_by", J::Arr(q.resolved_by.iter().map(|&r| J::from(store.items[r].id())).collect()))
-                .with("answers", J::Arr(q.resolved_by.iter().filter(|&&r| store.items[r].meta.truthy("answer"))
-                    .map(|&r| J::from(store.items[r].meta.str("answer"))).collect()))
-                .with("item", item_record(&store, q.item))
-        }).collect();
-        outln!("{}", J::Arr(recs).dumps());
+    let qs: Vec<Question> = all_questions(&store, &items).into_iter().filter(|q| a.all || q.is_open()).collect();
+    if a.out.json {
+        let recs: Vec<Value> = qs.iter().map(|q| json!({
+            "key": q.key, "full_key": q.full_key, "question": q.question, "open": q.is_open(),
+            "resolved_by": ids(&store, &q.resolved_by),
+            "answers": q.resolved_by.iter().filter(|&&r| store.items[r].meta.truthy("answer"))
+                .map(|&r| store.items[r].meta.str("answer")).collect::<Vec<_>>(),
+            "item": item_record(&store, q.item),
+        })).collect();
+        print_json(&json!(recs));
         return Ok(());
     }
-    let s = style(a);
+    let s = style(&a.out);
     let mut last: Option<usize> = None;
     for q in &qs {
         if last != Some(q.item) {
@@ -570,12 +563,12 @@ pub fn cmd_questions(p: &Paths, a: &Args) -> Res<()> {
     with_open.sort();
     with_open.dedup();
     errln!("{n_open} unresolved question(s) in {} item(s){}", with_open.len(),
-           if a.flag("all") { format!("; {} resolved shown", qs.len() - n_open) } else { String::new() });
+           if a.all { format!("; {} resolved shown", qs.len() - n_open) } else { String::new() });
     Ok(())
 }
 
 /// Accepts <id>#<hash>, a legacy positional <id>:<n>, or the ID of a question thought.
-fn find_question(store: &Store, key: &str) -> Res<Question> {
+fn find_question(store: &Store, key: &str) -> Result<Question> {
     let (r, sep, h) = partition(key, '#');
     let (r, colon, n) = partition(r, ':');
     let t = store.need(r, None)?;
@@ -592,34 +585,34 @@ fn find_question(store: &Store, key: &str) -> Res<Question> {
     } else {
         let h: Vec<Question> = qs.into_iter().filter(|q| q.full_key == it.id()).collect();
         if h.is_empty() {
-            die!("{} is not a question thought; use a key like {}#<hash> (see `recall questions --id {}`)", it.short(),
+            bail!("{} is not a question thought; use a key like {}#<hash> (see `recall questions --id {}`)", it.short(),
                  it.short(), it.short());
         }
         h
     };
     match hit.into_iter().next() {
         Some(q) => Ok(q),
-        None => die!("no question '{key}' (see `recall questions --id {} --all`)", it.short()),
+        None => bail!("no question '{key}' (see `recall questions --id {} --all`)", it.short()),
     }
 }
 
-pub fn cmd_resolve(p: &Paths, a: &Args) -> Res<()> {
+pub fn cmd_resolve(p: &Paths, a: &ResolveArgs) -> Result<()> {
     let mut store = Store::load(p);
-    let q = find_question(&store, &a.str("key").unwrap())?;
+    let q = find_question(&store, &a.key)?;
     if !q.is_open() {
-        die!("{} is already resolved: {}", q.key, resolution_marker(&store, &q));
+        bail!("{} is already resolved: {}", q.key, resolution_marker(&store, &q));
     }
-    let answer_text = a.str("answer").filter(|x| !x.is_empty());
-    let engram_ref = a.str("engram").filter(|x| !x.is_empty());
+    let answer_text = a.answer.as_ref().filter(|x| !x.is_empty());
+    let engram_ref = a.engram.as_ref().filter(|x| !x.is_empty());
     if answer_text.is_none() && engram_ref.is_none() {
-        die!("give the answer as text (--answer) and/or as an engram that holds it (--engram)");
+        bail!("give the answer as text (--answer) and/or as an engram that holds it (--engram)");
     }
-    let answer = match &engram_ref {
+    let answer = match engram_ref {
         Some(e) => Some(store.need(e, Some(Realm::Engram))?),
         None => None,
     };
     let mut text = format!("**Q** ({}): {}\n\n**A:** {}", q.key, q.question,
-                           answer_text.as_ref().map(|x| clean(py_strip(x))).unwrap_or_default());
+                           answer_text.map(|x| clean(x.trim())).unwrap_or_default());
     if let Some(e) = answer {
         text.push_str(&format!("{}See engram `{}` ({}).", if answer_text.is_some() { " " } else { "" },
                                store.items[e].short(), store.items[e].title()));
@@ -629,7 +622,7 @@ pub fn cmd_resolve(p: &Paths, a: &Args) -> Res<()> {
         extra.push(("answer", Val::S(store.items[e].id().to_string())));
     }
     let title = format!("Resolved {}: {}", q.key, take_chars(&q.question, 60));
-    let t = record_change(&store, a, "resolution", &title, &text, extra)?;
+    let t = record_change(&store, &a.w, "resolution", &title, &text, extra)?;
     let id = t.id().to_string();
     apply(&mut store, vec![t])?;
     outln!("{id}");
@@ -638,36 +631,31 @@ pub fn cmd_resolve(p: &Paths, a: &Args) -> Res<()> {
 
 // ------------------------------------------------------------------ summaries
 
-pub fn cmd_summarize(p: &Paths, a: &Args) -> Res<()> {
+pub fn cmd_summarize(p: &Paths, a: &SummarizeArgs) -> Result<()> {
     let mut store = Store::load(p);
-    let mut sel = parse_selection(&a.str("view").unwrap())?;
+    let mut sel = parse_selection(&a.view)?;
     if let Some(u) = sel.under.clone().filter(|u| !u.is_empty()) {
         sel.under = Some(store.items[store.need(&u, None)?].id().to_string());
     }
-    if let Some(ids) = sel.id.clone().filter(|v| !v.is_empty()) {
-        let mut out = vec![];
-        for x in ids {
-            out.push(store.items[store.need(&x, None)?].id().to_string());
-        }
-        sel.id = Some(out);
-    }
-    let view = shlex_join(&sel.tokens());
-    let parents = cause_ids(&store, a, Some("a summary is a thought and needs --parent: the input that asked for it"),
+    sel.id = cause_ids(&store, &sel.id, None, None)?;
+    let view = sel.to_view()?;
+    let parents = cause_ids(&store, &a.w.parent,
+                            Some("a summary is a thought and needs --parent: the input that asked for it"),
                             Some(Realm::Thought))?;
-    let synthesis = body_text(a);
-    let title = a.str("title").unwrap();
-    let mut t = make(p, a, Make::thought(&title, "summary", Some(String::new()), parents))?;
+    let synthesis = body_text(a.w.body.as_deref())?;
+    let title = &a.title;
+    let mut t = make(p, &a.w.who, &[], Make::thought(title, "summary", Some(String::new()), parents))?;
     t.meta.set_str("view", view.clone());
     let mut tags = vec!["summary".to_string()];
-    tags.extend(a.list_or_empty("tag"));
+    tags.extend(a.w.tag.iter().cloned());
     t.meta.set_list("tags", tags);
     t.path = thought_dir_item(p, &t).join(file_name_item(&t));
     let synth = synthesis.filter(|x| !x.is_empty())
         .unwrap_or_else(|| "*(none yet: a new version from `bin/recall refresh --body -` can add one)*".into());
-    t.body = format!("\n# {title}\n\n{BANNER}\n\n## View\n\n\n## Synthesis\n\n{}\n\n", py_strip(&synth));
+    t.body = format!("\n# {title}\n\n{BANNER}\n\n## View\n\n\n## Synthesis\n\n{}\n\n", synth.trim());
     materialize(&store, &mut t, &parse_selection(&view)?)?;
     if t.meta.list("summarizes").is_empty() {
-        die!("the view selects nothing; refine the terms/filters");
+        bail!("the view selects nothing; refine the terms/filters");
     }
     let id = t.id().to_string();
     apply(&mut store, vec![t])?;
@@ -675,25 +663,30 @@ pub fn cmd_summarize(p: &Paths, a: &Args) -> Res<()> {
     Ok(())
 }
 
-pub fn cmd_summaries(p: &Paths, a: &Args) -> Res<()> {
+pub fn cmd_summaries(p: &Paths, a: &SummariesArgs) -> Result<()> {
     let store = Store::load(p);
     let mut rows = vec![];
     for t in store.thoughts() {
-        if store.items[t].kind() == "summary" && (a.flag("all") || store.status(t) != "superseded") {
+        if store.items[t].kind() == "summary" && (a.all || store.status(t) != "superseded") {
             let (st, d) = freshness(&store, t)?;
             rows.push((t, st, d));
         }
     }
-    if a.flag("stale") {
+    if a.stale {
         rows.retain(|r| r.1 != "fresh");
     }
-    if a.flag("json") {
-        let recs: Vec<J> = rows.iter().map(|(t, st, d)| item_record(&store, *t)
-            .with("view", store.items[*t].meta.str("view")).with("freshness", st.clone()).with("detail", d.clone())).collect();
-        outln!("{}", J::Arr(recs).dumps());
+    if a.out.json {
+        let recs: Vec<Value> = rows.iter().map(|(t, st, d)| {
+            let mut rec = item_record(&store, *t);
+            rec["view"] = json!(store.items[*t].meta.str("view"));
+            rec["freshness"] = json!(st);
+            rec["detail"] = json!(d);
+            rec
+        }).collect();
+        print_json(&json!(recs));
         return Ok(());
     }
-    let s = style(a);
+    let s = style(&a.out);
     for (t, st, d) in &rows {
         outln!("{}", line_for(&store, *t, &s, false, true));
         outln!("    {}  {d}  {}", s.s(st, &["1", if st == "fresh" { "32" } else { "31" }]),
@@ -703,15 +696,15 @@ pub fn cmd_summaries(p: &Paths, a: &Args) -> Res<()> {
     Ok(())
 }
 
-pub fn cmd_refresh(p: &Paths, a: &Args) -> Res<()> {
-    let ids = a.list_or_empty("ids");
-    if (a.flag("force") || a.str("body").is_some()) && ids.is_empty() {
-        die!("--force and --body apply to the summaries you name: pass their IDs (`recall summaries` lists them)");
+pub fn cmd_refresh(p: &Paths, a: &RefreshArgs) -> Result<()> {
+    let ids = &a.ids;
+    if (a.force || a.w.body.is_some()) && ids.is_empty() {
+        bail!("--force and --body apply to the summaries you name: pass their IDs (`recall summaries` lists them)");
     }
     let mut store = Store::load(p);
     let targets: Vec<usize> = if !ids.is_empty() {
         let mut v = vec![];
-        for x in &ids {
+        for x in ids {
             v.push(store.need(x, Some(Realm::Thought))?);
         }
         v
@@ -724,22 +717,22 @@ pub fn cmd_refresh(p: &Paths, a: &Args) -> Res<()> {
         }
         v
     };
-    let new_synthesis = body_text(a);
+    let new_synthesis = body_text(a.w.body.as_deref())?;
     let mut made: Vec<Item> = vec![];
     for &old in &targets {
         let o = store.items[old].clone();
         if o.kind() != "summary" {
-            die!("{} is not a summary", o.short());
+            bail!("{} is not a summary", o.short());
         }
         if store.status(old) == "superseded" {
             let by: Vec<String> = store.superseders[o.id()].iter().map(|&x| store.items[x].short()).collect();
-            die!("{} is already superseded by {}", o.short(), by.join(", "));
+            bail!("{} is already superseded by {}", o.short(), by.join(", "));
         }
         let (state, detail) = freshness(&store, old)?;
         if state == "broken" {
-            die!("{}: {detail}", o.short());
+            bail!("{}: {detail}", o.short());
         }
-        if state == "fresh" && !a.flag("force") && a.str("body").is_none() {
+        if state == "fresh" && !a.force && a.w.body.is_none() {
             errln!("{} is fresh", o.short());
             continue;
         }
@@ -747,8 +740,7 @@ pub fn cmd_refresh(p: &Paths, a: &Args) -> Res<()> {
         let title = o.title();
         let mut m = Make::thought(&title, "summary", Some(String::new()), o.meta.list("parents"));
         m.extra = vec![("supersedes", s_list(vec![o.id().to_string()])), ("view", Val::S(o.meta.str("view").to_string()))];
-        let mut t = make(p, a, m)?;
-        t.meta.set_list("tags", o.meta.list("tags"));
+        let mut t = make(p, &a.w.who, &o.meta.list("tags"), m)?;
         t.path = thought_dir_item(p, &t).join(file_name_item(&t));
         t.body = format!("\n# {title}\n\n{BANNER}\n\n## View\n\n\n## Synthesis\n\n{synthesis}\n\n");
         let sel = parse_selection(t.meta.str("view"))?;
@@ -766,12 +758,12 @@ pub fn cmd_refresh(p: &Paths, a: &Args) -> Res<()> {
 
 // ------------------------------------------------------------------ engrams
 
-fn parse_links(store: &Store, specs: &[String]) -> Res<Vec<String>> {
+fn parse_links(store: &Store, specs: &[String]) -> Result<Vec<String>> {
     let mut out = vec![];
     for spec in specs {
         let (r, _, rf) = partition(spec, ':');
         if !is_relation(r) {
-            die!("unknown relation '{r}' (allowed: {})", relation_names().join(", "));
+            bail!("unknown relation '{r}' (allowed: {})", relation_names().join(", "));
         }
         out.push(format!("{r}:{}", store.items[store.need(rf, Some(Realm::Engram))?].id()));
     }
@@ -788,22 +780,22 @@ fn expanduser(s: &str) -> PathBuf {
 }
 
 /// Plan copies of files into artifacts/<short>/ for engram e (whose path is set) and record them.
-fn attach_files(p: &Paths, e: &mut Item, sources: &[String], carried: Vec<String>) -> Res<Vec<(PathBuf, PathBuf)>> {
+fn attach_files(p: &Paths, e: &mut Item, sources: &[String], carried: Vec<String>) -> Result<Vec<(PathBuf, PathBuf)>> {
     let mut copies: Vec<(PathBuf, PathBuf)> = vec![];
     let mut entries = carried;
     for src in sources {
         let sp = expanduser(src);
         if !sp.is_file() {
-            die!("--file {src}: not a file");
+            bail!("--file {src}: not a file");
         }
         let raw = sp.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
         let name = clean(&raw);
         if name.starts_with('.') || name != raw {
-            die!("--file {src}: give the file a plain, visible name");
+            bail!("--file {src}: give the file a plain, visible name");
         }
         let dest = p.artifacts.join(e.short()).join(&name);
         if copies.iter().any(|(_, d)| *d == dest) {
-            die!("--file {src}: two files are named {name}");
+            bail!("--file {src}: two files are named {name}");
         }
         entries.push(format!("{}:{}", p.rel(&dest), sha256_of(&sp)));
         copies.push((sp, dest));
@@ -822,22 +814,22 @@ fn attach_files(p: &Paths, e: &mut Item, sources: &[String], carried: Vec<String
 
 /// Copy artifacts into place (never over an existing file), then validate and write the engram; on failure,
 /// the copies are removed again.
-fn apply_with_files(store: &mut Store, e: Item, copies: Vec<(PathBuf, PathBuf)>) -> Res<()> {
+fn apply_with_files(store: &mut Store, e: Item, copies: Vec<(PathBuf, PathBuf)>) -> Result<()> {
     use std::io::Write;
     use std::os::unix::fs::OpenOptionsExt;
     let p = store.paths.clone();
     let mut made: Vec<PathBuf> = vec![];
-    let result = (|| -> Res<()> {
+    let result = (|| -> Result<()> {
         for (src, dest) in &copies {
             ensure_dir(&p, dest.parent().unwrap())?;
             if !p.inside_store(dest) {
-                die!("refusing to write {}: symlinked or outside artifacts/", p.rel(dest));
+                bail!("refusing to write {}: symlinked or outside artifacts/", p.rel(dest));
             }
             let mut f = std::fs::OpenOptions::new().write(true).create_new(true).custom_flags(libc::O_NOFOLLOW)
-                .mode(0o644).open(dest).map_err(|er| Fail::Die(os_error(&er, dest, None)))?;
+                .mode(0o644).open(dest).map_err(|er| os_error(&er, dest, None))?;
             made.push(dest.clone());
-            let bytes = std::fs::read(src).map_err(|er| Fail::Die(os_error(&er, src, None)))?;
-            f.write_all(&bytes).map_err(|er| Fail::Die(os_error(&er, dest, None)))?;
+            let bytes = std::fs::read(src).map_err(|er| os_error(&er, src, None))?;
+            f.write_all(&bytes).map_err(|er| os_error(&er, dest, None))?;
         }
         apply(store, vec![e])?;
         Ok(())
@@ -861,33 +853,19 @@ fn apply_with_files(store: &mut Store, e: Item, copies: Vec<(PathBuf, PathBuf)>)
     Ok(())
 }
 
-fn from_refs(a: &Args) -> Vec<String> {
-    match a.list("from").filter(|l| !l.is_empty()) {
-        Some(l) => l,
-        None => env("THOUGHT_PARENT").map(|p| vec![p]).unwrap_or_default(),
-    }
-}
-
-pub fn cmd_engram_new(p: &Paths, a: &Args) -> Res<()> {
+pub fn cmd_engram_new(p: &Paths, a: &EngramNewArgs) -> Result<()> {
     let mut store = Store::load(p);
-    let refs = from_refs(a);
-    if refs.is_empty() {
-        die!("an engram is formed from thought(s): pass --from <thought id> (or set THOUGHT_PARENT)");
-    }
-    let mut formed = vec![];
-    for r in &refs {
-        formed.push(store.items[store.need(r, Some(Realm::Thought))?].id().to_string());
-    }
-    let d = need_topic_dir(p, &a.str("topic").unwrap_or_default(), true)?;
-    let text = body_text(a);
-    let links = parse_links(&store, &a.list_or_empty("link"))?;
-    let title = a.str("title").unwrap();
-    let kind = a.str("kind").unwrap();
-    let status = a.str("status").unwrap_or_else(|| "exploring".into());
-    let mut e = make(p, a, Make { realm: Realm::Engram, title: &title, kind: &kind, status: &status, text, parents: vec![],
-                                  formed_from: formed, links, extra: vec![] })?;
+    let formed = cause_ids(&store, &a.from,
+                           Some("an engram is formed from thought(s): pass --from <thought id> (or set THOUGHT_PARENT)"),
+                           Some(Realm::Thought))?;
+    let d = need_topic_dir(p, a.topic.as_deref().unwrap_or_default(), true)?;
+    let text = body_text(Some(&a.body))?;
+    let links = parse_links(&store, &a.link)?;
+    let status = a.status.as_deref().unwrap_or("exploring");
+    let mut e = make(p, &a.who, &a.tag, Make { realm: Realm::Engram, title: &a.title, kind: &a.kind, status, text,
+                                               parents: vec![], formed_from: formed, links, extra: vec![] })?;
     e.path = d.join(file_name_item(&e));
-    let copies = attach_files(p, &mut e, &a.list_or_empty("file"), vec![])?;
+    let copies = attach_files(p, &mut e, &a.file, vec![])?;
     let id = e.id().to_string();
     apply_with_files(&mut store, e, copies)?;
     outln!("{id}");
@@ -898,77 +876,68 @@ fn shorts(store: &Store, v: &[usize]) -> String {
     v.iter().map(|&x| store.items[x].short()).collect::<Vec<_>>().join(", ")
 }
 
-pub fn cmd_engram_supersede(p: &Paths, a: &Args) -> Res<()> {
+pub fn cmd_engram_supersede(p: &Paths, a: &EngramSupersedeArgs) -> Result<()> {
     let mut store = Store::load(p);
-    let old = store.need(&a.str("id").unwrap(), Some(Realm::Engram))?;
+    let old = store.need(&a.id, Some(Realm::Engram))?;
     let o = store.items[old].clone();
     let old_status = store.status(old);
     if old_status == "superseded" {
-        die!("{} is already superseded by {}; supersede the newest version instead", o.short(),
+        bail!("{} is already superseded by {}; supersede the newest version instead", o.short(),
              shorts(&store, &store.superseders[o.id()]));
     }
-    let refs = from_refs(a);
-    if refs.is_empty() {
-        die!("a new version is formed from the thought that caused it: pass --from <thought id>");
+    if given(&a.from).next().is_none() {
+        bail!("a new version is formed from the thought that caused it: pass --from <thought id>");
     }
-    let text = match body_text(a) {
-        Some(t) => t,
-        None => die!("give the new version's body with --body (use '-' for stdin); the old body is not copied silently"),
-    };
+    let text = body_text(Some(&a.body))?.unwrap_or_default();
     let mut links: Vec<String> = store.links_of(old).into_iter().filter(|(r, _)| r != "supersedes")
         .map(|(r, t)| format!("{r}:{t}")).collect();
     links.push(format!("supersedes:{}", o.id()));
-    links.extend(parse_links(&store, &a.list_or_empty("link"))?);
+    links.extend(parse_links(&store, &a.link)?);
     let mut dedup: Vec<String> = vec![];
     for l in links {
         if !dedup.contains(&l) {
             dedup.push(l);
         }
     }
-    let title = a.str("title").filter(|x| !x.is_empty()).unwrap_or_else(|| o.title());
-    let kind = a.str("kind").filter(|x| !x.is_empty()).unwrap_or_else(|| o.kind().to_string());
-    let status = a.str("status").filter(|x| !x.is_empty())
+    let title = a.title.clone().filter(|x| !x.is_empty()).unwrap_or_else(|| o.title());
+    let kind = a.kind.clone().unwrap_or_else(|| o.kind().to_string());
+    let status = a.status.clone()
         .unwrap_or_else(|| if old_status.is_empty() { "exploring".into() } else { old_status.clone() });
-    let mut formed = vec![];
-    for r in &refs {
-        formed.push(store.items[store.need(r, Some(Realm::Thought))?].id().to_string());
-    }
-    let mut e = make(p, a, Make { realm: Realm::Engram, title: &title, kind: &kind, status: &status, text: Some(text),
+    let formed = cause_ids(&store, &a.from, None, Some(Realm::Thought))?;
+    let tags = if a.tag.is_empty() { o.meta.list("tags") } else { a.tag.clone() };
+    let mut e = make(p, &a.who, &tags, Make { realm: Realm::Engram, title: &title, kind: &kind, status: &status, text: Some(text),
                                   parents: vec![], formed_from: formed, links: dedup, extra: vec![] })?;
-    e.meta.set_list("aliases", vec![]);
-    let tags = a.list("tag").filter(|t| !t.is_empty()).unwrap_or_else(|| o.meta.list("tags"));
-    e.meta.set_list("tags", tags);
-    let d = match a.str("topic").filter(|x| !x.is_empty()) {
-        Some(t) => need_topic_dir(p, &t, true)?,
+    let d = match a.topic.as_deref().filter(|x| !x.is_empty()) {
+        Some(t) => need_topic_dir(p, t, true)?,
         None => o.path.parent().unwrap().to_path_buf(),
     };
     e.path = d.join(file_name_item(&e));
-    let copies = attach_files(p, &mut e, &a.list_or_empty("file"), o.meta.list("files"))?;
+    let copies = attach_files(p, &mut e, &a.file, o.meta.list("files"))?;
     let id = e.id().to_string();
     apply_with_files(&mut store, e, copies)?;
     outln!("{id}");
     Ok(())
 }
 
-pub fn cmd_engram_link(p: &Paths, a: &Args, unlink: bool) -> Res<()> {
+pub fn cmd_engram_link(p: &Paths, a: &LinkArgs, unlink: bool) -> Result<()> {
     let mut store = Store::load(p);
-    let e = store.need(&a.str("id").unwrap(), Some(Realm::Engram))?;
-    let relation = a.str("relation").unwrap();
+    let e = store.need(&a.id, Some(Realm::Engram))?;
+    let relation = a.relation.clone();
     if !is_relation(&relation) {
-        die!("unknown relation '{relation}' (allowed: {})", relation_names().join(", "));
+        bail!("unknown relation '{relation}' (allowed: {})", relation_names().join(", "));
     }
-    let target = store.need(&a.str("target").unwrap(), Some(Realm::Engram))?;
+    let target = store.need(&a.target, Some(Realm::Engram))?;
     let (ei, ti) = (store.items[e].clone(), store.items[target].clone());
     let spec = format!("{relation}:{}", ti.id());
     let present = store.links_of(e).contains(&(relation.clone(), ti.id().to_string()));
     if unlink && !present {
-        die!("{} has no {relation} link to {}", ei.short(), ti.short());
+        bail!("{} has no {relation} link to {}", ei.short(), ti.short());
     }
     if !unlink && present {
-        die!("{} already {relation} {}", ei.short(), ti.short());
+        bail!("{} already {relation} {}", ei.short(), ti.short());
     }
     let verb = if unlink { "Retracted" } else { "Linked" };
-    let t = record_change(&store, a, "link", &format!("{verb} {} {relation} {}", ei.short(), ti.short()),
+    let t = record_change(&store, &a.w, "link", &format!("{verb} {} {relation} {}", ei.short(), ti.short()),
                           &format!("'{}' {relation} '{}'.", ei.title(), ti.title()),
                           vec![("subject", Val::S(ei.id().to_string())),
                                (if unlink { "retracts" } else { "asserts" }, s_list(vec![spec]))])?;
@@ -978,19 +947,19 @@ pub fn cmd_engram_link(p: &Paths, a: &Args, unlink: bool) -> Res<()> {
     Ok(())
 }
 
-pub fn cmd_engram_status(p: &Paths, a: &Args) -> Res<()> {
+pub fn cmd_engram_status(p: &Paths, a: &StatusArgs) -> Result<()> {
     let mut store = Store::load(p);
-    let e = store.need(&a.str("id").unwrap(), Some(Realm::Engram))?;
+    let e = store.need(&a.id, Some(Realm::Engram))?;
     let ei = store.items[e].clone();
     let cur = store.status(e);
     if cur == "superseded" {
-        die!("{} is superseded by {}; set the status of the newest version", ei.short(), shorts(&store, &store.superseders[ei.id()]));
+        bail!("{} is superseded by {}; set the status of the newest version", ei.short(), shorts(&store, &store.superseders[ei.id()]));
     }
-    let new = a.str("status").unwrap();
+    let new = a.status.clone();
     if new == cur {
-        die!("{} is already {cur}", ei.short());
+        bail!("{} is already {cur}", ei.short());
     }
-    let t = record_change(&store, a, "status", &format!("Set {} {cur} → {new}: {}", ei.short(), take_chars(&ei.title(), 50)),
+    let t = record_change(&store, &a.w, "status", &format!("Set {} {cur} → {new}: {}", ei.short(), take_chars(&ei.title(), 50)),
                           &format!("'{}' changes status from {} to {new}.", ei.title(), if cur.is_empty() { "(none)" } else { &cur }),
                           vec![("subject", Val::S(ei.id().to_string())), ("sets", Val::S(new.clone()))])?;
     let id = t.id().to_string();
@@ -999,20 +968,20 @@ pub fn cmd_engram_status(p: &Paths, a: &Args) -> Res<()> {
     Ok(())
 }
 
-pub fn cmd_engram_move(p: &Paths, a: &Args) -> Res<()> {
+pub fn cmd_engram_move(p: &Paths, a: &EngramMoveArgs) -> Result<()> {
     let mut store = Store::load(p);
     let mut engrams: Vec<Item> = vec![];
-    for r in a.list_or_empty("ids") {
-        engrams.push(store.items[store.need(&r, Some(Realm::Engram))?].clone());
+    for r in &a.ids {
+        engrams.push(store.items[store.need(r, Some(Realm::Engram))?].clone());
     }
-    let d = if a.flag("root") { p.engrams.clone() } else { need_topic_dir(p, &a.str("topic").unwrap_or_default(), true)? };
+    let d = if a.root { p.engrams.clone() } else { need_topic_dir(p, a.topic.as_deref().unwrap_or_default(), true)? };
     let rel = store.topic_rel(&d);
     let where_ = format!("{}/", if rel.is_empty() { "the engrams root" } else { &rel });
     let text: Vec<String> = engrams.iter().map(|e| {
         let tr = store.topic_rel(e.path.parent().unwrap());
         format!("- {} {}: {}/ → {where_}", e.short(), e.title(), if tr.is_empty() { "root" } else { &tr })
     }).collect();
-    let t = record_change(&store, a, "topology", &format!("Moved {} engram(s) to {where_}", engrams.len()), &text.join("\n"),
+    let t = record_change(&store, &a.w, "topology", &format!("Moved {} engram(s) to {where_}", engrams.len()), &text.join("\n"),
                           vec![("relocates", s_list(engrams.iter().map(|e| e.id().to_string()).collect())),
                                ("to", Val::S(store.topic_label(&d)))])?;
     let ids = stage(&mut store, vec![t])?;
@@ -1028,33 +997,33 @@ pub fn cmd_engram_move(p: &Paths, a: &Args) -> Res<()> {
     Ok(())
 }
 
-pub fn cmd_engrams(p: &Paths, a: &Args) -> Res<()> {
+pub fn cmd_engrams(p: &Paths, a: &EngramsArgs) -> Result<()> {
     let store = Store::load(p);
-    let top = match a.str("topic") {
-        Some(t) if !t.is_empty() => need_topic_dir(p, &t, true)?,
+    let top = match a.topic.as_deref() {
+        Some(t) if !t.is_empty() => need_topic_dir(p, t, true)?,
         _ => p.engrams.clone(),
     };
-    if a.flag("json") {
-        outln!("{}", engrams_json(&store, &top).dumps());
+    if a.out.json {
+        print_json(&engrams_json(&store, &top));
         return Ok(());
     }
-    outln!("{}", render_engrams(&store, &style(a), &top, a.flag("links")).join("\n"));
+    outln!("{}", render_engrams(&store, &style(&a.out), &top, a.links).join("\n"));
     Ok(())
 }
 
 // ------------------------------------------------------------------ topology
 
-pub fn cmd_topic_new(p: &Paths, a: &Args) -> Res<()> {
+pub fn cmd_topic_new(p: &Paths, a: &TopicNewArgs) -> Result<()> {
     let mut store = Store::load(p);
-    let path = a.str("path").unwrap();
-    let d = need_topic_dir(p, &path, false)?;
+    let path = &a.path;
+    let d = need_topic_dir(p, path, false)?;
     if crate::paths::norm(&d) == crate::paths::norm(&p.engrams) || d.exists() {
-        die!("topic {path}/ already exists");
+        bail!("topic {path}/ already exists");
     }
     let parts = crate::paths::rel_parts(&d, &p.engrams).unwrap_or_default();
     for part in &parts {
         if *part != slugify(part) {
-            die!("topic names are lowercase kebab-case: try '{}' instead of '{part}'", slugify(part));
+            bail!("topic names are lowercase kebab-case: try '{}' instead of '{part}'", slugify(part));
         }
     }
     let mut missing: Vec<PathBuf> = vec![];
@@ -1065,17 +1034,17 @@ pub fn cmd_topic_new(p: &Paths, a: &Args) -> Res<()> {
             missing.push(cur.clone());
         }
     }
-    if !missing.is_empty() && !a.flag("parents") {
-        die!("parent topic {}/ does not exist; create it first, or pass --parents", store.topic_rel(&missing[0]));
+    if !missing.is_empty() && !a.parents {
+        bail!("parent topic {}/ does not exist; create it first, or pass --parents", store.topic_rel(&missing[0]));
     }
-    cause_ids(&store, a, Some(TOPOLOGY_NEEDS_CAUSE), Some(Realm::Thought))?;
+    cause_ids(&store, &a.w.parent, Some(TOPOLOGY_NEEDS_CAUSE), Some(Realm::Thought))?;
     let mut plan: Vec<(PathBuf, String)> = missing.iter().map(|m| (m.clone(), format!(
         "Groups the subtopics under `{}/` (created for `{}/`; describe it here).", store.topic_rel(m), store.topic_rel(&d))))
         .collect();
-    plan.push((d.clone(), py_strip(&a.str("description").unwrap()).to_string()));
+    plan.push((d.clone(), a.description.trim().to_string()));
     let mut made = vec![];
     for (dir, desc) in &plan {
-        made.push(record_change(&store, a, "topology", &format!("Created topic {}/", store.topic_rel(dir)), desc,
+        made.push(record_change(&store, &a.w, "topology", &format!("Created topic {}/", store.topic_rel(dir)), desc,
                                 vec![("to", Val::S(store.topic_label(dir)))])?);
     }
     let ids = stage(&mut store, made)?;
@@ -1091,18 +1060,18 @@ pub fn cmd_topic_new(p: &Paths, a: &Args) -> Res<()> {
     Ok(())
 }
 
-pub fn cmd_topic_rename(p: &Paths, a: &Args) -> Res<()> {
+pub fn cmd_topic_rename(p: &Paths, a: &TopicRenameArgs) -> Result<()> {
     let mut store = Store::load(p);
-    let d = need_topic_dir(p, &a.str("path").unwrap(), true)?;
+    let d = need_topic_dir(p, &a.path, true)?;
     if crate::paths::norm(&d) == crate::paths::norm(&p.engrams) {
-        die!("cannot rename the engrams root");
+        bail!("cannot rename the engrams root");
     }
-    let new = slugify(&a.str("name").unwrap());
+    let new = slugify(&a.name);
     let dest = d.parent().unwrap().join(&new);
     if dest.exists() {
-        die!("topic {}/ already exists", store.topic_rel(&dest));
+        bail!("topic {}/ already exists", store.topic_rel(&dest));
     }
-    let t = record_change(&store, a, "topology", &format!("Renamed topic {}/ → {}/", store.topic_rel(&d), store.topic_rel(&dest)), "",
+    let t = record_change(&store, &a.w, "topology", &format!("Renamed topic {}/ → {}/", store.topic_rel(&d), store.topic_rel(&dest)), "",
                           vec![("from", Val::S(store.topic_label(&d))), ("to", Val::S(store.topic_label(&dest)))])?;
     let ids = stage(&mut store, vec![t])?;
     move_all(p, &[(d.clone(), dest.clone())])?;
@@ -1119,21 +1088,21 @@ pub fn cmd_topic_rename(p: &Paths, a: &Args) -> Res<()> {
     Ok(())
 }
 
-pub fn cmd_topic_move(p: &Paths, a: &Args) -> Res<()> {
+pub fn cmd_topic_move(p: &Paths, a: &TopicMoveArgs) -> Result<()> {
     let mut store = Store::load(p);
-    let d = need_topic_dir(p, &a.str("path").unwrap(), true)?;
+    let d = need_topic_dir(p, &a.path, true)?;
     if crate::paths::norm(&d) == crate::paths::norm(&p.engrams) {
-        die!("cannot move the engrams root");
+        bail!("cannot move the engrams root");
     }
-    let under = if a.flag("root") { p.engrams.clone() } else { need_topic_dir(p, &a.str("under").unwrap_or_default(), true)? };
+    let under = if a.root { p.engrams.clone() } else { need_topic_dir(p, a.under.as_deref().unwrap_or_default(), true)? };
     if crate::paths::rel_parts(&under, &d).is_some() {
-        die!("a topic cannot move under itself (the core topology is a tree)");
+        bail!("a topic cannot move under itself (the core topology is a tree)");
     }
     let dest = under.join(d.file_name().unwrap());
     if dest.exists() {
-        die!("topic {}/ already exists", store.topic_rel(&dest));
+        bail!("topic {}/ already exists", store.topic_rel(&dest));
     }
-    let t = record_change(&store, a, "topology", &format!("Moved topic {}/ → {}/", store.topic_rel(&d), store.topic_rel(&dest)), "",
+    let t = record_change(&store, &a.w, "topology", &format!("Moved topic {}/ → {}/", store.topic_rel(&d), store.topic_rel(&dest)), "",
                           vec![("from", Val::S(store.topic_label(&d))), ("to", Val::S(store.topic_label(&dest)))])?;
     let ids = stage(&mut store, vec![t])?;
     move_all(p, &[(d, dest)])?;
@@ -1142,21 +1111,20 @@ pub fn cmd_topic_move(p: &Paths, a: &Args) -> Res<()> {
     Ok(())
 }
 
-pub fn cmd_check(p: &Paths, a: &Args) -> Res<()> {
+pub fn cmd_check(p: &Paths, a: &CheckArgs) -> Result<ExitCode> {
     let store = Store::load(p);
     let mut errs = hard_errors(&store);
-    if a.flag("history") {
+    if a.history {
         errs.extend(history_errors(p));
     }
     let (warns, hints) = if errs.is_empty() { soft_findings(&store)? } else { (vec![], vec![]) };
-    let code = if errs.is_empty() { 0 } else { 1 };
-    if a.flag("json") {
-        let strs = |v: &[String]| J::Arr(v.iter().map(J::from).collect());
-        let rec = J::obj().with("ok", errs.is_empty()).with("errors", strs(&errs)).with("warnings", strs(&warns))
-            .with("suggestions", strs(&hints)).with("thoughts", store.thoughts().len())
-            .with("engrams", store.engrams().len()).with("topics", store.topic_dirs().len());
-        outln!("{}", rec.dumps());
-        return Err(Fail::Exit(code));
+    let code = if errs.is_empty() { ExitCode::SUCCESS } else { ExitCode::FAILURE };
+    if a.json {
+        print_json(&json!({
+            "ok": errs.is_empty(), "errors": errs, "warnings": warns, "suggestions": hints,
+            "thoughts": store.thoughts().len(), "engrams": store.engrams().len(), "topics": store.topic_dirs().len(),
+        }));
+        return Ok(code);
     }
     for (label, items) in [("error", &errs), ("warning", &warns), ("suggestion", &hints)] {
         for x in items {
@@ -1165,25 +1133,25 @@ pub fn cmd_check(p: &Paths, a: &Args) -> Res<()> {
     }
     errln!("checked {} thoughts, {} engrams, {} topics: {} error(s), {} warning(s), {} suggestion(s)",
            store.thoughts().len(), store.engrams().len(), store.topic_dirs().len(), errs.len(), warns.len(), hints.len());
-    Err(Fail::Exit(code))
+    Ok(code)
 }
 
 /// Git merge driver for generated files: INDEX.md keeps our side; a topic README keeps our generated listing while
 /// its hand-written description is merged three ways.
-pub fn cmd_merge_driver(_p: &Paths, a: &Args) -> Res<()> {
-    let ours = PathBuf::from(a.str("ours").unwrap());
-    let base = a.str("base").unwrap();
-    let theirs = a.str("theirs").unwrap();
-    if Path::new(&a.str("path").unwrap()).file_name().map(|n| n != "README.md").unwrap_or(true) {
-        return Ok(());
+pub fn cmd_merge_driver(a: &MergeDriverArgs) -> Result<ExitCode> {
+    let ours = PathBuf::from(&a.ours);
+    let base = a.base.clone();
+    let theirs = a.theirs.clone();
+    if Path::new(&a.path).file_name().map(|n| n != "README.md").unwrap_or(true) {
+        return Ok(ExitCode::SUCCESS);
     }
     let texts: Vec<String> = [ours.to_string_lossy().into_owned(), base.clone(), theirs.clone()].iter()
         .map(|x| read_text(Path::new(x)).unwrap_or_default()).collect();
-    let tmp = tempdir().map_err(|e| Fail::Die(e.to_string()))?;
+    let tmp = tempfile::tempdir()?;
     let mut files = vec![];
     for (name, text) in ["ours", "base", "theirs"].iter().zip(texts.iter()) {
-        let f = tmp.join(name);
-        std::fs::write(&f, format!("{}\n", py_rstrip(readme_head(text)))).map_err(|e| Fail::Die(e.to_string()))?;
+        let f = tmp.path().join(name);
+        std::fs::write(&f, format!("{}\n", readme_head(text).trim_end()))?;
         files.push(f);
     }
     let run = |args: Vec<std::ffi::OsString>| -> (i32, String) {
@@ -1197,28 +1165,17 @@ pub fn cmd_merge_driver(_p: &Paths, a: &Args) -> Res<()> {
         .iter().map(|s| s.into()).collect();
     args.extend(files.iter().map(|f| f.clone().into_os_string()));
     let mut r = run(args);
-    let _ = std::fs::remove_dir_all(&tmp);
+    drop(tmp);
     match generated_start(&texts[0]) {
         None => {
             r = run(vec!["merge-file".into(), "-p".into(), ours.clone().into_os_string(), base.into(), theirs.into()]);
-            std::fs::write(&ours, &r.1).map_err(|e| Fail::Die(e.to_string()))?;
+            std::fs::write(&ours, &r.1)?;
         }
         Some(m) => {
-            std::fs::write(&ours, format!("{}\n\n{}", py_rstrip(&r.1), &texts[0][m..])).map_err(|e| Fail::Die(e.to_string()))?;
+            std::fs::write(&ours, format!("{}\n\n{}", r.1.trim_end(), &texts[0][m..]))?;
         }
     }
-    Err(Fail::Exit(if r.0 != 0 { 1 } else { 0 }))
-}
-
-fn tempdir() -> std::io::Result<PathBuf> {
-    let base = std::env::temp_dir();
-    for k in 0..1000 {
-        let d = base.join(format!("recall-merge-{}-{k}", std::process::id()));
-        if std::fs::create_dir(&d).is_ok() {
-            return Ok(d);
-        }
-    }
-    Err(std::io::Error::other("cannot create a temporary directory"))
+    Ok(if r.0 != 0 { ExitCode::FAILURE } else { ExitCode::SUCCESS })
 }
 
 // ------------------------------------------------------------------ index
@@ -1245,11 +1202,11 @@ fn engram_table(store: &Store, engrams: &[usize], base: &Path) -> Vec<String> {
     rows
 }
 
-pub fn cmd_index(p: &Paths, _a: &Args) -> Res<()> {
+pub fn cmd_index(p: &Paths) -> Result<()> {
     let mut store = Store::load(p);
     let errs = hard_errors(&store);
     if !errs.is_empty() {
-        die!("cannot index invalid memory:\n  {}", errs.join("\n  "));
+        bail!("cannot index invalid memory:\n  {}", errs.join("\n  "));
     }
     ensure_dir(p, &p.thoughts)?;
     ensure_dir(p, &p.engrams)?;
@@ -1301,7 +1258,7 @@ pub fn cmd_index(p: &Paths, _a: &Args) -> Res<()> {
         let readme = d.join("README.md");
         let name = d.file_name().unwrap().to_string_lossy().into_owned();
         let head_text = if readme.exists() {
-            py_rstrip(readme_head(&read_text(&readme).unwrap_or_default())).to_string()
+            (readme_head(&read_text(&readme).unwrap_or_default())).trim_end().to_string()
         } else {
             format!("# {name}\n\n*(no description: this directory was not created with `topic new`)*")
         };

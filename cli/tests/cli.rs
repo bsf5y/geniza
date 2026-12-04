@@ -1,9 +1,7 @@
-//! Port of the CLI-level tests in tests/test_recall.py: one body per Python test method, run against the Rust
-//! binary (`rust_<name>`) and, with RECALL_TEST_PYTHON=1, against bin/recall itself (`python_<name>`), which
-//! proves each test encodes the reference behavior.
+//! CLI-level tests of the recall binary (originally ported from the Python tool's tests/test_recall.py), each in a
+//! fresh memory store.
 
 mod common;
-#[macro_use]
 mod support;
 
 use std::collections::HashMap;
@@ -12,7 +10,7 @@ use std::path::PathBuf;
 
 use common::{ids, short, Mem, Value};
 use serde_json::json;
-use support::{front_id, qhash, sha256_hex, Mk};
+use support::{front_id, qhash, sha256_hex};
 
 fn has(hay: &str, needle: &str) {
     assert!(hay.contains(needle), "expected {needle:?} in:\n{hay}");
@@ -24,8 +22,9 @@ fn lacks(hay: &str, needle: &str) {
 
 // ------------------------------------------------------------------ TreeTests
 
-fn tree_tests_no_engrams_keeps_thoughts_below_engrams(mk: Mk) {
-    let m = mk();
+#[test]
+fn tree_tests_no_engrams_keeps_thoughts_below_engrams() {
+    let m = Mem::new();
     let a = m.input("Root input");
     let e = m.engram("An engram", &a, None, "Body.", &[]);
     let b = m.thought("Reply to the engram", "input", Some(&e), &[]);
@@ -44,27 +43,30 @@ fn tree_tests_no_engrams_keeps_thoughts_below_engrams(mk: Mk) {
 
 // ------------------------------------------------------------------ CommandLineTests
 
-fn command_line_tests_unknown_command(mk: Mk) {
-    let m = mk();
+#[test]
+fn command_line_tests_unknown_command() {
+    let m = Mem::new();
     let r = m.fails(&["foo"]);
     has(&r.stderr, "unknown command 'foo'");
-    let r = m.fails(&["--version"]);
-    has(&r.stderr, "unrecognized arguments: --version");
+    let r = m.ok(&["--version"]);
+    has(&r.stdout, concat!("recall ", env!("CARGO_PKG_VERSION")));
 }
 
-fn command_line_tests_default_tree(mk: Mk) {
-    let m = mk();
+#[test]
+fn command_line_tests_default_tree() {
+    let m = Mem::new();
     let a = m.input("Root");
     has(&m.out(&[]), &short(&a));
     has(&m.out(&[&short(&a)]), &short(&a));
     has(&m.out(&["--depth", "1", "--no-color"]), &short(&a));
-    has(&m.out(&["--help"]), "usage: recall");
+    has(&m.out(&["--help"]), "Usage: recall");
 }
 
 // ------------------------------------------------------------------ SearchTests
 
-fn search_tests_author_filter_is_exact(mk: Mk) {
-    let m = mk();
+#[test]
+fn search_tests_author_filter_is_exact() {
+    let m = Mem::new();
     let h = m.out(&["new", "--author", "human:aiden", "--title", "H", "--body", "x"]);
     let a = m.out(&["new", "--author", "ai:claude", "--title", "A", "--body", "x"]);
     let q = |f: &[&str]| {
@@ -79,8 +81,9 @@ fn search_tests_author_filter_is_exact(mk: Mk) {
     assert_eq!(q(&["--author", "aid"]), Vec::<String>::new());
 }
 
-fn search_tests_browse_is_newest_first(mk: Mk) {
-    let m = mk();
+#[test]
+fn search_tests_browse_is_newest_first() {
+    let m = Mem::new();
     let all: Vec<String> = (0..3).map(|i| m.input(&format!("T{i}"))).collect();
     let got = ids(&m.json(&["search", "--json"]));
     let mut rev = all.clone();
@@ -92,8 +95,9 @@ fn search_tests_browse_is_newest_first(mk: Mk) {
 
 // ------------------------------------------------------------------ JsonTests
 
-fn json_tests_json_outputs(mk: Mk) {
-    let m = mk();
+#[test]
+fn json_tests_json_outputs() {
+    let m = Mem::new();
     let a = m.input("Root");
     m.topic("meta", &a);
     let e = m.engram("E", &a, Some("meta"), "Body.", &[]);
@@ -123,8 +127,9 @@ fn json_tests_json_outputs(mk: Mk) {
 
 // ------------------------------------------------------------------ OrientTests
 
-fn orient_tests_orient_is_bounded_and_hides_superseded(mk: Mk) {
-    let m = mk();
+#[test]
+fn orient_tests_orient_is_bounded_and_hides_superseded() {
+    let m = Mem::new();
     let all: Vec<String> = (0..8).map(|i| m.input(&format!("Input {i}"))).collect();
     let last = all.last().unwrap();
     let e = m.engram("Old", last, None, "Body.", &["--status", "decided"]);
@@ -143,8 +148,9 @@ fn orient_tests_orient_is_bounded_and_hides_superseded(mk: Mk) {
 
 // ------------------------------------------------------------------ TopicIdentityTests
 
-fn topic_identity_tests_topology_thoughts_carry_from_and_to(mk: Mk) {
-    let m = mk();
+#[test]
+fn topic_identity_tests_topology_thoughts_carry_from_and_to() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let made: Vec<String> = m
         .out(&["topic", "new", "a/b", "--parents", "--description", "d", "--parent", &inp, "--author", "ai:test"])
@@ -174,8 +180,8 @@ struct Topo {
 }
 
 impl Topo {
-    fn new(mk: Mk) -> Topo {
-        let m = mk();
+    fn new() -> Topo {
+        let m = Mem::new();
         let inp = m.input("Input");
         m.topic("tooling", &inp);
         let before = m.snapshot();
@@ -189,36 +195,41 @@ impl Topo {
     }
 }
 
-fn topology_failure_tests_rename_without_author(mk: Mk) {
-    let t = Topo::new(mk);
+#[test]
+fn topology_failure_tests_rename_without_author() {
+    let t = Topo::new();
     t.m.fails_with(&["topic", "rename", "tooling", "toolz", "--parent", &t.inp], None, &[("CLAUDECODE", "1")]);
     t.assert_unchanged();
 }
 
-fn topology_failure_tests_new_without_author(mk: Mk) {
-    let t = Topo::new(mk);
+#[test]
+fn topology_failure_tests_new_without_author() {
+    let t = Topo::new();
     t.m.fails_with(&["topic", "new", "zzz", "--description", "d", "--parent", &t.inp], None, &[("CLAUDECODE", "1")]);
     t.assert_unchanged();
 }
 
-fn topology_failure_tests_move_without_author(mk: Mk) {
-    let mut t = Topo::new(mk);
+#[test]
+fn topology_failure_tests_move_without_author() {
+    let mut t = Topo::new();
     t.m.topic("other", &t.inp);
     t.remember();
     t.m.fails_with(&["topic", "move", "other", "--under", "tooling", "--parent", &t.inp], None, &[("CLAUDECODE", "1")]);
     t.assert_unchanged();
 }
 
-fn topology_failure_tests_rename_onto_existing(mk: Mk) {
-    let mut t = Topo::new(mk);
+#[test]
+fn topology_failure_tests_rename_onto_existing() {
+    let mut t = Topo::new();
     t.m.topic("other", &t.inp);
     t.remember();
     t.m.fails(&["topic", "rename", "tooling", "other", "--parent", &t.inp, "--author", "ai:test"]);
     t.assert_unchanged();
 }
 
-fn topology_failure_tests_engram_move_blocked_records_nothing(mk: Mk) {
-    let mut t = Topo::new(mk);
+#[test]
+fn topology_failure_tests_engram_move_blocked_records_nothing() {
+    let mut t = Topo::new();
     let e = t.m.engram("E", &t.inp, None, "Body.", &[]);
     t.m.topic("other", &t.inp);
     let name = t.m.files("engrams")[0].file_name().unwrap().to_owned();
@@ -228,8 +239,9 @@ fn topology_failure_tests_engram_move_blocked_records_nothing(mk: Mk) {
     t.assert_unchanged();
 }
 
-fn topology_failure_tests_successful_rename_and_move(mk: Mk) {
-    let t = Topo::new(mk);
+#[test]
+fn topology_failure_tests_successful_rename_and_move() {
+    let t = Topo::new();
     t.m.topic("other", &t.inp);
     t.m.out(&["topic", "rename", "tooling", "tools", "--parent", &t.inp, "--author", "ai:test"]);
     t.m.out(&["topic", "move", "other", "--under", "tools", "--parent", &t.inp, "--author", "ai:test"]);
@@ -240,8 +252,9 @@ fn topology_failure_tests_successful_rename_and_move(mk: Mk) {
 
 // ------------------------------------------------------------------ SummaryTests
 
-fn summary_tests_resolution_makes_summary_stale(mk: Mk) {
-    let m = mk();
+#[test]
+fn summary_tests_resolution_makes_summary_stale() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let e = m.engram("E", &inp, None, "Text.\n\n## Open questions\n\n- Is it blue?\n", &[]);
     m.out(&["summarize", "--author", "ai:test", "--title", "P", "--view", &format!("--id {e}"), "--parent", &inp]);
@@ -253,8 +266,9 @@ fn summary_tests_resolution_makes_summary_stale(mk: Mk) {
     has(&m.out(&["summaries", "--no-color"]), "fresh");
 }
 
-fn summary_tests_synthesis_with_headings_survives_refresh(mk: Mk) {
-    let m = mk();
+#[test]
+fn summary_tests_synthesis_with_headings_survives_refresh() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let e = m.engram("E", &inp, None, "Body.", &[]);
     let synth = "Intro.\n\n## Findings\n\nOne.\n\n## Digest\n\nNot the generated one.";
@@ -272,14 +286,16 @@ fn summary_tests_synthesis_with_headings_survives_refresh(mk: Mk) {
     assert_eq!(body.matches(recall::summary::DIGEST_MARK).count(), 1, "{body}");
 }
 
-fn summary_tests_refresh_force_or_body_needs_ids(mk: Mk) {
-    let m = mk();
+#[test]
+fn summary_tests_refresh_force_or_body_needs_ids() {
+    let m = Mem::new();
     m.fails_with(&["refresh", "--author", "ai:test", "--force", "--body", "-"], Some("text"), &[]);
     m.fails(&["refresh", "--author", "ai:test", "--force"]);
 }
 
-fn summary_tests_refresh_body_reaches_every_target(mk: Mk) {
-    let m = mk();
+#[test]
+fn summary_tests_refresh_body_reaches_every_target() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let a = m.engram("A", &inp, None, "Body.", &[]);
     let b = m.engram("B", &inp, None, "Body.", &[]);
@@ -295,15 +311,17 @@ fn summary_tests_refresh_body_reaches_every_target(mk: Mk) {
 
 // ------------------------------------------------------------------ EngramTests
 
-fn engram_tests_engram_new_requires_body(mk: Mk) {
-    let m = mk();
+#[test]
+fn engram_tests_engram_new_requires_body() {
+    let m = Mem::new();
     let inp = m.input("Input");
     m.fails(&["engram", "new", "--author", "ai:test", "--kind", "note", "--title", "X", "--from", &inp]);
     assert!(m.files("engrams").is_empty());
 }
 
-fn engram_tests_derived_statuses_cannot_be_set(mk: Mk) {
-    let m = mk();
+#[test]
+fn engram_tests_derived_statuses_cannot_be_set() {
+    let m = Mem::new();
     let inp = m.input("Input");
     for st in ["superseded", "resolved", "recorded"] {
         m.fails(&[
@@ -315,8 +333,9 @@ fn engram_tests_derived_statuses_cannot_be_set(mk: Mk) {
 
 // ------------------------------------------------------------------ QuestionTests
 
-fn question_tests_resolution_carries_to_new_version(mk: Mk) {
-    let m = mk();
+#[test]
+fn question_tests_resolution_carries_to_new_version() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let body = "Text.\n\n## Open questions\n\n- Is it blue?\n- Is it red?\n";
     let e = m.engram("E", &inp, None, body, &[]);
@@ -349,8 +368,9 @@ fn question_tests_resolution_carries_to_new_version(mk: Mk) {
     ]);
 }
 
-fn question_tests_changed_question_text_does_not_carry(mk: Mk) {
-    let m = mk();
+#[test]
+fn question_tests_changed_question_text_does_not_carry() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let e = m.engram("E", &inp, None, "## Open questions\n\n- Is it blue?\n", &[]);
     let key = m.json(&["questions", "--json"])[0]["key"].as_str().unwrap().to_string();
@@ -364,8 +384,9 @@ fn question_tests_changed_question_text_does_not_carry(mk: Mk) {
 
 // ------------------------------------------------------------------ StatusTests
 
-fn status_tests_status_act(mk: Mk) {
-    let m = mk();
+#[test]
+fn status_tests_status_act() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let e = m.engram("E", &inp, None, "Body.", &["--status", "decided"]);
     let before = fs::read(&m.files("engrams")[0]).unwrap();
@@ -380,8 +401,9 @@ fn status_tests_status_act(mk: Mk) {
     m.out(&["check"]);
 }
 
-fn status_tests_status_rules(mk: Mk) {
-    let m = mk();
+#[test]
+fn status_tests_status_rules() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let e = m.engram("E", &inp, None, "Body.", &[]);
     m.fails(&["engram", "status", &e, "exploring", "--parent", &inp, "--author", "ai:test"]);
@@ -396,8 +418,9 @@ fn status_tests_status_rules(mk: Mk) {
 
 // ------------------------------------------------------------------ LatestVersionTests
 
-fn latest_version_tests_links_follow_supersession(mk: Mk) {
-    let m = mk();
+#[test]
+fn latest_version_tests_links_follow_supersession() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let b = m.engram("B", &inp, None, "Body.", &[]);
     let a = m.engram("A", &inp, None, "Body.", &["--link", &format!("refines:{b}")]);
@@ -421,8 +444,8 @@ fn latest_version_tests_links_follow_supersession(mk: Mk) {
 
 // ------------------------------------------------------------------ CheckTests
 
-fn check_setup(mk: Mk) -> Mem {
-    let m = mk();
+fn check_setup() -> Mem {
+    let m = Mem::new();
     let inp = m.input("Input");
     m.topic("meta", &inp);
     m.engram("E", &inp, Some("meta"), "Body.", &[]);
@@ -430,21 +453,24 @@ fn check_setup(mk: Mk) -> Mem {
     m
 }
 
-fn check_tests_file_without_id(mk: Mk) {
-    let m = check_setup(mk);
+#[test]
+fn check_tests_file_without_id() {
+    let m = check_setup();
     fs::write(m.dir.join("engrams/meta/stray.md"), "---\ntitle: Stray\n---\n\nhello\n").unwrap();
     has(&m.fails(&["check"]).stdout, "stray.md has no front matter `id`");
 }
 
-fn check_tests_duplicate_id(mk: Mk) {
-    let m = check_setup(mk);
+#[test]
+fn check_tests_duplicate_id() {
+    let m = check_setup();
     let src = m.files("engrams")[0].clone();
     fs::write(src.parent().unwrap().join("copy.md"), fs::read_to_string(&src).unwrap()).unwrap();
     has(&m.fails(&["check"]).stdout, "duplicates the id");
 }
 
-fn check_tests_missing_fields_and_bad_id(mk: Mk) {
-    let m = check_setup(mk);
+#[test]
+fn check_tests_missing_fields_and_bad_id() {
+    let m = check_setup();
     fs::write(m.dir.join("engrams/meta/bad.md"), "---\nid: not-a-uuid\nkind: note\n---\n\nx\n").unwrap();
     let r = m.fails(&["check"]);
     has(&r.stdout, "is not a lowercase UUIDv7");
@@ -453,8 +479,9 @@ fn check_tests_missing_fields_and_bad_id(mk: Mk) {
 
 // ------------------------------------------------------------------ IndexTests
 
-fn index_tests_old_generated_marker_is_replaced(mk: Mk) {
-    let m = mk();
+#[test]
+fn index_tests_old_generated_marker_is_replaced() {
+    let m = Mem::new();
     let inp = m.input("Input");
     m.topic("meta", &inp);
     let readme = m.dir.join("engrams/meta/README.md");
@@ -473,8 +500,8 @@ fn index_tests_old_generated_marker_is_replaced(mk: Mk) {
 
 // ------------------------------------------------------------------ ImmutabilityTests
 
-fn immut_setup(mk: Mk) -> (Mem, PathBuf) {
-    let m = mk();
+fn immut_setup() -> (Mem, PathBuf) {
+    let m = Mem::new();
     let inp = m.input("Input");
     m.topic("meta", &inp);
     m.engram("E", &inp, Some("meta"), "Body.", &[]);
@@ -487,32 +514,36 @@ fn check_fails(m: &Mem, text: &str) {
     has(&m.fails(&["check"]).stdout, text);
 }
 
-fn immutability_tests_edit_unstaged_and_staged(mk: Mk) {
-    let (m, path) = immut_setup(mk);
+#[test]
+fn immutability_tests_edit_unstaged_and_staged() {
+    let (m, path) = immut_setup();
     fs::write(&path, fs::read_to_string(&path).unwrap() + "more\n").unwrap();
     check_fails(&m, "was edited (working tree)");
     m.git(&["add", "-A"]);
     check_fails(&m, "was edited (index)");
 }
 
-fn immutability_tests_delete(mk: Mk) {
-    let (m, path) = immut_setup(mk);
+#[test]
+fn immutability_tests_delete() {
+    let (m, path) = immut_setup();
     fs::remove_file(&path).unwrap();
     check_fails(&m, "was deleted");
     m.git(&["add", "-A"]);
     check_fails(&m, "is staged for deletion");
 }
 
-fn immutability_tests_rename_with_new_base_name_is_a_relocation(mk: Mk) {
-    let (m, path) = immut_setup(mk);
+#[test]
+fn immutability_tests_rename_with_new_base_name_is_a_relocation() {
+    let (m, path) = immut_setup();
     fs::rename(&path, path.parent().unwrap().join("renamed.md")).unwrap();
     m.out(&["check"]);
     m.git(&["add", "-A"]);
     m.out(&["check"]);
 }
 
-fn immutability_tests_rename_with_edit(mk: Mk) {
-    let (m, path) = immut_setup(mk);
+#[test]
+fn immutability_tests_rename_with_edit() {
+    let (m, path) = immut_setup();
     let dest = path.parent().unwrap().join("renamed.md");
     fs::write(&dest, fs::read_to_string(&path).unwrap() + "more\n").unwrap();
     fs::remove_file(&path).unwrap();
@@ -523,8 +554,8 @@ fn immutability_tests_rename_with_edit(mk: Mk) {
 
 // ------------------------------------------------------------------ HistoryTests
 
-fn history_setup(mk: Mk) -> (Mem, String, String, PathBuf) {
-    let m = mk();
+fn history_setup() -> (Mem, String, String, PathBuf) {
+    let m = Mem::new();
     let inp = m.input("Input");
     let e = m.engram("E", &inp, None, "Body.", &[]);
     m.commit("commit");
@@ -535,8 +566,9 @@ fn history_setup(mk: Mk) -> (Mem, String, String, PathBuf) {
     (m, inp, e, path)
 }
 
-fn history_tests_committed_edit_is_caught(mk: Mk) {
-    let (m, _, _, path) = history_setup(mk);
+#[test]
+fn history_tests_committed_edit_is_caught() {
+    let (m, _, _, path) = history_setup();
     fs::write(&path, fs::read_to_string(&path).unwrap() + "sneaky\n").unwrap();
     m.commit("edit with --no-verify");
     m.out(&["check"]); // HEAD comparison sees nothing once it is committed
@@ -545,15 +577,17 @@ fn history_tests_committed_edit_is_caught(mk: Mk) {
     has(&r.stdout, &format!("edited {relp}"));
 }
 
-fn history_tests_committed_delete_is_caught(mk: Mk) {
-    let (m, _, _, path) = history_setup(mk);
+#[test]
+fn history_tests_committed_delete_is_caught() {
+    let (m, _, _, path) = history_setup();
     fs::remove_file(&path).unwrap();
     m.commit("delete");
     has(&m.fails(&["check", "--history"]).stdout, "deleted");
 }
 
-fn history_tests_relocation_and_additions_pass(mk: Mk) {
-    let (m, inp, e, _) = history_setup(mk);
+#[test]
+fn history_tests_relocation_and_additions_pass() {
+    let (m, inp, e, _) = history_setup();
     m.topic("meta", &inp);
     m.out(&["engram", "move", &e, "--topic", "meta", "--parent", &inp, "--author", "ai:test"]);
     m.thought("Later", "note", Some(&inp), &[]);
@@ -561,8 +595,9 @@ fn history_tests_relocation_and_additions_pass(mk: Mk) {
     m.out(&["check", "--history"]);
 }
 
-fn history_tests_edit_in_a_merge_is_caught(mk: Mk) {
-    let (m, inp, _, path) = history_setup(mk);
+#[test]
+fn history_tests_edit_in_a_merge_is_caught() {
+    let (m, inp, _, path) = history_setup();
     m.git(&["checkout", "-q", "-b", "side"]);
     m.thought("Side", "note", Some(&inp), &[]);
     m.commit("side work");
@@ -574,8 +609,9 @@ fn history_tests_edit_in_a_merge_is_caught(mk: Mk) {
     has(&m.fails(&["check", "--history"]).stdout, "edited");
 }
 
-fn history_tests_missing_baseline(mk: Mk) {
-    let (m, _, _, _) = history_setup(mk);
+#[test]
+fn history_tests_missing_baseline() {
+    let (m, _, _, _) = history_setup();
     fs::remove_file(m.dir.join(".memory-baseline")).unwrap();
     has(&m.fails(&["check", "--history"]).stdout, "needs a baseline");
 }
@@ -594,8 +630,8 @@ struct Merge {
 }
 
 impl Merge {
-    fn new(mk: Mk) -> Merge {
-        let m = mk();
+    fn new() -> Merge {
+        let m = Mem::new();
         fs::copy(common::project_root().join(".gitattributes"), m.dir.join(".gitattributes")).unwrap();
         m.git(&["config", "merge.recall.driver", &merge_driver_cmd(&m)]);
         let inp = m.input("Input");
@@ -640,8 +676,9 @@ impl Merge {
     }
 }
 
-fn merge_tests_indexes_do_not_conflict(mk: Mk) {
-    let t = Merge::new(mk);
+#[test]
+fn merge_tests_indexes_do_not_conflict() {
+    let t = Merge::new();
     let r = t.branch_work(Some("Described on the side branch."), None);
     assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
     let text = fs::read_to_string(&t.readme).unwrap();
@@ -655,8 +692,9 @@ fn merge_tests_indexes_do_not_conflict(mk: Mk) {
     t.m.out(&["check"]);
 }
 
-fn merge_tests_conflicting_descriptions_are_left_for_a_human(mk: Mk) {
-    let t = Merge::new(mk);
+#[test]
+fn merge_tests_conflicting_descriptions_are_left_for_a_human() {
+    let t = Merge::new();
     let r = t.branch_work(Some("Side says this."), Some("Main says that."));
     assert_ne!(r.code, 0);
     let text = fs::read_to_string(&t.readme).unwrap();
@@ -676,8 +714,8 @@ struct Art {
     art: PathBuf,
 }
 
-fn art_setup(mk: Mk) -> Art {
-    let m = mk();
+fn art_setup() -> Art {
+    let m = Mem::new();
     let inp = m.input("Input");
     let srcdir = tempfile::Builder::new().prefix("recall-src-").tempdir().unwrap();
     let src = srcdir.path().join("diagram.bin");
@@ -690,8 +728,9 @@ fn art_setup(mk: Mk) -> Art {
     Art { m, inp, _srcdir: srcdir, src, e, art }
 }
 
-fn artifact_tests_copy_record_and_link(mk: Mk) {
-    let a = art_setup(mk);
+#[test]
+fn artifact_tests_copy_record_and_link() {
+    let a = art_setup();
     let bytes: Vec<u8> = (0u8..=255).collect();
     assert_eq!(fs::read(&a.art).unwrap(), bytes);
     let rec = a.m.show(&a.e);
@@ -703,8 +742,9 @@ fn artifact_tests_copy_record_and_link(mk: Mk) {
     assert_eq!(a.m.show(&e2)["files"], rec["files"]);
 }
 
-fn artifact_tests_tampering_and_deletion_are_errors(mk: Mk) {
-    let a = art_setup(mk);
+#[test]
+fn artifact_tests_tampering_and_deletion_are_errors() {
+    let a = art_setup();
     a.m.commit("commit");
     fs::write(&a.art, b"changed").unwrap();
     let r = a.m.fails(&["check"]);
@@ -716,8 +756,9 @@ fn artifact_tests_tampering_and_deletion_are_errors(mk: Mk) {
     has(&r.stdout, "was deleted");
 }
 
-fn artifact_tests_history_covers_artifacts(mk: Mk) {
-    let a = art_setup(mk);
+#[test]
+fn artifact_tests_history_covers_artifacts() {
+    let a = art_setup();
     a.m.commit("commit");
     fs::write(a.m.dir.join(".memory-baseline"), a.m.git(&["rev-parse", "HEAD"])).unwrap();
     a.m.commit("baseline");
@@ -727,8 +768,9 @@ fn artifact_tests_history_covers_artifacts(mk: Mk) {
 }
 
 #[cfg(unix)]
-fn artifact_tests_symlinked_artifacts_dir_is_refused(mk: Mk) {
-    let a = art_setup(mk);
+#[test]
+fn artifact_tests_symlinked_artifacts_dir_is_refused() {
+    let a = art_setup();
     let outside = tempfile::Builder::new().prefix("recall-outside-").tempdir().unwrap();
     fs::remove_dir_all(a.m.dir.join("artifacts")).unwrap();
     std::os::unix::fs::symlink(outside.path(), a.m.dir.join("artifacts")).unwrap();
@@ -739,16 +781,18 @@ fn artifact_tests_symlinked_artifacts_dir_is_refused(mk: Mk) {
     assert_eq!(fs::read_dir(outside.path()).unwrap().count(), 0);
 }
 
-fn artifact_tests_unreferenced_artifact_warns(mk: Mk) {
-    let a = art_setup(mk);
+#[test]
+fn artifact_tests_unreferenced_artifact_warns() {
+    let a = art_setup();
     fs::write(a.art.parent().unwrap().join("stray.txt"), "x").unwrap();
     has(&a.m.out(&["check"]), "is not referenced by any engram");
 }
 
 // ------------------------------------------------------------------ FileNameTests
 
-fn file_name_tests_new_names(mk: Mk) {
-    let m = mk();
+#[test]
+fn file_name_tests_new_names() {
+    let m = Mem::new();
     let inp = m.input("Hello World");
     let e = m.engram("An Engram", &inp, None, "Body.", &[]);
     let t = m.files("thoughts")[0].file_name().unwrap().to_string_lossy().into_owned();
@@ -757,8 +801,9 @@ fn file_name_tests_new_names(mk: Mk) {
     assert_eq!(m.files("engrams")[0].file_name().unwrap().to_string_lossy(), format!("an-engram-{}.md", short(&e)));
 }
 
-fn file_name_tests_index_renames_legacy_names_without_touching_content(mk: Mk) {
-    let m = mk();
+#[test]
+fn file_name_tests_index_renames_legacy_names_without_touching_content() {
+    let m = Mem::new();
     let inp = m.input("Hello");
     m.engram("Eng", &inp, None, "Body.", &[]);
     m.commit("commit");
@@ -784,10 +829,11 @@ fn file_name_tests_index_renames_legacy_names_without_touching_content(mk: Mk) {
 // ------------------------------------------------------------------ LockTests
 
 #[cfg(unix)]
-fn lock_tests_writers_wait_for_the_lock(mk: Mk) {
+#[test]
+fn lock_tests_writers_wait_for_the_lock() {
     use std::os::unix::io::AsRawFd;
     use std::process::Stdio;
-    let m = mk();
+    let m = Mem::new();
     let inp = m.input("Input");
     let f = fs::OpenOptions::new().append(true).create(true).open(m.dir.join(".recall.lock")).unwrap();
     assert_eq!(unsafe { libc::flock(f.as_raw_fd(), libc::LOCK_EX) }, 0);
@@ -812,67 +858,12 @@ fn lock_tests_writers_wait_for_the_lock(mk: Mk) {
 
 // ------------------------------------------------------------------ TagTests
 
-fn tag_tests_tag_with_comma_round_trips(mk: Mk) {
-    let m = mk();
+#[test]
+fn tag_tests_tag_with_comma_round_trips() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let t = m.thought("t", "note", Some(&inp), &["--tag", "a,b"]);
     assert_eq!(m.show(&t)["tags"], json!(["a,b"]));
 }
 
 // ------------------------------------------------------------------ the generated tests
-
-dual! {
-    tree_tests_no_engrams_keeps_thoughts_below_engrams => rust_tree_tests_no_engrams_keeps_thoughts_below_engrams, python_tree_tests_no_engrams_keeps_thoughts_below_engrams;
-    command_line_tests_unknown_command => rust_command_line_tests_unknown_command, python_command_line_tests_unknown_command;
-    command_line_tests_default_tree => rust_command_line_tests_default_tree, python_command_line_tests_default_tree;
-    search_tests_author_filter_is_exact => rust_search_tests_author_filter_is_exact, python_search_tests_author_filter_is_exact;
-    search_tests_browse_is_newest_first => rust_search_tests_browse_is_newest_first, python_search_tests_browse_is_newest_first;
-    json_tests_json_outputs => rust_json_tests_json_outputs, python_json_tests_json_outputs;
-    orient_tests_orient_is_bounded_and_hides_superseded => rust_orient_tests_orient_is_bounded_and_hides_superseded, python_orient_tests_orient_is_bounded_and_hides_superseded;
-    topic_identity_tests_topology_thoughts_carry_from_and_to => rust_topic_identity_tests_topology_thoughts_carry_from_and_to, python_topic_identity_tests_topology_thoughts_carry_from_and_to;
-    topology_failure_tests_rename_without_author => rust_topology_failure_tests_rename_without_author, python_topology_failure_tests_rename_without_author;
-    topology_failure_tests_new_without_author => rust_topology_failure_tests_new_without_author, python_topology_failure_tests_new_without_author;
-    topology_failure_tests_move_without_author => rust_topology_failure_tests_move_without_author, python_topology_failure_tests_move_without_author;
-    topology_failure_tests_rename_onto_existing => rust_topology_failure_tests_rename_onto_existing, python_topology_failure_tests_rename_onto_existing;
-    topology_failure_tests_engram_move_blocked_records_nothing => rust_topology_failure_tests_engram_move_blocked_records_nothing, python_topology_failure_tests_engram_move_blocked_records_nothing;
-    topology_failure_tests_successful_rename_and_move => rust_topology_failure_tests_successful_rename_and_move, python_topology_failure_tests_successful_rename_and_move;
-    summary_tests_resolution_makes_summary_stale => rust_summary_tests_resolution_makes_summary_stale, python_summary_tests_resolution_makes_summary_stale;
-    summary_tests_synthesis_with_headings_survives_refresh => rust_summary_tests_synthesis_with_headings_survives_refresh, python_summary_tests_synthesis_with_headings_survives_refresh;
-    summary_tests_refresh_force_or_body_needs_ids => rust_summary_tests_refresh_force_or_body_needs_ids, python_summary_tests_refresh_force_or_body_needs_ids;
-    summary_tests_refresh_body_reaches_every_target => rust_summary_tests_refresh_body_reaches_every_target, python_summary_tests_refresh_body_reaches_every_target;
-    engram_tests_engram_new_requires_body => rust_engram_tests_engram_new_requires_body, python_engram_tests_engram_new_requires_body;
-    engram_tests_derived_statuses_cannot_be_set => rust_engram_tests_derived_statuses_cannot_be_set, python_engram_tests_derived_statuses_cannot_be_set;
-    question_tests_resolution_carries_to_new_version => rust_question_tests_resolution_carries_to_new_version, python_question_tests_resolution_carries_to_new_version;
-    question_tests_changed_question_text_does_not_carry => rust_question_tests_changed_question_text_does_not_carry, python_question_tests_changed_question_text_does_not_carry;
-    status_tests_status_act => rust_status_tests_status_act, python_status_tests_status_act;
-    status_tests_status_rules => rust_status_tests_status_rules, python_status_tests_status_rules;
-    latest_version_tests_links_follow_supersession => rust_latest_version_tests_links_follow_supersession, python_latest_version_tests_links_follow_supersession;
-    check_tests_file_without_id => rust_check_tests_file_without_id, python_check_tests_file_without_id;
-    check_tests_duplicate_id => rust_check_tests_duplicate_id, python_check_tests_duplicate_id;
-    check_tests_missing_fields_and_bad_id => rust_check_tests_missing_fields_and_bad_id, python_check_tests_missing_fields_and_bad_id;
-    index_tests_old_generated_marker_is_replaced => rust_index_tests_old_generated_marker_is_replaced, python_index_tests_old_generated_marker_is_replaced;
-    immutability_tests_edit_unstaged_and_staged => rust_immutability_tests_edit_unstaged_and_staged, python_immutability_tests_edit_unstaged_and_staged;
-    immutability_tests_delete => rust_immutability_tests_delete, python_immutability_tests_delete;
-    immutability_tests_rename_with_new_base_name_is_a_relocation => rust_immutability_tests_rename_with_new_base_name_is_a_relocation, python_immutability_tests_rename_with_new_base_name_is_a_relocation;
-    immutability_tests_rename_with_edit => rust_immutability_tests_rename_with_edit, python_immutability_tests_rename_with_edit;
-    history_tests_committed_edit_is_caught => rust_history_tests_committed_edit_is_caught, python_history_tests_committed_edit_is_caught;
-    history_tests_committed_delete_is_caught => rust_history_tests_committed_delete_is_caught, python_history_tests_committed_delete_is_caught;
-    history_tests_relocation_and_additions_pass => rust_history_tests_relocation_and_additions_pass, python_history_tests_relocation_and_additions_pass;
-    history_tests_edit_in_a_merge_is_caught => rust_history_tests_edit_in_a_merge_is_caught, python_history_tests_edit_in_a_merge_is_caught;
-    history_tests_missing_baseline => rust_history_tests_missing_baseline, python_history_tests_missing_baseline;
-    merge_tests_indexes_do_not_conflict => rust_merge_tests_indexes_do_not_conflict, python_merge_tests_indexes_do_not_conflict;
-    merge_tests_conflicting_descriptions_are_left_for_a_human => rust_merge_tests_conflicting_descriptions_are_left_for_a_human, python_merge_tests_conflicting_descriptions_are_left_for_a_human;
-    artifact_tests_copy_record_and_link => rust_artifact_tests_copy_record_and_link, python_artifact_tests_copy_record_and_link;
-    artifact_tests_tampering_and_deletion_are_errors => rust_artifact_tests_tampering_and_deletion_are_errors, python_artifact_tests_tampering_and_deletion_are_errors;
-    artifact_tests_history_covers_artifacts => rust_artifact_tests_history_covers_artifacts, python_artifact_tests_history_covers_artifacts;
-    artifact_tests_unreferenced_artifact_warns => rust_artifact_tests_unreferenced_artifact_warns, python_artifact_tests_unreferenced_artifact_warns;
-    file_name_tests_new_names => rust_file_name_tests_new_names, python_file_name_tests_new_names;
-    file_name_tests_index_renames_legacy_names_without_touching_content => rust_file_name_tests_index_renames_legacy_names_without_touching_content, python_file_name_tests_index_renames_legacy_names_without_touching_content;
-    tag_tests_tag_with_comma_round_trips => rust_tag_tests_tag_with_comma_round_trips, python_tag_tests_tag_with_comma_round_trips;
-}
-
-#[cfg(unix)]
-dual! {
-    artifact_tests_symlinked_artifacts_dir_is_refused => rust_artifact_tests_symlinked_artifacts_dir_is_refused, python_artifact_tests_symlinked_artifacts_dir_is_refused;
-    lock_tests_writers_wait_for_the_lock => rust_lock_tests_writers_wait_for_the_lock, python_lock_tests_writers_wait_for_the_lock;
-}

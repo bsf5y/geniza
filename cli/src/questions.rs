@@ -2,14 +2,14 @@
 //! `<item>#<hash>`, where the hash covers the question text, so keys never shift.
 
 use crate::store::Store;
-use crate::util::{clean, collapse_ws, lower, py_strip};
+use crate::util::clean;
 use regex::Regex;
 use sha1::{Digest, Sha1};
-use std::sync::OnceLock;
+use std::sync::LazyLock;
 
 /// Content-based key for a question: stable no matter where the bullet sits in the list.
 pub fn question_hash(text: &str) -> String {
-    let norm = collapse_ws(&lower(text));
+    let norm = text.to_lowercase().split_whitespace().collect::<Vec<_>>().join(" ");
     let digest = Sha1::digest(norm.as_bytes());
     digest.iter().map(|b| format!("{b:02x}")).collect::<String>()[..6].to_string()
 }
@@ -24,44 +24,34 @@ pub struct QItem {
     pub struck: bool,
 }
 
-fn heading_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"(?m)^## Open questions[ \t]*\n").unwrap())
-}
-
-fn next_heading_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"(?m)^## ").unwrap())
-}
-
-fn bullet_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    // `- `, `* `, `+ `, `1. `, `1) `
-    RE.get_or_init(|| Regex::new(r"^(?:[-*+]|\d+[.)])[ \t]+").unwrap())
-}
+static HEADING: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)^## Open questions[ \t]*\n").unwrap());
+static NEXT_HEADING: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)^## ").unwrap());
+/// `- `, `* `, `+ `, `1. `, `1) `
+static BULLET: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(?:[-*+]|\d+[.)])[ \t]+").unwrap());
 
 /// Bullets under `## Open questions` (continuation lines indented by two spaces join the bullet).
 pub fn question_items(body: &str) -> Vec<QItem> {
-    let m = match heading_re().find(body) {
+    let m = match HEADING.find(body) {
         Some(m) => m,
         None => return vec![],
     };
     let start = m.end();
-    let end = next_heading_re().find(&body[start..]).map(|n| start + n.start()).unwrap_or(body.len());
+    let end = NEXT_HEADING.find(&body[start..]).map(|n| start + n.start()).unwrap_or(body.len());
     let mut texts: Vec<String> = vec![];
     let mut cur: Option<String> = None;
     for line in body[start..end].split('\n') {
-        if let Some(b) = bullet_re().find(line) {
+        if let Some(b) = BULLET.find(line) {
             if let Some(c) = cur.take() {
                 texts.push(c);
             }
-            cur = Some(py_strip(&line[b.end()..]).to_string());
-        } else if cur.is_some() && line.starts_with("  ") && !py_strip(line).is_empty() {
-            let c = cur.as_mut().unwrap();
-            c.push(' ');
-            c.push_str(py_strip(line));
-        } else if cur.is_some() && py_strip(line).is_empty() {
-            texts.push(cur.take().unwrap());
+            cur = Some(line[b.end()..].trim().to_string());
+        } else if let Some(c) = cur.as_mut() {
+            if line.trim().is_empty() {
+                texts.extend(cur.take());
+            } else if line.starts_with("  ") {
+                c.push(' ');
+                c.push_str(line.trim());
+            }
         }
     }
     if let Some(c) = cur {

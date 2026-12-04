@@ -1,8 +1,8 @@
 //! YAML-subset front matter: parsing and writing, matching `bin/recall` byte for byte.
 
-use crate::util::{clean, py_rstrip, py_strip, splitlines};
+use crate::util::clean;
 use regex::Regex;
-use std::sync::OnceLock;
+use std::sync::LazyLock;
 
 /// The order fields are written in; unknown fields follow in insertion order.
 pub const FIELD_ORDER: &[&str] = &[
@@ -143,7 +143,7 @@ fn strip_comment(v: &str) -> String {
     for i in 0..cs.len() {
         if !quoted[i] && cs[i] == '#' && (i == 0 || cs[i - 1] == ' ' || cs[i - 1] == '\t') {
             let head: String = cs[..i].iter().collect();
-            return py_rstrip(&head).to_string();
+            return head.trim_end().to_string();
         }
     }
     v.to_string()
@@ -162,7 +162,7 @@ fn split_list(inner: &str) -> Vec<String> {
         }
     }
     parts.push(cs[start..].iter().collect::<String>());
-    parts.iter().map(|x| py_strip(x).to_string()).filter(|x| !x.is_empty()).collect()
+    parts.iter().map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect()
 }
 
 /// Parse `---\n…\n---\n` front matter; returns (meta, body). No front matter: (empty, text).
@@ -175,14 +175,14 @@ pub fn parse_front_matter(text: &str) -> (Meta, String) {
         None => return (Meta::default(), text.to_string()),
     };
     let mut meta = Meta::default();
-    for line in splitlines(&text[4..end]) {
-        if py_strip(line).is_empty() || line.trim_start_matches(crate::util::is_py_space).starts_with('#')
+    for line in text[4..end].lines() {
+        if line.trim().is_empty() || line.trim_start().starts_with('#')
             || !line.contains(':') {
             continue;
         }
         let (key, raw) = line.split_once(':').unwrap();
-        let val = strip_comment(py_strip(raw));
-        let key = py_strip(key).to_string();
+        let val = strip_comment(raw.trim());
+        let key = key.trim().to_string();
         if val.starts_with('[') && val.ends_with(']') {
             let inner = if val.len() >= 2 { &val[1..val.len() - 1] } else { "" };
             meta.set(&key, Val::L(split_list(inner).iter().map(|x| clean(&unquote(x))).collect()));
@@ -201,16 +201,13 @@ pub fn parse_front_matter(text: &str) -> (Meta, String) {
     (meta, text[end + 5..].to_string())
 }
 
-fn yaml_special() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
+static YAML_SPECIAL: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(concat!(
             r"^(?i:true|false|yes|no|on|off|y|n|null|~|[-+]?(\d[\d_]*(\.\d*)?|\.\d+)([eE][-+]?\d+)?|",
             r"0x[0-9a-f]+|0o[0-7]+|[-+]?\.(inf|nan)|[-+]?\d[\d_]*(:[0-5]?\d)+(\.\d*)?|\d{4}-\d\d?-\d\d?)$"
         ))
         .unwrap()
-    })
-}
+});
 
 /// Python's `\w` (str.isalnum() or underscore), approximately.
 fn is_word(c: char) -> bool {
@@ -220,11 +217,11 @@ fn is_word(c: char) -> bool {
 /// A value as valid YAML that reads back as the same string: plain if that is unambiguous, else quoted.
 pub fn scalar(v: &str) -> String {
     let plain = v.chars().all(|c| is_word(c) || ".:@+-/ ".contains(c))
-        && v == py_strip(v)
+        && v == v.trim()
         && !v.starts_with(['-', ':', '@'])
         && !v.contains(": ")
         && !v.ends_with(':')
-        && !yaml_special().is_match(v);
+        && !YAML_SPECIAL.is_match(v);
     if v.is_empty() || plain {
         return v.to_string();
     }

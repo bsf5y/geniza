@@ -1,9 +1,6 @@
-//! Behavior of bin/recall that tests/test_recall.py does not cover. Each body runs against the Rust binary
-//! (`rust_<name>`) and, with RECALL_TEST_PYTHON=1, against bin/recall (`python_<name>`): the Python run proves
-//! the expectations describe the reference implementation.
+//! Behavior of every command and flag beyond tests/cli.rs, each in a fresh memory store.
 
 mod common;
-#[macro_use]
 mod support;
 
 use std::fs;
@@ -11,7 +8,7 @@ use std::path::Path;
 
 use common::{ids, short, Mem, Run, Value};
 use serde_json::json;
-use support::{now_iso, path_of, qhash, uuid7_now, write, Mk};
+use support::{now_iso, path_of, qhash, uuid7_now, write};
 
 fn has(hay: &str, needle: &str) {
     assert!(hay.contains(needle), "expected {needle:?} in:\n{hay}");
@@ -35,7 +32,7 @@ fn dies(m: &Mem, args: &[&str], msg: &str) -> Run {
     r
 }
 
-/// argparse usage errors: exit 2, message on stderr.
+/// Usage errors (clap): exit 2, message on stderr.
 fn usage(m: &Mem, args: &[&str], msg: &str) -> Run {
     let r = code(m, args, 2);
     has(&r.stderr, msg);
@@ -65,8 +62,9 @@ fn with<'a>(base: &[&'a str], extra: &[&'a str]) -> Vec<&'a str> {
 
 // ------------------------------------------------------------------ ancestry
 
-fn ancestry_text_and_also_descends_from(mk: Mk) {
-    let m = mk();
+#[test]
+fn ancestry_text_and_also_descends_from() {
+    let m = Mem::new();
     let a = m.input("Root");
     let c = m.input("Side root");
     let e = m.engram("Middle", &a, None, "Body.", &[]);
@@ -94,8 +92,9 @@ fn ancestry_text_and_also_descends_from(mk: Mk) {
 
 const TWO_QS: &str = "Text.\n\n## Open questions\n\n- Is it blue?\n- Is it red?\n";
 
-fn questions_all_shows_resolution_markers(mk: Mk) {
-    let m = mk();
+#[test]
+fn questions_all_shows_resolution_markers() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let ans = m.engram("Answer", &inp, None, "It is blue.", &[]);
     let e = m.engram("E", &inp, None, TWO_QS, &[]);
@@ -139,8 +138,9 @@ fn questions_all_shows_resolution_markers(mk: Mk) {
     has(&shown, &format!("{red}  Is it red?  open"));
 }
 
-fn resolve_question_thought_by_id(mk: Mk) {
-    let m = mk();
+#[test]
+fn resolve_question_thought_by_id() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let q = m.thought("Should we ship?", "question", Some(&inp), &[]);
     let qs = m.json(&["questions", "--json"]);
@@ -161,8 +161,9 @@ fn resolve_question_thought_by_id(mk: Mk) {
     dies(&m, &["resolve", &q, "--answer", "again", "--parent", &inp, "--author", "ai:test"], "is already resolved");
 }
 
-fn resolve_legacy_positional_key(mk: Mk) {
-    let m = mk();
+#[test]
+fn resolve_legacy_positional_key() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let e = m.engram("E", &inp, None, TWO_QS, &[]);
     let r = m.out(&["resolve", &format!("{}:2", short(&e)), "--answer", "no", "--parent", &inp, "--author", "ai:test"]);
@@ -173,8 +174,9 @@ fn resolve_legacy_positional_key(mk: Mk) {
     dies(&m, &["resolve", &format!("{e}:2"), "--answer", "x", "--parent", &inp, "--author", "ai:test"], "already resolved");
 }
 
-fn resolve_errors(mk: Mk) {
-    let m = mk();
+#[test]
+fn resolve_errors() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let e = m.engram("E", &inp, None, TWO_QS, &[]);
     let key = format!("{e}#{}", qhash("Is it blue?"));
@@ -185,7 +187,7 @@ fn resolve_errors(mk: Mk) {
     dies(&m, &["resolve", &key, "--engram", &inp, "--parent", &inp, "--author", "ai:test"], "no engram matches");
     dies(&m, &["resolve", &key, "--answer", "x", "--author", "ai:test"], "needs --parent");
     dies(&m, &["resolve", "nothing#abc", "--answer", "x", "--parent", &inp, "--author", "ai:test"], "no thought or engram matches 'nothing'");
-    usage(&m, &["resolve", "--answer", "x"], "the following arguments are required: key");
+    usage(&m, &["resolve", "--answer", "x"], "<KEY>");
     assert_eq!(m.snapshot(), before);
     // both an answer and an engram
     let ans = m.engram("Answer", &inp, None, "Body.", &[]);
@@ -193,8 +195,9 @@ fn resolve_errors(mk: Mk) {
     has(&s(&m.show(&r)["body"]), &format!("**A:** Blue. See engram `{}` (Answer).", short(&ans)));
 }
 
-fn questions_filters_and_superseded_items(mk: Mk) {
-    let m = mk();
+#[test]
+fn questions_filters_and_superseded_items() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let q = m.thought("Thought question?", "question", Some(&inp), &[]);
     let e = m.engram("E", &inp, None, "## Open questions\n\n- Engram question?\n", &[]);
@@ -215,8 +218,9 @@ fn questions_filters_and_superseded_items(mk: Mk) {
 
 // ------------------------------------------------------------------ engram link / unlink
 
-fn engram_link_and_unlink(mk: Mk) {
-    let m = mk();
+#[test]
+fn engram_link_and_unlink() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let a = m.engram("A", &inp, None, "Body.", &[]);
     let b = m.engram("B", &inp, None, "Body.", &[]);
@@ -250,8 +254,9 @@ fn engram_link_and_unlink(mk: Mk) {
     m.out(&["check"]);
 }
 
-fn engram_link_errors(mk: Mk) {
-    let m = mk();
+#[test]
+fn engram_link_errors() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let a = m.engram("A", &inp, None, "Body.", &[]);
     let b = m.engram("B", &inp, None, "Body.", &[]);
@@ -262,12 +267,13 @@ fn engram_link_errors(mk: Mk) {
     dies(&m, &["engram", "link", &a, "likes", &b, "--parent", &inp, "--author", "ai:test"], "unknown relation 'likes'");
     dies(&m, &["engram", "link", &a, "refines", &b, "--author", "ai:test"], "needs --parent");
     dies(&m, &["engram", "link", &a, "refines", &b, "--parent", &a, "--author", "ai:test"], "no thought matches");
-    usage(&m, &["engram", "link", &a, "refines"], "the following arguments are required: target");
+    usage(&m, &["engram", "link", &a, "refines"], "<TARGET>");
     assert_eq!(m.snapshot(), before);
 }
 
-fn acyclic_relations_reject_cycles(mk: Mk) {
-    let m = mk();
+#[test]
+fn acyclic_relations_reject_cycles() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let a = m.engram("A", &inp, None, "Body.", &[]);
     let b = m.engram("B", &inp, None, "Body.", &[]);
@@ -298,8 +304,9 @@ fn acyclic_relations_reject_cycles(mk: Mk) {
 
 // ------------------------------------------------------------------ engram move
 
-fn engram_move_between_topics_and_root(mk: Mk) {
-    let m = mk();
+#[test]
+fn engram_move_between_topics_and_root() {
+    let m = Mem::new();
     let inp = m.input("Input");
     m.topic("x", &inp);
     m.topic("y", &inp);
@@ -324,16 +331,17 @@ fn engram_move_between_topics_and_root(mk: Mk) {
     assert!(m.dir.join(format!("engrams/one-{}.md", short(&e1))).exists());
     dies(&m, &["engram", "move", &e1, "--topic", "zz", "--parent", &inp, "--author", "ai:test"], "topic zz/ does not exist");
     dies(&m, &["engram", "move", &inp, "--topic", "x", "--parent", &inp, "--author", "ai:test"], "no engram matches");
-    usage(&m, &["engram", "move", &e1, "--topic", "x", "--root", "--parent", &inp], "not allowed with argument");
-    usage(&m, &["engram", "move", &e1, "--parent", &inp], "one of the arguments --topic --root is required");
-    usage(&m, &["engram", "move", "--root", "--parent", &inp], "the following arguments are required: ids");
+    usage(&m, &["engram", "move", &e1, "--topic", "x", "--root", "--parent", &inp], "cannot be used with '--root'");
+    usage(&m, &["engram", "move", &e1, "--parent", &inp], "required arguments were not provided:\n  --topic <TOPIC>");
+    usage(&m, &["engram", "move", "--root", "--parent", &inp], "<IDS>...");
     m.out(&["check"]);
 }
 
 // ------------------------------------------------------------------ topics
 
-fn topic_new_validation(mk: Mk) {
-    let m = mk();
+#[test]
+fn topic_new_validation() {
+    let m = Mem::new();
     let inp = m.input("Input");
     m.topic("tooling", &inp);
     let before = m.snapshot();
@@ -347,7 +355,7 @@ fn topic_new_validation(mk: Mk) {
     dies(&m, &tn(".hidden"), "is not a valid topic path under engrams/");
     dies(&m, &tn("../outside"), "is not a valid topic path under engrams/");
     dies(&m, &["topic", "new", "zzz", "--description", "d", "--author", "ai:test"], "needs --parent");
-    usage(&m, &["topic", "new", "zzz", "--parent", &inp], "the following arguments are required: --description");
+    usage(&m, &["topic", "new", "zzz", "--parent", &inp], "required arguments were not provided:\n  --description <DESCRIPTION>");
     assert_eq!(m.snapshot(), before);
     // nested creation with --parents records one topology thought per created topic
     let made: Vec<String> = m
@@ -370,8 +378,9 @@ fn topic_new_validation(mk: Mk) {
     m.out(&["check"]);
 }
 
-fn topic_rename_and_move_rules(mk: Mk) {
-    let m = mk();
+#[test]
+fn topic_rename_and_move_rules() {
+    let m = Mem::new();
     let inp = m.input("Input");
     m.out(&["topic", "new", "a/b", "--parents", "--description", "d", "--parent", &inp, "--author", "ai:test"]);
     m.topic("x", &inp);
@@ -396,8 +405,8 @@ fn topic_rename_and_move_rules(mk: Mk) {
     run_die(&["topic", "rename", "zz", "y"], "topic zz/ does not exist");
     run_die(&["topic", "rename", "a/x", "b"], "topic a/b/ already exists");
     assert_eq!(m.snapshot(), before);
-    usage(&m, &["topic", "move", "a", "--under", "x", "--root"], "not allowed with argument");
-    usage(&m, &["topic", "move", "a"], "one of the arguments --under --root is required");
+    usage(&m, &["topic", "move", "a", "--under", "x", "--root"], "cannot be used with '--root'");
+    usage(&m, &["topic", "move", "a"], "required arguments were not provided:\n  --under <UNDER>");
     // a rename slugifies the new name and retitles the README
     let r = m.out(&["topic", "rename", "x", "New Name", "--parent", &inp, "--author", "ai:test"]);
     assert_eq!(m.show(&r)["title"], "Renamed topic x/ → new-name/");
@@ -411,8 +420,9 @@ fn topic_rename_and_move_rules(mk: Mk) {
 
 // ------------------------------------------------------------------ new
 
-fn new_supersedes_a_thought(mk: Mk) {
-    let m = mk();
+#[test]
+fn new_supersedes_a_thought() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let t1 = m.thought("First take", "note", Some(&inp), &[]);
     let t2 = m.thought("Second take", "note", Some(&inp), &["--supersedes", &short(&t1)]);
@@ -427,8 +437,9 @@ fn new_supersedes_a_thought(mk: Mk) {
     m.out(&["check"]);
 }
 
-fn new_defaults_and_kinds(mk: Mk) {
-    let m = mk();
+#[test]
+fn new_defaults_and_kinds() {
+    let m = Mem::new();
     let t = m.out(&["new", "--author", "ai:test", "--title", "Plain"]);
     let rec = m.show(&t);
     assert_eq!(rec["kind"], "note");
@@ -448,13 +459,14 @@ fn new_defaults_and_kinds(mk: Mk) {
     let reply = m.thought("Reply", "note", Some(&e), &[]);
     assert_eq!(m.show(&reply)["parents"], json!([e]));
     for kind in ["resolution", "link", "status", "topology", "summary"] {
-        usage(&m, &["new", "--author", "ai:test", "--title", "X", "--kind", kind], "invalid choice");
+        usage(&m, &["new", "--author", "ai:test", "--title", "X", "--kind", kind], "invalid value");
     }
     dies(&m, &["new", "--author", "ai:test", "--title", "X", "--parent", "nope"], "no thought or engram matches 'nope'");
 }
 
-fn env_defaults(mk: Mk) {
-    let m = mk();
+#[test]
+fn env_defaults() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let r = m.ok_with(&["new", "--title", "Env"], None, &[("THOUGHT_PARENT", &inp), ("THOUGHT_AUTHOR", "ai:env")]);
     let rec = m.show(r.stdout.trim());
@@ -474,13 +486,25 @@ fn env_defaults(mk: Mk) {
     assert_eq!(m.show(&e)["formed_from"], json!([inp]));
     let r = m.ok_with(&["engram", "status", &e, "decided", "--author", "ai:test"], None, &[("THOUGHT_PARENT", &short(&inp))]);
     assert_eq!(m.show(r.stdout.trim())["parents"], json!([inp]));
+    // an empty environment variable counts as unset
+    let r = m.ok_with(&["new", "--title", "Empty env"], None,
+                      &[("THOUGHT_PARENT", ""), ("THOUGHT_AUTHOR", "ai:env"), ("THOUGHT_AGENT", ""),
+                        ("CLAUDE_CODE_SESSION_ID", "abc123")]);
+    let rec = m.show(r.stdout.trim());
+    assert_eq!(rec.get("parents"), None, "{rec}");
+    assert_eq!(rec["agent"], "claude-code:abc123");
+    dies(&m, &["engram", "new", "--author", "ai:test", "--kind", "note", "--title", "E2", "--body", "b"],
+         "an engram is formed from thought(s)");
+    let r = m.fails_with(&["engram", "status", &e, "implemented", "--author", "ai:test"], None, &[("THOUGHT_PARENT", "")]);
+    has(&r.stderr, "needs --parent");
     // --recorded-by is written to the file (show does not report it)
     let r = m.out(&["new", "--author", "human:wes", "--recorded-by", "ai:scribe", "--title", "Transcribed"]);
     has(&fs::read_to_string(m.dir.join(path_of(&m, &r))).unwrap(), "\nrecorded_by: ai:scribe\n");
 }
 
-fn default_author_from_git_user(mk: Mk) {
-    let m = mk();
+#[test]
+fn default_author_from_git_user() {
+    let m = Mem::new();
     // bin/recall asks `git config user.name` in its working directory, so run inside the store's repository
     let out = m.command(&["new", "--title", "By git user"], &[]).current_dir(&m.dir).output().unwrap();
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
@@ -488,8 +512,9 @@ fn default_author_from_git_user(mk: Mk) {
     assert_eq!(m.show(&id)["author"], "human:test-user");
 }
 
-fn ai_agents_must_pass_author(mk: Mk) {
-    let m = mk();
+#[test]
+fn ai_agents_must_pass_author() {
+    let m = Mem::new();
     m.input("First"); // a writer creates .recall.lock (even when it then fails), so start from a used store
     let before = m.snapshot();
     for var in ["CLAUDECODE", "AI_AGENT"] {
@@ -503,8 +528,9 @@ fn ai_agents_must_pass_author(mk: Mk) {
     m.ok_with(&["new", "--title", "Y", "--author", "ai:x"], None, &[("CLAUDECODE", "1")]);
 }
 
-fn author_format_is_validated(mk: Mk) {
-    let m = mk();
+#[test]
+fn author_format_is_validated() {
+    let m = Mem::new();
     for bad in ["bob", "ai:", "robot:x", "human:two words", "AI:x"] {
         dies(&m, &["new", "--author", bad, "--title", "X"], "--author must look like human:<name> or ai:<name>");
     }
@@ -527,8 +553,8 @@ struct Fixture {
     e3: String,
 }
 
-fn search_fixture(mk: Mk) -> Fixture {
-    let m = mk();
+fn search_fixture() -> Fixture {
+    let m = Mem::new();
     let root = m.thought("Root", "input", None, &["--tag", "x"]);
     let note = m.thought("A note", "note", Some(&root), &[]);
     let other = m.input("Other");
@@ -540,8 +566,9 @@ fn search_fixture(mk: Mk) -> Fixture {
     Fixture { m, root, note, other, e1, e2, e3 }
 }
 
-fn search_filters(mk: Mk) {
-    let f = search_fixture(mk);
+#[test]
+fn search_filters() {
+    let f = search_fixture();
     let m = &f.m;
     let all = search_ids(m, &[]);
     assert_eq!(all.len(), 8);
@@ -572,12 +599,13 @@ fn search_filters(mk: Mk) {
     assert_eq!(search_ids(m, &["--engrams", "--tag", "red", "--topic", "t1"]), v(&[&f.e1]));
     dies(m, &["search", "--id", "nothing"], "no thought or engram matches 'nothing'");
     dies(m, &["search", "--under", "nothing"], "no thought or engram matches 'nothing'");
-    usage(m, &["search", "--thoughts", "--engrams"], "not allowed with argument");
-    usage(m, &["search", "--limit", "many"], "invalid int value: 'many'");
+    usage(m, &["search", "--thoughts", "--engrams"], "cannot be used with '--engrams'");
+    usage(m, &["search", "--limit", "many"], "invalid value 'many' for '--limit <LIMIT>'");
 }
 
-fn search_time_filters(mk: Mk) {
-    let f = search_fixture(mk);
+#[test]
+fn search_time_filters() {
+    let f = search_fixture();
     let m = &f.m;
     assert_eq!(search_ids(m, &["--since", "2000"]).len(), 8);
     assert_eq!(search_ids(m, &["--since", "2000-01", "--until", "2999-12-31"]).len(), 8);
@@ -599,8 +627,9 @@ fn search_time_filters(mk: Mk) {
     assert_eq!(r.stdout, "");
 }
 
-fn search_limit_and_order(mk: Mk) {
-    let m = mk();
+#[test]
+fn search_limit_and_order() {
+    let m = Mem::new();
     let all: Vec<String> = (0..27).map(|i| m.out(&["new", "--author", "ai:test", "--title", &format!("N{i}")])).collect();
     let r = m.ok(&["search", "--json"]);
     let got = ids(&serde_json::from_str(&r.stdout).unwrap());
@@ -611,13 +640,13 @@ fn search_limit_and_order(mk: Mk) {
     let r = m.ok(&["search", "--limit", "3", "--no-color"]);
     assert_eq!(r.stdout.lines().count(), 3);
     has(&r.stderr, "3 of 27 match(es)");
-    // argparse accepts unambiguous abbreviations of long options
-    assert_eq!(ids(&m.json(&["search", "--js", "--old", "--lim", "2"])), v(&[&all[0], &all[1]]));
-    usage(&m, &["search", "--t", "x"], "ambiguous option: --t could match");
+    assert_eq!(ids(&m.json(&["search", "--json", "--oldest-first", "--limit", "2"])), v(&[&all[0], &all[1]]));
+    usage(&m, &["search", "--js"], "unexpected argument '--js' found"); // no abbreviations of long options
 }
 
-fn search_scoring_and_snippets(mk: Mk) {
-    let m = mk();
+#[test]
+fn search_scoring_and_snippets() {
+    let m = Mem::new();
     let a = m.out(&["new", "--author", "ai:test", "--kind", "input", "--title", "Blue sky", "--body", "The sky is blue"]);
     let b = m.out(&["new", "--author", "ai:test", "--title", "Other", "--body", "Blue water."]);
     let c = m.out(&["new", "--author", "ai:test", "--title", "Unrelated", "--body", "Green."]);
@@ -654,8 +683,9 @@ fn search_scoring_and_snippets(mk: Mk) {
 
 // ------------------------------------------------------------------ summaries
 
-fn summaries_stale_and_all(mk: Mk) {
-    let m = mk();
+#[test]
+fn summaries_stale_and_all() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let e = m.engram("E", &inp, None, "Body.", &["--tag", "web"]);
     let s1 = m.out(&["summarize", "--author", "ai:test", "--title", "S", "--view", &format!("--id {}", short(&e)), "--parent", &inp]);
@@ -693,8 +723,9 @@ fn summaries_stale_and_all(mk: Mk) {
     lacks(&r.stdout, &short(&s1));
 }
 
-fn summarize_errors(mk: Mk) {
-    let m = mk();
+#[test]
+fn summarize_errors() {
+    let m = Mem::new();
     let inp = m.input("Input");
     m.engram("E", &inp, None, "Body.", &[]);
     let before = m.snapshot();
@@ -702,7 +733,7 @@ fn summarize_errors(mk: Mk) {
     dies(&m, &["summarize", "--author", "ai:test", "--title", "S", "--view=--bogus", "--parent", &inp], "invalid stored view");
     dies(&m, &["summarize", "--author", "ai:test", "--title", "S", "--view=--engrams"], "needs --parent");
     dies(&m, &["summarize", "--author", "ai:test", "--title", "S", "--view", "--id nope", "--parent", &inp], "no thought or engram matches 'nope'");
-    usage(&m, &["summarize", "--title", "S", "--parent", &inp], "the following arguments are required: --view");
+    usage(&m, &["summarize", "--title", "S", "--parent", &inp], "--view <VIEW>");
     assert_eq!(m.snapshot(), before);
     // a view never selects summaries
     let s1 = m.out(&["summarize", "--author", "ai:test", "--title", "All", "--view", "", "--parent", &inp]);
@@ -717,8 +748,9 @@ fn summarize_errors(mk: Mk) {
     assert_eq!(m.show(&s2)["summarizes"], rec["summarizes"]);
 }
 
-fn refresh_reports_fresh_and_rejects_non_summaries(mk: Mk) {
-    let m = mk();
+#[test]
+fn refresh_reports_fresh_and_rejects_non_summaries() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let e = m.engram("E", &inp, None, "Body.", &[]);
     let r = m.ok(&["refresh", "--author", "ai:test"]);
@@ -739,8 +771,9 @@ fn refresh_reports_fresh_and_rejects_non_summaries(mk: Mk) {
 
 // ------------------------------------------------------------------ engrams listing
 
-fn engrams_topic_with_links(mk: Mk) {
-    let m = mk();
+#[test]
+fn engrams_topic_with_links() {
+    let m = Mem::new();
     let inp = m.input("Input");
     m.topic("t", &inp);
     m.topic("t/sub", &inp);
@@ -773,8 +806,9 @@ fn engrams_topic_with_links(mk: Mk) {
 
 // ------------------------------------------------------------------ show
 
-fn show_text_sections(mk: Mk) {
-    let m = mk();
+#[test]
+fn show_text_sections() {
+    let m = Mem::new();
     let inp = m.input("Input");
     m.topic("t", &inp);
     let e1 = m.engram("E1", &inp, Some("t"), "Body.", &[]);
@@ -819,8 +853,9 @@ fn show_text_sections(mk: Mk) {
     dies(&m, &["show", "nope"], "no thought or engram matches 'nope'");
 }
 
-fn show_json_fields(mk: Mk) {
-    let m = mk();
+#[test]
+fn show_json_fields() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let e = m.engram("E", &inp, None, "Body.", &["--tag", "web"]);
     let child = m.thought("Child", "note", Some(&inp), &[]);
@@ -854,8 +889,9 @@ fn show_json_fields(mk: Mk) {
 
 // ------------------------------------------------------------------ engram new / supersede
 
-fn engram_new_rules(mk: Mk) {
-    let m = mk();
+#[test]
+fn engram_new_rules() {
+    let m = Mem::new();
     let a = m.input("A");
     let b = m.input("B");
     let base = ["engram", "new", "--author", "ai:test", "--kind", "note", "--title", "X", "--body", "b"];
@@ -881,8 +917,8 @@ fn engram_new_rules(mk: Mk) {
     write(&other.path().join("d2/same.txt"), "2");
     let (p1, p2) = (other.path().join("d1/same.txt"), other.path().join("d2/same.txt"));
     dies(&m, &with(&base, &["--from", &a, "--file", p1.to_str().unwrap(), "--file", p2.to_str().unwrap()]), "two files are named same.txt");
-    usage(&m, &["engram", "new", "--author", "ai:test", "--kind", "idea", "--title", "X", "--body", "b", "--from", &a], "invalid choice");
-    usage(&m, &["engram", "new", "--author", "ai:test", "--title", "X", "--body", "b", "--from", &a], "the following arguments are required: --kind");
+    usage(&m, &["engram", "new", "--author", "ai:test", "--kind", "idea", "--title", "X", "--body", "b", "--from", &a], "invalid value 'idea' for '--kind <KIND>'");
+    usage(&m, &["engram", "new", "--author", "ai:test", "--title", "X", "--body", "b", "--from", &a], "required arguments were not provided:\n  --kind <KIND>");
     assert_eq!(m.snapshot(), before);
     assert!(!m.dir.join("artifacts").exists());
     // two files, listed in a Files section with links
@@ -893,8 +929,9 @@ fn engram_new_rules(mk: Mk) {
     has(&r.stderr, "copied artifacts/");
 }
 
-fn engram_supersede_carries_and_overrides(mk: Mk) {
-    let m = mk();
+#[test]
+fn engram_supersede_carries_and_overrides() {
+    let m = Mem::new();
     let inp = m.input("Input");
     m.topic("t", &inp);
     m.topic("u", &inp);
@@ -927,7 +964,7 @@ fn engram_supersede_carries_and_overrides(mk: Mk) {
     let before = m.snapshot();
     dies(&m, &["engram", "supersede", &e3, "--author", "ai:test", "--body", "v4"], "pass --from <thought id>");
     dies(&m, &["engram", "supersede", &inp, "--from", &inp, "--author", "ai:test", "--body", "v4"], "no engram matches");
-    usage(&m, &["engram", "supersede", &e3, "--from", &inp, "--author", "ai:test"], "the following arguments are required: --body");
+    usage(&m, &["engram", "supersede", &e3, "--from", &inp, "--author", "ai:test"], "required arguments were not provided:\n  --body <BODY>");
     assert_eq!(m.snapshot(), before);
     let r = m.ok_with(&["engram", "supersede", &e3, "--author", "ai:test", "--body", "-"], Some("from stdin"), &[("THOUGHT_PARENT", &inp)]);
     has(&s(&m.show(r.stdout.trim())["body"]), "from stdin");
@@ -936,8 +973,9 @@ fn engram_supersede_carries_and_overrides(mk: Mk) {
 
 // ------------------------------------------------------------------ orient
 
-fn orient_text_and_counts(mk: Mk) {
-    let m = mk();
+#[test]
+fn orient_text_and_counts() {
+    let m = Mem::new();
     let inp = m.input("Input");
     m.topic("t", &inp);
     let e = m.engram("E", &inp, Some("t"), "## Open questions\n\n- Q?\n", &["--status", "decided"]);
@@ -964,13 +1002,14 @@ fn orient_text_and_counts(mk: Mk) {
     lacks(&text, "stale summar");
     let o = m.json(&["orient", "--json", "--recent", "0"]);
     assert_eq!(o["recent_inputs"], json!([]));
-    usage(&m, &["orient", "--recent", "x"], "invalid int value: 'x'");
+    usage(&m, &["orient", "--recent", "x"], "invalid value 'x' for '--recent <RECENT>'");
 }
 
 // ------------------------------------------------------------------ check
 
-fn check_warnings_and_index_repairs(mk: Mk) {
-    let m = mk();
+#[test]
+fn check_warnings_and_index_repairs() {
+    let m = Mem::new();
     let inp = m.input("Input");
     let t = m.thought("Wanderer", "note", Some(&inp), &[]);
     fs::create_dir(m.dir.join("engrams/loose")).unwrap(); // a topic directory made by hand, without a README
@@ -1011,8 +1050,9 @@ fn check_warnings_and_index_repairs(mk: Mk) {
     has(&warns[0], "artifacts/zz/stray.txt");
 }
 
-fn check_suggestions(mk: Mk) {
-    let m = mk();
+#[test]
+fn check_suggestions() {
+    let m = Mem::new();
     let inp = m.input("Input");
     m.topic("big", &inp);
     m.topic("empty", &inp);
@@ -1041,8 +1081,9 @@ fn check_suggestions(mk: Mk) {
     has(&m.ok(&["check"]).stdout, "suggestion: topic big/ has 13 current engrams");
 }
 
-fn check_errors_in_json(mk: Mk) {
-    let m = mk();
+#[test]
+fn check_errors_in_json() {
+    let m = Mem::new();
     let inp = m.input("Input");
     m.engram("E", &inp, None, "Body.", &[]);
     fs::write(m.dir.join("engrams/stray.md"), "no front matter\n").unwrap();
@@ -1060,8 +1101,9 @@ fn check_errors_in_json(mk: Mk) {
     assert!(!m.dir.join("engrams/INDEX.md").exists());
 }
 
-fn check_history_baseline_problems(mk: Mk) {
-    let m = mk();
+#[test]
+fn check_history_baseline_problems() {
+    let m = Mem::new();
     let inp = m.input("Input");
     m.commit("c1");
     fs::write(m.dir.join(".memory-baseline"), "# comment\n\n0123456789abcdef0123456789abcdef01234567\n").unwrap();
@@ -1078,8 +1120,9 @@ fn check_history_baseline_problems(mk: Mk) {
 
 // ------------------------------------------------------------------ index
 
-fn index_output_contents(mk: Mk) {
-    let m = mk();
+#[test]
+fn index_output_contents() {
+    let m = Mem::new();
     let inp = m.input("Input");
     m.topic("meta", &inp);
     m.topic("meta/sub", &inp);
@@ -1098,7 +1141,7 @@ fn index_output_contents(mk: Mk) {
     }
     has(&th, &format!("| `{}` | ", short(&inp)));
     has(&th, &format!(" | input | ai:test | [Input]({}) | — | — |", path_of(&m, &inp).strip_prefix(m.dir.join("thoughts")).unwrap().display()));
-    has(&th, &format!(" | question | ai:test | [Thought question?]("));
+    has(&th, " | question | ai:test | [Thought question?](");
     has(&th, &format!(" | `{}` | — |", short(&inp)));
     has(&th, &format!("| `{}` | [Sum](", short(&sm)));
     has(&th, "| `--engrams` | 2 | fresh |");
@@ -1129,8 +1172,9 @@ fn index_output_contents(mk: Mk) {
     m.out(&["check"]);
 }
 
-fn index_of_empty_memory(mk: Mk) {
-    let m = mk();
+#[test]
+fn index_of_empty_memory() {
+    let m = Mem::new();
     let r = m.ok(&["index"]);
     has(&r.stderr, "indexed 0 thoughts, 0 engrams, 0 topics");
     let th = m.read("thoughts/INDEX.md");
@@ -1147,8 +1191,9 @@ fn index_of_empty_memory(mk: Mk) {
 
 // ------------------------------------------------------------------ tree
 
-fn default_command_is_tree(mk: Mk) {
-    let m = mk();
+#[test]
+fn default_command_is_tree() {
+    let m = Mem::new();
     let a = m.input("Alpha");
     let b = m.input("Beta");
     let c = m.thought("Gamma", "note", Some(&a), &[]);
@@ -1167,15 +1212,16 @@ fn default_command_is_tree(mk: Mk) {
     let r = dies(&m, &["deadbeef"], "unknown command 'deadbeef' (commands: tree, orient, search, show");
     lacks(&r.stderr, "Traceback");
     dies(&m, &["tree", "deadbeef"], "no thought or engram matches 'deadbeef'");
-    usage(&m, &["--depth", "x"], "invalid int value: 'x'");
+    usage(&m, &["--depth", "x"], "invalid value 'x' for '--depth <DEPTH>'");
     // an empty memory draws an empty tree
-    let empty = mk();
+    let empty = Mem::new();
     assert_eq!(empty.out(&[]), "");
     assert_eq!(empty.json(&["tree", "--json"]), json!([]));
 }
 
-fn tree_cross_references_and_json(mk: Mk) {
-    let m = mk();
+#[test]
+fn tree_cross_references_and_json() {
+    let m = Mem::new();
     let a = m.input("Alpha");
     let b = m.input("Beta");
     let c = m.thought("Both", "note", Some(&a), &["--parent", &b]);
@@ -1195,8 +1241,9 @@ fn tree_cross_references_and_json(mk: Mk) {
     assert_eq!(j[0]["children"], json!([]));
 }
 
-fn tree_legacy_revisions(mk: Mk) {
-    let m = mk();
+#[test]
+fn tree_legacy_revisions() {
+    let m = Mem::new();
     let x = m.input("Target");
     let rid = uuid7_now(5, 1);
     let text = format!(
@@ -1226,39 +1273,40 @@ fn tree_legacy_revisions(mk: Mk) {
 
 // ------------------------------------------------------------------ argument errors
 
-fn usage_errors_exit_2_and_die_errors_exit_1(mk: Mk) {
-    let m = mk();
+#[test]
+fn usage_errors_exit_2_and_die_errors_exit_1() {
+    let m = Mem::new();
     let inp = m.input("Input");
-    usage(&m, &["new", "--author", "ai:test"], "the following arguments are required: --title");
-    usage(&m, &["new", "--title", "x", "--kind", "bogus"], "argument --kind: invalid choice: 'bogus'");
-    usage(&m, &["orient", "--recent", "x"], "argument --recent: invalid int value: 'x'");
-    usage(&m, &["tree", "--depth", "1.5"], "invalid int value: '1.5'");
-    usage(&m, &["search", "--t", "x"], "ambiguous option: --t could match --thoughts, --tag, --topic");
-    usage(&m, &["engram"], "the following arguments are required: engram_cmd");
-    usage(&m, &["topic"], "the following arguments are required: topic_cmd");
-    usage(&m, &["engram", "status", &inp, "superseded", "--parent", &inp], "invalid choice: 'superseded'");
-    usage(&m, &["engram", "bogus"], "invalid choice: 'bogus'");
-    usage(&m, &["show"], "the following arguments are required: id");
-    usage(&m, &["show", &inp, "--bogus"], "unrecognized arguments: --bogus");
-    usage(&m, &["--version"], "unrecognized arguments: --version");
-    usage(&m, &["check", "extra"], "unrecognized arguments: extra");
-    usage(&m, &["merge-driver", "a", "b"], "the following arguments are required: theirs, path");
+    usage(&m, &["new", "--author", "ai:test"], "required arguments were not provided:\n  --title <TITLE>");
+    usage(&m, &["new", "--title", "x", "--kind", "bogus"], "invalid value 'bogus' for '--kind <KIND>'");
+    usage(&m, &["orient", "--recent", "x"], "invalid value 'x' for '--recent <RECENT>'");
+    usage(&m, &["tree", "--depth", "1.5"], "invalid value '1.5' for '--depth <DEPTH>'");
+    usage(&m, &["search", "--t", "x"], "unexpected argument '--t' found"); // no abbreviations of long options
+    usage(&m, &["engram"], "Usage: recall engram <COMMAND>");
+    usage(&m, &["topic"], "Usage: recall topic <COMMAND>");
+    usage(&m, &["engram", "status", &inp, "superseded", "--parent", &inp], "invalid value 'superseded' for '<STATUS>'");
+    usage(&m, &["engram", "bogus"], "unrecognized subcommand 'bogus'");
+    usage(&m, &["show"], "required arguments were not provided:\n  <ID>");
+    usage(&m, &["show", &inp, "--bogus"], "unexpected argument '--bogus' found");
+    usage(&m, &["check", "extra"], "unexpected argument 'extra' found");
+    usage(&m, &["merge-driver", "a", "b"], "required arguments were not provided:\n  <THEIRS>\n  <PATH>");
     let r = code(&m, &["new", "--author", "ai:test"], 2);
-    assert!(r.stderr.starts_with("usage: recall new"), "{}", r.stderr);
+    assert!(r.stderr.starts_with("error: "), "{}", r.stderr);
     assert_eq!(r.stdout, "");
     let r = dies(&m, &["show", "nope"], "no thought or engram matches 'nope'");
     assert_eq!(r.stderr, "recall: no thought or engram matches 'nope'\n");
     dies(&m, &["foo"], "unknown command 'foo'");
     let h = m.out(&["search", "--help"]);
-    has(&h, "usage: recall search");
+    has(&h, "Usage: recall search");
     has(&h, "--oldest-first");
-    has(&m.out(&["-h"]), "usage: recall");
+    has(&m.out(&["-h"]), "Usage: recall");
 }
 
 // ------------------------------------------------------------------ terminal safety
 
-fn control_characters_are_neutralized(mk: Mk) {
-    let m = mk();
+#[test]
+fn control_characters_are_neutralized() {
+    let m = Mem::new();
     let t = m.out(&["new", "--author", "ai:test", "--title", "Evil\x1b[31mred\x07", "--tag", "x\x07y", "--body", "a\x1bb\tc\nnext"]);
     let rec = m.show(&t);
     assert_eq!(rec["title"], "Evil?[31mred?");
@@ -1279,9 +1327,10 @@ fn control_characters_are_neutralized(mk: Mk) {
 // ------------------------------------------------------------------ symlinks
 
 #[cfg(unix)]
-fn symlinked_memory_directories_are_refused(mk: Mk) {
+#[test]
+fn symlinked_memory_directories_are_refused() {
     use std::os::unix::fs::symlink;
-    let m = mk();
+    let m = Mem::new();
     let t = m.input("First");
     let day = m.dir.join(path_of(&m, &t)).parent().unwrap().to_path_buf();
     let year = day.parent().unwrap().to_path_buf();
@@ -1316,8 +1365,9 @@ fn symlinked_memory_directories_are_refused(mk: Mk) {
 
 // ------------------------------------------------------------------ merge driver
 
-fn merge_driver_direct(mk: Mk) {
-    let m = mk();
+#[test]
+fn merge_driver_direct() {
+    let m = Mem::new();
     let d = tempfile::tempdir().unwrap();
     let f = |name: &str, text: &str| -> String {
         let p = d.path().join(name);
@@ -1355,54 +1405,3 @@ fn merge_driver_direct(mk: Mk) {
 }
 
 // ------------------------------------------------------------------ the generated tests
-
-dual! {
-    ancestry_text_and_also_descends_from => rust_ancestry_text_and_also_descends_from, python_ancestry_text_and_also_descends_from;
-    questions_all_shows_resolution_markers => rust_questions_all_shows_resolution_markers, python_questions_all_shows_resolution_markers;
-    resolve_question_thought_by_id => rust_resolve_question_thought_by_id, python_resolve_question_thought_by_id;
-    resolve_legacy_positional_key => rust_resolve_legacy_positional_key, python_resolve_legacy_positional_key;
-    resolve_errors => rust_resolve_errors, python_resolve_errors;
-    questions_filters_and_superseded_items => rust_questions_filters_and_superseded_items, python_questions_filters_and_superseded_items;
-    engram_link_and_unlink => rust_engram_link_and_unlink, python_engram_link_and_unlink;
-    engram_link_errors => rust_engram_link_errors, python_engram_link_errors;
-    acyclic_relations_reject_cycles => rust_acyclic_relations_reject_cycles, python_acyclic_relations_reject_cycles;
-    engram_move_between_topics_and_root => rust_engram_move_between_topics_and_root, python_engram_move_between_topics_and_root;
-    topic_new_validation => rust_topic_new_validation, python_topic_new_validation;
-    topic_rename_and_move_rules => rust_topic_rename_and_move_rules, python_topic_rename_and_move_rules;
-    new_supersedes_a_thought => rust_new_supersedes_a_thought, python_new_supersedes_a_thought;
-    new_defaults_and_kinds => rust_new_defaults_and_kinds, python_new_defaults_and_kinds;
-    env_defaults => rust_env_defaults, python_env_defaults;
-    default_author_from_git_user => rust_default_author_from_git_user, python_default_author_from_git_user;
-    ai_agents_must_pass_author => rust_ai_agents_must_pass_author, python_ai_agents_must_pass_author;
-    author_format_is_validated => rust_author_format_is_validated, python_author_format_is_validated;
-    search_filters => rust_search_filters, python_search_filters;
-    search_time_filters => rust_search_time_filters, python_search_time_filters;
-    search_limit_and_order => rust_search_limit_and_order, python_search_limit_and_order;
-    search_scoring_and_snippets => rust_search_scoring_and_snippets, python_search_scoring_and_snippets;
-    summaries_stale_and_all => rust_summaries_stale_and_all, python_summaries_stale_and_all;
-    summarize_errors => rust_summarize_errors, python_summarize_errors;
-    refresh_reports_fresh_and_rejects_non_summaries => rust_refresh_reports_fresh_and_rejects_non_summaries, python_refresh_reports_fresh_and_rejects_non_summaries;
-    engrams_topic_with_links => rust_engrams_topic_with_links, python_engrams_topic_with_links;
-    show_text_sections => rust_show_text_sections, python_show_text_sections;
-    show_json_fields => rust_show_json_fields, python_show_json_fields;
-    engram_new_rules => rust_engram_new_rules, python_engram_new_rules;
-    engram_supersede_carries_and_overrides => rust_engram_supersede_carries_and_overrides, python_engram_supersede_carries_and_overrides;
-    orient_text_and_counts => rust_orient_text_and_counts, python_orient_text_and_counts;
-    check_warnings_and_index_repairs => rust_check_warnings_and_index_repairs, python_check_warnings_and_index_repairs;
-    check_suggestions => rust_check_suggestions, python_check_suggestions;
-    check_errors_in_json => rust_check_errors_in_json, python_check_errors_in_json;
-    check_history_baseline_problems => rust_check_history_baseline_problems, python_check_history_baseline_problems;
-    index_output_contents => rust_index_output_contents, python_index_output_contents;
-    index_of_empty_memory => rust_index_of_empty_memory, python_index_of_empty_memory;
-    default_command_is_tree => rust_default_command_is_tree, python_default_command_is_tree;
-    tree_cross_references_and_json => rust_tree_cross_references_and_json, python_tree_cross_references_and_json;
-    tree_legacy_revisions => rust_tree_legacy_revisions, python_tree_legacy_revisions;
-    usage_errors_exit_2_and_die_errors_exit_1 => rust_usage_errors_exit_2_and_die_errors_exit_1, python_usage_errors_exit_2_and_die_errors_exit_1;
-    control_characters_are_neutralized => rust_control_characters_are_neutralized, python_control_characters_are_neutralized;
-    merge_driver_direct => rust_merge_driver_direct, python_merge_driver_direct;
-}
-
-#[cfg(unix)]
-dual! {
-    symlinked_memory_directories_are_refused => rust_symlinked_memory_directories_are_refused, python_symlinked_memory_directories_are_refused;
-}
