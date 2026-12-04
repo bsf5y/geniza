@@ -804,11 +804,9 @@ def make(store: Store, args, realm: str, *, title: str, kind: str, status: str, 
         meta |= {"formed_from": list(formed_from), "links": list(links)}
     meta |= extra or {}
     meta["tags"] = getattr(args, "tag", None) or []
-    if text is None and realm == "engram":
-        tpl = ENGRAMS / "TEMPLATE.md"
-        body = parse_front_matter(tpl.read_text())[1].replace("{title}", title) if tpl.exists() else f"\n# {title}\n"
-    else:
-        body = f"\n# {title}\n\n{BANNER}\n\n{(text or '').rstrip()}\n"
+    if text is None and realm == "engram":  # an immutable engram must never be written with placeholder text
+        die("an engram needs its body (--body TEXT, or --body - for stdin); engrams/TEMPLATE.md shows the sections")
+    body = f"\n# {title}\n\n{BANNER}\n\n{(text or '').rstrip()}\n"
     return Item(THOUGHTS / "pending.md", meta, body, realm)
 
 
@@ -1995,7 +1993,8 @@ def main(argv: list[str]) -> None:
     p.add_argument("--agent")
     p.add_argument("--recorded-by")
     p.add_argument("--tag", action="append")
-    p.add_argument("--body", help="body text, or '-' for stdin (default: engrams/TEMPLATE.md)")
+    p.add_argument("--body", required=True,
+                   help="body text, or '-' for stdin (engrams are immutable; see engrams/TEMPLATE.md for sections)")
     p.set_defaults(func=cmd_engram_new)
     p = esub.add_parser("supersede", help="create a new version of an engram (the old one is kept)")
     p.add_argument("id")

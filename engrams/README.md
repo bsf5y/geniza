@@ -54,7 +54,8 @@ ontological structures that cut across the directory tree. Relations come from a
 ## Engram files
 
 - **Location:** `engrams/<topic path>/<id>-<slug>.md`. Engrams at the `engrams/` root are unfiled.
-- **Template:** `TEMPLATE.md` supplies the body skeleton for `engram new`.
+- **Template:** `TEMPLATE.md` shows the usual body sections. `engram new` requires `--body`: an immutable engram
+  can never be filled in later, so it is never written with placeholder text.
 
 | Field         | Meaning |
 |---------------|---------|

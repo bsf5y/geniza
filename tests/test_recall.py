@@ -243,6 +243,15 @@ class FrontMatterTests(unittest.TestCase):
             self.assertEqual(got, meta, f"YAML reads this differently:\n{doc}")
 
 
+class EngramTests(Store):
+    def test_engram_new_requires_body(self):
+        """Defect 6: no engram may be written with the template's placeholder text."""
+        inp = self.thought("Input")
+        self.run_recall("engram", "new", "--author", "ai:test", "--kind", "note", "--title", "X", "--from", inp,
+                        ok=False)
+        self.assertEqual(self.files("engrams"), [])
+
+
 class TagTests(Store):
     def test_tag_with_comma_round_trips(self):
         inp = self.thought("Input")
