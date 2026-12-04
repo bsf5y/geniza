@@ -176,5 +176,19 @@ class TopologyFailureTests(Store):
         self.out("check")
 
 
+class SummaryTests(Store):
+    def test_resolution_makes_summary_stale(self):
+        """Defect 3: resolving a question in a source changes the view's content, so the summary is stale."""
+        inp = self.thought("Input")
+        e = self.engram("E", inp, body="Text.\n\n## Open questions\n\n- Is it blue?\n")
+        self.out("summarize", "--author", "ai:test", "--title", "P", "--view", f"--id {e}", "--parent", inp)
+        self.assertIn("fresh", self.out("summaries", "--no-color"))
+        key = json.loads(self.out("questions", "--json"))[0]["key"]
+        self.out("resolve", key, "--answer", "yes", "--parent", inp, "--author", "ai:test")
+        self.assertIn("stale", self.out("summaries", "--no-color"))
+        self.out("refresh", "--author", "ai:test")
+        self.assertIn("fresh", self.out("summaries", "--no-color"))
+
+
 if __name__ == "__main__":
     unittest.main()

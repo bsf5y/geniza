@@ -1339,8 +1339,14 @@ def summary_sources(store: Store, s_item: Item, a) -> list[Item]:
     return sorted((t for _, t, _ in select(store, a) if t.kind != "summary" and t is not s_item), key=Item.sort_key)
 
 
-def sources_digest(sources: list[Item]) -> str:
-    return hashlib.sha1("\n".join(f"{t.id}|{t.meta.get('updated', '')}" for t in sources).encode()).hexdigest()[:12]
+def source_state(store: Store, t: Item) -> str:
+    """What a digest depends on for one source: its identity and its derived state (status, open questions).
+    Content cannot change (memory is immutable), but supersession and resolutions can."""
+    return f"{t.id}|{t.status}|{','.join(q['key'] for q in all_questions(store, [t]) if is_open(q))}"
+
+
+def sources_digest(store: Store, sources: list[Item]) -> str:
+    return hashlib.sha1("\n".join(source_state(store, t) for t in sources).encode()).hexdigest()[:12]
 
 
 def freshness(store: Store, s_item: Item) -> tuple[str, str]:
@@ -1348,12 +1354,13 @@ def freshness(store: Store, s_item: Item) -> tuple[str, str]:
     if missing:
         return "broken", f"{len(missing)} source(s) missing; source material must never be deleted"
     current = summary_sources(store, s_item, parse_selection(s_item.meta.get("view", "")))
-    if sources_digest(current) == s_item.meta.get("digest"):
+    if sources_digest(store, current) == s_item.meta.get("digest"):
         return "fresh", f"{len(current)} source(s) as of {s_item.meta.get('materialized', '?')}"
     before = set(s_item.meta.get("summarizes", []))
     now = {t.id for t in current}
-    parts = [f"{len(now - before)} new", f"{len(before - now)} no longer matching",
-             f"{sum(1 for t in current if t.id in before and t.meta.get('updated', '') > s_item.meta.get('materialized', ''))} updated"]
+    parts = [f"{len(now - before)} new", f"{len(before - now)} no longer matching"]
+    if now == before:
+        parts.append("derived state changed (status or open questions)")
     return "stale", ", ".join(parts) + " since " + s_item.meta.get("materialized", "?")
 
 
@@ -1399,7 +1406,7 @@ def view_section(s_item: Item) -> str:
 def materialize(store: Store, s_item: Item, a) -> None:
     sources = summary_sources(store, s_item, a)
     now = now_iso()
-    s_item.meta.update(summarizes=[t.id for t in sources], materialized=now, digest=sources_digest(sources))
+    s_item.meta.update(summarizes=[t.id for t in sources], materialized=now, digest=sources_digest(store, sources))
     body = s_item.body
     body = re.sub(r"^## View[ \t]*\n.*?(?=^## )", lambda _: view_section(s_item), body, count=1, flags=re.S | re.M)
     cut = body.find("## Digest")

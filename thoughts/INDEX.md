@@ -83,7 +83,8 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 │       │   │   │       ├── Σ  675cb904  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  Memory system design (engrams in meta/)  [summary/superseded]
 │       │   │   │       ├── Σ  ef48dd4d  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Memory system design (engrams in meta/)  [summary/superseded]
 │       │   │   │       ├── Σ  805b46b9  2026-12-04 07:29  ai:claude-opus-5-5  #e3c091  Memory system design (engrams in meta/)  [summary/superseded]
-│       │   │   │       └── Σ  911b5f7a  2026-12-04 07:30  ai:claude-opus-5-5  #e3c091  Memory system design (engrams in meta/)  [summary]
+│       │   │   │       ├── Σ  911b5f7a  2026-12-04 07:30  ai:claude-opus-5-5  #e3c091  Memory system design (engrams in meta/)  [summary/superseded]
+│       │   │   │       └── Σ  d7f89d63  2026-12-04 08:35  ai:claude-opus-5-5  #987f39  Memory system design (engrams in meta/)  [summary]
 │       │   │   ├── ❖  9ffeee5a  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Design for future compaction of working memory  [decision/decided]  engrams/meta/
 │       │   │   │   └── ✎  revised 2×:  57f7508f bd0d49a2  (latest 2026-12-04 07:06)
 │       │   │   ├── ✎  371727bb  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Open questions answered: CLI renamed to recall; compaction deferred by design  → revises ce150f54
@@ -191,6 +192,7 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 | `215d29c7` | 2026-12-04T08:14:28-06:00 | resolution | ai:claude-fable-5-2 | [Resolved 277d0712#c9ae68: Should immutability be audited over git history from a basel](2026/12-04/01a24168-0fc8-7405-9d0a-538f215d29c7-resolved-277d0712-c9ae68-should-immutability-be-au.md) | `9dbf923a` | — |
 | `3f932cea` | 2026-12-04T08:14:28-06:00 | resolution | ai:claude-fable-5-2 | [Resolved 277d0712#d34f50: Should a question's resolution carry over to later versions ](2026/12-04/01a24168-1062-7472-9ba2-562f3f932cea-resolved-277d0712-d34f50-should-a-question-s-resol.md) | `9dbf923a` | — |
 | `4e4c5e86` | 2026-12-04T08:33:30-06:00 | input | human:wes-cravens | [Input: execute the project review hand-off (REVIEW-2026-12-04.md)](2026/12-04/01a24179-7cfe-76d5-9e48-d8bd4e4c5e86-input-execute-the-project-review-hand-off-review-2.md) | `9dbf923a` | — |
+| `d7f89d63` | 2026-12-04T08:35:40-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-04/01a2417b-76d4-7406-a0c4-fa04d7f89d63-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
 
 ## Summaries (materialized views)
 
@@ -199,7 +201,8 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 | `675cb904` | [Memory system design (engrams in meta/)](2026/12-04/01a2412a-56ad-741d-b9af-a979675cb904-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 9 | stale |
 | `ef48dd4d` | [Memory system design (engrams in meta/)](2026/12-04/01a24136-e02d-75ad-91cd-9482ef48dd4d-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 12 | stale |
 | `805b46b9` | [Memory system design (engrams in meta/)](2026/12-04/01a2413f-0978-72f6-bb40-0097805b46b9-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 13 | stale |
-| `911b5f7a` | [Memory system design (engrams in meta/)](2026/12-04/01a2413f-f502-75f3-ad82-a1e5911b5f7a-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 14 | fresh |
+| `911b5f7a` | [Memory system design (engrams in meta/)](2026/12-04/01a2413f-f502-75f3-ad82-a1e5911b5f7a-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 14 | stale |
+| `d7f89d63` | [Memory system design (engrams in meta/)](2026/12-04/01a2417b-76d4-7406-a0c4-fa04d7f89d63-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 14 | fresh |
 
 ## Open questions in thoughts
 
