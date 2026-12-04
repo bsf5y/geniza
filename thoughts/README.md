@@ -5,7 +5,7 @@ The project's memory has two parts:
 | | **Thoughts** (this directory) | **Engrams** ([`../engrams/`](../engrams/README.md)) |
 |---|---|---|
 | Kind of memory | Working, sequential | Episodic |
-| Holds | The stream of thinking: inputs, notes, questions, revisions, topology changes | What was concluded: concepts, decisions, outcomes, implementations, artifacts, notes |
+| Holds | The stream of thinking: inputs, notes, questions, resolutions, links, topology changes, summaries | What was concluded: concepts, decisions, outcomes, implementations, artifacts, notes |
 | Organized by | Time (`thoughts/YYYY/MM-DD/`) and the spawn DAG | A core topology (directories) plus typed links |
 
 > **Start here:** run `bin/recall` (the spawn tree, with the engrams each thought formed) and
@@ -63,7 +63,7 @@ symlink rather than `core.hooksPath`, so that any global hooks dispatcher keeps 
 # query
 bin/recall search [TERMS…] [--thoughts|--engrams] [--kind K] [--status S] [--author human|ai|NAME] [--tag T]
                   [--topic PATH] [--rel REL[:ID]] [--under ID] [--since DATE] [--until DATE] [--limit N] [--json]
-bin/recall show ID [--body] [--json]                 # any thought or engram: provenance, relations, revisions
+bin/recall show ID [--body] [--json]                 # any thought or engram: provenance, relations, versions
 bin/recall ancestry ID                               # provenance chain back to the roots
 bin/recall questions [filters] [--all] [--json]      # open questions (keys: <id>#<hash>; --all adds resolved ones)
 bin/recall resolve KEY --parent INPUT (--answer "…" | --engram ANSWER-ENGRAM)

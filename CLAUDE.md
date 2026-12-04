@@ -5,7 +5,8 @@
 This project has two kinds of memory, both managed with `bin/recall`:
 
 - **Thoughts** ([`thoughts/`](thoughts/README.md)) are *working memory*: the sequential stream of thinking,
-  stored as dated files. They hold inputs, notes, questions, revisions, and topology changes.
+  stored as dated files. They hold inputs, notes, questions, resolutions, links, topology changes, and
+  summaries.
 - **Engrams** ([`engrams/`](engrams/README.md)) are *episodic memory*: what was concluded. They hold concepts,
   decisions, outcomes, implementations, artifacts, and notes. Engrams are organized into a core topology of
   topic directories, and typed links add further structure.

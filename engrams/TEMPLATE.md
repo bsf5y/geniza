@@ -3,7 +3,7 @@ id: 00000000-0000-7000-8000-000000000000   # UUIDv7; `bin/recall engram new` fil
 aliases: []
 title: Short title
 kind: decision           # concept | decision | outcome | implementation | artifact | note
-status: exploring        # exploring | proposed | decided | implemented | superseded | abandoned
+status: exploring        # exploring | proposed | decided | implemented | abandoned (superseded is derived)
 author: ai:name          # human:<name> or ai:<name>
 agent:                   # thinker instance or session
 created: YYYY-MM-DDTHH:MM:SS±HH:MM

@@ -33,7 +33,7 @@ selected (`summarizes`), and a digest of them. SOURCE MATERIAL IS NEVER DELETED.
 
 Commands:
   recall search [TERMS...] [filters] [--json]     Query thoughts and engrams (all terms must match)
-  recall show ID [--body] [--json]                Any thought or engram: provenance, relations, revisions
+  recall show ID [--body] [--json]                Any thought or engram: provenance, relations, versions
   recall ancestry ID                              Provenance chain from an item back to its roots
   recall questions [filters] [--json]             Unresolved open questions in thoughts and engrams
   recall resolve KEY --parent IN (--answer A | --engram E)
@@ -88,6 +88,8 @@ NEW_THOUGHT_KINDS = ["input", "note", "question"]  # the others come from their 
 KIND_FIELDS = {"resolves": "resolution", "answer": "resolution", "subject": "link", "asserts": "link",
                "retracts": "link", "relocates": "topology", "summarizes": "summary", "revises": "revision"}
 ENGRAM_KINDS = ["concept", "decision", "outcome", "implementation", "artifact", "note"]
+ENGRAM_STATUSES = ["exploring", "proposed", "decided", "implemented", "abandoned"]  # the ones a writer may set
+# every status an item can show: `recorded` (thoughts), and the derived `resolved` and `superseded`
 STATUSES = ["recorded", "resolved", "exploring", "proposed", "decided", "implemented", "superseded", "abandoned"]
 # relation: (inverse name shown on the target, acyclic?)
 RELATIONS = {
@@ -1840,9 +1842,11 @@ def cmd_index(args) -> None:
     sync_thoughts(store)
 
     out = ["# Thoughts: working memory", "", INDEX_MARK, "",
-           "The sequential stream of thinking: inputs, notes, questions, revisions, and topology changes. Each",
+           "The sequential stream of thinking: inputs, notes, questions, resolutions, links, topology changes, and summaries.",
+           "Each"
            "thought sits under the thought that started its thinker; `❖` engrams hang under the thought they were",
-           "formed from. `✎` marks revisions, `▸` topology changes, and `↳` extra DAG edges. Conventions: [README](README.md).", "",
+           "formed from. `✓` marks resolutions, `⇄` links, `▸` topology changes, `Σ` summaries, `✎` legacy revisions,",
+           "and `↳` extra DAG edges. Conventions: [README](README.md).", "",
            "## Spawn tree", "", "```", *render_tree(store, Style(False)), "```", "",
            "## Timeline", "", "| ID | Created | Kind | Author | Thought | Parent | Revises |",
            "|----|---------|------|--------|---------|--------|---------|"]
@@ -1941,7 +1945,7 @@ def main(argv: list[str]) -> None:
     p.add_argument("--no-color", action="store_true")
     p.set_defaults(func=cmd_search)
 
-    p = sub.add_parser("show", help="a thought or engram with its provenance, relations, and revisions")
+    p = sub.add_parser("show", help="a thought or engram with its provenance, relations, and versions")
     p.add_argument("id")
     p.add_argument("--body", action="store_true", help="also print the body")
     p.add_argument("--json", action="store_true")
@@ -1956,7 +1960,7 @@ def main(argv: list[str]) -> None:
     p.add_argument("--no-color", action="store_true")
     p.set_defaults(func=cmd_questions)
 
-    p = sub.add_parser("resolve", help="resolve an open question (records a revision)")
+    p = sub.add_parser("resolve", help="resolve an open question (records a resolution thought)")
     p.add_argument("key", help="<id>#<hash> (from `recall questions`), legacy <id>:<n>, or a question thought <id>")
     p.add_argument("--answer", help="the answer as text")
     p.add_argument("--engram", help="an engram that holds the answer (form it first when the answer is durable)")
@@ -2011,7 +2015,7 @@ def main(argv: list[str]) -> None:
     p = esub.add_parser("new", help="form an engram from thought(s); prints its ID")
     p.add_argument("--title", required=True)
     p.add_argument("--kind", choices=ENGRAM_KINDS, required=True)
-    p.add_argument("--status", choices=STATUSES)
+    p.add_argument("--status", choices=ENGRAM_STATUSES, help="default: exploring (superseded is derived, never set)")
     p.add_argument("--topic", help="topic path under engrams/ (default: the engrams root)")
     p.add_argument("--from", dest="from_", action="append", help="source thought (repeatable; default: $THOUGHT_PARENT)")
     p.add_argument("--link", action="append", help="relation:engram (repeatable), e.g. refines:5c4f6cda")
@@ -2027,7 +2031,7 @@ def main(argv: list[str]) -> None:
     p.add_argument("--from", dest="from_", action="append", help="the thought that caused the new version")
     p.add_argument("--title")
     p.add_argument("--kind", choices=ENGRAM_KINDS)
-    p.add_argument("--status", choices=STATUSES)
+    p.add_argument("--status", choices=ENGRAM_STATUSES, help="default: the old version's status")
     p.add_argument("--topic", help="place the new version elsewhere (default: next to the old one)")
     p.add_argument("--link", action="append", help="additional relation:engram")
     p.add_argument("--author")
@@ -2042,13 +2046,13 @@ def main(argv: list[str]) -> None:
     p.add_argument("--no-color", action="store_true")
     p.set_defaults(func=cmd_engram_show)
     for name, unlink in (("link", False), ("unlink", True)):
-        p = esub.add_parser(name, help=f"{name} two engrams (records a revision)")
+        p = esub.add_parser(name, help=f"{name} two engrams (records a link thought)")
         p.add_argument("id")
         p.add_argument("relation", help=", ".join(RELATIONS))
         p.add_argument("target")
         add_writer_args(p, cause)
         p.set_defaults(func=lambda a, u=unlink: cmd_engram_link(a, u))
-    p = esub.add_parser("move", help="move engram(s) to another topic (records a revision)")
+    p = esub.add_parser("move", help="move engram(s) to another topic (records a topology thought)")
     p.add_argument("ids", nargs="+")
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--topic")

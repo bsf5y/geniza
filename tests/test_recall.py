@@ -285,6 +285,13 @@ class EngramTests(Store):
                         ok=False)
         self.assertEqual(self.files("engrams"), [])
 
+    def test_derived_statuses_cannot_be_set(self):
+        """Defect 11: superseded and resolved are derived; recorded is for thoughts."""
+        inp = self.thought("Input")
+        for st in ("superseded", "resolved", "recorded"):
+            self.run_recall("engram", "new", "--author", "ai:test", "--kind", "note", "--title", "X", "--from", inp,
+                            "--body", "b", "--status", st, ok=False)
+
 
 class CheckTests(Store):
     """Defect 7: check reports files that are not valid memory items."""
