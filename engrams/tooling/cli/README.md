@@ -8,7 +8,7 @@ Engrams about the command-line tools that record and query memory (`bin/recall`,
 
 | ID | Alias | Engram | Kind | Status | Topic | Formed from | Links | Tags |
 |----|-------|--------|------|--------|-------|-------------|-------|------|
-| `b2953f21` | T0004 | [`thoughts` CLI for querying the thought history](thoughts-cli-for-querying-the-thought-history-b2953f21.md) | decision | decided | tooling/cli | `7783b1e6` | relates-to `8375e982`, relates-to `fa42a153`, relates-to `8650fc9e`, relates-to `2394f9ed` | tooling, cli, memory, retrieval |
+| `b2953f21` | T0004 | [`thoughts` CLI for querying the thought history](thoughts-cli-for-querying-the-thought-history-b2953f21.md) | decision | implemented | tooling/cli | `7783b1e6` | relates-to `8375e982`, relates-to `fa42a153`, relates-to `8650fc9e`, relates-to `2394f9ed` | tooling, cli, memory, retrieval |
 | `2394f9ed` | — | [bin/thoughts phase 1 and the UUIDv7 migration](bin-thoughts-phase-1-and-the-uuidv7-migration-2394f9ed.md) | implementation | implemented | tooling/cli | `efc3c5be` | — | tooling, cli, migration |
 | `6b13ca41` | — | [recall: one CLI to record and query thoughts and engrams](recall-one-cli-to-record-and-query-thoughts-and-en-6b13ca41.md) | implementation | implemented | tooling/cli | `db8d0776` | depends-on `ce150f54`, refines `b2953f21` | tooling, cli, recall |
 | `1641510c` | — | [recall: questions, resolve, summarize, summaries, refresh](recall-questions-resolve-summarize-summaries-refre-1641510c.md) | implementation | implemented | tooling/cli | `8430988c` | depends-on `35f89f1e`, refines `6b13ca41` | recall, questions, summaries |

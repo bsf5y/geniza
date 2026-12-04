@@ -8,34 +8,40 @@ The directory tree is the core topology; `links` add further structure. Conventi
 ## Core topology
 
 ```
-▸  engrams/  0 here, 30 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are working memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
-├── ▸  meta/  20 here, 20 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
+▸  engrams/  0 here, 32 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are sequential memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
+├── ▸  meta/  4 here, 21 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
 │   ├── ❖  8375e982  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Thoughts directory as the project's memory store  [decision/implemented]  (T0001)
 │   ├── ❖  890b4a74  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Project premise  [concept/exploring]  (T0002)
-│   ├── ❖  fa42a153  2026-12-04 05:39  ai:claude-opus-5-5  #e3c091  Emergent topic directories for human navigation  [decision/implemented]  (T0003)
-│   ├── ❖  8650fc9e  2026-12-04 05:47  ai:claude-opus-5-5  #e3c091  Spawn tree — thought provenance across agents  [decision/implemented]  (T0005)
-│   ├── ❖  9b96aedb  2026-12-04 06:30  ai:claude-opus-5-5  #e3c091  Two DAGs: thought chains and topology, enforced on every write  [decision/implemented]
-│   ├── ❖  5c4f6cda  2026-12-04 06:30  ai:claude-opus-5-5  #e3c091  Organic topology: topics are thoughts; directories are their projection  [decision/superseded]
 │   ├── ❖  ce150f54  2026-12-04 06:46  ai:claude-opus-5-5  #e3c091  Working memory (thoughts) and episodic memory (engrams)  [decision/implemented]
-│   ├── ❖  9ffeee5a  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Design for future compaction of working memory  [decision/decided]
-│   ├── ❖  35f89f1e  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  Summaries are materialized views; source material is never deleted  [decision/implemented]
-│   ├── ❖  a57af20f  2026-12-04 07:12  ai:claude-opus-5-5  #e3c091  Only thoughts resolve questions; durable answers live in engrams  [decision/superseded]
-│   ├── ❖  523ae848  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Memory is immutable: supersede, never edit  [decision/implemented]
-│   ├── ❖  90bb7347  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Only thoughts resolve questions; answers may live in engrams; keys are content hashes  [decision/implemented]
-│   ├── ❖  69500580  2026-12-04 07:29  ai:claude-opus-5-5  #e3c091  Engram topics nest wherever the structure is logical  [decision/superseded]
-│   ├── ❖  b23bb83d  2026-12-04 07:30  ai:claude-opus-5-5  #e3c091  Engram topics can nest; agents decide if and when  [decision/implemented]
-│   ├── ❖  de61cdd1  2026-12-04 08:46  ai:claude-opus-5-5  #987f39  D1: one sanctioned migration quotes seven invalid YAML titles  [decision/implemented]
-│   ├── ❖  b2342a1b  2026-12-04 08:46  ai:claude-opus-5-5  #987f39  D2: thought files are named time-short-slug, engram files slug-short  [decision/implemented]
-│   ├── ❖  30ec3528  2026-12-04 08:50  ai:claude-opus-5-5  #987f39  D4: a question's resolution carries across versions of the item  [decision/implemented]
-│   ├── ❖  c726f045  2026-12-04 08:52  ai:claude-opus-5-5  #987f39  D6: an engram's status changes by a status act, not a new version  [decision/implemented]
-│   ├── ❖  0cb0e490  2026-12-04 08:53  ai:claude-opus-5-5  #987f39  Links resolve to the current version of their target  [decision/implemented]
-│   └── ❖  8a08c3dc  2026-12-04 09:54  ai:claude-opus-5-5  #987f39  Artifacts are copied under artifacts/ and recorded by sha256  [decision/implemented]
-├── ▸  reviews/  2 here, 2 total  Reviews of the project: findings about the memory model, the `bin/recall` tool, and the documentation, with recommendations.
-│   ├── ❖  277d0712  2026-12-04 07:42  ai:claude-fable-5-2  #e84ffb  Project review: human browsing, derived state, and tool defects  [outcome/proposed]
-│   └── ❖  ef7beff0  2026-12-04 09:55  ai:claude-opus-5-5  #987f39  Review steps 2-4 complete; D3 (rendered pages) waits for confirmation  [outcome/implemented]
+│   ├── ❖  f01d333b  2026-12-04 10:46  ai:claude-fable-5-2  #e84ffb  Naming: sequential memory (thoughts) and episodic memory (engrams)  [decision/implemented]
+│   ├── ▸  meta/immutability/  4 here, 4 total  Engrams about immutability: nothing is edited or deleted, how change is recorded instead (new versions, status acts), the one sanctioned migration, and immutable artifacts.
+│   │   ├── ❖  523ae848  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Memory is immutable: supersede, never edit  [decision/implemented]
+│   │   ├── ❖  de61cdd1  2026-12-04 08:46  ai:claude-opus-5-5  #987f39  D1: one sanctioned migration quotes seven invalid YAML titles  [decision/implemented]
+│   │   ├── ❖  c726f045  2026-12-04 08:52  ai:claude-opus-5-5  #987f39  D6: an engram's status changes by a status act, not a new version  [decision/implemented]
+│   │   └── ❖  8a08c3dc  2026-12-04 09:54  ai:claude-opus-5-5  #987f39  Artifacts are copied under artifacts/ and recorded by sha256  [decision/implemented]
+│   ├── ▸  meta/provenance/  6 here, 6 total  Engrams about how items relate: the spawn tree and provenance DAG, questions and their resolutions, and links between engrams.
+│   │   ├── ❖  8650fc9e  2026-12-04 05:47  ai:claude-opus-5-5  #e3c091  Spawn tree — thought provenance across agents  [decision/implemented]  (T0005)
+│   │   ├── ❖  9b96aedb  2026-12-04 06:30  ai:claude-opus-5-5  #e3c091  Two DAGs: thought chains and topology, enforced on every write  [decision/implemented]
+│   │   ├── ❖  a57af20f  2026-12-04 07:12  ai:claude-opus-5-5  #e3c091  Only thoughts resolve questions; durable answers live in engrams  [decision/superseded]
+│   │   ├── ❖  90bb7347  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Only thoughts resolve questions; answers may live in engrams; keys are content hashes  [decision/implemented]
+│   │   ├── ❖  30ec3528  2026-12-04 08:50  ai:claude-opus-5-5  #987f39  D4: a question's resolution carries across versions of the item  [decision/implemented]
+│   │   └── ❖  0cb0e490  2026-12-04 08:53  ai:claude-opus-5-5  #987f39  Links resolve to the current version of their target  [decision/implemented]
+│   ├── ▸  meta/summaries/  2 here, 2 total  Engrams about condensing memory without losing it: the compaction design and summaries as materialized views.
+│   │   ├── ❖  9ffeee5a  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Design for future compaction of working memory  [decision/implemented]
+│   │   └── ❖  35f89f1e  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  Summaries are materialized views; source material is never deleted  [decision/implemented]
+│   └── ▸  meta/topology/  5 here, 5 total  Engrams about where memory lives: topic directories, nesting, and file naming.
+│       ├── ❖  fa42a153  2026-12-04 05:39  ai:claude-opus-5-5  #e3c091  Emergent topic directories for human navigation  [decision/implemented]  (T0003)
+│       ├── ❖  5c4f6cda  2026-12-04 06:30  ai:claude-opus-5-5  #e3c091  Organic topology: topics are thoughts; directories are their projection  [decision/superseded]
+│       ├── ❖  69500580  2026-12-04 07:29  ai:claude-opus-5-5  #e3c091  Engram topics nest wherever the structure is logical  [decision/superseded]
+│       ├── ❖  b23bb83d  2026-12-04 07:30  ai:claude-opus-5-5  #e3c091  Engram topics can nest; agents decide if and when  [decision/implemented]
+│       └── ❖  b2342a1b  2026-12-04 08:46  ai:claude-opus-5-5  #987f39  D2: thought files are named time-short-slug, engram files slug-short  [decision/implemented]
+├── ▸  reviews/  3 here, 3 total  Reviews of the project: findings about the memory model, the `bin/recall` tool, and the documentation, with recommendations.
+│   ├── ❖  277d0712  2026-12-04 07:42  ai:claude-fable-5-2  #e84ffb  Project review: human browsing, derived state, and tool defects  [outcome/decided]
+│   ├── ❖  ef7beff0  2026-12-04 09:55  ai:claude-opus-5-5  #987f39  Review steps 2-4 complete; D3 (rendered pages) waits for confirmation  [outcome/implemented]
+│   └── ❖  7cb3a60d  2026-12-04 10:40  ai:claude-fable-5-2  #e84ffb  Verification: review steps 1-4 are complete; D3 can start once two questions are answered  [outcome/implemented]
 └── ▸  tooling/  0 here, 8 total  Engrams about the tools that record, query, render, and protect memory: the `bin/recall` CLI (`cli/`) and git integration (`git/`).
     ├── ▸  tooling/cli/  5 here, 5 total  Engrams about the command-line tools that record and query memory (`bin/recall`, formerly `bin/thoughts`).
-    │   ├── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/decided]  (T0004)
+    │   ├── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/implemented]  (T0004)
     │   ├── ❖  2394f9ed  2026-12-04 06:07  ai:claude-opus-5-5  #e3c091  bin/thoughts phase 1 and the UUIDv7 migration  [implementation/implemented]
     │   ├── ❖  6b13ca41  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  recall: one CLI to record and query thoughts and engrams  [implementation/implemented]
     │   ├── ❖  1641510c  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  recall: questions, resolve, summarize, summaries, refresh  [implementation/implemented]
@@ -53,34 +59,36 @@ The directory tree is the core topology; `links` add further structure. Conventi
 |----|-------|--------|------|--------|-------|-------------|-------|------|
 | `8375e982` | T0001 | [Thoughts directory as the project's memory store](meta/thoughts-directory-as-the-project-s-memory-store-8375e982.md) | decision | implemented | meta | `e7c5b703` | relates-to `890b4a74`, relates-to `fa42a153` | meta, memory, process, conventions |
 | `890b4a74` | T0002 | [Project premise](meta/project-premise-890b4a74.md) | concept | exploring | meta | `e7c5b703` | relates-to `8375e982` | meta, origin, premise |
-| `fa42a153` | T0003 | [Emergent topic directories for human navigation](meta/emergent-topic-directories-for-human-navigation-fa42a153.md) | decision | implemented | meta | `9fbee321` | relates-to `8375e982` | meta, memory, conventions, layout |
-| `b2953f21` | T0004 | [`thoughts` CLI for querying the thought history](tooling/cli/thoughts-cli-for-querying-the-thought-history-b2953f21.md) | decision | decided | tooling/cli | `7783b1e6` | relates-to `8375e982`, relates-to `fa42a153`, relates-to `8650fc9e`, relates-to `2394f9ed` | tooling, cli, memory, retrieval |
-| `8650fc9e` | T0005 | [Spawn tree — thought provenance across agents](meta/spawn-tree-thought-provenance-across-agents-8650fc9e.md) | decision | implemented | meta | `a00c3d73` | relates-to `8375e982`, relates-to `fa42a153`, relates-to `b2953f21` | memory, provenance, agents, schema |
+| `fa42a153` | T0003 | [Emergent topic directories for human navigation](meta/topology/emergent-topic-directories-for-human-navigation-fa42a153.md) | decision | implemented | meta/topology | `9fbee321` | relates-to `8375e982` | meta, memory, conventions, layout |
+| `b2953f21` | T0004 | [`thoughts` CLI for querying the thought history](tooling/cli/thoughts-cli-for-querying-the-thought-history-b2953f21.md) | decision | implemented | tooling/cli | `7783b1e6` | relates-to `8375e982`, relates-to `fa42a153`, relates-to `8650fc9e`, relates-to `2394f9ed` | tooling, cli, memory, retrieval |
+| `8650fc9e` | T0005 | [Spawn tree — thought provenance across agents](meta/provenance/spawn-tree-thought-provenance-across-agents-8650fc9e.md) | decision | implemented | meta/provenance | `a00c3d73` | relates-to `8375e982`, relates-to `fa42a153`, relates-to `b2953f21` | memory, provenance, agents, schema |
 | `2394f9ed` | — | [bin/thoughts phase 1 and the UUIDv7 migration](tooling/cli/bin-thoughts-phase-1-and-the-uuidv7-migration-2394f9ed.md) | implementation | implemented | tooling/cli | `efc3c5be` | — | tooling, cli, migration |
-| `9b96aedb` | — | [Two DAGs: thought chains and topology, enforced on every write](meta/two-dags-thought-chains-and-topology-enforced-on-e-9b96aedb.md) | decision | implemented | meta | `7d2f5d92` | — | provenance, topology, schema |
-| `5c4f6cda` | — | [Organic topology: topics are thoughts; directories are their projection](meta/organic-topology-topics-are-thoughts-directories-a-5c4f6cda.md) | decision | superseded | meta | `7d2f5d92` | — | topology, layout, conventions |
+| `9b96aedb` | — | [Two DAGs: thought chains and topology, enforced on every write](meta/provenance/two-dags-thought-chains-and-topology-enforced-on-e-9b96aedb.md) | decision | implemented | meta/provenance | `7d2f5d92` | — | provenance, topology, schema |
+| `5c4f6cda` | — | [Organic topology: topics are thoughts; directories are their projection](meta/topology/organic-topology-topics-are-thoughts-directories-a-5c4f6cda.md) | decision | superseded | meta/topology | `7d2f5d92` | — | topology, layout, conventions |
 | `ce150f54` | — | [Working memory (thoughts) and episodic memory (engrams)](meta/working-memory-thoughts-and-episodic-memory-engram-ce150f54.md) | decision | implemented | meta | `6b8cd5ea` | refines `8375e982`, relates-to `9b96aedb`, supersedes `5c4f6cda` | memory, engrams, topology |
 | `6b13ca41` | — | [recall: one CLI to record and query thoughts and engrams](tooling/cli/recall-one-cli-to-record-and-query-thoughts-and-en-6b13ca41.md) | implementation | implemented | tooling/cli | `db8d0776` | depends-on `ce150f54`, refines `b2953f21` | tooling, cli, recall |
-| `9ffeee5a` | — | [Design for future compaction of working memory](meta/design-for-future-compaction-of-working-memory-9ffeee5a.md) | decision | decided | meta | `db8d0776` | refines `ce150f54`, relates-to `6b13ca41` | memory, compaction, design-principle |
-| `35f89f1e` | — | [Summaries are materialized views; source material is never deleted](meta/summaries-are-materialized-views-source-material-i-35f89f1e.md) | decision | implemented | meta | `8430988c` | depends-on `ce150f54`, refines `9ffeee5a` | memory, summaries, compaction |
+| `9ffeee5a` | — | [Design for future compaction of working memory](meta/summaries/design-for-future-compaction-of-working-memory-9ffeee5a.md) | decision | implemented | meta/summaries | `db8d0776` | refines `ce150f54`, relates-to `6b13ca41` | memory, compaction, design-principle |
+| `35f89f1e` | — | [Summaries are materialized views; source material is never deleted](meta/summaries/summaries-are-materialized-views-source-material-i-35f89f1e.md) | decision | implemented | meta/summaries | `8430988c` | depends-on `ce150f54`, refines `9ffeee5a` | memory, summaries, compaction |
 | `1641510c` | — | [recall: questions, resolve, summarize, summaries, refresh](tooling/cli/recall-questions-resolve-summarize-summaries-refre-1641510c.md) | implementation | implemented | tooling/cli | `8430988c` | depends-on `35f89f1e`, refines `6b13ca41` | recall, questions, summaries |
-| `a57af20f` | — | [Only thoughts resolve questions; durable answers live in engrams](meta/only-thoughts-resolve-questions-durable-answers-li-a57af20f.md) | decision | superseded | meta | `0e077243` | depends-on `ce150f54`, refines `1641510c` | questions, provenance |
-| `523ae848` | — | [Memory is immutable: supersede, never edit](meta/memory-is-immutable-supersede-never-edit-523ae848.md) | decision | implemented | meta | `f72e3628` | refines `ce150f54`, relates-to `35f89f1e` | memory, immutability |
-| `90bb7347` | — | [Only thoughts resolve questions; answers may live in engrams; keys are content hashes](meta/only-thoughts-resolve-questions-answers-may-live-i-90bb7347.md) | decision | implemented | meta | `f72e3628` | depends-on `ce150f54`, depends-on `523ae848`, refines `1641510c`, supersedes `a57af20f` | questions, provenance |
+| `a57af20f` | — | [Only thoughts resolve questions; durable answers live in engrams](meta/provenance/only-thoughts-resolve-questions-durable-answers-li-a57af20f.md) | decision | superseded | meta/provenance | `0e077243` | depends-on `ce150f54`, refines `1641510c` | questions, provenance |
+| `523ae848` | — | [Memory is immutable: supersede, never edit](meta/immutability/memory-is-immutable-supersede-never-edit-523ae848.md) | decision | implemented | meta/immutability | `f72e3628` | refines `ce150f54`, relates-to `35f89f1e` | memory, immutability |
+| `90bb7347` | — | [Only thoughts resolve questions; answers may live in engrams; keys are content hashes](meta/provenance/only-thoughts-resolve-questions-answers-may-live-i-90bb7347.md) | decision | implemented | meta/provenance | `f72e3628` | depends-on `ce150f54`, depends-on `523ae848`, refines `1641510c`, supersedes `a57af20f` | questions, provenance |
 | `0d756d45` | — | [Project pre-commit hook runs recall check](tooling/git/hooks/project-pre-commit-hook-runs-recall-check-0d756d45.md) | implementation | implemented | tooling/git/hooks | `7ad4cdf1` | depends-on `523ae848`, refines `1641510c` | tooling, immutability, git |
-| `69500580` | — | [Engram topics nest wherever the structure is logical](meta/engram-topics-nest-wherever-the-structure-is-logic-69500580.md) | decision | superseded | meta | `e4430a96` | refines `fa42a153`, refines `ce150f54` | topology, layout |
-| `b23bb83d` | — | [Engram topics can nest; agents decide if and when](meta/engram-topics-can-nest-agents-decide-if-and-when-b23bb83d.md) | decision | implemented | meta | `95962d2f` | refines `fa42a153`, refines `ce150f54`, supersedes `69500580` | topology, layout |
-| `277d0712` | — | [Project review: human browsing, derived state, and tool defects](reviews/project-review-human-browsing-derived-state-and-to-277d0712.md) | outcome | proposed | reviews | `2538c308` | relates-to `6b13ca41`, relates-to `523ae848` | review, tooling, memory |
+| `69500580` | — | [Engram topics nest wherever the structure is logical](meta/topology/engram-topics-nest-wherever-the-structure-is-logic-69500580.md) | decision | superseded | meta/topology | `e4430a96` | refines `fa42a153`, refines `ce150f54` | topology, layout |
+| `b23bb83d` | — | [Engram topics can nest; agents decide if and when](meta/topology/engram-topics-can-nest-agents-decide-if-and-when-b23bb83d.md) | decision | implemented | meta/topology | `95962d2f` | refines `fa42a153`, refines `ce150f54`, supersedes `69500580` | topology, layout |
+| `277d0712` | — | [Project review: human browsing, derived state, and tool defects](reviews/project-review-human-browsing-derived-state-and-to-277d0712.md) | outcome | decided | reviews | `2538c308` | relates-to `6b13ca41`, relates-to `523ae848` | review, tooling, memory |
 | `a28ccc56` | — | [Review step 1: self-contained recall defects fixed, with a test suite](tooling/cli/review-step-1-self-contained-recall-defects-fixed-a28ccc56.md) | outcome | implemented | tooling/cli | `4e4c5e86` | relates-to `6b13ca41`, relates-to `277d0712` | review, tooling, tests |
-| `de61cdd1` | — | [D1: one sanctioned migration quotes seven invalid YAML titles](meta/d1-one-sanctioned-migration-quotes-seven-invalid-y-de61cdd1.md) | decision | implemented | meta | `15bcb20b`, `4e4c5e86` | relates-to `523ae848`, relates-to `277d0712` | memory, immutability, migration, review |
-| `b2342a1b` | — | [D2: thought files are named time-short-slug, engram files slug-short](meta/d2-thought-files-are-named-time-short-slug-engram-b2342a1b.md) | decision | implemented | meta | `4e4c5e86` | relates-to `fa42a153`, relates-to `277d0712` | memory, conventions, migration, review |
+| `de61cdd1` | — | [D1: one sanctioned migration quotes seven invalid YAML titles](meta/immutability/d1-one-sanctioned-migration-quotes-seven-invalid-y-de61cdd1.md) | decision | implemented | meta/immutability | `15bcb20b`, `4e4c5e86` | relates-to `523ae848`, relates-to `277d0712` | memory, immutability, migration, review |
+| `b2342a1b` | — | [D2: thought files are named time-short-slug, engram files slug-short](meta/topology/d2-thought-files-are-named-time-short-slug-engram-b2342a1b.md) | decision | implemented | meta/topology | `4e4c5e86` | relates-to `fa42a153`, relates-to `277d0712` | memory, conventions, migration, review |
 | `fc5f7dea` | — | [D5: immutability is audited over git history from a baseline commit](tooling/git/hooks/d5-immutability-is-audited-over-git-history-from-a-fc5f7dea.md) | decision | implemented | tooling/git/hooks | `4e4c5e86` | relates-to `523ae848`, relates-to `277d0712` | immutability, git, hooks, review |
-| `30ec3528` | — | [D4: a question's resolution carries across versions of the item](meta/d4-a-question-s-resolution-carries-across-versions-30ec3528.md) | decision | implemented | meta | `4e4c5e86` | refines `90bb7347`, relates-to `277d0712` | memory, questions, review |
-| `c726f045` | — | [D6: an engram's status changes by a status act, not a new version](meta/d6-an-engram-s-status-changes-by-a-status-act-not-c726f045.md) | decision | implemented | meta | `4e4c5e86` | relates-to `523ae848`, relates-to `277d0712` | memory, immutability, review |
-| `0cb0e490` | — | [Links resolve to the current version of their target](meta/links-resolve-to-the-current-version-of-their-targ-0cb0e490.md) | decision | implemented | meta | `4e4c5e86` | relates-to `277d0712` | memory, relations, review |
+| `30ec3528` | — | [D4: a question's resolution carries across versions of the item](meta/provenance/d4-a-question-s-resolution-carries-across-versions-30ec3528.md) | decision | implemented | meta/provenance | `4e4c5e86` | refines `90bb7347`, relates-to `277d0712` | memory, questions, review |
+| `c726f045` | — | [D6: an engram's status changes by a status act, not a new version](meta/immutability/d6-an-engram-s-status-changes-by-a-status-act-not-c726f045.md) | decision | implemented | meta/immutability | `4e4c5e86` | relates-to `523ae848`, relates-to `277d0712` | memory, immutability, review |
+| `0cb0e490` | — | [Links resolve to the current version of their target](meta/provenance/links-resolve-to-the-current-version-of-their-targ-0cb0e490.md) | decision | implemented | meta/provenance | `4e4c5e86` | relates-to `277d0712` | memory, relations, review |
 | `3e4d08cc` | — | [Generated indexes stay committed; a merge driver keeps them conflict-free](tooling/git/generated-indexes-stay-committed-a-merge-driver-ke-3e4d08cc.md) | decision | implemented | tooling/git | `a6c6b179` | relates-to `277d0712` | git, indexes, review |
-| `8a08c3dc` | — | [Artifacts are copied under artifacts/ and recorded by sha256](meta/artifacts-are-copied-under-artifacts-and-recorded-8a08c3dc.md) | decision | implemented | meta | `a6c6b179` | relates-to `523ae848`, relates-to `277d0712` | memory, artifacts, immutability, review |
+| `8a08c3dc` | — | [Artifacts are copied under artifacts/ and recorded by sha256](meta/immutability/artifacts-are-copied-under-artifacts-and-recorded-8a08c3dc.md) | decision | implemented | meta/immutability | `a6c6b179` | relates-to `523ae848`, relates-to `277d0712` | memory, artifacts, immutability, review |
 | `ef7beff0` | — | [Review steps 2-4 complete; D3 (rendered pages) waits for confirmation](reviews/review-steps-2-4-complete-d3-rendered-pages-waits-ef7beff0.md) | outcome | implemented | reviews | `4e4c5e86` | relates-to `277d0712`, relates-to `a28ccc56` | review, tooling |
+| `7cb3a60d` | — | [Verification: review steps 1-4 are complete; D3 can start once two questions are answered](reviews/verification-review-steps-1-4-are-complete-d3-can-7cb3a60d.md) | outcome | implemented | reviews | `a7168297` | relates-to `277d0712`, relates-to `ef7beff0` | review, verification |
+| `f01d333b` | — | [Naming: sequential memory (thoughts) and episodic memory (engrams)](meta/naming-sequential-memory-thoughts-and-episodic-mem-f01d333b.md) | decision | implemented | meta | `adbda0f5` | refines `ce150f54` | memory, naming, conventions |
 
 ## Relations
 
@@ -143,13 +151,15 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `8a08c3dc` Artifacts are copied under artifacts/ and recorded by sha256 | relates-to | `277d0712` Project review: human browsing, derived state, and tool defects |
 | `ef7beff0` Review steps 2-4 complete; D3 (rendered pages) waits for confirmation | relates-to | `277d0712` Project review: human browsing, derived state, and tool defects |
 | `ef7beff0` Review steps 2-4 complete; D3 (rendered pages) waits for confirmation | relates-to | `a28ccc56` Review step 1: self-contained recall defects fixed, with a test suite |
+| `7cb3a60d` Verification: review steps 1-4 are complete; D3 can start once two questions are answered | relates-to | `277d0712` Project review: human browsing, derived state, and tool defects |
+| `7cb3a60d` Verification: review steps 1-4 are complete; D3 can start once two questions are answered | relates-to | `ef7beff0` Review steps 2-4 complete; D3 (rendered pages) waits for confirmation |
+| `f01d333b` Naming: sequential memory (thoughts) and episodic memory (engrams) | refines | `ce150f54` Working memory (thoughts) and episodic memory (engrams) |
 
 ## By status
 
 - **exploring:** `890b4a74`
-- **proposed:** `277d0712`
-- **decided:** `b2953f21`, `9ffeee5a`
-- **implemented:** `8375e982`, `fa42a153`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`
+- **decided:** `277d0712`
+- **implemented:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `9ffeee5a`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `f01d333b`
 - **superseded:** `5c4f6cda`, `a57af20f`, `69500580`
 
 ## By tag
@@ -158,7 +168,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **artifacts:** `8a08c3dc`
 - **cli:** `b2953f21`, `2394f9ed`, `6b13ca41`
 - **compaction:** `9ffeee5a`, `35f89f1e`
-- **conventions:** `8375e982`, `fa42a153`, `5c4f6cda`, `b2342a1b`
+- **conventions:** `8375e982`, `fa42a153`, `5c4f6cda`, `b2342a1b`, `f01d333b`
 - **design-principle:** `9ffeee5a`
 - **engrams:** `ce150f54`
 - **git:** `0d756d45`, `fc5f7dea`, `3e4d08cc`
@@ -166,9 +176,10 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **immutability:** `523ae848`, `0d756d45`, `de61cdd1`, `fc5f7dea`, `c726f045`, `8a08c3dc`
 - **indexes:** `3e4d08cc`
 - **layout:** `fa42a153`, `5c4f6cda`, `69500580`, `b23bb83d`
-- **memory:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `ce150f54`, `9ffeee5a`, `35f89f1e`, `523ae848`, `277d0712`, `de61cdd1`, `b2342a1b`, `30ec3528`, `c726f045`, `0cb0e490`, `8a08c3dc`
+- **memory:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `ce150f54`, `9ffeee5a`, `35f89f1e`, `523ae848`, `277d0712`, `de61cdd1`, `b2342a1b`, `30ec3528`, `c726f045`, `0cb0e490`, `8a08c3dc`, `f01d333b`
 - **meta:** `8375e982`, `890b4a74`, `fa42a153`
 - **migration:** `2394f9ed`, `de61cdd1`, `b2342a1b`
+- **naming:** `f01d333b`
 - **origin:** `890b4a74`
 - **premise:** `890b4a74`
 - **process:** `8375e982`
@@ -177,12 +188,13 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **recall:** `6b13ca41`, `1641510c`
 - **relations:** `0cb0e490`
 - **retrieval:** `b2953f21`
-- **review:** `277d0712`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`
+- **review:** `277d0712`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`
 - **schema:** `8650fc9e`, `9b96aedb`
 - **summaries:** `35f89f1e`, `1641510c`
 - **tests:** `a28ccc56`
 - **tooling:** `b2953f21`, `2394f9ed`, `6b13ca41`, `0d756d45`, `277d0712`, `a28ccc56`, `ef7beff0`
 - **topology:** `9b96aedb`, `5c4f6cda`, `ce150f54`, `69500580`, `b23bb83d`
+- **verification:** `7cb3a60d`
 
 ## Open questions
 
@@ -195,8 +207,6 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - `9ffeee5a#a75494` Who compacts: a dedicated agent with its own thoughts recorded, or a human-reviewed step?
 - `35f89f1e#373e20` Should a summary's synthesis be flagged in its body (not only by `summaries`) when the view goes stale?
 - `35f89f1e#36b76e` Should engram topics carry a standing summary that `index` keeps fresh automatically?
-- `ef7beff0#ffe55e` Should the decided engrams `9ffeee5a` and `b2953f21` now be marked with `engram status`, and should the review outcome `277d0712` move from `proposed`?
-- `ef7beff0#5006b0` `meta/` now holds more than 12 current engrams. Should it be split, for example into a `meta/decisions/` or `reviews/` subtopic for the D1–D6 decisions?
 
 ## Resolved questions
 
@@ -210,3 +220,5 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - `277d0712#87ec2c` Which file-name scheme: slug first with the short ID as suffix, or the short ID first? — ✓ resolved by `bd476450`
 - `277d0712#c9ae68` Should immutability be audited over git history from a baseline commit, not only against `HEAD`? — ✓ resolved by `215d29c7`
 - `277d0712#d34f50` Should a question's resolution carry over to later versions of the engram that asks it? — ✓ resolved by `3f932cea`
+- `ef7beff0#ffe55e` Should the decided engrams `9ffeee5a` and `b2953f21` now be marked with `engram status`, and should the review outcome `277d0712` move from `proposed`? — ✓ resolved by `ce2cb27b`
+- `ef7beff0#5006b0` `meta/` now holds more than 12 current engrams. Should it be split, for example into a `meta/decisions/` or `reviews/` subtopic for the D1–D6 decisions? — ✓ resolved by `d3bcbd96`
