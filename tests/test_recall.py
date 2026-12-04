@@ -379,6 +379,37 @@ class ImmutabilityTests(Store):
         self.check_fails("was edited while being moved")
 
 
+class FileNameTests(Store):
+    """D2: thoughts are `<HHMMSS>-<short>-<slug>.md`, engrams `<slug>-<short>.md`."""
+
+    def test_new_names(self):
+        inp = self.thought("Hello World")
+        e = self.engram("An Engram", inp)
+        t = self.files("thoughts")[0].name
+        self.assertRegex(t, rf"^\d{{6}}-{inp[-8:]}-hello-world\.md$")
+        self.assertEqual(self.files("engrams")[0].name, f"an-engram-{e[-8:]}.md")
+
+    def test_index_renames_legacy_names_without_touching_content(self):
+        inp = self.thought("Hello")
+        self.engram("Eng", inp)
+        self.commit()
+        legacy = {}
+        for p in self.files():
+            meta, _ = recall.parse_front_matter(p.read_text())
+            dest = p.parent / f"{meta['id']}-legacy.md"
+            p.rename(dest)
+            legacy[meta["id"]] = dest.read_bytes()
+        self.commit("legacy names")
+        self.assertIn("is not named", self.run_recall("check").stdout)
+        self.out("index")
+        for p in self.files():
+            meta, _ = recall.parse_front_matter(p.read_text())
+            self.assertEqual(p.read_bytes(), legacy[meta["id"]])
+            self.assertNotIn("legacy", p.name)
+        self.git("add", "-A")
+        self.assertNotIn("error", self.run_recall("check").stdout)
+
+
 class TagTests(Store):
     def test_tag_with_comma_round_trips(self):
         inp = self.thought("Input")

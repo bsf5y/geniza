@@ -1,7 +1,7 @@
 ---
 id: 01a240e1-018e-7e69-aa51-9220a00c3d73
 aliases: []
-title: Input: the tree is agents spawning agents
+title: "Input: the tree is agents spawning agents"
 kind: input
 status: recorded
 author: human:wes-cravens

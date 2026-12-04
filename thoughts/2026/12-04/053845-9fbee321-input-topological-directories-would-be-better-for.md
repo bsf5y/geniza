@@ -1,7 +1,7 @@
 ---
 id: 01a240d9-7ffc-7161-a4b0-3ab59fbee321
 aliases: []
-title: Input: topological directories would be better for humans
+title: "Input: topological directories would be better for humans"
 kind: input
 status: recorded
 author: human:wes-cravens

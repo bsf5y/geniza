@@ -1,7 +1,7 @@
 ---
 id: 01a2412a-0eeb-73c5-8373-893257f7508f
 aliases: []
-title: Compaction becomes lossless summarization: source material is never deleted
+title: "Compaction becomes lossless summarization: source material is never deleted"
 kind: revision
 status: recorded
 author: ai:claude-opus-5-5

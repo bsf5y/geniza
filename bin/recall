@@ -334,15 +334,23 @@ class Item:
 
 
 def thought_dir(t: Item) -> Path:
-    try:
-        d = dt.datetime.fromisoformat(t.meta.get("created", "")).date()
-    except ValueError:
-        d = dt.datetime.fromtimestamp(int(t.id.replace("-", "")[:12], 16) / 1000).date()
+    d = created_at(t).date()
     return THOUGHTS / f"{d:%Y}" / f"{d:%m-%d}"
 
 
+def created_at(t: Item) -> dt.datetime:
+    try:
+        return dt.datetime.fromisoformat(t.meta.get("created", ""))
+    except ValueError:  # fall back to the timestamp a UUIDv7 carries
+        return dt.datetime.fromtimestamp(int(t.id.replace("-", "")[:12], 16) / 1000).astimezone()
+
+
 def file_name(t: Item) -> str:
-    return f"{t.id}-{slugify(t.title)}.md"
+    """Thoughts: `<HHMMSS>-<short>-<slug>.md`, so a day's directory lists in time order and each name shows the
+    short ID the tools print. Engrams: `<slug>-<short>.md`, so a topic directory reads by subject."""
+    if t.is_thought:
+        return f"{created_at(t):%H%M%S}-{t.short}-{slugify(t.title)}.md"
+    return f"{slugify(t.title)}-{t.short}.md"
 
 
 def topic_rel(d: Path) -> str:
@@ -606,6 +614,30 @@ def blob_id(content: bytes) -> str:
     return parse_front_matter(content.decode("utf-8", "replace"))[0].get("id", "")
 
 
+# D1 (see its decision engram, `recall search D1 --engrams`): the one sanctioned edit of existing memory. These files
+# were written with an unquoted title that is not valid YAML; the migration quotes the title line and changes
+# nothing else. Only HEAD comparisons need this, so it is removed once the migration is committed.
+D1_IDS = {"01a240d9-7ffc-7161-a4b0-3ab59fbee321", "01a240dc-f452-7d56-9651-4d0f7783b1e6",
+          "01a240e1-018e-7e69-aa51-9220a00c3d73", "01a2412a-0eeb-73c5-8373-893257f7508f",
+          "01a2413b-7653-7594-baf5-90487ad4cdf1", "01a24121-6134-7198-8a19-7f1c6b13ca41",
+          "01a2415e-b6c6-7796-ad7d-089a03ff369f"}
+
+
+def d1_quote_title(old: bytes) -> bytes:
+    text = old.decode()
+    end = text.find("\n---\n", 4)
+    lines = text[:end].split("\n")
+    for i, line in enumerate(lines):
+        if line.startswith("title:"):
+            lines[i] = "title: " + _scalar(_unquote(_strip_comment(line[len("title:"):].strip())))
+            break
+    return ("\n".join(lines) + text[end:]).encode()
+
+
+def sanctioned_edit(old: bytes, new: bytes) -> bool:
+    return blob_id(old) in D1_IDS and new != old and new == d1_quote_title(old)
+
+
 def immutability_errors(store: Store) -> list[str]:
     """Memory is immutable: compared with git HEAD, no memory file may be modified or deleted, in the working
     tree OR in the index (what a commit would record). Relocations and renames (topology moves, file-name
@@ -633,6 +665,9 @@ def immutability_errors(store: Store) -> list[str]:
             if not name.endswith(".md") or name in RESERVED:
                 continue
             if st[0] in "MT":
+                new = (MEM / path).read_bytes() if where == "working tree" else git_run("show", f":{path}").stdout
+                if sanctioned_edit(git_run("show", f"HEAD:{path}").stdout, new):
+                    continue
                 errs.append(f"{path} was edited ({where}). Memory is immutable: restore it "
                             f"(`git restore --staged --worktree {path}`) and record a new version instead "
                             f"(`engram supersede`, or a thought with `--supersedes`)")
@@ -644,13 +679,14 @@ def immutability_errors(store: Store) -> list[str]:
                     if new is None:
                         errs.append(f"{path} is staged for deletion. Memory is never deleted: "
                                     f"`git restore --staged --worktree {path}`")
-                    elif git_run("show", f":{new}").stdout != old:
+                    elif git_run("show", f":{new}").stdout != old and \
+                            not sanctioned_edit(old, git_run("show", f":{new}").stdout):
                         errs.append(f"{path} was edited while being moved to {new} (index). Memory is immutable")
                 else:
                     moved = current.get(ident) if ident else None
                     if moved is None:
                         errs.append(f"{path} was deleted. Memory is never deleted: restore it (`git restore {path}`)")
-                    elif moved.read_bytes() != old:
+                    elif moved.read_bytes() != old and not sanctioned_edit(old, moved.read_bytes()):
                         errs.append(f"{path} was edited while being moved to {rel(moved)}. Memory is immutable")
     return list(dict.fromkeys(errs))
 
@@ -669,6 +705,8 @@ def hook_installed() -> bool | None:
 def soft_findings(store: Store) -> tuple[list[str], list[str]]:
     warns, hints = [], []
     for t in store.items:
+        if t.path.name != file_name(t):
+            warns.append(f"{t.short}: {rel(t.path)} is not named {file_name(t)}; `index` renames it")
         for f in ("parents", "revises", "summarizes", "formed_from"):
             for r in t.meta.get(f, []):
                 if store.get(r) is None:
@@ -777,10 +815,16 @@ def move_all(moves: list[tuple[Path, Path]]) -> None:
         die(f"move failed and was undone: {e}")
 
 
-def sync_thoughts(store: Store) -> None:
-    """Keep the thought stream in its date layout; remove empty date directories."""
-    for t in store.thoughts:
-        dest = thought_dir(t) / t.path.name
+def expected_path(t: Item) -> Path:
+    """Where an item belongs: thoughts in their date directory, engrams in their topic; both under file_name."""
+    return (thought_dir(t) if t.is_thought else t.path.parent) / file_name(t)
+
+
+def sync_layout(store: Store) -> None:
+    """Keep thoughts in their date layout and every file under its canonical name (content is never touched);
+    remove empty date directories."""
+    for t in store.items:
+        dest = expected_path(t)
         if t.path != dest:
             safe_rename(t.path, dest)
             print(f"moved {rel(t.path)} → {rel(dest)}", file=sys.stderr)
@@ -1859,7 +1903,7 @@ def cmd_index(args) -> None:
         die("cannot index invalid memory:\n  " + "\n  ".join(errs))
     ensure_dir(THOUGHTS)
     ensure_dir(ENGRAMS)
-    sync_thoughts(store)
+    sync_layout(store)
 
     out = ["# Thoughts: working memory", "", INDEX_MARK, "",
            "The sequential stream of thinking: inputs, notes, questions, resolutions, links, topology changes, and summaries.",

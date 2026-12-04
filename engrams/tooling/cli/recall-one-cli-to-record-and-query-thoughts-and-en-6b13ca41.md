@@ -1,7 +1,7 @@
 ---
 id: 01a24121-6134-7198-8a19-7f1c6b13ca41
 aliases: []
-title: recall: one CLI to record and query thoughts and engrams
+title: "recall: one CLI to record and query thoughts and engrams"
 kind: implementation
 status: implemented
 author: ai:claude-opus-5-5

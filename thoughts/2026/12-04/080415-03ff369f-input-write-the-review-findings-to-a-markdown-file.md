@@ -1,7 +1,7 @@
 ---
 id: 01a2415e-b6c6-7796-ad7d-089a03ff369f
 aliases: []
-title: Input: write the review findings to a Markdown file for the coding agent
+title: "Input: write the review findings to a Markdown file for the coding agent"
 kind: input
 status: recorded
 author: human:wes-cravens

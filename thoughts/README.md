@@ -94,7 +94,8 @@ bin/recall index                                     # regenerate INDEX.md files
 
 ## Thought files
 
-- **Location:** `thoughts/YYYY/MM-DD/<id>-<slug>.md`, by creation date. `index` re-files any misplaced thought.
+- **Location:** `thoughts/YYYY/MM-DD/<HHMMSS>-<short>-<slug>.md`, by creation date and time, so a day's directory
+  lists in order. `<short>` is the short ID the tools print. `index` re-files any misplaced or misnamed thought.
 - **ID:** a UUIDv7. It needs no coordination between concurrent agents and contains its own timestamp, so sorting
   by ID gives chronological order. Tools show the last 8 hex characters.
 - **Front matter** (a restricted YAML subset):

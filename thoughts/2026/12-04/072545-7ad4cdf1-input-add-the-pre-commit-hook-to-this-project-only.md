@@ -1,7 +1,7 @@
 ---
 id: 01a2413b-7653-7594-baf5-90487ad4cdf1
 aliases: []
-title: Input: add the pre-commit hook to this project only
+title: "Input: add the pre-commit hook to this project only"
 kind: input
 status: recorded
 author: human:wes-cravens

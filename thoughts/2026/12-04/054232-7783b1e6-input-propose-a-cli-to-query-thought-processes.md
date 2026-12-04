@@ -1,7 +1,7 @@
 ---
 id: 01a240dc-f452-7d56-9651-4d0f7783b1e6
 aliases: []
-title: Input: propose a CLI to query thought processes
+title: "Input: propose a CLI to query thought processes"
 kind: input
 status: recorded
 author: human:wes-cravens
