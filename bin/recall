@@ -36,7 +36,7 @@ Summaries are materialized views: a `summary` thought stores a view definition (
 selected (`summarizes`), and a digest of them. SOURCE MATERIAL IS NEVER DELETED.
 
 Commands:
-  recall search [TERMS...] [filters] [--json]     Query thoughts and engrams (all terms must match)
+  recall search [TERMS...] [filters] [--json]     Query (all terms must match; no terms: newest first)
   recall show ID [--body] [--json]                Any thought or engram: provenance, relations, versions
   recall ancestry ID                              Provenance chain from an item back to its roots
   recall questions [filters] [--json]             Unresolved open questions in thoughts and engrams
@@ -1365,6 +1365,8 @@ def cmd_search(args) -> None:
     import json
     store = Store.load()
     hits = select(store, args)
+    if not args.terms and not args.oldest_first:  # a browse: newest first is what one usually wants
+        hits.reverse()
     total = len(hits)
     hits = hits[:args.limit] if args.limit else hits
     if args.json:
@@ -2106,6 +2108,7 @@ def main(argv: list[str]) -> None:
     p = sub.add_parser("search", help="query thoughts and engrams")
     add_selection_args(p)
     p.add_argument("--limit", type=int, default=25, help="max results (0 = all)")
+    p.add_argument("--oldest-first", action="store_true", help="with no terms, list oldest first (default: newest)")
     p.add_argument("--json", action="store_true", help="machine-readable output for agents")
     p.add_argument("--no-color", action="store_true")
     p.set_defaults(func=cmd_search)

@@ -75,6 +75,7 @@ made with `--no-verify`, from clones without the hook, and edits inside merges (
 # query
 bin/recall search [TERMS…] [--thoughts|--engrams] [--kind K] [--status S] [--author human|ai|NAME] [--tag T]
                   [--topic PATH] [--rel REL[:ID]] [--under ID] [--since DATE] [--until DATE] [--limit N] [--json]
+                  [--oldest-first]                   # no terms: newest first, unless --oldest-first
 bin/recall show ID [--body] [--json]                 # any thought or engram: provenance, relations, versions
 bin/recall ancestry ID                               # provenance chain back to the roots
 bin/recall questions [filters] [--all] [--json]      # open questions (keys: <id>#<hash>; --all adds resolved ones)

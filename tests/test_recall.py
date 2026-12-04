@@ -141,6 +141,16 @@ class CommandLineTests(Store):
         self.assertIn("usage: recall", self.out("--help"))
 
 
+class SearchTests(Store):
+    def test_browse_is_newest_first(self):
+        """A3: search with no terms lists the newest items first; --oldest-first restores the old order."""
+        ids = [self.thought(f"T{i}") for i in range(3)]
+        got = [h["id"] for h in json.loads(self.out("search", "--json"))]
+        self.assertEqual(got, ids[::-1])
+        got = [h["id"] for h in json.loads(self.out("search", "--json", "--oldest-first", "--limit", "2"))]
+        self.assertEqual(got, ids[:2])
+
+
 class TopologyFailureTests(Store):
     """Defect 2: a topology command that fails must change nothing, and record nothing."""
 
