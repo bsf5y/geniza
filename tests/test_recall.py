@@ -142,6 +142,17 @@ class CommandLineTests(Store):
 
 
 class SearchTests(Store):
+    def test_author_filter_is_exact(self):
+        """Smaller items: --author matches the kind, the full author, or the name, never a substring."""
+        h = self.out("new", "--author", "human:aiden", "--title", "H", "--body", "x")
+        a = self.out("new", "--author", "ai:claude", "--title", "A", "--body", "x")
+        ids = lambda *f: [x["id"] for x in json.loads(self.out("search", "--json", "--oldest-first", *f))]
+        self.assertEqual(ids("--author", "ai"), [a])
+        self.assertEqual(ids("--author", "human"), [h])
+        self.assertEqual(ids("--author", "aiden"), [h])
+        self.assertEqual(ids("--author", "ai:claude"), [a])
+        self.assertEqual(ids("--author", "aid"), [])
+
     def test_browse_is_newest_first(self):
         """A3: search with no terms lists the newest items first; --oldest-first restores the old order."""
         ids = [self.thought(f"T{i}") for i in range(3)]

@@ -1445,7 +1445,8 @@ def add_selection_args(p, terms: bool = True) -> None:
     g.add_argument("--engrams", action="store_true", help="only engrams")
     p.add_argument("--kind", action="append", help="kind (repeatable)")
     p.add_argument("--status", action="append", help="status (repeatable)")
-    p.add_argument("--author", action="append", help="'human', 'ai', or a name (repeatable)")
+    p.add_argument("--author", action="append",
+                   help="'human', 'ai', a full author (ai:claude), or a name (claude); exact (repeatable)")
     p.add_argument("--tag", action="append", help="required tag (repeatable)")
     p.add_argument("--id", action="append", help="only these items (repeatable)")
     p.add_argument("--topic", help="engrams in this topic path or below")
@@ -1495,6 +1496,14 @@ def select(store: Store, a) -> list[tuple[int, Item, str]]:
     return hits
 
 
+def author_matches(author: str, x: str) -> bool:
+    """`human` / `ai` (or `human:` / `ai:`) match the kind; anything else must equal the full author or its name:
+    `--author ai` never matches human:aiden, and `--author wes` never matches human:wes-cravens."""
+    kind, _, name = author.partition(":")
+    x = x.strip()
+    return author == x or x.rstrip(":") == kind and x.rstrip(":") in ("human", "ai") or x == name
+
+
 def matches_filters(store: Store, t: Item, a) -> bool:
     m = t.meta
     if a.thoughts and not t.is_thought or a.engrams and not t.is_engram:
@@ -1503,10 +1512,8 @@ def matches_filters(store: Store, t: Item, a) -> bool:
         return False
     if a.status and t.status not in a.status:
         return False
-    if a.author:
-        au = m.get("author", "")
-        if not any(au == x or au.startswith(x.rstrip(":") + ":") or x in au for x in a.author):
-            return False
+    if a.author and not any(author_matches(m.get("author", ""), x) for x in a.author):
+        return False
     if a.tag and not set(a.tag) <= set(m.get("tags", [])):
         return False
     if a.topic and not (t.is_engram and (topic_rel(t.path.parent) + "/").startswith(a.topic.strip("/") + "/")):
