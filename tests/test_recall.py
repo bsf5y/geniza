@@ -10,6 +10,7 @@ import importlib.machinery
 import importlib.util
 import json
 import os
+import random
 import shutil
 import subprocess
 import sys
@@ -188,6 +189,43 @@ class SummaryTests(Store):
         self.assertIn("stale", self.out("summaries", "--no-color"))
         self.out("refresh", "--author", "ai:test")
         self.assertIn("fresh", self.out("summaries", "--no-color"))
+
+
+ALPHABET = "abc XYZ09-_.:,#'\"\\[]{}@&*!|>%`?/é→ "
+
+
+def random_text(rng: random.Random, n: int) -> str:
+    return "".join(rng.choice(ALPHABET) for _ in range(rng.randint(0, n)))
+
+
+class FrontMatterTests(unittest.TestCase):
+    def test_round_trip_property(self):
+        """Defect 4 / B2: whatever dump_front_matter writes, parse_front_matter reads back unchanged."""
+        rng = random.Random(1234)
+        for _ in range(2000):
+            meta = {"id": "01a24179-7cfe-76d5-9e48-d8bd4e4c5e86", "title": random_text(rng, 30).strip() or "t",
+                    "agent": random_text(rng, 10).strip(),
+                    "tags": [x for x in (random_text(rng, 8).strip() for _ in range(rng.randint(0, 4))) if x]}
+            text = recall.dump_front_matter(meta) + "\nbody\n"
+            parsed, body = recall.parse_front_matter(text)
+            for k in meta:
+                self.assertEqual(parsed[k], meta[k], f"{k!r} did not round-trip through:\n{text}")
+            self.assertEqual(body, "\nbody\n")
+
+    def test_quoted_list_with_commas(self):
+        meta, _ = recall.parse_front_matter('---\nid: x\ntags: ["a,b", c, \'d, e\']\n---\n')
+        self.assertEqual(meta["tags"], ["a,b", "c", "d, e"])
+
+    def test_comment_after_quoted_value(self):
+        meta, _ = recall.parse_front_matter('---\nid: x\ntitle: "a \\" # b"  # comment\n---\n')
+        self.assertEqual(meta["title"], 'a " # b')
+
+
+class TagTests(Store):
+    def test_tag_with_comma_round_trips(self):
+        inp = self.thought("Input")
+        t = self.thought("t", kind="note", parent=inp, tag="a,b")
+        self.assertEqual(self.show(t)["tags"], ["a,b"])
 
 
 if __name__ == "__main__":

@@ -116,21 +116,45 @@ def die(msg: str) -> None:
 def _unquote(v: str) -> str:
     if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
         inner = v[1:-1]
-        return inner.replace('\\"', '"').replace("\\\\", "\\") if v[0] == '"' else inner.replace("''", "'")
+        return re.sub(r"\\(.)", r"\1", inner) if v[0] == '"' else inner.replace("''", "'")
     return v
+
+
+def _scan(v: str):
+    """Yield (index, char, quoted) over v, tracking YAML single/double quotes and backslash escapes."""
+    q, esc = None, False
+    for i, c in enumerate(v):
+        if esc:
+            esc = False
+            yield i, c, True
+            continue
+        if q == '"' and c == "\\":
+            esc = True
+        elif q and c == q:
+            q = None
+            yield i, c, True
+            continue
+        elif not q and c in "\"'":
+            q = c
+        yield i, c, q is not None
 
 
 def _strip_comment(v: str) -> str:
-    q = None
-    for i, c in enumerate(v):
-        if q:
-            if c == q:
-                q = None
-        elif c in "\"'":
-            q = c
-        elif c == "#" and (i == 0 or v[i - 1] in " \t"):
+    for i, c, quoted in _scan(v):
+        if not quoted and c == "#" and (i == 0 or v[i - 1] in " \t"):
             return v[:i].rstrip()
     return v
+
+
+def _split_list(inner: str) -> list[str]:
+    """Split the inside of a flow list on commas that are not inside quotes."""
+    parts, start = [], 0
+    for i, c, quoted in _scan(inner):
+        if c == "," and not quoted:
+            parts.append(inner[start:i])
+            start = i + 1
+    parts.append(inner[start:])
+    return [x.strip() for x in parts if x.strip()]
 
 
 CONTROL_CHARS = re.compile(r"[\x00-\x1f\x7f-\x9f]")
@@ -162,7 +186,7 @@ def parse_front_matter(text: str) -> tuple[dict, str]:
         key, _, raw = line.partition(":")
         val = _strip_comment(raw.strip())
         if val.startswith("[") and val.endswith("]"):
-            meta[key.strip()] = [_clean(_unquote(x.strip())) for x in val[1:-1].split(",") if x.strip()]
+            meta[key.strip()] = [_clean(_unquote(x)) for x in _split_list(val[1:-1])]
         else:
             meta[key.strip()] = _clean(_unquote(val))
     for k in LIST_FIELDS:
