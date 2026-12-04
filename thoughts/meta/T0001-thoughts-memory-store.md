@@ -9,7 +9,7 @@ created: 2026-12-04
 updated: 2026-12-04
 supersedes: []
 superseded_by: []
-related: [T0002]
+related: [T0002, T0003]
 ---
 
 # T0001 — Thoughts directory as the project's memory store
@@ -41,8 +41,10 @@ What was decided and implemented:
   IDs are sequential and never reused.
 - **Machine-readable metadata:** YAML front matter (id, title, status, kind,
   tags, author, dates, supersedes/superseded_by, related).
-- **Flat structure:** all thoughts sit in one directory and are grouped by tags,
-  not folders, so a thought never moves when its classification changes.
+- ~~**Flat structure:** all thoughts sit in one directory and are grouped by tags,
+  not folders, so a thought never moves when its classification changes.~~
+  *Superseded by [T0003](T0003-emergent-topic-directories.md): topic
+  directories emerge over time, and the ID (not the path) is a thought's identity.*
 - **Impermanence:** status values are snapshots in time. Thoughts are never
   deleted. When replaced, they are marked `superseded` and linked to their
   successor, which preserves the history of reasoning.
@@ -53,8 +55,10 @@ What was decided and implemented:
 
 - Should a tool or script eventually generate or validate `INDEX.md` from the
   front matter, instead of maintaining it by hand?
-- Will the flat layout still work once there are hundreds of thoughts?
+- ~~Will the flat layout still work once there are hundreds of thoughts?~~
+  Addressed by T0003.
 
 ## Revision log
 
 - 2026-12-04 — ai:claude-opus-5-5 — created from the founding prompt
+- 2026-12-04 — ai:claude-opus-5-5 — flat-layout detail superseded by T0003; moved to `meta/`

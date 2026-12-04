@@ -4,29 +4,38 @@ The master index of the project's memory store. Rules and conventions are in
 [`README.md`](README.md). Every entry is provisional and may be elaborated,
 reduced, or superseded.
 
-**Next available ID:** `T0003`
+**Next available ID:** `T0004`
+
+## Topic directories
+
+| Directory          | Topic                                  | Thoughts                |
+|--------------------|----------------------------------------|-------------------------|
+| [`meta/`](meta/)   | The thoughts store itself; project origin | T0001, T0002, T0003  |
+| *(root inbox)*     | Thoughts not yet classified            | —                       |
 
 ## All thoughts
 
-| ID    | Title                                                                    | Kind     | Status      | Tags                                | Supersedes | Superseded by |
-|-------|--------------------------------------------------------------------------|----------|-------------|-------------------------------------|------------|---------------|
-| T0001 | [Thoughts directory as the project's memory store](T0001-thoughts-memory-store.md) | decision | implemented | meta, memory, process, conventions  | —          | —             |
-| T0002 | [Origin prompt and project premise](T0002-origin-prompt.md)              | concept  | exploring   | meta, origin, premise               | —          | —             |
+| ID    | Title                                                                                      | Kind     | Status      | Tags                                | Supersedes | Superseded by |
+|-------|--------------------------------------------------------------------------------------------|----------|-------------|-------------------------------------|------------|---------------|
+| T0001 | [Thoughts directory as the project's memory store](meta/T0001-thoughts-memory-store.md)    | decision | implemented | meta, memory, process, conventions  | —          | T0003 (layout detail only) |
+| T0002 | [Origin prompt and project premise](meta/T0002-origin-prompt.md)                           | concept  | exploring   | meta, origin, premise               | —          | —             |
+| T0003 | [Emergent topic directories for human navigation](meta/T0003-emergent-topic-directories.md) | decision | implemented | meta, memory, conventions, layout   | T0001 (layout detail only) | — |
 
 ## By status
 
 - **exploring:** T0002
 - **proposed:** —
 - **decided:** —
-- **implemented:** T0001
+- **implemented:** T0001, T0003
 - **superseded:** —
 - **abandoned:** —
 
 ## By tag
 
-- **conventions:** T0001
-- **memory:** T0001
-- **meta:** T0001, T0002
+- **conventions:** T0001, T0003
+- **layout:** T0003
+- **memory:** T0001, T0003
+- **meta:** T0001, T0002, T0003
 - **origin:** T0002
 - **premise:** T0002
 - **process:** T0001
@@ -34,6 +43,7 @@ reduced, or superseded.
 ## Open questions (across thoughts)
 
 - How should INDEX.md be maintained (by hand or generated)? (T0001)
-- Will the flat layout scale? (T0001)
 - What does "paradigm" mean in this project? (T0002)
 - What is the project meant to produce? (T0002)
+- Are 3 (emerge) and 12 (split) the right directory thresholds? (T0003)
+- Should a script check that paths and links still resolve after moves? (T0003)

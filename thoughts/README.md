@@ -27,12 +27,32 @@ thoughts/
 ├── README.md      # this file: purpose, rules, conventions
 ├── INDEX.md       # master index: the entry point for retrieval
 ├── TEMPLATE.md    # copy this to create a new thought
-└── T####-slug.md  # individual thoughts (flat, one concept per file)
+├── T####-slug.md  # unclassified thoughts (the root is the inbox)
+└── <topic>/       # topic directories that emerge over time
+    ├── README.md  # topic description and list of its thoughts
+    ├── T####-slug.md
+    └── <subtopic>/ …
 ```
 
-The directory has no subfolders on purpose. Thoughts are grouped by **tags**
-in `INDEX.md`, not by folder, so a thought never has to move when its
-category changes.
+### Emergent topic directories
+
+The directory tree grows as topics emerge, so the store stays easy to browse
+with `ls`/`tree`, a file explorer, or an HTML renderer. (Decision: T0003.)
+
+- **The ID is the identity; the path is just placement.** Moving a thought is a
+  reclassification, not a new thought.
+- New thoughts without a clear topic go in the root (the inbox).
+- When **3 or more** thoughts share a primary topic, create a lowercase
+  kebab-case directory and `git mv` them into it. Subtopics may nest the same
+  way. Aim for a depth of 3 or less.
+- When a directory grows past about **12** thoughts, look for subtopics to
+  split out. When it drops below **2**, move its thoughts up a level and remove it.
+- A thought lives in **one** directory (its primary topic). **Tags** still
+  group thoughts across directories in `INDEX.md`.
+- Every topic directory has a `README.md` that lists its thoughts.
+- After moving a thought, update its path in `INDEX.md` and in both topic
+  READMEs, then run `grep -rn "T####-" thoughts/` to fix body links.
+  Front-matter references use bare IDs, so they don't need changes.
 
 ## Thought files
 
@@ -80,5 +100,9 @@ category changes.
    one-line note at the top of the old thought's body pointing to the new one.
 5. **Elaborating or reducing:** edit the thought in place, bump `updated`, and
    add an entry to its `## Revision log`.
-6. **Keep `INDEX.md` in sync** on every create, status change, or retitle.
-7. **Attribute authorship** honestly (`human:` vs `ai:`).
+6. **Keep `INDEX.md` and topic READMEs in sync** on every create, status
+   change, retitle, or move.
+7. **Partial supersession:** when a new thought replaces only part of an
+   older one, strike through that part in the old thought, point it to the
+   new thought, and log the revision. The old thought keeps its status.
+8. **Attribute authorship** honestly (`human:` vs `ai:`).
