@@ -7,7 +7,6 @@ status: exploring        # exploring | proposed | decided | implemented | supers
 author: ai:name          # human:<name> or ai:<name>
 agent:                   # thinker instance or session
 created: YYYY-MM-DDTHH:MM:SS±HH:MM
-updated: YYYY-MM-DDTHH:MM:SS±HH:MM
 formed_from: []          # thought(s) this engram was formed from
 links: []                # relation:<engram id>, e.g. refines:5c4f6cda (see engrams/README.md)
 tags: []

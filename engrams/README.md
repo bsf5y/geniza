@@ -33,13 +33,13 @@ ontological structures that cut across the directory tree. Relations come from a
 | `refines`     | `refined-by`                  | specialization / elaboration | yes |
 | `depends-on`  | `required-by`                 | dependency | yes |
 | `example-of`  | `has-example`                 | instance / type | yes |
-| `supersedes`  | `superseded-by`               | succession (mark the target `superseded`) | yes |
+| `supersedes`  | `superseded-by`               | succession (the target is *derived* as superseded) | yes |
 | `contradicts` | `contradicts`                 | tension (symmetric) | no |
 | `relates-to`  | `relates-to`                  | association (symmetric) | no |
 
 - **Acyclicity is enforced per relation.** Each relation in the "must be acyclic" column is checked on its own.
   Associative relations may form cycles.
-- **Commands:** `bin/recall engram link|unlink ID RELATION TARGET --parent INPUT` (records a revision thought).
+- **Commands:** `bin/recall engram link|unlink ID RELATION TARGET --parent INPUT` (records a `link` thought).
   `bin/recall engram show ID` lists a single engram's links in both directions.
 - **Adding a relation type** is a decision. Record it as an engram, then add the type to `RELATIONS` in
   `bin/recall`.
@@ -54,15 +54,18 @@ ontological structures that cut across the directory tree. Relations come from a
 | `id`, `aliases` | UUIDv7; other names (e.g. a legacy `T0001`) |
 | `title`       | Short summary |
 | `kind`        | `concept` \| `decision` \| `outcome` \| `implementation` \| `artifact` \| `note` |
-| `status`      | `exploring` \| `proposed` \| `decided` \| `implemented` \| `superseded` \| `abandoned` |
+| `status`      | `exploring` \| `proposed` \| `decided` \| `implemented` \| `abandoned` (*superseded* is derived) |
 | `author`, `agent`, `recorded_by` | As for thoughts |
-| `created`, `updated` | ISO 8601 timestamps |
+| `created`     | ISO 8601 timestamp (engrams are immutable, so there is no `updated`) |
 | `formed_from` | The thought(s) this engram was formed from (thoughts only) |
-| `links`       | `relation:<engram id>` entries |
+| `links`       | `relation:<engram id>` entries declared at creation; later ones are `link` thoughts |
 | `tags`        | Lowercase keywords |
 
 Open questions go under a `## Open questions` heading. `bin/recall questions --engrams` lists the unresolved
-ones, and `bin/recall resolve <id>:<n> --answer …` resolves one.
+ones (keys `<id>#<hash>`), and `bin/recall resolve <key> --parent <input> --engram <answer>` resolves one with a
+resolution thought. The engram itself is never touched.
 
-All engrams are provisional. When you elaborate or reduce one, edit it in place and record a revision.
-To replace one, form a new engram with `supersedes:<old id>` and mark the old one `superseded`.
+**Engrams are immutable.** All engrams are provisional, but none is ever edited. To elaborate, reduce, or
+correct one, create a new version with `bin/recall engram supersede <old> --from <input> --body -`. The new
+version keeps the old one's topic, kind, tags, and relations, and adds `supersedes:<old>`. The old version stays,
+derived as superseded. Relations added later are `link` thoughts (`bin/recall engram link`).

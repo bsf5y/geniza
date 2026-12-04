@@ -69,7 +69,15 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 │       │       │       ├── ✎  cd23a479  2026-12-04 07:06  ai:claude-opus-5-5  #e3c091  Resolved question 6b13ca41:2  → revises 6b13ca41
 │       │       │       ├── ❖  35f89f1e  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  Summaries are materialized views; source material is never deleted  [decision/implemented]  engrams/meta/
 │       │       │       ├── ❖  1641510c  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  recall: questions, resolve, summarize, summaries, refresh  [implementation/implemented]  engrams/tooling/
-│       │       │       └── 675cb904  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  Memory system design (engrams in meta/)  [summary]
+│       │       │       │   └── 0e077243  2026-12-04 07:12  human:wes-cravens  Input: mark resolved questions with the resolving thought; should engrams resolve, or only hold answers?  [input]
+│       │       │       │       └── ❖  a57af20f  2026-12-04 07:12  ai:claude-opus-5-5  #e3c091  Only thoughts resolve questions; durable answers live in engrams  [decision/superseded]  engrams/meta/
+│       │       │       │           └── f72e3628  2026-12-04 07:16  human:wes-cravens  Input: build resolutions with content-based keys; all memory is immutable (supersede, never edit)  [input]
+│       │       │       │               ├── ❖  523ae848  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Memory is immutable: supersede, never edit  [decision/implemented]  engrams/meta/
+│       │       │       │               ├── ❖  90bb7347  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Only thoughts resolve questions; answers may live in engrams; keys are content hashes  [decision/implemented]  engrams/meta/
+│       │       │       │               ├── ✓  852b1351  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Resolved a57af20f#78ae60: Keys like `<id>:<n>` shift if someone inserts a bullet above  [resolution]
+│       │       │       │               └── ✓  c1c9afdb  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Resolved a57af20f#0faa1f: Should an answer that *changes* a decision always produce a   [resolution]
+│       │       │       ├── Σ  675cb904  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  Memory system design (engrams in meta/)  [summary/superseded]
+│       │       │       └── Σ  ef48dd4d  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Memory system design (engrams in meta/)  [summary]
 │       │       ├── ❖  9ffeee5a  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Design for future compaction of working memory  [decision/decided]  engrams/meta/
 │       │       │   └── ✎  revised 2×:  57f7508f bd0d49a2  (latest 2026-12-04 07:06)
 │       │       ├── ✎  371727bb  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Open questions answered: CLI renamed to recall; compaction deferred by design  → revises ce150f54
@@ -128,12 +136,18 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 | `bd0d49a2` | 2026-12-04T07:06:45-06:00 | revision | ai:claude-opus-5-5 | [Resolved question 9ffeee5a:3](2026/12-04/01a2412a-0f6b-712a-8f96-5ad0bd0d49a2-resolved-question-9ffeee5a-3.md) | `8430988c` | `9ffeee5a` |
 | `cd23a479` | 2026-12-04T07:06:45-06:00 | revision | ai:claude-opus-5-5 | [Resolved question 6b13ca41:2](2026/12-04/01a2412a-0fe8-746d-99ad-c3c6cd23a479-resolved-question-6b13ca41-2.md) | `8430988c` | `6b13ca41` |
 | `675cb904` | 2026-12-04T07:07:03-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-04/01a2412a-56ad-741d-b9af-a979675cb904-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
+| `0e077243` | 2026-12-04T07:12:26-06:00 | input | human:wes-cravens | [Input: mark resolved questions with the resolving thought; should engrams resolve, or only hold answers?](2026/12-04/01a2412f-4564-76f0-a469-46000e077243-input-mark-resolved-questions-with-the-resolving-t.md) | `1641510c` | — |
+| `f72e3628` | 2026-12-04T07:16:31-06:00 | input | human:wes-cravens | [Input: build resolutions with content-based keys; all memory is immutable (supersede, never edit)](2026/12-04/01a24133-033e-744f-a59f-9195f72e3628-input-build-resolutions-with-content-based-keys-al.md) | `a57af20f` | — |
+| `852b1351` | 2026-12-04T07:20:44-06:00 | resolution | ai:claude-opus-5-5 | [Resolved a57af20f#78ae60: Keys like `<id>:<n>` shift if someone inserts a bullet above](2026/12-04/01a24136-df07-76e7-9a71-c482852b1351-resolved-a57af20f-78ae60-keys-like-id-n-shift-if-s.md) | `f72e3628` | — |
+| `c1c9afdb` | 2026-12-04T07:20:44-06:00 | resolution | ai:claude-opus-5-5 | [Resolved a57af20f#0faa1f: Should an answer that *changes* a decision always produce a ](2026/12-04/01a24136-df99-775b-a38f-4855c1c9afdb-resolved-a57af20f-0faa1f-should-an-answer-that-cha.md) | `f72e3628` | — |
+| `ef48dd4d` | 2026-12-04T07:20:45-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-04/01a24136-e02d-75ad-91cd-9482ef48dd4d-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
 
 ## Summaries (materialized views)
 
 | ID | Summary | View | Sources | Freshness |
 |----|---------|------|---------|-----------|
-| `675cb904` | [Memory system design (engrams in meta/)](2026/12-04/01a2412a-56ad-741d-b9af-a979675cb904-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 9 | fresh |
+| `675cb904` | [Memory system design (engrams in meta/)](2026/12-04/01a2412a-56ad-741d-b9af-a979675cb904-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 9 | stale |
+| `ef48dd4d` | [Memory system design (engrams in meta/)](2026/12-04/01a24136-e02d-75ad-91cd-9482ef48dd4d-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 12 | fresh |
 
 ## Open questions in thoughts
 

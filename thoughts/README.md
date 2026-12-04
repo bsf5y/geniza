@@ -12,11 +12,22 @@ The project's memory has two parts:
 > `bin/recall engrams` (the core topology), or read [`INDEX.md`](INDEX.md) and
 > [`../engrams/INDEX.md`](../engrams/INDEX.md).
 
-## Nothing here is permanent
+## Memory is immutable, and nothing in it is final
 
-Every thought and engram is provisional, whoever wrote it and whatever its status. It may later be
-**elaborated**, **reduced**, or **superseded**. Nothing is deleted: changes are recorded as thoughts, so the history
-of reasoning is itself part of memory.
+Every thought and engram is provisional: it may later be elaborated, reduced, or replaced. But nothing is ever
+**edited** or **deleted**. Once written, an item is fixed, and change happens only by adding newer items:
+
+| To… | Do this (never edit the file) |
+|---|---|
+| change an engram | `bin/recall engram supersede OLD --from INPUT --body -` creates a new version linked `supersedes:OLD` |
+| correct a thought | `bin/recall new … --supersedes OLD` |
+| add or remove a relation | `bin/recall engram link\|unlink …` records a `link` thought |
+| answer a question | `bin/recall resolve KEY …` records a `resolution` thought (optionally pointing at an answer engram) |
+| update a summary | `bin/recall refresh` creates a new summary version that supersedes the stale one |
+
+States such as **superseded** and **resolved** are *derived* from these records; they are never written back.
+`bin/recall check` compares memory with git `HEAD` and treats any modified or deleted memory file as an error. The
+only allowed change to an existing file is relocating it with a topology command (its content stays identical).
 
 ## The spawn DAG
 
@@ -27,11 +38,15 @@ of reasoning is itself part of memory.
   thought's ID to the sub-agent (for example `THOUGHT_PARENT=<id>`).
 - **A thinker's conclusions are formed as engrams** (`formed_from` → the input). Intermediate notes and questions
   worth keeping are thoughts (`note`, `question`).
-- **Every change to memory is a thought.** Revising, linking, or moving an engram records a `revision` thought.
-  Creating, renaming, or moving a topic records a `topology` thought. The new thought is placed under the input
-  that caused the change.
-- **Provenance must be acyclic.** `parents`, `revises`, and `formed_from` together form a DAG. `bin/recall`
-  refuses any write that would create a cycle, and `bin/recall check` catches hand edits.
+- **Every act on memory is a thought,** placed under the input that caused it:
+  - answering a question records a `resolution` thought;
+  - relating engrams records a `link` thought;
+  - creating, renaming, or moving a topic, or moving an engram, records a `topology` thought.
+
+  New versions of engrams are engrams themselves, formed from the causing input.
+- **Provenance must be acyclic.** Every reference from a newer item to an older one counts toward the DAG:
+  `parents`, `formed_from`, `supersedes`, `resolves`, `answer`, `subject`, and `relocates`. `bin/recall` refuses any
+  write that would create a cycle.
 - **Reflex activity is never recorded.** Simple commands such as `/commit` are tracked by git and other
   infrastructure.
 
@@ -45,19 +60,19 @@ bin/recall search [TERMS…] [--thoughts|--engrams] [--kind K] [--status S] [--a
                   [--topic PATH] [--rel REL[:ID]] [--under ID] [--since DATE] [--until DATE] [--limit N] [--json]
 bin/recall show ID [--body] [--json]                 # any thought or engram: provenance, relations, revisions
 bin/recall ancestry ID                               # provenance chain back to the roots
-bin/recall questions [filters] [--json]              # unresolved open questions (keys: <id>:<n> or <id>)
-bin/recall resolve KEY --answer "…" [--by ID] --parent INPUT
+bin/recall questions [filters] [--all] [--json]      # open questions (keys: <id>#<hash>; --all adds resolved ones)
+bin/recall resolve KEY --parent INPUT (--answer "…" | --engram ANSWER-ENGRAM)
 # summaries (materialized views; sources are never deleted)
 bin/recall summarize --title "…" --view "TERMS/filters" --parent INPUT [--body SYNTHESIS]
 bin/recall summaries [--stale] [--json]
-bin/recall refresh [ID…]                             # re-materialize stale summaries
+bin/recall refresh [ID…]                             # new versions of stale summaries (old ones kept)
 # view and record
 bin/recall [tree] [ID] [--depth N] [--no-engrams] [--expand-revisions] [--no-revisions]
-bin/recall new --kind input|note|question --title "…" [--parent ID] --body - < text
-bin/recall revise ID… --parent INPUT --title "what changed" --body - < details
+bin/recall new --kind input|note|question --title "…" [--parent ID] [--supersedes ID] --body - < text
 bin/recall engrams [TOPIC] [--links]                 # core topology and its engrams
 bin/recall engram new --kind K --title "…" --topic PATH --from THOUGHT [--link rel:ID]… --body -
-bin/recall engram show ID                            # provenance, relations, backlinks, revisions
+bin/recall engram supersede OLD --from INPUT [--title T] [--status S] --body -   # new version
+bin/recall engram show ID                            # provenance, relations, backlinks, versions
 bin/recall engram link|unlink ID RELATION TARGET --parent INPUT
 bin/recall engram move ID… (--topic PATH | --root) --parent INPUT
 bin/recall topic new PATH --description "…" --parent INPUT
@@ -83,14 +98,19 @@ bin/recall index                                     # regenerate INDEX.md files
 |---------------|---------|
 | `id`, `aliases` | UUIDv7; other names (e.g. a legacy `T0001`) |
 | `title`       | Short summary |
-| `kind`        | `input` \| `note` \| `question` \| `revision` \| `topology` |
-| `status`      | `recorded` (thoughts are records of what happened) |
+| `kind`        | `input` \| `note` \| `question` \| `resolution` \| `link` \| `topology` \| `summary` (\| legacy `revision`) |
+| `status`      | `recorded`; *superseded* and *resolved* are derived, never written |
 | `author`      | The originator: `human:<name>` or `ai:<name>` |
 | `agent`       | The specific thinker instance or session |
 | `recorded_by` | Optional: who wrote the file, if not the author |
-| `created`, `updated` | ISO 8601 timestamps |
+| `created`     | ISO 8601 timestamp (items are immutable, so there is no `updated`) |
 | `parents`     | What started this thinker, or what this reply answers (thoughts or engrams) |
-| `revises`     | Revision thoughts only: the thought(s) or engram(s) changed |
+| `supersedes`  | Older thought(s) this one replaces |
+| `resolves`, `answer` | Resolution thoughts: question keys resolved, and the engram holding the answer |
+| `subject`, `asserts`, `retracts` | Link thoughts: the engram and the relations added or removed |
+| `relocates`   | Topology thoughts that moved engrams |
+| `summarizes`, `view`, `materialized`, `digest` | Summary thoughts (materialized views) |
+| `revises`     | Legacy revision thoughts (before memory became immutable) |
 | `tags`        | Lowercase keywords |
 
 ## Summaries: materialized views, never lossy
@@ -103,8 +123,8 @@ A **summary** (`kind: summary`) is a materialized view over thoughts and engrams
   rebuilds when the view goes stale (`bin/recall summaries` shows which ones are).
 - **Source material is never deleted.** Summaries only add to memory. A missing source is a `check` error that
   blocks writes until it is restored.
-- **Refreshing is reflex activity** and is not recorded. Creating a summary is a thought, and editing its
-  synthesis is a revision.
+- **Summaries are immutable too.** `bin/recall refresh` creates a new version that supersedes the stale one,
+  carrying the synthesis forward (or replacing it with `--body`).
 
 Every feature must fit this model:
 
@@ -116,19 +136,22 @@ Every feature must fit this model:
 ## Open questions
 
 Write open questions as bullets under `## Open questions`, or record them as `question` thoughts.
-`bin/recall questions` lists every unresolved one, with a stable key. `bin/recall resolve <key> --answer …`
-strikes a bullet through and adds a dated answer, or marks a question thought `resolved`, and records the
-revision.
+`bin/recall questions` lists every unresolved one, keyed by a hash of its text (`<item>#<hash>`), so keys
+never shift.
+
+**Only thoughts resolve questions.** `bin/recall resolve <key> --parent <input> --answer "…"` records a
+`resolution` thought. When the answer is worth remembering on its own, form it as an engram first and pass
+`--engram <id>`. The question's file is never touched. `bin/recall questions --all` and `bin/recall show` mark it
+`✓ resolved by <thought> · answer <engram>`.
 
 ## Rules for humans and agents
 
 1. **Orient first:** run `bin/recall` and `bin/recall engrams`.
 2. **Record as you go.** Record inputs verbatim as thoughts. Form conclusions as engrams. Record every change
    with the matching command.
-3. **Never delete.** Mark engrams `superseded` or `abandoned`, and link forward with `supersedes`.
-4. **Edit in place, then record.** After elaborating or reducing an engram (or a thought), run
-   `bin/recall revise <id> --parent <causing input>`. For partial supersession, strike through the replaced
-   part and point to its successor.
+3. **Never edit, never delete.** Replace an engram with `bin/recall engram supersede`, and a thought with
+   `bin/recall new --supersedes`. To abandon an engram, supersede it with a version whose status is `abandoned`.
+4. **Record acts, not edits.** Resolutions, links, and moves are new thoughts, made through their commands.
 5. **Never hand-edit generated files or move files by yourself.** Generated files are the `INDEX.md` files and the
    listing part of topic READMEs. Use the topology and engram commands. After changes, run `bin/recall check`
    and `bin/recall index`.
