@@ -825,6 +825,44 @@ def history_errors() -> list[str]:
     return errs
 
 
+MERGE_DRIVER = "bin/recall merge-driver %O %A %B %P"
+
+
+def cmd_merge_driver(args) -> None:
+    """Git merge driver for generated files (.gitattributes: merge=recall), so they never conflict:
+    INDEX.md keeps our side, and a topic README keeps our generated listing while its hand-written description is
+    merged three ways (a real conflict there is left for a human). The post-merge hook regenerates both."""
+    ours = Path(args.ours)
+    if Path(args.path).name != "README.md":
+        return  # INDEX.md and anything else generated: keep ours; `bin/recall index` rebuilds it after the merge
+    import tempfile
+    texts = [Path(x).read_text() for x in (args.ours, args.base, args.theirs)]
+    with tempfile.TemporaryDirectory() as tmp:
+        files = []
+        for name, text in zip(("ours", "base", "theirs"), texts):
+            f = Path(tmp) / name
+            f.write_text(readme_head(text).rstrip() + "\n")
+            files.append(str(f))
+        r = subprocess.run(["git", "merge-file", "-p", "-L", "ours", "-L", "base", "-L", "theirs", *files],
+                           capture_output=True, text=True)
+    m = GENERATED_RE.search(texts[0])
+    if m is None:  # no generated listing: an ordinary three-way merge of the whole file
+        r = subprocess.run(["git", "merge-file", "-p", args.ours, args.base, args.theirs], capture_output=True,
+                           text=True)
+        ours.write_text(r.stdout)
+    else:
+        ours.write_text(r.stdout.rstrip() + "\n\n" + texts[0][m.start():])
+    sys.exit(1 if r.returncode else 0)
+
+
+def merge_driver_configured() -> bool | None:
+    r = subprocess.run(["git", "-C", str(MEM), "config", "--get", "merge.recall.driver"], capture_output=True,
+                       text=True)
+    if subprocess.run(["git", "-C", str(MEM), "rev-parse", "--git-dir"], capture_output=True).returncode != 0:
+        return None
+    return r.returncode == 0 and "merge-driver" in r.stdout
+
+
 def hook_installed(name: str = "pre-commit") -> bool | None:
     """Is this project's hook bin/hooks/<name> installed? None if not a git checkout."""
     r = subprocess.run(["git", "-C", str(MEM), "rev-parse", "--git-common-dir"], capture_output=True, text=True)
@@ -874,6 +912,13 @@ def soft_findings(store: Store) -> tuple[list[str], list[str]]:
     if (MEM / "bin" / "hooks" / "pre-commit").exists() and hook_installed() is False:
         warns.append("the pre-commit hook is not installed, so committed edits to memory would go undetected: "
                      "ln -s ../../bin/hooks/pre-commit .git/hooks/pre-commit")
+    if (MEM / ".gitattributes").exists() and "merge=recall" in (MEM / ".gitattributes").read_text() \
+            and merge_driver_configured() is False:
+        warns.append("the merge driver for generated files is not configured, so INDEX.md and topic READMEs will "
+                     f"conflict in merges: git config merge.recall.driver '{MERGE_DRIVER}'")
+    if (MEM / "bin" / "hooks" / "post-merge").exists() and hook_installed("post-merge") is False:
+        warns.append("the post-merge hook is not installed, so indexes are not rebuilt after a merge: "
+                     "ln -s ../../bin/hooks/post-merge .git/hooks/post-merge")
     if (MEM / "bin" / "hooks" / "pre-push").exists() and hook_installed("pre-push") is False:
         warns.append("the pre-push hook is not installed, so history is not audited before pushing: "
                      "ln -s ../../bin/hooks/pre-push .git/hooks/pre-push")
@@ -2516,6 +2561,10 @@ def main(argv: list[str]) -> None:
                    help=f"also audit every commit since the baseline in {BASELINE_FILE} for edited or deleted memory")
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_check)
+    p = sub.add_parser("merge-driver", help="git merge driver for generated files (see .gitattributes)")
+    for name in ("base", "ours", "theirs", "path"):
+        p.add_argument(name)
+    p.set_defaults(func=cmd_merge_driver)
     p = sub.add_parser("index", help="regenerate INDEX.md files and topic READMEs")
     p.set_defaults(func=cmd_index)
 

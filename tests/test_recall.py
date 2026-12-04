@@ -643,6 +643,59 @@ class HistoryTests(Store):
         self.assertIn("needs a baseline", r.stdout)
 
 
+class MergeTests(Store):
+    """M4: generated files never conflict in merges; topic descriptions are merged three ways."""
+
+    def setUp(self):
+        super().setUp()
+        shutil.copy(ROOT / ".gitattributes", self.dir / ".gitattributes")
+        self.git("config", "merge.recall.driver", f"{sys.executable} {RECALL} merge-driver %O %A %B %P")
+        self.inp = self.thought("Input")
+        self.topic("meta", self.inp)
+        self.out("index")
+        self.commit("start")
+        self.readme = self.dir / "engrams" / "meta" / "README.md"
+
+    def set_description(self, text):
+        old = self.readme.read_text()
+        self.readme.write_text(old.replace(old.split("\n\n")[1], text, 1))
+
+    def branch_work(self, side_desc=None, main_desc=None):
+        self.git("checkout", "-q", "-b", "side")
+        self.engram("Side engram", self.inp, topic="meta")
+        if side_desc:
+            self.set_description(side_desc)
+        self.out("index")
+        self.commit("side")
+        self.git("checkout", "-q", "-")
+        self.engram("Main engram", self.inp, topic="meta")
+        if main_desc:
+            self.set_description(main_desc)
+        self.out("index")
+        self.commit("main")
+        return self.git("merge", "--no-edit", "side", check=False)
+
+    def test_indexes_do_not_conflict(self):
+        r = self.branch_work(side_desc="Described on the side branch.")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        text = self.readme.read_text()
+        self.assertIn("Described on the side branch.", text)
+        self.assertEqual(text.count("<!-- generated below by"), 1)
+        self.out("index")
+        for name in ("Side engram", "Main engram"):
+            self.assertIn(name, (self.dir / "engrams" / "INDEX.md").read_text())
+            self.assertIn(name, self.readme.read_text())
+        self.out("check")
+
+    def test_conflicting_descriptions_are_left_for_a_human(self):
+        r = self.branch_work(side_desc="Side says this.", main_desc="Main says that.")
+        self.assertNotEqual(r.returncode, 0)
+        text = self.readme.read_text()
+        self.assertIn("<<<<<<<", text)
+        self.assertIn("Side says this.", text)
+        self.assertIn("Main says that.", text)
+
+
 class FileNameTests(Store):
     """D2: thoughts are `<HHMMSS>-<short>-<slug>.md`, engrams `<slug>-<short>.md`."""
 

@@ -127,6 +127,8 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
             ├── ❖  30ec3528  2026-12-04 08:50  ai:claude-opus-5-5  #987f39  D4: a question's resolution carries across versions of the item  [decision/implemented]  engrams/meta/
             ├── ❖  c726f045  2026-12-04 08:52  ai:claude-opus-5-5  #987f39  D6: an engram's status changes by a status act, not a new version  [decision/implemented]  engrams/meta/
             ├── ❖  0cb0e490  2026-12-04 08:53  ai:claude-opus-5-5  #987f39  Links resolve to the current version of their target  [decision/implemented]  engrams/meta/
+            ├── a6c6b179  2026-12-04 09:51  human:wes-cravens  Input: M4 keep generated files with merge=ours; M5 copy artifacts under artifacts/  [input]
+            │   └── ❖  3e4d08cc  2026-12-04 09:52  ai:claude-opus-5-5  #987f39  Generated indexes stay committed; a merge driver keeps them conflict-free  [decision/implemented]  engrams/tooling/git/
             └── ↳ de61cdd1 D1: one sanctioned migration quotes seven invalid YAML titles (also from here; drawn under its first source)
 ```
 
@@ -206,6 +208,7 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 | `d7f89d63` | 2026-12-04T08:35:40-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-04/083540-d7f89d63-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
 | `15bcb20b` | 2026-12-04T08:44:59-06:00 | input | human:wes-cravens | [Input: D1 migration covers all seven files with invalid YAML](2026/12-04/084459-15bcb20b-input-d1-migration-covers-all-seven-files-with-inv.md) | `4e4c5e86` | — |
 | `f916a40a` | 2026-12-04T08:47:29-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-04/084729-f916a40a-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
+| `a6c6b179` | 2026-12-04T09:51:11-06:00 | input | human:wes-cravens | [Input: M4 keep generated files with merge=ours; M5 copy artifacts under artifacts/](2026/12-04/095111-a6c6b179-input-m4-keep-generated-files-with-merge-ours-m5-c.md) | `4e4c5e86` | — |
 
 ## Summaries (materialized views)
 

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Project post-merge hook: rebuild the generated files after a merge. The merge driver (.gitattributes,
+# merge=recall) kept our side of INDEX.md and of topic README listings, so they may be out of date now.
+#
+# Install (this clone only):  ln -s ../../bin/hooks/post-merge .git/hooks/post-merge
+root=$(git rev-parse --show-toplevel) || exit 0
+"$root/bin/recall" index 1>&2 || exit 0
+if ! git diff --quiet -- thoughts/INDEX.md engrams; then
+  echo "post-merge: regenerated the memory indexes; review and commit them (git add thoughts engrams)." >&2
+fi

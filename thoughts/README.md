@@ -44,6 +44,14 @@ made with `--no-verify`, from clones without the hook, and edits inside merges (
   `ln -s ../../bin/hooks/pre-commit .git/hooks/pre-commit`
 - `bin/hooks/pre-push` runs `bin/recall check --history` before every push (run the same in CI):
   `ln -s ../../bin/hooks/pre-push .git/hooks/pre-push`
+- `bin/hooks/post-merge` runs `bin/recall index` after a merge:
+  `ln -s ../../bin/hooks/post-merge .git/hooks/post-merge`
+
+**Generated files in merges.** `INDEX.md` files and topic READMEs are committed, so a fresh clone shows them, but
+they never conflict: [`.gitattributes`](../.gitattributes) assigns them the `recall` merge driver, which keeps our
+side of `INDEX.md` and of a README's listing, and merges a README's hand-written description three ways. The
+post-merge hook then rebuilds them; commit the result. Configure the driver once per clone:
+`git config merge.recall.driver 'bin/recall merge-driver %O %A %B %P'`.
 
 ## The spawn DAG
 

@@ -6,7 +6,9 @@ Engrams about how memory integrates with git: hooks, and immutability enforcemen
 
 ## Engrams
 
-*(none)*
+| ID | Alias | Engram | Kind | Status | Topic | Formed from | Links | Tags |
+|----|-------|--------|------|--------|-------|-------------|-------|------|
+| `3e4d08cc` | — | [Generated indexes stay committed; a merge driver keeps them conflict-free](generated-indexes-stay-committed-a-merge-driver-ke-3e4d08cc.md) | decision | implemented | tooling/git | `a6c6b179` | relates-to `277d0712` | git, indexes, review |
 
 ## Subtopics
 
