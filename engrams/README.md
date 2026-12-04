@@ -1,0 +1,65 @@
+# Engrams: episodic memory
+
+Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts,
+and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are
+working memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
+
+> **Start here:** `bin/recall engrams --links`, or [`INDEX.md`](INDEX.md).
+
+## Core topology: the directory tree
+
+- **Topics are directories.** Each topic directory has a `README.md` whose description is hand-written. The tool
+  generates the listing below it.
+- **The tree is the core.** It is the most resilient way to organize engrams, so it is deliberately a tree: each
+  engram lives in exactly one topic directory.
+- **It grows organically.** `bin/recall check` suggests changes:
+  - 3 or more engrams at the root sharing a tag → consider a topic
+  - more than 12 engrams in a topic → consider subtopics
+  - fewer than 2 engrams in a topic → consider merging it upward
+- **Every topology change is a thought.** Create, rename, and move topics only with
+  `bin/recall topic new|rename|move`, and move engrams only with `bin/recall engram move`. Each command records
+  the change in working memory under the input that caused it. Never `mkdir` or `mv` here by hand.
+- **Identity doesn't depend on place.** An engram's ID never changes. Links use IDs, so restructuring never breaks
+  them.
+
+## Beyond the core: relations
+
+Engrams link to one another with `links: [relation:<engram id>, …]`. These links form other topological and
+ontological structures that cut across the directory tree. Relations come from a controlled vocabulary:
+
+| Relation      | Inverse (shown on the target) | Structure | Must be acyclic? |
+|---------------|-------------------------------|-----------|------------------|
+| `part-of`     | `has-part`                    | composition / hierarchy | yes |
+| `refines`     | `refined-by`                  | specialization / elaboration | yes |
+| `depends-on`  | `required-by`                 | dependency | yes |
+| `example-of`  | `has-example`                 | instance / type | yes |
+| `supersedes`  | `superseded-by`               | succession (mark the target `superseded`) | yes |
+| `contradicts` | `contradicts`                 | tension (symmetric) | no |
+| `relates-to`  | `relates-to`                  | association (symmetric) | no |
+
+- **Acyclicity is enforced per relation.** Each relation in the "must be acyclic" column is checked on its own.
+  Associative relations may form cycles.
+- **Commands:** `bin/recall engram link|unlink ID RELATION TARGET --parent INPUT` (records a revision thought).
+  `bin/recall engram show ID` lists a single engram's links in both directions.
+- **Adding a relation type** is a decision. Record it as an engram, then add the type to `RELATIONS` in
+  `bin/recall`.
+
+## Engram files
+
+- **Location:** `engrams/<topic path>/<id>-<slug>.md`. Engrams at the `engrams/` root are unfiled.
+- **Template:** `TEMPLATE.md` supplies the body skeleton for `engram new`.
+
+| Field         | Meaning |
+|---------------|---------|
+| `id`, `aliases` | UUIDv7; other names (e.g. a legacy `T0001`) |
+| `title`       | Short summary |
+| `kind`        | `concept` \| `decision` \| `outcome` \| `implementation` \| `artifact` \| `note` |
+| `status`      | `exploring` \| `proposed` \| `decided` \| `implemented` \| `superseded` \| `abandoned` |
+| `author`, `agent`, `recorded_by` | As for thoughts |
+| `created`, `updated` | ISO 8601 timestamps |
+| `formed_from` | The thought(s) this engram was formed from (thoughts only) |
+| `links`       | `relation:<engram id>` entries |
+| `tags`        | Lowercase keywords |
+
+All engrams are provisional. When you elaborate or reduce one, edit it in place and record a revision.
+To replace one, form a new engram with `supersedes:<old id>` and mark the old one `superseded`.
