@@ -2,7 +2,7 @@
 name = "recall"
 version = "0.1.0"
 edition = "2021"
-description = "Record and query sequential (thoughts) and episodic (engrams) memory: a Rust port of bin/recall."
+description = "Record and query sequential (thoughts) and episodic (engrams) memory."
 publish = false
 
 [lib]

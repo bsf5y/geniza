@@ -5,6 +5,11 @@
 #
 # Install (this clone only):  ln -s ../../bin/hooks/pre-push .git/hooks/pre-push
 root=$(git rev-parse --show-toplevel) || exit 1
+if [ ! -x "$root/bin/recall" ]; then
+  echo "pre-push: bin/recall is not built (it links to cli/target/release/recall). Build it once per clone:" >&2
+  echo "  cargo build --release --manifest-path cli/Cargo.toml" >&2
+  exit 1
+fi
 if ! "$root/bin/recall" check --history 1>&2; then
   echo >&2
   echo "pre-push: rejected by \`bin/recall check --history\` (errors above)." >&2

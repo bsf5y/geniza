@@ -113,10 +113,11 @@ bin/recall index                                     # regenerate INDEX.md files
 - **Defaults:** `--parent` and `--from` default to `$THOUGHT_PARENT`, and `--author` defaults to
   `$THOUGHT_AUTHOR` (otherwise the git user). AI agents **must** pass `--author ai:<name>`.
 - **Times:** `--since` / `--until` take a date (`2026-12-04`, `2026-12`, `2026`: a period in your local time,
-  included whole) or an ISO 8601 timestamp, and compare instants, so items written in different UTC offsets sort
-  correctly.
+  included whole) or an RFC 3339 timestamp (without an offset: local time), and compare instants, so items
+  written in different UTC offsets sort correctly. Stored `created` values are RFC 3339 with an offset.
 - **IDs:** any unique fragment of an ID, or an alias such as `T0003`, works wherever an ID is expected.
-- **Requirements:** Python 3.9+ (standard library only). Ruby is optional: one test uses it as a YAML parser.
+- **Requirements:** `bin/recall` links to the Rust build: run `cargo build --release --manifest-path cli/Cargo.toml`
+  once per clone and after changes to `cli/`. Ruby is optional: one test uses it as a YAML parser.
 
 ## Thought files
 

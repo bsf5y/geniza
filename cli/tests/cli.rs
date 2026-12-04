@@ -1,4 +1,4 @@
-//! CLI-level tests of the recall binary (originally ported from the Python tool's tests/test_recall.py), each in a
+//! CLI-level tests of the recall binary (originally ported from the retired Python tool's tests), each in a
 //! fresh memory store.
 
 mod common;

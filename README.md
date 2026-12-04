@@ -14,7 +14,13 @@ Memory is **immutable**: nothing is edited or deleted, only superseded by newer 
 
 ## Setup
 
-- **Python 3.9+**, standard library only.
+- **Build `recall`** (a Rust CLI in [`cli/`](cli/README.md); needs a Rust toolchain). `bin/recall` is a symlink to
+  the release build, so build it once per clone, and again after pulling changes to `cli/`:
+
+  ```sh
+  cargo build --release --manifest-path cli/Cargo.toml
+  ```
+
 - **Install the hooks and the merge driver** in each clone. `bin/recall check` warns about any that are missing.
 
   ```sh
@@ -42,8 +48,8 @@ bin/recall check && bin/recall index    # after recording anything
 ## Tests
 
 ```sh
-python3 -m unittest discover -s tests
+cargo test --manifest-path cli/Cargo.toml
 ```
 
-Each test runs `bin/recall` against a fresh temporary store (`MEMORY_DIR`), so the project's own memory is never
-touched. One test uses Ruby, if installed, as an independent YAML parser.
+Each test runs `recall` against a fresh temporary store (`MEMORY_DIR`), so the project's own memory is never
+touched; see [`cli/README.md`](cli/README.md). One test uses Ruby, if installed, as an independent YAML parser.

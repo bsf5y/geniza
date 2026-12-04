@@ -154,7 +154,11 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 eef87b5e  2026-12-04 10:52  human:wes-cravens  Input: re-implement recall as a Rust CLI under cli/  [input]
 ├── 51f2ccba  2026-12-04 10:56  ai:claude-opus-5-5  #c0a1f0  Input: sub-agent prompt for porting and extending recall's CLI tests in Rust  [input]
 ├── ca5a11b3  2026-12-04 10:56  ai:claude-opus-5-5  #c0a1f0  Input: sub-agent prompt for Python-vs-Rust parity tests of recall  [input]
-└── ❖  89af13cc  2026-12-04 11:29  ai:claude-opus-5-5  #c0a1f0  recall re-implemented in Rust under cli/, verified by differential parity tests  [implementation/implemented]  engrams/tooling/cli/
+├── ❖  89af13cc  2026-12-04 11:29  ai:claude-opus-5-5  #c0a1f0  recall re-implemented in Rust under cli/, verified by differential parity tests  [implementation/superseded]  engrams/tooling/cli/
+└── 703d8e1a  2026-12-04 12:10  human:wes-cravens  Input: make the Rust recall idiomatic, use common libraries, retire Python  [input]
+    ├── ✓  6a75e2cd  2026-12-04 12:10  ai:claude-opus-5-5  #38bb15  Resolved 89af13cc#e75158: Should the Rust binary become the reference implementation,   [resolution]
+    ├── ✓  43186e06  2026-12-04 13:01  ai:claude-opus-5-5  #38bb15  Resolved 89af13cc#20453e: Should the hooks (bin/hooks/*) and the merge driver switch t  [resolution]
+    └── ❖  ed4d390e  2026-12-04 13:02  ai:claude-opus-5-5  #38bb15  recall is a Rust CLI under cli/, built on common crates; the Python bin/recall is retired  [implementation/implemented]  engrams/tooling/cli/
 ```
 
 ## Timeline
@@ -254,6 +258,9 @@ eef87b5e  2026-12-04 10:52  human:wes-cravens  Input: re-implement recall as a R
 | `eef87b5e` | 2026-12-04T10:52:45-06:00 | input | human:wes-cravens | [Input: re-implement recall as a Rust CLI under cli/](2026/12-04/105245-eef87b5e-input-re-implement-recall-as-a-rust-cli-under-cli.md) | — | — |
 | `51f2ccba` | 2026-12-04T10:56:54-06:00 | input | ai:claude-opus-5-5 | [Input: sub-agent prompt for porting and extending recall's CLI tests in Rust](2026/12-04/105654-51f2ccba-input-sub-agent-prompt-for-porting-and-extending-r.md) | `eef87b5e` | — |
 | `ca5a11b3` | 2026-12-04T10:56:54-06:00 | input | ai:claude-opus-5-5 | [Input: sub-agent prompt for Python-vs-Rust parity tests of recall](2026/12-04/105654-ca5a11b3-input-sub-agent-prompt-for-python-vs-rust-parity-t.md) | `eef87b5e` | — |
+| `703d8e1a` | 2026-12-04T12:10:08-06:00 | input | human:wes-cravens | [Input: make the Rust recall idiomatic, use common libraries, retire Python](2026/12-04/121008-703d8e1a-input-make-the-rust-recall-idiomatic-use-common-li.md) | `eef87b5e` | — |
+| `6a75e2cd` | 2026-12-04T12:10:13-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 89af13cc#e75158: Should the Rust binary become the reference implementation, ](2026/12-04/121013-6a75e2cd-resolved-89af13cc-e75158-should-the-rust-binary-be.md) | `703d8e1a` | — |
+| `43186e06` | 2026-12-04T13:01:56-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 89af13cc#20453e: Should the hooks (bin/hooks/*) and the merge driver switch t](2026/12-04/130156-43186e06-resolved-89af13cc-20453e-should-the-hooks-bin-hook.md) | `703d8e1a` | — |
 
 ## Summaries (materialized views)
 

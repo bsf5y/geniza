@@ -4,6 +4,11 @@
 #
 # Install (this clone only):  ln -s ../../bin/hooks/post-merge .git/hooks/post-merge
 root=$(git rev-parse --show-toplevel) || exit 0
+if [ ! -x "$root/bin/recall" ]; then
+  echo "post-merge: bin/recall is not built; the memory indexes were not rebuilt. Build it once per clone:" >&2
+  echo "  cargo build --release --manifest-path cli/Cargo.toml" >&2
+  exit 0
+fi
 "$root/bin/recall" index 1>&2 || exit 0
 if ! git diff --quiet -- thoughts/INDEX.md engrams; then
   echo "post-merge: regenerated the memory indexes; review and commit them (git add thoughts engrams)." >&2

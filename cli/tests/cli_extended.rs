@@ -505,7 +505,7 @@ fn env_defaults() {
 #[test]
 fn default_author_from_git_user() {
     let m = Mem::new();
-    // bin/recall asks `git config user.name` in its working directory, so run inside the store's repository
+    // recall asks `git config user.name` in its working directory, so run inside the store's repository
     let out = m.command(&["new", "--title", "By git user"], &[]).current_dir(&m.dir).output().unwrap();
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
     let id = String::from_utf8(out.stdout).unwrap().trim().to_string();
@@ -621,7 +621,7 @@ fn search_time_filters() {
         assert_eq!(s(&m.show(id)["created"]), created);
     }
     dies(m, &["search", "--since", "yesterday"], "'yesterday' is not a date (2026-12-04) or ISO 8601 timestamp");
-    // an out-of-range date fails too (bin/recall crashes here with a ValueError traceback: exit 1, no message)
+    // an out-of-range date fails too
     let r = m.fails(&["search", "--until", "2026-13-45"]);
     assert_eq!(r.code, 1);
     assert_eq!(r.stdout, "");

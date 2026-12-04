@@ -18,16 +18,6 @@ pub fn project_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_path_buf()
 }
 
-/// The Python reference implementation.
-pub fn python_recall() -> PathBuf {
-    project_root().join("bin").join("recall")
-}
-
-/// Is a Python 3 interpreter available (for the parity tests)?
-pub fn have_python() -> bool {
-    Command::new("python3").arg("--version").output().map(|o| o.status.success()).unwrap_or(false)
-}
-
 /// Environment variables that change recall's behavior and must not leak in from the developer's shell.
 pub const SCRUBBED_ENV: &[&str] = &[
     "CLAUDECODE", "AI_AGENT", "THOUGHT_AUTHOR", "THOUGHT_PARENT", "THOUGHT_AGENT", "CLAUDE_CODE_SESSION_ID",
@@ -55,7 +45,7 @@ impl From<Output> for Run {
 pub struct Mem {
     pub tmp: tempfile::TempDir,
     pub dir: PathBuf,
-    /// The recall executable: the Rust binary by default; `Mem::with_program` for the Python one.
+    /// The recall command line: the binary under test by default; `Mem::with_program` for another one.
     pub program: Vec<String>,
 }
 

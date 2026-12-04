@@ -1,6 +1,6 @@
-//! Terminal-escape hardening beyond the reference implementation: names that come from the filesystem
+//! Terminal-escape hardening: names that come from the filesystem
 //! (topic directories, file stems used as titles) never reach the terminal with control characters.
-//! bin/recall prints these unsanitized, so these tests run against the Rust binary only.
+//! The retired Python bin/recall printed these unsanitized.
 mod common;
 use common::*;
 
