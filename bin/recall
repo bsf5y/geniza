@@ -1512,10 +1512,13 @@ def cmd_summaries(args) -> None:
 def cmd_refresh(args) -> None:
     """Memory is immutable, so refreshing creates a NEW summary that supersedes the stale one (which is kept).
     The new version keeps the view, tags, and parents; its synthesis is carried over unless --body replaces it."""
+    if (args.force or args.body is not None) and not args.ids:
+        die("--force and --body apply to the summaries you name: pass their IDs (`recall summaries` lists them)")
     store = Store.load()
     current = [t for t in store.thoughts if t.kind == "summary" and t.status != "superseded"]
     targets = [store.need(x, "thought") for x in args.ids] if args.ids else \
         [t for t in current if freshness(store, t)[0] == "stale"]
+    new_synthesis = body_text(args)  # read once: stdin can only be read once, and every target gets it
     made = []
     for old in targets:
         if old.kind != "summary":
@@ -1529,7 +1532,7 @@ def cmd_refresh(args) -> None:
             print(f"{old.short} is fresh", file=sys.stderr)
             continue
         m = re.search(r"^## Synthesis[ \t]*\n(.*?)(?=^## )", old.body, re.S | re.M)
-        synthesis = body_text(args) if args.body is not None else (m.group(1).strip() if m else "")
+        synthesis = new_synthesis if new_synthesis is not None else (m.group(1).strip() if m else "")
         args.agent = getattr(args, "agent", None)
         t = make(store, args, "thought", title=old.title, kind="summary", status="recorded", text="",
                  parents=old.meta.get("parents", []),

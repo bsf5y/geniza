@@ -190,6 +190,24 @@ class SummaryTests(Store):
         self.out("refresh", "--author", "ai:test")
         self.assertIn("fresh", self.out("summaries", "--no-color"))
 
+    def test_refresh_force_or_body_needs_ids(self):
+        """Defect 9: --force/--body without IDs must fail, not silently discard the input."""
+        self.run_recall("refresh", "--author", "ai:test", "--force", "--body", "-", stdin="text", ok=False)
+        self.run_recall("refresh", "--author", "ai:test", "--force", ok=False)
+
+    def test_refresh_body_reaches_every_target(self):
+        """Defect 9: with several IDs and --body -, every new version gets the synthesis."""
+        inp = self.thought("Input")
+        a = self.engram("A", inp)
+        b = self.engram("B", inp)
+        s1 = self.out("summarize", "--author", "ai:test", "--title", "S1", "--view", f"--id {a}", "--parent", inp)
+        s2 = self.out("summarize", "--author", "ai:test", "--title", "S2", "--view", f"--id {b}", "--parent", inp)
+        self.out("refresh", s1, s2, "--author", "ai:test", "--body", "-", stdin="The shared synthesis.")
+        current = json.loads(self.out("summaries", "--json"))
+        self.assertEqual(len(current), 2)
+        for rec in current:
+            self.assertIn("The shared synthesis.", self.show(rec["id"])["body"])
+
 
 ALPHABET = "abc XYZ09-_.:,#'\"\\[]{}@&*!|>%`?/é→ "
 
