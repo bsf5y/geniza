@@ -8,8 +8,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
 ## Core topology
 
 ```
-▸  engrams/  0 here, 11 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are working memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
-├── ▸  meta/  8 here, 8 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
+▸  engrams/  0 here, 13 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are working memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
+├── ▸  meta/  9 here, 9 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
 │   ├── ❖  8375e982  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Thoughts directory as the project's memory store  [decision/implemented]  (T0001)
 │   ├── ❖  890b4a74  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Project premise  [concept/exploring]  (T0002)
 │   ├── ❖  fa42a153  2026-12-04 05:39  ai:claude-opus-5-5  #e3c091  Emergent topic directories for human navigation  [decision/implemented]  (T0003)
@@ -17,11 +17,13 @@ The directory tree is the core topology; `links` add further structure. Conventi
 │   ├── ❖  9b96aedb  2026-12-04 06:30  ai:claude-opus-5-5  #e3c091  Two DAGs: thought chains and topology, enforced on every write  [decision/implemented]
 │   ├── ❖  5c4f6cda  2026-12-04 06:30  ai:claude-opus-5-5  #e3c091  Organic topology: topics are thoughts; directories are their projection  [decision/superseded]
 │   ├── ❖  ce150f54  2026-12-04 06:46  ai:claude-opus-5-5  #e3c091  Working memory (thoughts) and episodic memory (engrams)  [decision/implemented]
-│   └── ❖  9ffeee5a  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Design for future compaction of working memory  [decision/decided]
-└── ▸  tooling/  3 here, 3 total  Engrams about the tools that record, query, and render memory, mainly the `bin/thoughts` CLI.
+│   ├── ❖  9ffeee5a  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Design for future compaction of working memory  [decision/decided]
+│   └── ❖  35f89f1e  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  Summaries are materialized views; source material is never deleted  [decision/implemented]
+└── ▸  tooling/  4 here, 4 total  Engrams about the tools that record, query, and render memory, mainly the `bin/thoughts` CLI.
     ├── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/decided]  (T0004)
     ├── ❖  2394f9ed  2026-12-04 06:07  ai:claude-opus-5-5  #e3c091  bin/thoughts phase 1 and the UUIDv7 migration  [implementation/implemented]
-    └── ❖  6b13ca41  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  recall: one CLI to record and query thoughts and engrams  [implementation/implemented]
+    ├── ❖  6b13ca41  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  recall: one CLI to record and query thoughts and engrams  [implementation/implemented]
+    └── ❖  1641510c  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  recall: questions, resolve, summarize, summaries, refresh  [implementation/implemented]
 ```
 
 ## All engrams (chronological)
@@ -39,6 +41,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `ce150f54` | — | [Working memory (thoughts) and episodic memory (engrams)](meta/01a24117-34a6-754c-9e56-06b7ce150f54-working-memory-thoughts-and-episodic-memory-engram.md) | decision | implemented | meta | `6b8cd5ea` | supersedes `5c4f6cda`, refines `8375e982`, relates-to `9b96aedb` | memory, engrams, topology |
 | `6b13ca41` | — | [recall: one CLI to record and query thoughts and engrams](tooling/01a24121-6134-7198-8a19-7f1c6b13ca41-recall-one-cli-to-record-and-query-thoughts-and-en.md) | implementation | implemented | tooling | `db8d0776` | refines `b2953f21`, depends-on `ce150f54` | tooling, cli, recall |
 | `9ffeee5a` | — | [Design for future compaction of working memory](meta/01a24121-61ac-73a3-9ca7-5e3e9ffeee5a-design-for-future-compaction-of-working-memory.md) | decision | decided | meta | `db8d0776` | refines `ce150f54`, relates-to `6b13ca41` | memory, compaction, design-principle |
+| `35f89f1e` | — | [Summaries are materialized views; source material is never deleted](meta/01a2412a-55b2-7376-8da8-729a35f89f1e-summaries-are-materialized-views-source-material-i.md) | decision | implemented | meta | `8430988c` | refines `9ffeee5a`, depends-on `ce150f54` | memory, summaries, compaction |
+| `1641510c` | — | [recall: questions, resolve, summarize, summaries, refresh](tooling/01a2412a-562d-73ad-94f9-6f661641510c-recall-questions-resolve-summarize-summaries-refre.md) | implementation | implemented | tooling | `8430988c` | refines `6b13ca41`, depends-on `35f89f1e` | recall, questions, summaries |
 
 ## Relations
 
@@ -62,47 +66,53 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `6b13ca41` recall: one CLI to record and query thoughts and engrams | depends-on | `ce150f54` Working memory (thoughts) and episodic memory (engrams) |
 | `9ffeee5a` Design for future compaction of working memory | refines | `ce150f54` Working memory (thoughts) and episodic memory (engrams) |
 | `9ffeee5a` Design for future compaction of working memory | relates-to | `6b13ca41` recall: one CLI to record and query thoughts and engrams |
+| `35f89f1e` Summaries are materialized views; source material is never deleted | refines | `9ffeee5a` Design for future compaction of working memory |
+| `35f89f1e` Summaries are materialized views; source material is never deleted | depends-on | `ce150f54` Working memory (thoughts) and episodic memory (engrams) |
+| `1641510c` recall: questions, resolve, summarize, summaries, refresh | refines | `6b13ca41` recall: one CLI to record and query thoughts and engrams |
+| `1641510c` recall: questions, resolve, summarize, summaries, refresh | depends-on | `35f89f1e` Summaries are materialized views; source material is never deleted |
 
 ## By status
 
 - **exploring:** `890b4a74`
 - **decided:** `b2953f21`, `9ffeee5a`
-- **implemented:** `8375e982`, `fa42a153`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`
+- **implemented:** `8375e982`, `fa42a153`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `35f89f1e`, `1641510c`
 - **superseded:** `5c4f6cda`
 
 ## By tag
 
 - **agents:** `8650fc9e`
 - **cli:** `b2953f21`, `2394f9ed`, `6b13ca41`
-- **compaction:** `9ffeee5a`
+- **compaction:** `9ffeee5a`, `35f89f1e`
 - **conventions:** `8375e982`, `fa42a153`, `5c4f6cda`
 - **design-principle:** `9ffeee5a`
 - **engrams:** `ce150f54`
 - **layout:** `fa42a153`, `5c4f6cda`
-- **memory:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `ce150f54`, `9ffeee5a`
+- **memory:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `ce150f54`, `9ffeee5a`, `35f89f1e`
 - **meta:** `8375e982`, `890b4a74`, `fa42a153`
 - **migration:** `2394f9ed`
 - **origin:** `890b4a74`
 - **premise:** `890b4a74`
 - **process:** `8375e982`
 - **provenance:** `8650fc9e`, `9b96aedb`
-- **recall:** `6b13ca41`
+- **questions:** `1641510c`
+- **recall:** `6b13ca41`, `1641510c`
 - **retrieval:** `b2953f21`
 - **schema:** `8650fc9e`, `9b96aedb`
+- **summaries:** `35f89f1e`, `1641510c`
 - **tooling:** `b2953f21`, `2394f9ed`, `6b13ca41`
 - **topology:** `9b96aedb`, `5c4f6cda`, `ce150f54`
 
 ## Open questions
 
-- What does "paradigm" mean in this project (programming paradigms, conceptual frameworks, something else)? (`890b4a74`)
-- What is the project meant to produce? (`890b4a74`)
-- Is 3 the right emergence threshold, and is 12 the right split threshold? (`fa42a153`)
-- Should a script check that `INDEX.md` paths and links still resolve after a move? (`fa42a153`)
-- Should a git pre-commit hook run `bin/thoughts check`, so that hand edits can't be committed as cycles? (`9b96aedb`)
-- Should topics also support being superseded or merged? Merging is currently `classify` plus `topic move` plus setting the old topic's status to `superseded`. (`5c4f6cda`)
-- Should search support ranking by recency, or regular expressions? (`6b13ca41`)
-- Should `recall` read the future thought archive too? See the compaction decision. (`6b13ca41`)
-- What triggers compaction: age, stream size, or an explicit request? (`9ffeee5a`)
-- At what granularity should thoughts be compacted: by day, by spawn subtree, or by conversation? (`9ffeee5a`)
-- Where do archived originals go: a `thoughts/archive/` tier, git history only, or compressed bundles? Should `recall` search the archive? (`9ffeee5a`)
-- Who compacts: a dedicated agent with its own thoughts recorded, or a human-reviewed step? (`9ffeee5a`)
+- `890b4a74:1` What does "paradigm" mean in this project (programming paradigms, conceptual frameworks, something else)?
+- `890b4a74:2` What is the project meant to produce?
+- `fa42a153:1` Is 3 the right emergence threshold, and is 12 the right split threshold?
+- `fa42a153:2` Should a script check that `INDEX.md` paths and links still resolve after a move?
+- `9b96aedb:1` Should a git pre-commit hook run `bin/thoughts check`, so that hand edits can't be committed as cycles?
+- `5c4f6cda:1` Should topics also support being superseded or merged? Merging is currently `classify` plus `topic move` plus setting the old topic's status to `superseded`.
+- `6b13ca41:1` Should search support ranking by recency, or regular expressions?
+- `9ffeee5a:1` What triggers compaction: age, stream size, or an explicit request?
+- `9ffeee5a:2` At what granularity should thoughts be compacted: by day, by spawn subtree, or by conversation?
+- `9ffeee5a:4` Who compacts: a dedicated agent with its own thoughts recorded, or a human-reviewed step?
+- `35f89f1e:1` Should a summary's synthesis be flagged in its body (not only by `summaries`) when the view goes stale?
+- `35f89f1e:2` Should engram topics carry a standing summary that `index` keeps fresh automatically?

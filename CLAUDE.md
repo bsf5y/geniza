@@ -14,7 +14,8 @@ What to do:
 
 - **Before starting work:** run `bin/recall` (the spawn tree) and `bin/recall engrams --links` (the topology).
   To find prior work, use `bin/recall search <terms>` (`--json` for structured output), `bin/recall show <id>`,
-  and `bin/recall ancestry <id>`.
+  and `bin/recall ancestry <id>`. Check `bin/recall questions` for open questions your work might answer, and
+  resolve them with `bin/recall resolve <key> --answer … --parent <input id>`.
 - **When a human gives you input that starts real work:** record it verbatim as an input thought:
   `bin/recall new --kind input --author human:<name> --recorded-by ai:<model> --title "Input: …" --body - <<'EOF' …`.
   If it replies to an existing thought or engram, make it a child: `--parent <that id>`.
@@ -32,8 +33,9 @@ What to do:
   `engrams/` by hand.** Act on `bin/recall check` suggestions when they make sense.
 - **When spawning a sub-agent:** record the prompt you send as an `input` thought (author `ai:<you>`), then pass
   its ID to the sub-agent, for example `THOUGHT_PARENT=<id>`, along with these instructions.
-- **Design for compaction:** old thoughts may later be condensed into `summary` thoughts. Refer to items by ID,
-  and put anything that must last into engrams.
+- **Summaries are materialized views:** `bin/recall summarize --view "…"` condenses a selection without ever
+  deleting it. Run `bin/recall refresh` when `bin/recall summaries` shows one is stale. **Never delete source
+  material.** Refer to items by ID, and put anything that must last into engrams.
 - **Don't record reflex activity:** simple commands such as `/commit` are tracked by git and other infrastructure.
 - **Everything is provisional.** Never present a thought or engram as permanent, and never delete one. Supersede
   an engram with a new one (`--link supersedes:<old>`) and mark the old one `superseded`.

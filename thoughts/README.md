@@ -45,6 +45,12 @@ bin/recall search [TERMS…] [--thoughts|--engrams] [--kind K] [--status S] [--a
                   [--topic PATH] [--rel REL[:ID]] [--under ID] [--since DATE] [--until DATE] [--limit N] [--json]
 bin/recall show ID [--body] [--json]                 # any thought or engram: provenance, relations, revisions
 bin/recall ancestry ID                               # provenance chain back to the roots
+bin/recall questions [filters] [--json]              # unresolved open questions (keys: <id>:<n> or <id>)
+bin/recall resolve KEY --answer "…" [--by ID] --parent INPUT
+# summaries (materialized views; sources are never deleted)
+bin/recall summarize --title "…" --view "TERMS/filters" --parent INPUT [--body SYNTHESIS]
+bin/recall summaries [--stale] [--json]
+bin/recall refresh [ID…]                             # re-materialize stale summaries
 # view and record
 bin/recall [tree] [ID] [--depth N] [--no-engrams] [--expand-revisions] [--no-revisions]
 bin/recall new --kind input|note|question --title "…" [--parent ID] --body - < text
@@ -87,21 +93,32 @@ bin/recall index                                     # regenerate INDEX.md files
 | `revises`     | Revision thoughts only: the thought(s) or engram(s) changed |
 | `tags`        | Lowercase keywords |
 
-## Designing for compaction
+## Summaries: materialized views, never lossy
 
-All thoughts are kept for now, but the model must stay ready for future **compaction**: condensing old thoughts
-into `summary` thoughts and archiving the originals.
+A **summary** (`kind: summary`) is a materialized view over thoughts and engrams.
 
-- **The hook already exists.** A `summary` thought lists what it condenses in `summarizes`. Any reference to a
-  summarized ID resolves to its summary, so `parents`, `revises`, and `formed_from` stay valid after the originals
-  are archived.
-- **Every feature must tolerate compaction.** That means:
-  - refer to items by ID, never by path or by a body text assumed to last forever;
-  - resolve references through the store, so summaries stand in for archived thoughts;
-  - keep anything that must last in **engrams**, which are never compacted;
-  - let generated files rebuild from whatever is present.
+- **What it stores:** a view definition (`view`, the same terms and filters as `search`), the sources it selected
+  (`summarizes`), and a digest of their versions.
+- **Its body:** an optional hand-written `## Synthesis`, and a generated `## Digest` that `bin/recall refresh`
+  rebuilds when the view goes stale (`bin/recall summaries` shows which ones are).
+- **Source material is never deleted.** Summaries only add to memory. A missing source is a `check` error that
+  blocks writes until it is restored.
+- **Refreshing is reflex activity** and is not recorded. Creating a summary is a thought, and editing its
+  synthesis is a revision.
 
-See the compaction decision engram (`recall search compaction --engrams`).
+Every feature must fit this model:
+
+- refer to items by ID, never by path;
+- resolve references through the store;
+- put anything that must last into engrams;
+- let generated content rebuild from what is present.
+
+## Open questions
+
+Write open questions as bullets under `## Open questions`, or record them as `question` thoughts.
+`bin/recall questions` lists every unresolved one, with a stable key. `bin/recall resolve <key> --answer …`
+strikes a bullet through and adds a dated answer, or marks a question thought `resolved`, and records the
+revision.
 
 ## Rules for humans and agents
 

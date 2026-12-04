@@ -32,5 +32,6 @@ Up: [engrams index](../INDEX.md).
 | `5c4f6cda` | — | [Organic topology: topics are thoughts; directories are their projection](01a24109-2ed6-76e3-95bf-3a4b5c4f6cda-organic-topology-topics-are-thoughts-directories-a.md) | decision | superseded | meta | `7d2f5d92` | — | topology, layout, conventions |
 | `ce150f54` | — | [Working memory (thoughts) and episodic memory (engrams)](01a24117-34a6-754c-9e56-06b7ce150f54-working-memory-thoughts-and-episodic-memory-engram.md) | decision | implemented | meta | `6b8cd5ea` | supersedes `5c4f6cda`, refines `8375e982`, relates-to `9b96aedb` | memory, engrams, topology |
 | `9ffeee5a` | — | [Design for future compaction of working memory](01a24121-61ac-73a3-9ca7-5e3e9ffeee5a-design-for-future-compaction-of-working-memory.md) | decision | decided | meta | `db8d0776` | refines `ce150f54`, relates-to `6b13ca41` | memory, compaction, design-principle |
+| `35f89f1e` | — | [Summaries are materialized views; source material is never deleted](01a2412a-55b2-7376-8da8-729a35f89f1e-summaries-are-materialized-views-source-material-i.md) | decision | implemented | meta | `8430988c` | refines `9ffeee5a`, depends-on `ce150f54` | memory, summaries, compaction |
 
 Up: [engrams index](../INDEX.md).

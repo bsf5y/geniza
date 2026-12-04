@@ -61,5 +61,8 @@ ontological structures that cut across the directory tree. Relations come from a
 | `links`       | `relation:<engram id>` entries |
 | `tags`        | Lowercase keywords |
 
+Open questions go under a `## Open questions` heading. `bin/recall questions --engrams` lists the unresolved
+ones, and `bin/recall resolve <id>:<n> --answer …` resolves one.
+
 All engrams are provisional. When you elaborate or reduce one, edit it in place and record a revision.
 To replace one, form a new engram with `supersedes:<old id>` and mark the old one `superseded`.

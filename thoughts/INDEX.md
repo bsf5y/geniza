@@ -62,7 +62,16 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 │       │   ├── ✎  revised 1×:  371727bb  (latest 2026-12-04 06:57)
 │       │   └── db8d0776  2026-12-04 06:55  human:wes-cravens  Input: build a 'recall' CLI; keep all thoughts but design for future compaction  [input]
 │       │       ├── ❖  6b13ca41  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  recall: one CLI to record and query thoughts and engrams  [implementation/implemented]  engrams/tooling/
+│       │       │   ├── ✎  revised 1×:  cd23a479  (latest 2026-12-04 07:06)
+│       │       │   └── 8430988c  2026-12-04 07:04  human:wes-cravens  Input: recall summaries as materialized views (never delete sources); list open questions  [input]
+│       │       │       ├── ✎  57f7508f  2026-12-04 07:06  ai:claude-opus-5-5  #e3c091  Compaction becomes lossless summarization: source material is never deleted  → revises 9ffeee5a
+│       │       │       ├── ✎  bd0d49a2  2026-12-04 07:06  ai:claude-opus-5-5  #e3c091  Resolved question 9ffeee5a:3  → revises 9ffeee5a
+│       │       │       ├── ✎  cd23a479  2026-12-04 07:06  ai:claude-opus-5-5  #e3c091  Resolved question 6b13ca41:2  → revises 6b13ca41
+│       │       │       ├── ❖  35f89f1e  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  Summaries are materialized views; source material is never deleted  [decision/implemented]  engrams/meta/
+│       │       │       ├── ❖  1641510c  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  recall: questions, resolve, summarize, summaries, refresh  [implementation/implemented]  engrams/tooling/
+│       │       │       └── 675cb904  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  Memory system design (engrams in meta/)  [summary]
 │       │       ├── ❖  9ffeee5a  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Design for future compaction of working memory  [decision/decided]  engrams/meta/
+│       │       │   └── ✎  revised 2×:  57f7508f bd0d49a2  (latest 2026-12-04 07:06)
 │       │       ├── ✎  371727bb  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Open questions answered: CLI renamed to recall; compaction deferred by design  → revises ce150f54
 │       │       └── ✎  8e8c1767  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  CLI renamed to bin/recall, with query commands  → revises b2953f21
 │       ├── ✎  7ed1c207  2026-12-04 06:46  ai:claude-opus-5-5  #e3c091  Superseded by the working/episodic memory split  → revises 5c4f6cda
@@ -114,3 +123,18 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 | `db8d0776` | 2026-12-04T06:55:33-06:00 | input | human:wes-cravens | [Input: build a 'recall' CLI; keep all thoughts but design for future compaction](2026/12-04/01a2411f-d089-7598-bae7-252cdb8d0776-input-build-a-recall-cli-keep-all-thoughts-but-des.md) | `ce150f54` | — |
 | `371727bb` | 2026-12-04T06:57:16-06:00 | revision | ai:claude-opus-5-5 | [Open questions answered: CLI renamed to recall; compaction deferred by design](2026/12-04/01a24121-627e-70e0-9dfe-900e371727bb-open-questions-answered-cli-renamed-to-recall-comp.md) | `db8d0776` | `ce150f54` |
 | `8e8c1767` | 2026-12-04T06:57:16-06:00 | revision | ai:claude-opus-5-5 | [CLI renamed to bin/recall, with query commands](2026/12-04/01a24121-62f7-74f0-945c-9c858e8c1767-cli-renamed-to-bin-recall-with-query-commands.md) | `db8d0776` | `b2953f21` |
+| `8430988c` | 2026-12-04T07:04:00-06:00 | input | human:wes-cravens | [Input: recall summaries as materialized views (never delete sources); list open questions](2026/12-04/01a24127-8a7d-703b-92a1-cace8430988c-input-recall-summaries-as-materialized-views-never.md) | `6b13ca41` | — |
+| `57f7508f` | 2026-12-04T07:06:45-06:00 | revision | ai:claude-opus-5-5 | [Compaction becomes lossless summarization: source material is never deleted](2026/12-04/01a2412a-0eeb-73c5-8373-893257f7508f-compaction-becomes-lossless-summarization-source-m.md) | `8430988c` | `9ffeee5a` |
+| `bd0d49a2` | 2026-12-04T07:06:45-06:00 | revision | ai:claude-opus-5-5 | [Resolved question 9ffeee5a:3](2026/12-04/01a2412a-0f6b-712a-8f96-5ad0bd0d49a2-resolved-question-9ffeee5a-3.md) | `8430988c` | `9ffeee5a` |
+| `cd23a479` | 2026-12-04T07:06:45-06:00 | revision | ai:claude-opus-5-5 | [Resolved question 6b13ca41:2](2026/12-04/01a2412a-0fe8-746d-99ad-c3c6cd23a479-resolved-question-6b13ca41-2.md) | `8430988c` | `6b13ca41` |
+| `675cb904` | 2026-12-04T07:07:03-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-04/01a2412a-56ad-741d-b9af-a979675cb904-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
+
+## Summaries (materialized views)
+
+| ID | Summary | View | Sources | Freshness |
+|----|---------|------|---------|-----------|
+| `675cb904` | [Memory system design (engrams in meta/)](2026/12-04/01a2412a-56ad-741d-b9af-a979675cb904-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 9 | fresh |
+
+## Open questions in thoughts
+
+- —
