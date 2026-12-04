@@ -118,6 +118,7 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
         ├── ✓  215d29c7  2026-12-04 08:14  ai:claude-fable-5-2  #e84ffb  Resolved 277d0712#c9ae68: Should immutability be audited over git history from a basel  [resolution]
         ├── ✓  3f932cea  2026-12-04 08:14  ai:claude-fable-5-2  #e84ffb  Resolved 277d0712#d34f50: Should a question's resolution carry over to later versions   [resolution]
         └── 4e4c5e86  2026-12-04 08:33  human:wes-cravens  Input: execute the project review hand-off (REVIEW-2026-12-04.md)  [input]
+            └── ❖  a28ccc56  2026-12-04 08:40  ai:claude-opus-5-5  #987f39  Review step 1: self-contained recall defects fixed, with a test suite  [outcome/implemented]  engrams/tooling/cli/
 ```
 
 ## Timeline

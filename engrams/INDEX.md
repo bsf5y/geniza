@@ -8,7 +8,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 ## Core topology
 
 ```
-▸  engrams/  0 here, 20 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are working memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
+▸  engrams/  0 here, 21 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are working memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
 ├── ▸  meta/  14 here, 14 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
 │   ├── ❖  8375e982  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Thoughts directory as the project's memory store  [decision/implemented]  (T0001)
 │   ├── ❖  890b4a74  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Project premise  [concept/exploring]  (T0002)
@@ -26,12 +26,13 @@ The directory tree is the core topology; `links` add further structure. Conventi
 │   └── ❖  b23bb83d  2026-12-04 07:30  ai:claude-opus-5-5  #e3c091  Engram topics can nest; agents decide if and when  [decision/implemented]
 ├── ▸  reviews/  1 here, 1 total  Reviews of the project: findings about the memory model, the `bin/recall` tool, and the documentation, with recommendations.
 │   └── ❖  277d0712  2026-12-04 07:42  ai:claude-fable-5-2  #e84ffb  Project review: human browsing, derived state, and tool defects  [outcome/proposed]
-└── ▸  tooling/  0 here, 5 total  Engrams about the tools that record, query, render, and protect memory: the `bin/recall` CLI (`cli/`) and git integration (`git/`).
-    ├── ▸  tooling/cli/  4 here, 4 total  Engrams about the command-line tools that record and query memory (`bin/recall`, formerly `bin/thoughts`).
+└── ▸  tooling/  0 here, 6 total  Engrams about the tools that record, query, render, and protect memory: the `bin/recall` CLI (`cli/`) and git integration (`git/`).
+    ├── ▸  tooling/cli/  5 here, 5 total  Engrams about the command-line tools that record and query memory (`bin/recall`, formerly `bin/thoughts`).
     │   ├── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/decided]  (T0004)
     │   ├── ❖  2394f9ed  2026-12-04 06:07  ai:claude-opus-5-5  #e3c091  bin/thoughts phase 1 and the UUIDv7 migration  [implementation/implemented]
     │   ├── ❖  6b13ca41  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  recall: one CLI to record and query thoughts and engrams  [implementation/implemented]
-    │   └── ❖  1641510c  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  recall: questions, resolve, summarize, summaries, refresh  [implementation/implemented]
+    │   ├── ❖  1641510c  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  recall: questions, resolve, summarize, summaries, refresh  [implementation/implemented]
+    │   └── ❖  a28ccc56  2026-12-04 08:40  ai:claude-opus-5-5  #987f39  Review step 1: self-contained recall defects fixed, with a test suite  [outcome/implemented]
     └── ▸  tooling/git/  0 here, 1 total  Engrams about how memory integrates with git: hooks, and immutability enforcement against `HEAD`.
         └── ▸  tooling/git/hooks/  1 here, 1 total  Engrams about git hooks that protect memory, such as the pre-commit hook that runs `bin/recall check`.
             └── ❖  0d756d45  2026-12-04 07:25  ai:claude-opus-5-5  #e3c091  Project pre-commit hook runs recall check  [implementation/implemented]
@@ -61,6 +62,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `69500580` | — | [Engram topics nest wherever the structure is logical](meta/01a2413e-f853-77a8-b829-6b4969500580-engram-topics-nest-wherever-the-structure-is-logic.md) | decision | superseded | meta | `e4430a96` | refines `fa42a153`, refines `ce150f54` | topology, layout |
 | `b23bb83d` | — | [Engram topics can nest; agents decide if and when](meta/01a2413f-af9a-72c5-ba8f-b64db23bb83d-engram-topics-can-nest-agents-decide-if-and-when.md) | decision | implemented | meta | `95962d2f` | refines `fa42a153`, refines `ce150f54`, supersedes `69500580` | topology, layout |
 | `277d0712` | — | [Project review: human browsing, derived state, and tool defects](reviews/01a2414b-346d-735e-8564-fba5277d0712-project-review-human-browsing-derived-state-and-to.md) | outcome | proposed | reviews | `2538c308` | relates-to `6b13ca41`, relates-to `523ae848` | review, tooling, memory |
+| `a28ccc56` | — | [Review step 1: self-contained recall defects fixed, with a test suite](tooling/cli/01a2417f-8cd1-773b-8fcf-99c5a28ccc56-review-step-1-self-contained-recall-defects-fixed.md) | outcome | implemented | tooling/cli | `4e4c5e86` | relates-to `6b13ca41`, relates-to `277d0712` | review, tooling, tests |
 
 ## Relations
 
@@ -105,13 +107,15 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `b23bb83d` Engram topics can nest; agents decide if and when | supersedes | `69500580` Engram topics nest wherever the structure is logical |
 | `277d0712` Project review: human browsing, derived state, and tool defects | relates-to | `6b13ca41` recall: one CLI to record and query thoughts and engrams |
 | `277d0712` Project review: human browsing, derived state, and tool defects | relates-to | `523ae848` Memory is immutable: supersede, never edit |
+| `a28ccc56` Review step 1: self-contained recall defects fixed, with a test suite | relates-to | `6b13ca41` recall: one CLI to record and query thoughts and engrams |
+| `a28ccc56` Review step 1: self-contained recall defects fixed, with a test suite | relates-to | `277d0712` Project review: human browsing, derived state, and tool defects |
 
 ## By status
 
 - **exploring:** `890b4a74`
 - **proposed:** `277d0712`
 - **decided:** `b2953f21`, `9ffeee5a`
-- **implemented:** `8375e982`, `fa42a153`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`
+- **implemented:** `8375e982`, `fa42a153`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`
 - **superseded:** `5c4f6cda`, `a57af20f`, `69500580`
 
 ## By tag
@@ -135,10 +139,11 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **questions:** `1641510c`, `a57af20f`, `90bb7347`
 - **recall:** `6b13ca41`, `1641510c`
 - **retrieval:** `b2953f21`
-- **review:** `277d0712`
+- **review:** `277d0712`, `a28ccc56`
 - **schema:** `8650fc9e`, `9b96aedb`
 - **summaries:** `35f89f1e`, `1641510c`
-- **tooling:** `b2953f21`, `2394f9ed`, `6b13ca41`, `0d756d45`, `277d0712`
+- **tests:** `a28ccc56`
+- **tooling:** `b2953f21`, `2394f9ed`, `6b13ca41`, `0d756d45`, `277d0712`, `a28ccc56`
 - **topology:** `9b96aedb`, `5c4f6cda`, `ce150f54`, `69500580`, `b23bb83d`
 
 ## Open questions
