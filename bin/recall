@@ -2155,6 +2155,9 @@ def question_hash(text: str) -> str:
     return hashlib.sha1(" ".join(text.lower().split()).encode()).hexdigest()[:6]
 
 
+QUESTION_BULLET = re.compile(r"(?:[-*+]|\d+[.)])[ \t]+")  # `- `, `* `, `+ `, `1. `, `1) `
+
+
 def question_items(t: Item) -> list[dict]:
     """Bullets under `## Open questions`: n (position, for legacy `<id>:<n>` keys), text, hash, and
     `struck` (struck through by hand before memory became immutable)."""
@@ -2166,10 +2169,11 @@ def question_items(t: Item) -> list[dict]:
     end = start + nxt.start() if nxt else len(t.body)
     items, cur, pos = [], None, start
     for line in t.body[start:end].split("\n"):
-        if line.startswith("- "):
+        bullet = QUESTION_BULLET.match(line)
+        if bullet:
             if cur:
                 items.append(cur)
-            cur = {"start": pos, "end": pos + len(line), "text": line[2:].strip()}
+            cur = {"start": pos, "end": pos + len(line), "text": line[bullet.end():].strip()}
         elif cur is not None and line.startswith("  ") and line.strip():
             cur["end"], cur["text"] = pos + len(line), cur["text"] + " " + line.strip()
         elif cur is not None and not line.strip():

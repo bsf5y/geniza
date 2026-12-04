@@ -396,6 +396,13 @@ class QuestionTests(Store):
         self.run_recall("resolve", f"{e3}#{recall.question_hash('Is it blue?')}", "--answer", "again",
                         "--parent", inp, "--author", "ai:test", ok=False)
 
+    def test_bullet_styles(self):
+        """Smaller items: `* `, `+ `, and numbered lists are questions too; continuation lines join."""
+        item = recall.Item(Path("x.md"), {"id": "x"}, "\n## Open questions\n\n- One?\n* Two?\n+ Three?\n"
+                           "1. Four?\n2) Five,\n   continued?\n\n## Next\n\n- Not a question\n", "engram")
+        self.assertEqual([q["text"] for q in recall.question_items(item)],
+                         ["One?", "Two?", "Three?", "Four?", "Five, continued?"])
+
     def test_changed_question_text_does_not_carry(self):
         inp = self.thought("Input")
         e = self.engram("E", inp, body="## Open questions\n\n- Is it blue?\n")
