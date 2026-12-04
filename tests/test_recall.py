@@ -336,6 +336,49 @@ class IndexTests(Store):
         self.assertIn("About meta.", text)
 
 
+class ImmutabilityTests(Store):
+    """Edits, deletions, and moves of committed memory, in the working tree and the index."""
+
+    def setUp(self):
+        super().setUp()
+        self.inp = self.thought("Input")
+        self.topic("meta", self.inp)
+        self.e = self.engram("E", self.inp, topic="meta")
+        self.commit()
+        self.path = self.files("engrams")[0]
+
+    def check_fails(self, text):
+        r = self.run_recall("check", ok=False)
+        self.assertIn(text, r.stdout)
+
+    def test_edit_unstaged_and_staged(self):
+        self.path.write_text(self.path.read_text() + "more\n")
+        self.check_fails("was edited (working tree)")
+        self.git("add", "-A")
+        self.check_fails("was edited (index)")
+
+    def test_delete(self):
+        self.path.unlink()
+        self.check_fails("was deleted")
+        self.git("add", "-A")
+        self.check_fails("is staged for deletion")
+
+    def test_rename_with_new_base_name_is_a_relocation(self):
+        """Defect 8: a moved file is matched by id, so a new file-name scheme is not a deletion."""
+        self.path.rename(self.path.parent / "renamed.md")
+        self.out("check")
+        self.git("add", "-A")
+        self.out("check")
+
+    def test_rename_with_edit(self):
+        dest = self.path.parent / "renamed.md"
+        dest.write_text(self.path.read_text() + "more\n")
+        self.path.unlink()
+        self.check_fails("was edited while being moved")
+        self.git("add", "-A")
+        self.check_fails("was edited while being moved")
+
+
 class TagTests(Store):
     def test_tag_with_comma_round_trips(self):
         inp = self.thought("Input")

@@ -597,26 +597,37 @@ def hard_errors(store: Store) -> list[str]:
     return errs
 
 
+def git_run(*a) -> subprocess.CompletedProcess:
+    return subprocess.run(["git", "-C", str(MEM), *a], capture_output=True)
+
+
+def blob_id(content: bytes) -> str:
+    """The `id` in a memory file's front matter ('' if none): files are matched by identity, not by name."""
+    return parse_front_matter(content.decode("utf-8", "replace"))[0].get("id", "")
+
+
 def immutability_errors(store: Store) -> list[str]:
     """Memory is immutable: compared with git HEAD, no memory file may be modified or deleted, in the working
-    tree OR in the index (what a commit would record). Relocations (topology moves) are fine as long as the
-    content is byte-identical."""
-    def git(*a) -> subprocess.CompletedProcess:
-        return subprocess.run(["git", "-C", str(MEM), *a], capture_output=True)
+    tree OR in the index (what a commit would record). Relocations and renames (topology moves, file-name
+    schemes) are fine as long as the content is byte-identical; a moved file is matched by its `id`."""
     try:
-        if git("rev-parse", "--verify", "HEAD").returncode != 0:
+        if git_run("rev-parse", "--verify", "HEAD").returncode != 0:
             return []
-        diffs = {"working tree": git("diff", "--name-status", "--no-renames", "HEAD", "--",
-                                     "thoughts", "engrams").stdout.decode(),
-                 "index": git("diff", "--cached", "--name-status", "--no-renames", "HEAD", "--",
-                              "thoughts", "engrams").stdout.decode()}
+        diffs = {"working tree": git_run("diff", "--name-status", "--no-renames", "HEAD", "--",
+                                         "thoughts", "engrams").stdout.decode(),
+                 "index": git_run("diff", "--cached", "--name-status", "--no-renames", "HEAD", "--",
+                                  "thoughts", "engrams").stdout.decode()}
     except OSError:
         return []
-    current = {t.path.name: t.path for t in store.items}
+    current = {t.id: t.path for t in store.items}
     errs = []
     for where, out in diffs.items():
         entries = [line.partition("\t") for line in out.splitlines()]
-        added = {Path(path).name: path for st, _, path in entries if st[:1] == "A"}
+        added = {}
+        if where == "index":
+            for st, _, path in entries:
+                if st[:1] == "A" and path.endswith(".md"):
+                    added.setdefault(blob_id(git_run("show", f":{path}").stdout), path)
         for st, _, path in entries:
             name = Path(path).name
             if not name.endswith(".md") or name in RESERVED:
@@ -626,18 +637,20 @@ def immutability_errors(store: Store) -> list[str]:
                             f"(`git restore --staged --worktree {path}`) and record a new version instead "
                             f"(`engram supersede`, or a thought with `--supersedes`)")
             elif st[0] == "D":
+                old = git_run("show", f"HEAD:{path}").stdout
+                ident = blob_id(old)
                 if where == "index":
-                    new = added.get(name)
+                    new = added.get(ident) if ident else None
                     if new is None:
                         errs.append(f"{path} is staged for deletion. Memory is never deleted: "
                                     f"`git restore --staged --worktree {path}`")
-                    elif git("show", f":{new}").stdout != git("show", f"HEAD:{path}").stdout:
+                    elif git_run("show", f":{new}").stdout != old:
                         errs.append(f"{path} was edited while being moved to {new} (index). Memory is immutable")
                 else:
-                    moved = current.get(name)
+                    moved = current.get(ident) if ident else None
                     if moved is None:
                         errs.append(f"{path} was deleted. Memory is never deleted: restore it (`git restore {path}`)")
-                    elif moved.read_bytes() != git("show", f"HEAD:{path}").stdout:
+                    elif moved.read_bytes() != old:
                         errs.append(f"{path} was edited while being moved to {rel(moved)}. Memory is immutable")
     return list(dict.fromkeys(errs))
 
