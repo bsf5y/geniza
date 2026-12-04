@@ -8,7 +8,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 ## Core topology
 
 ```
-▸  engrams/  0 here, 32 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are sequential memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
+▸  engrams/  0 here, 33 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are sequential memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
 ├── ▸  meta/  4 here, 21 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
 │   ├── ❖  8375e982  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Thoughts directory as the project's memory store  [decision/implemented]  (T0001)
 │   ├── ❖  890b4a74  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Project premise  [concept/exploring]  (T0002)
@@ -39,13 +39,14 @@ The directory tree is the core topology; `links` add further structure. Conventi
 │   ├── ❖  277d0712  2026-12-04 07:42  ai:claude-fable-5-2  #e84ffb  Project review: human browsing, derived state, and tool defects  [outcome/decided]
 │   ├── ❖  ef7beff0  2026-12-04 09:55  ai:claude-opus-5-5  #987f39  Review steps 2-4 complete; D3 (rendered pages) waits for confirmation  [outcome/implemented]
 │   └── ❖  7cb3a60d  2026-12-04 10:40  ai:claude-fable-5-2  #e84ffb  Verification: review steps 1-4 are complete; D3 can start once two questions are answered  [outcome/implemented]
-└── ▸  tooling/  0 here, 8 total  Engrams about the tools that record, query, render, and protect memory: the `bin/recall` CLI (`cli/`) and git integration (`git/`).
-    ├── ▸  tooling/cli/  5 here, 5 total  Engrams about the command-line tools that record and query memory (`bin/recall`, formerly `bin/thoughts`).
+└── ▸  tooling/  0 here, 9 total  Engrams about the tools that record, query, render, and protect memory: the `bin/recall` CLI (`cli/`) and git integration (`git/`).
+    ├── ▸  tooling/cli/  6 here, 6 total  Engrams about the command-line tools that record and query memory (`bin/recall`, formerly `bin/thoughts`).
     │   ├── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/implemented]  (T0004)
     │   ├── ❖  2394f9ed  2026-12-04 06:07  ai:claude-opus-5-5  #e3c091  bin/thoughts phase 1 and the UUIDv7 migration  [implementation/implemented]
     │   ├── ❖  6b13ca41  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  recall: one CLI to record and query thoughts and engrams  [implementation/implemented]
     │   ├── ❖  1641510c  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  recall: questions, resolve, summarize, summaries, refresh  [implementation/implemented]
-    │   └── ❖  a28ccc56  2026-12-04 08:40  ai:claude-opus-5-5  #987f39  Review step 1: self-contained recall defects fixed, with a test suite  [outcome/implemented]
+    │   ├── ❖  a28ccc56  2026-12-04 08:40  ai:claude-opus-5-5  #987f39  Review step 1: self-contained recall defects fixed, with a test suite  [outcome/implemented]
+    │   └── ❖  89af13cc  2026-12-04 11:29  ai:claude-opus-5-5  #c0a1f0  recall re-implemented in Rust under cli/, verified by differential parity tests  [implementation/implemented]
     └── ▸  tooling/git/  1 here, 3 total  Engrams about how memory integrates with git: hooks, and immutability enforcement against `HEAD`.
         ├── ❖  3e4d08cc  2026-12-04 09:52  ai:claude-opus-5-5  #987f39  Generated indexes stay committed; a merge driver keeps them conflict-free  [decision/implemented]
         └── ▸  tooling/git/hooks/  2 here, 2 total  Engrams about git hooks that protect memory, such as the pre-commit hook that runs `bin/recall check`.
@@ -89,6 +90,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `ef7beff0` | — | [Review steps 2-4 complete; D3 (rendered pages) waits for confirmation](reviews/review-steps-2-4-complete-d3-rendered-pages-waits-ef7beff0.md) | outcome | implemented | reviews | `4e4c5e86` | relates-to `277d0712`, relates-to `a28ccc56` | review, tooling |
 | `7cb3a60d` | — | [Verification: review steps 1-4 are complete; D3 can start once two questions are answered](reviews/verification-review-steps-1-4-are-complete-d3-can-7cb3a60d.md) | outcome | implemented | reviews | `a7168297` | relates-to `277d0712`, relates-to `ef7beff0` | review, verification |
 | `f01d333b` | — | [Naming: sequential memory (thoughts) and episodic memory (engrams)](meta/naming-sequential-memory-thoughts-and-episodic-mem-f01d333b.md) | decision | implemented | meta | `adbda0f5` | refines `ce150f54` | memory, naming, conventions |
+| `89af13cc` | — | [recall re-implemented in Rust under cli/, verified by differential parity tests](tooling/cli/recall-re-implemented-in-rust-under-cli-verified-b-89af13cc.md) | implementation | implemented | tooling/cli | `eef87b5e` | relates-to `a28ccc56` | rust, recall |
 
 ## Relations
 
@@ -154,12 +156,13 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `7cb3a60d` Verification: review steps 1-4 are complete; D3 can start once two questions are answered | relates-to | `277d0712` Project review: human browsing, derived state, and tool defects |
 | `7cb3a60d` Verification: review steps 1-4 are complete; D3 can start once two questions are answered | relates-to | `ef7beff0` Review steps 2-4 complete; D3 (rendered pages) waits for confirmation |
 | `f01d333b` Naming: sequential memory (thoughts) and episodic memory (engrams) | refines | `ce150f54` Working memory (thoughts) and episodic memory (engrams) |
+| `89af13cc` recall re-implemented in Rust under cli/, verified by differential parity tests | relates-to | `a28ccc56` Review step 1: self-contained recall defects fixed, with a test suite |
 
 ## By status
 
 - **exploring:** `890b4a74`
 - **decided:** `277d0712`
-- **implemented:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `9ffeee5a`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `f01d333b`
+- **implemented:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `9ffeee5a`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `f01d333b`, `89af13cc`
 - **superseded:** `5c4f6cda`, `a57af20f`, `69500580`
 
 ## By tag
@@ -185,10 +188,11 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **process:** `8375e982`
 - **provenance:** `8650fc9e`, `9b96aedb`, `a57af20f`, `90bb7347`
 - **questions:** `1641510c`, `a57af20f`, `90bb7347`, `30ec3528`
-- **recall:** `6b13ca41`, `1641510c`
+- **recall:** `6b13ca41`, `1641510c`, `89af13cc`
 - **relations:** `0cb0e490`
 - **retrieval:** `b2953f21`
 - **review:** `277d0712`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`
+- **rust:** `89af13cc`
 - **schema:** `8650fc9e`, `9b96aedb`
 - **summaries:** `35f89f1e`, `1641510c`
 - **tests:** `a28ccc56`
@@ -207,6 +211,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - `9ffeee5a#a75494` Who compacts: a dedicated agent with its own thoughts recorded, or a human-reviewed step?
 - `35f89f1e#373e20` Should a summary's synthesis be flagged in its body (not only by `summaries`) when the view goes stale?
 - `35f89f1e#36b76e` Should engram topics carry a standing summary that `index` keeps fresh automatically?
+- `89af13cc#20453e` Should the hooks (bin/hooks/*) and the merge driver switch to the Rust binary, or keep calling bin/recall?
+- `89af13cc#e75158` Should the Rust binary become the reference implementation, retiring bin/recall?
 
 ## Resolved questions
 

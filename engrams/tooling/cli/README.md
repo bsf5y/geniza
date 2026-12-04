@@ -13,5 +13,6 @@ Engrams about the command-line tools that record and query memory (`bin/recall`,
 | `6b13ca41` | — | [recall: one CLI to record and query thoughts and engrams](recall-one-cli-to-record-and-query-thoughts-and-en-6b13ca41.md) | implementation | implemented | tooling/cli | `db8d0776` | depends-on `ce150f54`, refines `b2953f21` | tooling, cli, recall |
 | `1641510c` | — | [recall: questions, resolve, summarize, summaries, refresh](recall-questions-resolve-summarize-summaries-refre-1641510c.md) | implementation | implemented | tooling/cli | `8430988c` | depends-on `35f89f1e`, refines `6b13ca41` | recall, questions, summaries |
 | `a28ccc56` | — | [Review step 1: self-contained recall defects fixed, with a test suite](review-step-1-self-contained-recall-defects-fixed-a28ccc56.md) | outcome | implemented | tooling/cli | `4e4c5e86` | relates-to `6b13ca41`, relates-to `277d0712` | review, tooling, tests |
+| `89af13cc` | — | [recall re-implemented in Rust under cli/, verified by differential parity tests](recall-re-implemented-in-rust-under-cli-verified-b-89af13cc.md) | implementation | implemented | tooling/cli | `eef87b5e` | relates-to `a28ccc56` | rust, recall |
 
 Up: [engrams index](../../INDEX.md).

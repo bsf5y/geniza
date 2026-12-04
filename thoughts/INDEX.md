@@ -151,6 +151,10 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
                 ├── ▸  3e570b93  2026-12-04 10:46  ai:claude-fable-5-2  #e84ffb  Moved 2 engram(s) to meta/summaries/  [topology]
                 ├── ✓  ce2cb27b  2026-12-04 10:46  ai:claude-fable-5-2  #e84ffb  Resolved ef7beff0#ffe55e: Should the decided engrams `9ffeee5a` and `b2953f21` now be   [resolution]
                 └── ✓  d3bcbd96  2026-12-04 10:46  ai:claude-fable-5-2  #e84ffb  Resolved ef7beff0#5006b0: `meta/` now holds more than 12 current engrams. Should it be  [resolution]
+eef87b5e  2026-12-04 10:52  human:wes-cravens  Input: re-implement recall as a Rust CLI under cli/  [input]
+├── 51f2ccba  2026-12-04 10:56  ai:claude-opus-5-5  #c0a1f0  Input: sub-agent prompt for porting and extending recall's CLI tests in Rust  [input]
+├── ca5a11b3  2026-12-04 10:56  ai:claude-opus-5-5  #c0a1f0  Input: sub-agent prompt for Python-vs-Rust parity tests of recall  [input]
+└── ❖  89af13cc  2026-12-04 11:29  ai:claude-opus-5-5  #c0a1f0  recall re-implemented in Rust under cli/, verified by differential parity tests  [implementation/implemented]  engrams/tooling/cli/
 ```
 
 ## Timeline
@@ -247,6 +251,9 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 | `ce2cb27b` | 2026-12-04T10:46:09-06:00 | resolution | ai:claude-fable-5-2 | [Resolved ef7beff0#ffe55e: Should the decided engrams `9ffeee5a` and `b2953f21` now be ](2026/12-04/104609-ce2cb27b-resolved-ef7beff0-ffe55e-should-the-decided-engram.md) | `adbda0f5` | — |
 | `d3bcbd96` | 2026-12-04T10:46:09-06:00 | resolution | ai:claude-fable-5-2 | [Resolved ef7beff0#5006b0: `meta/` now holds more than 12 current engrams. Should it be](2026/12-04/104609-d3bcbd96-resolved-ef7beff0-5006b0-meta-now-holds-more-than.md) | `adbda0f5` | — |
 | `332a611e` | 2026-12-04T10:46:43-06:00 | summary | ai:claude-fable-5-2 | [Memory system design (engrams in meta/)](2026/12-04/104643-332a611e-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
+| `eef87b5e` | 2026-12-04T10:52:45-06:00 | input | human:wes-cravens | [Input: re-implement recall as a Rust CLI under cli/](2026/12-04/105245-eef87b5e-input-re-implement-recall-as-a-rust-cli-under-cli.md) | — | — |
+| `51f2ccba` | 2026-12-04T10:56:54-06:00 | input | ai:claude-opus-5-5 | [Input: sub-agent prompt for porting and extending recall's CLI tests in Rust](2026/12-04/105654-51f2ccba-input-sub-agent-prompt-for-porting-and-extending-r.md) | `eef87b5e` | — |
+| `ca5a11b3` | 2026-12-04T10:56:54-06:00 | input | ai:claude-opus-5-5 | [Input: sub-agent prompt for Python-vs-Rust parity tests of recall](2026/12-04/105654-ca5a11b3-input-sub-agent-prompt-for-python-vs-rust-parity-t.md) | `eef87b5e` | — |
 
 ## Summaries (materialized views)
 
