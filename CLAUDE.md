@@ -33,7 +33,10 @@ What to do:
   - change the topology: `bin/recall topic new|rename|move`
 
   Each command records the change as a thought. **Never `mkdir`, `mv`, or rename anything under `thoughts/` or
-  `engrams/` by hand.** Act on `bin/recall check` suggestions when they make sense.
+  `engrams/` by hand.**
+- **You decide the topology.** Topics can nest (`topic new a/b/c --parents`). Nest, split, or move things only
+  when the content logically calls for it; no structure is prescribed. Treat `bin/recall check` suggestions as
+  hints, and record why when you act on one.
 - **When spawning a sub-agent:** record the prompt you send as an `input` thought (author `ai:<you>`), then pass
   its ID to the sub-agent, for example `THOUGHT_PARENT=<id>`, along with these instructions.
 - **Summaries are materialized views:** `bin/recall summarize --view "…"` condenses a selection without ever

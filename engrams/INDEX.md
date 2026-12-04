@@ -8,8 +8,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
 ## Core topology
 
 ```
-▸  engrams/  0 here, 17 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are working memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
-├── ▸  meta/  12 here, 12 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
+▸  engrams/  0 here, 19 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are working memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
+├── ▸  meta/  14 here, 14 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
 │   ├── ❖  8375e982  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Thoughts directory as the project's memory store  [decision/implemented]  (T0001)
 │   ├── ❖  890b4a74  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Project premise  [concept/exploring]  (T0002)
 │   ├── ❖  fa42a153  2026-12-04 05:39  ai:claude-opus-5-5  #e3c091  Emergent topic directories for human navigation  [decision/implemented]  (T0003)
@@ -21,13 +21,18 @@ The directory tree is the core topology; `links` add further structure. Conventi
 │   ├── ❖  35f89f1e  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  Summaries are materialized views; source material is never deleted  [decision/implemented]
 │   ├── ❖  a57af20f  2026-12-04 07:12  ai:claude-opus-5-5  #e3c091  Only thoughts resolve questions; durable answers live in engrams  [decision/superseded]
 │   ├── ❖  523ae848  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Memory is immutable: supersede, never edit  [decision/implemented]
-│   └── ❖  90bb7347  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Only thoughts resolve questions; answers may live in engrams; keys are content hashes  [decision/implemented]
-└── ▸  tooling/  5 here, 5 total  Engrams about the tools that record, query, and render memory, mainly the `bin/thoughts` CLI.
-    ├── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/decided]  (T0004)
-    ├── ❖  2394f9ed  2026-12-04 06:07  ai:claude-opus-5-5  #e3c091  bin/thoughts phase 1 and the UUIDv7 migration  [implementation/implemented]
-    ├── ❖  6b13ca41  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  recall: one CLI to record and query thoughts and engrams  [implementation/implemented]
-    ├── ❖  1641510c  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  recall: questions, resolve, summarize, summaries, refresh  [implementation/implemented]
-    └── ❖  0d756d45  2026-12-04 07:25  ai:claude-opus-5-5  #e3c091  Project pre-commit hook runs recall check  [implementation/implemented]
+│   ├── ❖  90bb7347  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Only thoughts resolve questions; answers may live in engrams; keys are content hashes  [decision/implemented]
+│   ├── ❖  69500580  2026-12-04 07:29  ai:claude-opus-5-5  #e3c091  Engram topics nest wherever the structure is logical  [decision/superseded]
+│   └── ❖  b23bb83d  2026-12-04 07:30  ai:claude-opus-5-5  #e3c091  Engram topics can nest; agents decide if and when  [decision/implemented]
+└── ▸  tooling/  0 here, 5 total  Engrams about the tools that record, query, render, and protect memory: the `bin/recall` CLI (`cli/`) and git integration (`git/`).
+    ├── ▸  tooling/cli/  4 here, 4 total  Engrams about the command-line tools that record and query memory (`bin/recall`, formerly `bin/thoughts`).
+    │   ├── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/decided]  (T0004)
+    │   ├── ❖  2394f9ed  2026-12-04 06:07  ai:claude-opus-5-5  #e3c091  bin/thoughts phase 1 and the UUIDv7 migration  [implementation/implemented]
+    │   ├── ❖  6b13ca41  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  recall: one CLI to record and query thoughts and engrams  [implementation/implemented]
+    │   └── ❖  1641510c  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  recall: questions, resolve, summarize, summaries, refresh  [implementation/implemented]
+    └── ▸  tooling/git/  0 here, 1 total  Engrams about how memory integrates with git: hooks, and immutability enforcement against `HEAD`.
+        └── ▸  tooling/git/hooks/  1 here, 1 total  Engrams about git hooks that protect memory, such as the pre-commit hook that runs `bin/recall check`.
+            └── ❖  0d756d45  2026-12-04 07:25  ai:claude-opus-5-5  #e3c091  Project pre-commit hook runs recall check  [implementation/implemented]
 ```
 
 ## All engrams (chronological)
@@ -37,20 +42,22 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `8375e982` | T0001 | [Thoughts directory as the project's memory store](meta/01a240d2-3993-7f96-91bb-ad138375e982-thoughts-directory-as-the-project-s-memory-store.md) | decision | implemented | meta | `e7c5b703` | relates-to `890b4a74`, relates-to `fa42a153` | meta, memory, process, conventions |
 | `890b4a74` | T0002 | [Project premise](meta/01a240d2-4e7b-7c9d-8470-fcde890b4a74-project-premise.md) | concept | exploring | meta | `e7c5b703` | relates-to `8375e982` | meta, origin, premise |
 | `fa42a153` | T0003 | [Emergent topic directories for human navigation](meta/01a240d9-e98e-7754-a971-31d7fa42a153-emergent-topic-directories-for-human-navigation.md) | decision | implemented | meta | `9fbee321` | relates-to `8375e982` | meta, memory, conventions, layout |
-| `b2953f21` | T0004 | [`thoughts` CLI for querying the thought history](tooling/01a240dd-6fe4-78ec-b0b9-552bb2953f21-thoughts-cli-for-querying-the-thought-history.md) | decision | decided | tooling | `7783b1e6` | relates-to `8375e982`, relates-to `fa42a153`, relates-to `8650fc9e`, relates-to `2394f9ed` | tooling, cli, memory, retrieval |
+| `b2953f21` | T0004 | [`thoughts` CLI for querying the thought history](tooling/cli/01a240dd-6fe4-78ec-b0b9-552bb2953f21-thoughts-cli-for-querying-the-thought-history.md) | decision | decided | tooling/cli | `7783b1e6` | relates-to `8375e982`, relates-to `fa42a153`, relates-to `8650fc9e`, relates-to `2394f9ed` | tooling, cli, memory, retrieval |
 | `8650fc9e` | T0005 | [Spawn tree — thought provenance across agents](meta/01a240e1-8352-72d8-a10f-1fa88650fc9e-spawn-tree-thought-provenance-across-agents.md) | decision | implemented | meta | `a00c3d73` | relates-to `8375e982`, relates-to `fa42a153`, relates-to `b2953f21` | memory, provenance, agents, schema |
-| `2394f9ed` | — | [bin/thoughts phase 1 and the UUIDv7 migration](tooling/01a240f3-606c-7781-a116-022f2394f9ed-bin-thoughts-phase-1-and-the-uuidv7-migration.md) | implementation | implemented | tooling | `efc3c5be` | — | tooling, cli, migration |
+| `2394f9ed` | — | [bin/thoughts phase 1 and the UUIDv7 migration](tooling/cli/01a240f3-606c-7781-a116-022f2394f9ed-bin-thoughts-phase-1-and-the-uuidv7-migration.md) | implementation | implemented | tooling/cli | `efc3c5be` | — | tooling, cli, migration |
 | `9b96aedb` | — | [Two DAGs: thought chains and topology, enforced on every write](meta/01a24109-2e5f-76cc-acd4-64f59b96aedb-two-dags-thought-chains-and-topology-enforced-on-e.md) | decision | implemented | meta | `7d2f5d92` | — | provenance, topology, schema |
 | `5c4f6cda` | — | [Organic topology: topics are thoughts; directories are their projection](meta/01a24109-2ed6-76e3-95bf-3a4b5c4f6cda-organic-topology-topics-are-thoughts-directories-a.md) | decision | superseded | meta | `7d2f5d92` | — | topology, layout, conventions |
 | `ce150f54` | — | [Working memory (thoughts) and episodic memory (engrams)](meta/01a24117-34a6-754c-9e56-06b7ce150f54-working-memory-thoughts-and-episodic-memory-engram.md) | decision | implemented | meta | `6b8cd5ea` | refines `8375e982`, relates-to `9b96aedb`, supersedes `5c4f6cda` | memory, engrams, topology |
-| `6b13ca41` | — | [recall: one CLI to record and query thoughts and engrams](tooling/01a24121-6134-7198-8a19-7f1c6b13ca41-recall-one-cli-to-record-and-query-thoughts-and-en.md) | implementation | implemented | tooling | `db8d0776` | depends-on `ce150f54`, refines `b2953f21` | tooling, cli, recall |
+| `6b13ca41` | — | [recall: one CLI to record and query thoughts and engrams](tooling/cli/01a24121-6134-7198-8a19-7f1c6b13ca41-recall-one-cli-to-record-and-query-thoughts-and-en.md) | implementation | implemented | tooling/cli | `db8d0776` | depends-on `ce150f54`, refines `b2953f21` | tooling, cli, recall |
 | `9ffeee5a` | — | [Design for future compaction of working memory](meta/01a24121-61ac-73a3-9ca7-5e3e9ffeee5a-design-for-future-compaction-of-working-memory.md) | decision | decided | meta | `db8d0776` | refines `ce150f54`, relates-to `6b13ca41` | memory, compaction, design-principle |
 | `35f89f1e` | — | [Summaries are materialized views; source material is never deleted](meta/01a2412a-55b2-7376-8da8-729a35f89f1e-summaries-are-materialized-views-source-material-i.md) | decision | implemented | meta | `8430988c` | depends-on `ce150f54`, refines `9ffeee5a` | memory, summaries, compaction |
-| `1641510c` | — | [recall: questions, resolve, summarize, summaries, refresh](tooling/01a2412a-562d-73ad-94f9-6f661641510c-recall-questions-resolve-summarize-summaries-refre.md) | implementation | implemented | tooling | `8430988c` | depends-on `35f89f1e`, refines `6b13ca41` | recall, questions, summaries |
+| `1641510c` | — | [recall: questions, resolve, summarize, summaries, refresh](tooling/cli/01a2412a-562d-73ad-94f9-6f661641510c-recall-questions-resolve-summarize-summaries-refre.md) | implementation | implemented | tooling/cli | `8430988c` | depends-on `35f89f1e`, refines `6b13ca41` | recall, questions, summaries |
 | `a57af20f` | — | [Only thoughts resolve questions; durable answers live in engrams](meta/01a2412f-45e1-7651-a6a3-3336a57af20f-only-thoughts-resolve-questions-durable-answers-li.md) | decision | superseded | meta | `0e077243` | depends-on `ce150f54`, refines `1641510c` | questions, provenance |
 | `523ae848` | — | [Memory is immutable: supersede, never edit](meta/01a24136-ddde-72ec-9e3b-799c523ae848-memory-is-immutable-supersede-never-edit.md) | decision | implemented | meta | `f72e3628` | refines `ce150f54`, relates-to `35f89f1e` | memory, immutability |
 | `90bb7347` | — | [Only thoughts resolve questions; answers may live in engrams; keys are content hashes](meta/01a24136-de70-7579-8480-925a90bb7347-only-thoughts-resolve-questions-answers-may-live-i.md) | decision | implemented | meta | `f72e3628` | depends-on `ce150f54`, depends-on `523ae848`, refines `1641510c`, supersedes `a57af20f` | questions, provenance |
-| `0d756d45` | — | [Project pre-commit hook runs recall check](tooling/01a2413b-76ef-7233-804d-dc1f0d756d45-project-pre-commit-hook-runs-recall-check.md) | implementation | implemented | tooling | `7ad4cdf1` | depends-on `523ae848`, refines `1641510c` | tooling, immutability, git |
+| `0d756d45` | — | [Project pre-commit hook runs recall check](tooling/git/hooks/01a2413b-76ef-7233-804d-dc1f0d756d45-project-pre-commit-hook-runs-recall-check.md) | implementation | implemented | tooling/git/hooks | `7ad4cdf1` | depends-on `523ae848`, refines `1641510c` | tooling, immutability, git |
+| `69500580` | — | [Engram topics nest wherever the structure is logical](meta/01a2413e-f853-77a8-b829-6b4969500580-engram-topics-nest-wherever-the-structure-is-logic.md) | decision | superseded | meta | `e4430a96` | refines `fa42a153`, refines `ce150f54` | topology, layout |
+| `b23bb83d` | — | [Engram topics can nest; agents decide if and when](meta/01a2413f-af9a-72c5-ba8f-b64db23bb83d-engram-topics-can-nest-agents-decide-if-and-when.md) | decision | implemented | meta | `95962d2f` | refines `fa42a153`, refines `ce150f54`, supersedes `69500580` | topology, layout |
 
 ## Relations
 
@@ -88,13 +95,18 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `90bb7347` Only thoughts resolve questions; answers may live in engrams; keys are content hashes | supersedes | `a57af20f` Only thoughts resolve questions; durable answers live in engrams |
 | `0d756d45` Project pre-commit hook runs recall check | depends-on | `523ae848` Memory is immutable: supersede, never edit |
 | `0d756d45` Project pre-commit hook runs recall check | refines | `1641510c` recall: questions, resolve, summarize, summaries, refresh |
+| `69500580` Engram topics nest wherever the structure is logical | refines | `fa42a153` Emergent topic directories for human navigation |
+| `69500580` Engram topics nest wherever the structure is logical | refines | `ce150f54` Working memory (thoughts) and episodic memory (engrams) |
+| `b23bb83d` Engram topics can nest; agents decide if and when | refines | `fa42a153` Emergent topic directories for human navigation |
+| `b23bb83d` Engram topics can nest; agents decide if and when | refines | `ce150f54` Working memory (thoughts) and episodic memory (engrams) |
+| `b23bb83d` Engram topics can nest; agents decide if and when | supersedes | `69500580` Engram topics nest wherever the structure is logical |
 
 ## By status
 
 - **exploring:** `890b4a74`
 - **decided:** `b2953f21`, `9ffeee5a`
-- **implemented:** `8375e982`, `fa42a153`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`
-- **superseded:** `5c4f6cda`, `a57af20f`
+- **implemented:** `8375e982`, `fa42a153`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`
+- **superseded:** `5c4f6cda`, `a57af20f`, `69500580`
 
 ## By tag
 
@@ -106,7 +118,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **engrams:** `ce150f54`
 - **git:** `0d756d45`
 - **immutability:** `523ae848`, `0d756d45`
-- **layout:** `fa42a153`, `5c4f6cda`
+- **layout:** `fa42a153`, `5c4f6cda`, `69500580`, `b23bb83d`
 - **memory:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `ce150f54`, `9ffeee5a`, `35f89f1e`, `523ae848`
 - **meta:** `8375e982`, `890b4a74`, `fa42a153`
 - **migration:** `2394f9ed`
@@ -120,7 +132,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **schema:** `8650fc9e`, `9b96aedb`
 - **summaries:** `35f89f1e`, `1641510c`
 - **tooling:** `b2953f21`, `2394f9ed`, `6b13ca41`, `0d756d45`
-- **topology:** `9b96aedb`, `5c4f6cda`, `ce150f54`
+- **topology:** `9b96aedb`, `5c4f6cda`, `ce150f54`, `69500580`, `b23bb83d`
 
 ## Open questions
 
@@ -141,3 +153,4 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - `a57af20f#78ae60` Keys like `<id>:<n>` shift if someone inserts a bullet above an existing one. Should open-question lists be append-only, or should keys use a short content hash? — ✓ resolved by `852b1351` · answer `90bb7347` Only thoughts resolve questions; answers may live in engrams; keys are content hashes
 - `a57af20f#0faa1f` Should an answer that *changes* a decision always produce a revision of that decision too, linked from the resolution thought? — ✓ resolved by `c1c9afdb` · answer `523ae848` Memory is immutable: supersede, never edit
 - `523ae848#8a6953` Enforcement compares against `HEAD`, so an edit that gets *committed* escapes detection afterwards. Should a pre-commit hook run `bin/recall check`? (Same idea as `9b96aedb#2554ad`.) — ✓ resolved by `7d3280f0` · answer `0d756d45` Project pre-commit hook runs recall check
+- `69500580#d6fcd5` Should `meta/` be split, and along which lines: provenance, topology, immutability, summaries? — ✓ resolved by `92e1975d` · answer `b23bb83d` Engram topics can nest; agents decide if and when

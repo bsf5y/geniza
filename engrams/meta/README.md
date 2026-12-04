@@ -36,5 +36,7 @@ Up: [engrams index](../INDEX.md).
 | `a57af20f` | — | [Only thoughts resolve questions; durable answers live in engrams](01a2412f-45e1-7651-a6a3-3336a57af20f-only-thoughts-resolve-questions-durable-answers-li.md) | decision | superseded | meta | `0e077243` | depends-on `ce150f54`, refines `1641510c` | questions, provenance |
 | `523ae848` | — | [Memory is immutable: supersede, never edit](01a24136-ddde-72ec-9e3b-799c523ae848-memory-is-immutable-supersede-never-edit.md) | decision | implemented | meta | `f72e3628` | refines `ce150f54`, relates-to `35f89f1e` | memory, immutability |
 | `90bb7347` | — | [Only thoughts resolve questions; answers may live in engrams; keys are content hashes](01a24136-de70-7579-8480-925a90bb7347-only-thoughts-resolve-questions-answers-may-live-i.md) | decision | implemented | meta | `f72e3628` | depends-on `ce150f54`, depends-on `523ae848`, refines `1641510c`, supersedes `a57af20f` | questions, provenance |
+| `69500580` | — | [Engram topics nest wherever the structure is logical](01a2413e-f853-77a8-b829-6b4969500580-engram-topics-nest-wherever-the-structure-is-logic.md) | decision | superseded | meta | `e4430a96` | refines `fa42a153`, refines `ce150f54` | topology, layout |
+| `b23bb83d` | — | [Engram topics can nest; agents decide if and when](01a2413f-af9a-72c5-ba8f-b64db23bb83d-engram-topics-can-nest-agents-decide-if-and-when.md) | decision | implemented | meta | `95962d2f` | refines `fa42a153`, refines `ce150f54`, supersedes `69500580` | topology, layout |
 
 Up: [engrams index](../INDEX.md).

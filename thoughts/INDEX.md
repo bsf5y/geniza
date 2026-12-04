@@ -23,7 +23,7 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
     └── ✎  revised 5×:  ab528b67 61d97d9c 7a5243b0 b783a970 16ebea9f  (latest 2026-12-04 06:45)
 7783b1e6  2026-12-04 05:42  human:wes-cravens  Input: propose a CLI to query thought processes  [input]
 ├── ✎  revised 2×:  7a5243b0 b783a970  (latest 2026-12-04 06:30)
-└── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/decided]  engrams/tooling/  (T0004)
+└── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/decided]  engrams/tooling/cli/  (T0004)
     ├── ✎  revised 12×:  99641dd9 ad58e5f3 a0259e4d 61d97d9c 902ee405 7a5243b0 e5f582c3 b783a970 7a3bae70 16ebea9f 25d1658a 8e8c1767  (latest 2026-12-04 06:57)
     └── a00c3d73  2026-12-04 05:46  human:wes-cravens  Input: the tree is agents spawning agents  [input]
         ├── ✎  revised 2×:  7a5243b0 b783a970  (latest 2026-12-04 06:30)
@@ -39,7 +39,7 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
         │       ├── ✎  a0259e4d  2026-12-04 06:03  ai:claude-opus-5-5  #e3c091  Added a future `tap` command for external thinkers  → revises b2953f21
         │       ├── ▸  1229df02  2026-12-04 06:04  ai:claude-opus-5-5  #e3c091  Created topic tooling/  [topology]
         │       ├── ✎  61d97d9c  2026-12-04 06:04  ai:claude-opus-5-5  #e3c091  Migrated to UUIDv7 and re-parented under backfilled inputs  → revises 5 items
-        │       ├── ❖  2394f9ed  2026-12-04 06:07  ai:claude-opus-5-5  #e3c091  bin/thoughts phase 1 and the UUIDv7 migration  [implementation/implemented]  engrams/tooling/
+        │       ├── ❖  2394f9ed  2026-12-04 06:07  ai:claude-opus-5-5  #e3c091  bin/thoughts phase 1 and the UUIDv7 migration  [implementation/implemented]  engrams/tooling/cli/
         │       │   ├── ✎  revised 4×:  7a5243b0 50f3455c b783a970 16ebea9f  (latest 2026-12-04 06:45)
         │       │   └── ce470cb6  2026-12-04 06:17  human:wes-cravens  Input: replies are children, revisions in the tree, migrate originals  [input]
         │       │       ├── ✎  revised 1×:  b783a970  (latest 2026-12-04 06:30)
@@ -60,32 +60,44 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 │       ├── ✎  16ebea9f  2026-12-04 06:45  ai:claude-opus-5-5  #e3c091  Split memory: outcomes became engrams; thoughts became a dated stream  → revises 8 items
 │       ├── ❖  ce150f54  2026-12-04 06:46  ai:claude-opus-5-5  #e3c091  Working memory (thoughts) and episodic memory (engrams)  [decision/implemented]  engrams/meta/
 │       │   ├── ✎  revised 1×:  371727bb  (latest 2026-12-04 06:57)
-│       │   └── db8d0776  2026-12-04 06:55  human:wes-cravens  Input: build a 'recall' CLI; keep all thoughts but design for future compaction  [input]
-│       │       ├── ❖  6b13ca41  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  recall: one CLI to record and query thoughts and engrams  [implementation/implemented]  engrams/tooling/
-│       │       │   ├── ✎  revised 1×:  cd23a479  (latest 2026-12-04 07:06)
-│       │       │   └── 8430988c  2026-12-04 07:04  human:wes-cravens  Input: recall summaries as materialized views (never delete sources); list open questions  [input]
-│       │       │       ├── ✎  57f7508f  2026-12-04 07:06  ai:claude-opus-5-5  #e3c091  Compaction becomes lossless summarization: source material is never deleted  → revises 9ffeee5a
-│       │       │       ├── ✎  bd0d49a2  2026-12-04 07:06  ai:claude-opus-5-5  #e3c091  Resolved question 9ffeee5a:3  → revises 9ffeee5a
-│       │       │       ├── ✎  cd23a479  2026-12-04 07:06  ai:claude-opus-5-5  #e3c091  Resolved question 6b13ca41:2  → revises 6b13ca41
-│       │       │       ├── ❖  35f89f1e  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  Summaries are materialized views; source material is never deleted  [decision/implemented]  engrams/meta/
-│       │       │       ├── ❖  1641510c  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  recall: questions, resolve, summarize, summaries, refresh  [implementation/implemented]  engrams/tooling/
-│       │       │       │   └── 0e077243  2026-12-04 07:12  human:wes-cravens  Input: mark resolved questions with the resolving thought; should engrams resolve, or only hold answers?  [input]
-│       │       │       │       └── ❖  a57af20f  2026-12-04 07:12  ai:claude-opus-5-5  #e3c091  Only thoughts resolve questions; durable answers live in engrams  [decision/superseded]  engrams/meta/
-│       │       │       │           └── f72e3628  2026-12-04 07:16  human:wes-cravens  Input: build resolutions with content-based keys; all memory is immutable (supersede, never edit)  [input]
-│       │       │       │               ├── ❖  523ae848  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Memory is immutable: supersede, never edit  [decision/implemented]  engrams/meta/
-│       │       │       │               │   └── 7ad4cdf1  2026-12-04 07:25  human:wes-cravens  Input: add the pre-commit hook to this project only  [input]
-│       │       │       │               │       ├── ❖  0d756d45  2026-12-04 07:25  ai:claude-opus-5-5  #e3c091  Project pre-commit hook runs recall check  [implementation/implemented]  engrams/tooling/
-│       │       │       │               │       ├── ✓  8d902c81  2026-12-04 07:25  ai:claude-opus-5-5  #e3c091  Resolved 9b96aedb#2554ad: Should a git pre-commit hook run `bin/thoughts check`, so th  [resolution]
-│       │       │       │               │       └── ✓  7d3280f0  2026-12-04 07:25  ai:claude-opus-5-5  #e3c091  Resolved 523ae848#8a6953: Enforcement compares against `HEAD`, so an edit that gets *c  [resolution]
-│       │       │       │               ├── ❖  90bb7347  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Only thoughts resolve questions; answers may live in engrams; keys are content hashes  [decision/implemented]  engrams/meta/
-│       │       │       │               ├── ✓  852b1351  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Resolved a57af20f#78ae60: Keys like `<id>:<n>` shift if someone inserts a bullet above  [resolution]
-│       │       │       │               └── ✓  c1c9afdb  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Resolved a57af20f#0faa1f: Should an answer that *changes* a decision always produce a   [resolution]
-│       │       │       ├── Σ  675cb904  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  Memory system design (engrams in meta/)  [summary/superseded]
-│       │       │       └── Σ  ef48dd4d  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Memory system design (engrams in meta/)  [summary]
-│       │       ├── ❖  9ffeee5a  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Design for future compaction of working memory  [decision/decided]  engrams/meta/
-│       │       │   └── ✎  revised 2×:  57f7508f bd0d49a2  (latest 2026-12-04 07:06)
-│       │       ├── ✎  371727bb  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Open questions answered: CLI renamed to recall; compaction deferred by design  → revises ce150f54
-│       │       └── ✎  8e8c1767  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  CLI renamed to bin/recall, with query commands  → revises b2953f21
+│       │   ├── db8d0776  2026-12-04 06:55  human:wes-cravens  Input: build a 'recall' CLI; keep all thoughts but design for future compaction  [input]
+│       │   │   ├── ❖  6b13ca41  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  recall: one CLI to record and query thoughts and engrams  [implementation/implemented]  engrams/tooling/cli/
+│       │   │   │   ├── ✎  revised 1×:  cd23a479  (latest 2026-12-04 07:06)
+│       │   │   │   └── 8430988c  2026-12-04 07:04  human:wes-cravens  Input: recall summaries as materialized views (never delete sources); list open questions  [input]
+│       │   │   │       ├── ✎  57f7508f  2026-12-04 07:06  ai:claude-opus-5-5  #e3c091  Compaction becomes lossless summarization: source material is never deleted  → revises 9ffeee5a
+│       │   │   │       ├── ✎  bd0d49a2  2026-12-04 07:06  ai:claude-opus-5-5  #e3c091  Resolved question 9ffeee5a:3  → revises 9ffeee5a
+│       │   │   │       ├── ✎  cd23a479  2026-12-04 07:06  ai:claude-opus-5-5  #e3c091  Resolved question 6b13ca41:2  → revises 6b13ca41
+│       │   │   │       ├── ❖  35f89f1e  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  Summaries are materialized views; source material is never deleted  [decision/implemented]  engrams/meta/
+│       │   │   │       ├── ❖  1641510c  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  recall: questions, resolve, summarize, summaries, refresh  [implementation/implemented]  engrams/tooling/cli/
+│       │   │   │       │   └── 0e077243  2026-12-04 07:12  human:wes-cravens  Input: mark resolved questions with the resolving thought; should engrams resolve, or only hold answers?  [input]
+│       │   │   │       │       └── ❖  a57af20f  2026-12-04 07:12  ai:claude-opus-5-5  #e3c091  Only thoughts resolve questions; durable answers live in engrams  [decision/superseded]  engrams/meta/
+│       │   │   │       │           └── f72e3628  2026-12-04 07:16  human:wes-cravens  Input: build resolutions with content-based keys; all memory is immutable (supersede, never edit)  [input]
+│       │   │   │       │               ├── ❖  523ae848  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Memory is immutable: supersede, never edit  [decision/implemented]  engrams/meta/
+│       │   │   │       │               │   └── 7ad4cdf1  2026-12-04 07:25  human:wes-cravens  Input: add the pre-commit hook to this project only  [input]
+│       │   │   │       │               │       ├── ❖  0d756d45  2026-12-04 07:25  ai:claude-opus-5-5  #e3c091  Project pre-commit hook runs recall check  [implementation/implemented]  engrams/tooling/git/hooks/
+│       │   │   │       │               │       ├── ✓  8d902c81  2026-12-04 07:25  ai:claude-opus-5-5  #e3c091  Resolved 9b96aedb#2554ad: Should a git pre-commit hook run `bin/thoughts check`, so th  [resolution]
+│       │   │   │       │               │       └── ✓  7d3280f0  2026-12-04 07:25  ai:claude-opus-5-5  #e3c091  Resolved 523ae848#8a6953: Enforcement compares against `HEAD`, so an edit that gets *c  [resolution]
+│       │   │   │       │               ├── ❖  90bb7347  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Only thoughts resolve questions; answers may live in engrams; keys are content hashes  [decision/implemented]  engrams/meta/
+│       │   │   │       │               ├── ✓  852b1351  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Resolved a57af20f#78ae60: Keys like `<id>:<n>` shift if someone inserts a bullet above  [resolution]
+│       │   │   │       │               └── ✓  c1c9afdb  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Resolved a57af20f#0faa1f: Should an answer that *changes* a decision always produce a   [resolution]
+│       │   │   │       ├── Σ  675cb904  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  Memory system design (engrams in meta/)  [summary/superseded]
+│       │   │   │       ├── Σ  ef48dd4d  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Memory system design (engrams in meta/)  [summary/superseded]
+│       │   │   │       ├── Σ  805b46b9  2026-12-04 07:29  ai:claude-opus-5-5  #e3c091  Memory system design (engrams in meta/)  [summary/superseded]
+│       │   │   │       └── Σ  911b5f7a  2026-12-04 07:30  ai:claude-opus-5-5  #e3c091  Memory system design (engrams in meta/)  [summary]
+│       │   │   ├── ❖  9ffeee5a  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Design for future compaction of working memory  [decision/decided]  engrams/meta/
+│       │   │   │   └── ✎  revised 2×:  57f7508f bd0d49a2  (latest 2026-12-04 07:06)
+│       │   │   ├── ✎  371727bb  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Open questions answered: CLI renamed to recall; compaction deferred by design  → revises ce150f54
+│       │   │   └── ✎  8e8c1767  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  CLI renamed to bin/recall, with query commands  → revises b2953f21
+│       │   └── e4430a96  2026-12-04 07:28  human:wes-cravens  Input: engram topics must nest when logically reasonable (e.g. tooling/cli, tooling/git/hooks)  [input]
+│       │       ├── ▸  d100c9d7  2026-12-04 07:29  ai:claude-opus-5-5  #e3c091  Created topic tooling/cli/  [topology]
+│       │       ├── ▸  c5f3a47a  2026-12-04 07:29  ai:claude-opus-5-5  #e3c091  Created topic tooling/git/  [topology]
+│       │       ├── ▸  d4df955e  2026-12-04 07:29  ai:claude-opus-5-5  #e3c091  Created topic tooling/git/hooks/  [topology]
+│       │       ├── ▸  9e32d8ed  2026-12-04 07:29  ai:claude-opus-5-5  #e3c091  Moved 4 engram(s) to tooling/cli/  [topology]
+│       │       ├── ▸  efca4d49  2026-12-04 07:29  ai:claude-opus-5-5  #e3c091  Moved 1 engram(s) to tooling/git/hooks/  [topology]
+│       │       └── ❖  69500580  2026-12-04 07:29  ai:claude-opus-5-5  #e3c091  Engram topics nest wherever the structure is logical  [decision/superseded]  engrams/meta/
+│       │           └── 95962d2f  2026-12-04 07:30  human:wes-cravens  Input: nesting is a capability; agents decide if and when to nest  [input]
+│       │               ├── ❖  b23bb83d  2026-12-04 07:30  ai:claude-opus-5-5  #e3c091  Engram topics can nest; agents decide if and when  [decision/implemented]  engrams/meta/
+│       │               └── ✓  92e1975d  2026-12-04 07:30  ai:claude-opus-5-5  #e3c091  Resolved 69500580#d6fcd5: Should `meta/` be split, and along which lines: provenance,   [resolution]
 │       ├── ✎  7ed1c207  2026-12-04 06:46  ai:claude-opus-5-5  #e3c091  Superseded by the working/episodic memory split  → revises 5c4f6cda
 │       ├── ✎  df4a076b  2026-12-04 06:46  ai:claude-opus-5-5  #e3c091  Topology DAG replaced by the engram tree and per-relation acyclicity  → revises 9b96aedb
 │       ├── ✎  d3ee4418  2026-12-04 06:46  ai:claude-opus-5-5  #e3c091  Results are now formed as engrams  → revises 8650fc9e
@@ -148,13 +160,25 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 | `7ad4cdf1` | 2026-12-04T07:25:45-06:00 | input | human:wes-cravens | [Input: add the pre-commit hook to this project only](2026/12-04/01a2413b-7653-7594-baf5-90487ad4cdf1-input-add-the-pre-commit-hook-to-this-project-only.md) | `523ae848` | — |
 | `8d902c81` | 2026-12-04T07:25:46-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 9b96aedb#2554ad: Should a git pre-commit hook run `bin/thoughts check`, so th](2026/12-04/01a2413b-781a-7120-b3c7-72d28d902c81-resolved-9b96aedb-2554ad-should-a-git-pre-commit-h.md) | `7ad4cdf1` | — |
 | `7d3280f0` | 2026-12-04T07:25:46-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 523ae848#8a6953: Enforcement compares against `HEAD`, so an edit that gets *c](2026/12-04/01a2413b-78b6-7395-9d26-d5847d3280f0-resolved-523ae848-8a6953-enforcement-compares-agai.md) | `7ad4cdf1` | — |
+| `e4430a96` | 2026-12-04T07:28:27-06:00 | input | human:wes-cravens | [Input: engram topics must nest when logically reasonable (e.g. tooling/cli, tooling/git/hooks)](2026/12-04/01a2413d-ecee-71dd-a55e-5d51e4430a96-input-engram-topics-must-nest-when-logically-reaso.md) | `ce150f54` | — |
+| `d100c9d7` | 2026-12-04T07:29:18-06:00 | topology | ai:claude-opus-5-5 | [Created topic tooling/cli/](2026/12-04/01a2413e-b502-717c-a307-76e6d100c9d7-created-topic-tooling-cli.md) | `e4430a96` | — |
+| `c5f3a47a` | 2026-12-04T07:29:18-06:00 | topology | ai:claude-opus-5-5 | [Created topic tooling/git/](2026/12-04/01a2413e-b5aa-73a6-97d2-c83dc5f3a47a-created-topic-tooling-git.md) | `e4430a96` | — |
+| `d4df955e` | 2026-12-04T07:29:18-06:00 | topology | ai:claude-opus-5-5 | [Created topic tooling/git/hooks/](2026/12-04/01a2413e-b5aa-73a6-97d2-c83ed4df955e-created-topic-tooling-git-hooks.md) | `e4430a96` | — |
+| `9e32d8ed` | 2026-12-04T07:29:18-06:00 | topology | ai:claude-opus-5-5 | [Moved 4 engram(s) to tooling/cli/](2026/12-04/01a2413e-b64e-7244-9ef5-e40f9e32d8ed-moved-4-engram-s-to-tooling-cli.md) | `e4430a96` | — |
+| `efca4d49` | 2026-12-04T07:29:18-06:00 | topology | ai:claude-opus-5-5 | [Moved 1 engram(s) to tooling/git/hooks/](2026/12-04/01a2413e-b6ed-70db-ae07-5c6fefca4d49-moved-1-engram-s-to-tooling-git-hooks.md) | `e4430a96` | — |
+| `805b46b9` | 2026-12-04T07:29:39-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-04/01a2413f-0978-72f6-bb40-0097805b46b9-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
+| `95962d2f` | 2026-12-04T07:30:12-06:00 | input | human:wes-cravens | [Input: nesting is a capability; agents decide if and when to nest](2026/12-04/01a2413f-8811-72bc-85c9-9d1495962d2f-input-nesting-is-a-capability-agents-decide-if-and.md) | `69500580` | — |
+| `92e1975d` | 2026-12-04T07:30:28-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 69500580#d6fcd5: Should `meta/` be split, and along which lines: provenance, ](2026/12-04/01a2413f-c59a-77c9-b46a-6e5292e1975d-resolved-69500580-d6fcd5-should-meta-be-split-and.md) | `95962d2f` | — |
+| `911b5f7a` | 2026-12-04T07:30:40-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-04/01a2413f-f502-75f3-ad82-a1e5911b5f7a-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
 
 ## Summaries (materialized views)
 
 | ID | Summary | View | Sources | Freshness |
 |----|---------|------|---------|-----------|
 | `675cb904` | [Memory system design (engrams in meta/)](2026/12-04/01a2412a-56ad-741d-b9af-a979675cb904-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 9 | stale |
-| `ef48dd4d` | [Memory system design (engrams in meta/)](2026/12-04/01a24136-e02d-75ad-91cd-9482ef48dd4d-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 12 | fresh |
+| `ef48dd4d` | [Memory system design (engrams in meta/)](2026/12-04/01a24136-e02d-75ad-91cd-9482ef48dd4d-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 12 | stale |
+| `805b46b9` | [Memory system design (engrams in meta/)](2026/12-04/01a2413f-0978-72f6-bb40-0097805b46b9-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 13 | stale |
+| `911b5f7a` | [Memory system design (engrams in meta/)](2026/12-04/01a2413f-f502-75f3-ad82-a1e5911b5f7a-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 14 | fresh |
 
 ## Open questions in thoughts
 

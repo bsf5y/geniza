@@ -12,10 +12,17 @@ working memory, in [`../thoughts/`](../thoughts/README.md), which also documents
   generates the listing below it.
 - **The tree is the core.** It is the most resilient way to organize engrams, so it is deliberately a tree: each
   engram lives in exactly one topic directory.
-- **It grows organically.** `bin/recall check` suggests changes:
-  - 3 or more engrams at the root sharing a tag → consider a topic
+- **Topics can nest to any reasonable depth** (e.g. `a/b/c/`). No particular structure is prescribed: **agents
+  decide if and when to nest**, case by case, when that is the logical place for something. Create nested topics
+  with `bin/recall topic new a/b/c --parents --description "…"`; each missing intermediate topic is recorded as its
+  own `topology` thought. A small topic is fine when it sits where it logically belongs.
+- **It grows organically.** `bin/recall check` offers hints, not rules. Agents act on them or ignore them, and
+  record their reasoning when they act:
+  - 3 or more engrams in a topic (or at the root) share a tag that not all of them have → consider nesting them
+    in a subtopic named after it
   - more than 12 engrams in a topic → consider subtopics
-  - fewer than 2 engrams in a topic → consider merging it upward
+  - an empty leaf topic → file engrams under it, or move them elsewhere
+  - more than 4 levels deep → consider a flatter structure, or relations instead of nesting
 - **Every topology change is a thought.** Create, rename, and move topics only with
   `bin/recall topic new|rename|move`, and move engrams only with `bin/recall engram move`. Each command records
   the change in working memory under the input that caused it. Never `mkdir` or `mv` here by hand.
