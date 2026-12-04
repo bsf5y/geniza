@@ -75,7 +75,7 @@ made with `--no-verify`, from clones without the hook, and edits inside merges (
 # query
 bin/recall orient [--recent N] [--json]              # start here: bounded overview (counts, recent inputs, in flight)
 bin/recall search [TERMS…] [--thoughts|--engrams] [--kind K] [--status S] [--author human|ai|NAME] [--tag T]
-                  [--topic PATH] [--rel REL[:ID]] [--under ID] [--since DATE] [--until DATE] [--limit N] [--json]
+                  [--topic PATH] [--rel REL[:ID]] [--under ID] [--since WHEN] [--until WHEN] [--limit N] [--json]
                   [--oldest-first]                   # no terms: newest first, unless --oldest-first
 bin/recall show ID [--body] [--json]                 # any thought or engram: provenance, relations, versions
 bin/recall ancestry ID [--json]                      # provenance chain back to the roots
@@ -104,6 +104,9 @@ bin/recall index                                     # regenerate INDEX.md files
 
 - **Defaults:** `--parent` and `--from` default to `$THOUGHT_PARENT`, and `--author` defaults to
   `$THOUGHT_AUTHOR` (otherwise the git user). AI agents **must** pass `--author ai:<name>`.
+- **Times:** `--since` / `--until` take a date (`2026-12-04`, `2026-12`, `2026`: a period in your local time,
+  included whole) or an ISO 8601 timestamp, and compare instants, so items written in different UTC offsets sort
+  correctly.
 - **IDs:** any unique fragment of an ID, or an alias such as `T0003`, works wherever an ID is expected.
 - **Requirements:** Python 3.9+ (standard library only). Ruby is optional: one test uses it as a YAML parser.
 

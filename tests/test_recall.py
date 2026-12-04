@@ -328,6 +328,24 @@ def random_text(rng: random.Random, n: int) -> str:
     return "".join(rng.choice(ALPHABET) for _ in range(rng.randint(0, n)))
 
 
+class TimeFilterTests(unittest.TestCase):
+    def test_since_until_compare_instants(self):
+        """Smaller items: --since/--until compare instants, not strings, across UTC offsets."""
+        a = recall.Item(Path("a.md"), {"id": "a", "created": "2026-12-04T23:30:00-06:00"}, "", "thought")  # 05:30Z
+        b = recall.Item(Path("b.md"), {"id": "b", "created": "2026-12-05T01:00:00+05:00"}, "", "thought")  # 20:00Z
+        store = recall.Store([a, b])
+
+        def sel(*flags):
+            args = recall.parse_selection(" ".join(flags))
+            return [t.id for t in (a, b) if recall.matches_filters(store, t, args)]
+        self.assertEqual(sel("--since", "2026-12-04T21:00:00+00:00"), ["a"])
+        self.assertEqual(sel("--until", "2026-12-04T21:00:00+00:00"), ["b"])
+        self.assertEqual(sel("--since", "2026-12-05T05:30:00+00:00", "--until", "2026-12-05T05:30:00Z"), ["a"])
+        self.assertEqual(sel("--since", "2026", "--until", "2026"), ["a", "b"])
+        with self.assertRaises(SystemExit):
+            sel("--since", "yesterday")
+
+
 class FrontMatterTests(unittest.TestCase):
     def test_round_trip_property(self):
         """Defect 4 / B2: whatever dump_front_matter writes, parse_front_matter reads back unchanged."""

@@ -130,6 +130,11 @@ def die(msg: str) -> None:
     sys.exit(f"recall: {msg}")
 
 
+def parse_iso(text: str) -> dt.datetime:
+    """datetime.fromisoformat, also accepting a trailing `Z` on Python < 3.11."""
+    return dt.datetime.fromisoformat(text[:-1] + "+00:00" if text.endswith("Z") else text)
+
+
 _last_uuid7 = 0
 
 
@@ -400,7 +405,7 @@ def thought_dir(t: Item) -> Path:
 
 def created_at(t: Item) -> dt.datetime:
     try:
-        return dt.datetime.fromisoformat(t.meta.get("created", ""))
+        return parse_iso(t.meta.get("created", ""))
     except ValueError:  # fall back to the timestamp a UUIDv7 carries
         return dt.datetime.fromtimestamp(int(t.id.replace("-", "")[:12], 16) / 1000).astimezone()
 
@@ -1094,7 +1099,7 @@ def author_codes(author: str) -> tuple[str, ...]:
 
 def when(created: str) -> str:
     try:
-        d = dt.datetime.fromisoformat(created)
+        d = parse_iso(created)
     except ValueError:
         return created or "?"
     return d.strftime("%Y-%m-%d") + "      " if "T" not in created else d.astimezone().strftime("%Y-%m-%d %H:%M")
@@ -1452,8 +1457,8 @@ def add_selection_args(p, terms: bool = True) -> None:
     p.add_argument("--topic", help="engrams in this topic path or below")
     p.add_argument("--rel", help="engrams with this outgoing relation, optionally to a target: refines[:ID]")
     p.add_argument("--under", help="only items descending (by provenance) from this thought or engram")
-    p.add_argument("--since", help="created on/after (ISO date prefix, e.g. 2026-12-04)")
-    p.add_argument("--until", help="created on/before (ISO date prefix)")
+    p.add_argument("--since", help="created at/after: a date (2026-12-04, 2026-12, 2026; local time) or a timestamp")
+    p.add_argument("--until", help="created at/before: a date (the whole period is included) or a timestamp")
 
 
 def selection_tokens(a) -> list[str]:
@@ -1496,6 +1501,28 @@ def select(store: Store, a) -> list[tuple[int, Item, str]]:
     return hits
 
 
+def time_bound(text: str, end: bool) -> dt.datetime:
+    """A --since/--until bound as an aware instant, so items written with different UTC offsets compare correctly.
+    A date or partial date (2026, 2026-12, 2026-12-04) is a period in the reader's local time: --since takes its
+    start, --until the start of the next period (exclusive, so the whole period is included). A timestamp without
+    an offset is local time; --until includes that instant."""
+    text = text.strip()
+    m = re.fullmatch(r"(\d{4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?", text)
+    if m:
+        y, mo, d = int(m[1]), int(m[2] or 1), int(m[3] or 1)
+        start = dt.datetime(y, mo, d)
+        if end:
+            start = (start + dt.timedelta(days=1)) if m[3] else \
+                dt.datetime(y + (mo == 12), mo % 12 + 1, 1) if m[2] else dt.datetime(y + 1, 1, 1)
+        return start.astimezone()
+    try:
+        t = parse_iso(text)
+    except ValueError:
+        die(f"'{text}' is not a date (2026-12-04) or ISO 8601 timestamp")
+    t = t if t.tzinfo else t.astimezone()
+    return t + dt.timedelta(microseconds=1) if end else t
+
+
 def author_matches(author: str, x: str) -> bool:
     """`human` / `ai` (or `human:` / `ai:`) match the kind; anything else must equal the full author or its name:
     `--author ai` never matches human:aiden, and `--author wes` never matches human:wes-cravens."""
@@ -1518,9 +1545,15 @@ def matches_filters(store: Store, t: Item, a) -> bool:
         return False
     if a.topic and not (t.is_engram and (topic_rel(t.path.parent) + "/").startswith(a.topic.strip("/") + "/")):
         return False
-    created = m.get("created", "")
-    if a.since and created[:len(a.since)] < a.since or a.until and created[:len(a.until)] > a.until:
-        return False
+    if a.since or a.until:
+        try:
+            when_ = parse_iso(m.get("created", ""))
+        except ValueError:
+            return False
+        if when_.tzinfo is None:
+            when_ = when_.astimezone()
+        if a.since and when_ < time_bound(a.since, end=False) or a.until and when_ >= time_bound(a.until, end=True):
+            return False
     if a.rel:
         r, _, target = a.rel.partition(":")
         frag = target.lower().replace("-", "")
