@@ -15,6 +15,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+
+sys.dont_write_bytecode = True
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -120,6 +122,58 @@ class TreeTests(Store):
         lines = hidden.splitlines()
         self.assertTrue(lines[0].startswith(a.replace("-", "")[-8:]))
         self.assertTrue(any(b[-8:] in ln and ln.startswith("└── ") for ln in lines), hidden)
+
+
+class TopologyFailureTests(Store):
+    """Defect 2: a topology command that fails must change nothing, and record nothing."""
+
+    def setUp(self):
+        super().setUp()
+        self.inp = self.thought("Input")
+        self.topic("tooling", self.inp)
+        self.before = sorted(p.relative_to(self.dir) for p in self.dir.rglob("*") if ".git" not in p.parts)
+
+    def assert_unchanged(self):
+        after = sorted(p.relative_to(self.dir) for p in self.dir.rglob("*") if ".git" not in p.parts)
+        self.assertEqual(self.before, after)
+
+    def test_rename_without_author(self):
+        self.run_recall("topic", "rename", "tooling", "toolz", "--parent", self.inp, ok=False, CLAUDECODE="1")
+        self.assert_unchanged()
+
+    def test_new_without_author(self):
+        self.run_recall("topic", "new", "zzz", "--description", "d", "--parent", self.inp, ok=False, CLAUDECODE="1")
+        self.assert_unchanged()
+
+    def test_move_without_author(self):
+        self.topic("other", self.inp)
+        self.before = sorted(p.relative_to(self.dir) for p in self.dir.rglob("*") if ".git" not in p.parts)
+        self.run_recall("topic", "move", "other", "--under", "tooling", "--parent", self.inp, ok=False,
+                        CLAUDECODE="1")
+        self.assert_unchanged()
+
+    def test_rename_onto_existing(self):
+        self.topic("other", self.inp)
+        self.before = sorted(p.relative_to(self.dir) for p in self.dir.rglob("*") if ".git" not in p.parts)
+        self.run_recall("topic", "rename", "tooling", "other", "--parent", self.inp, "--author", "ai:test", ok=False)
+        self.assert_unchanged()
+
+    def test_engram_move_blocked_records_nothing(self):
+        e = self.engram("E", self.inp)
+        self.topic("other", self.inp)
+        name = next(p.name for p in self.files("engrams"))
+        (self.dir / "engrams" / "other" / name).mkdir()  # something already occupies the destination
+        self.before = sorted(p.relative_to(self.dir) for p in self.dir.rglob("*") if ".git" not in p.parts)
+        self.run_recall("engram", "move", e, "--topic", "other", "--parent", self.inp, "--author", "ai:test", ok=False)
+        self.assert_unchanged()
+
+    def test_successful_rename_and_move(self):
+        self.topic("other", self.inp)
+        self.out("topic", "rename", "tooling", "tools", "--parent", self.inp, "--author", "ai:test")
+        self.out("topic", "move", "other", "--under", "tools", "--parent", self.inp, "--author", "ai:test")
+        self.assertTrue((self.dir / "engrams" / "tools" / "other" / "README.md").exists())
+        self.assertIn("# tools", (self.dir / "engrams" / "tools" / "README.md").read_text())
+        self.out("check")
 
 
 if __name__ == "__main__":
