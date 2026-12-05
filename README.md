@@ -1,7 +1,8 @@
-# Any Paradigm you can imagine
+# geniza
 
-This repository keeps its own memory: every input, note, question, and conclusion is stored as Markdown under
-version control, and `bin/geniza` records and queries it.
+geniza is a memory management tool for AI agents and the humans who work with them. It keeps a project's memory
+(every input, note, question, and conclusion) as Markdown files in a `.geniza/` directory, under version control
+alongside the code. The `geniza` CLI records that memory, queries it, and checks its integrity.
 
 | Directory | Memory | Holds |
 |---|---|---|
@@ -10,12 +11,42 @@ version control, and `bin/geniza` records and queries it.
 | `.geniza/artifacts/` | Episodic | Files of any type that engrams carry (`engram new --file`), stored by engram and recorded by sha256 |
 
 Memory is **immutable**: nothing is edited or deleted, only superseded by newer records. Status such as
-*superseded* or *resolved* is derived from those records.
+*superseded* or *resolved* is derived from those records, and a pre-commit hook rejects any edit or deletion of
+a memory file.
 
-## Setup
+## Install
 
-- **Build `geniza`** (a Rust CLI in [`cli/`](cli/README.md); needs Rust 1.89 or later). `bin/geniza` is a symlink to
-  the release build, so build it once per clone, and again after pulling changes to `cli/`:
+```sh
+cargo install --git https://github.com/bsf5y/geniza geniza     # needs Rust 1.89 or later
+cd <project> && geniza init                                    # once per clone; safe to rerun, never overwrites
+```
+
+`geniza init` creates the store, adds a memory section to the project's `AGENTS.md` (or `CLAUDE.md`) and geniza's
+Claude Code hooks to `.claude/settings.json`, and installs the clone's git hooks and merge driver. See
+[`cli/README.md`](cli/README.md#installing-and-embedding).
+
+## Quick start
+
+```sh
+geniza orient                       # a bounded overview: start here
+geniza search TERMS                 # find thoughts and engrams (--json for agents)
+geniza show ID --body               # one item with its provenance, relations, and questions
+geniza questions                    # open questions
+geniza check && geniza index        # after recording anything
+```
+
+- **Full CLI reference and conventions:** [`.geniza/thoughts/README.md`](.geniza/thoughts/README.md).
+- **Topics and relations:** [`.geniza/engrams/README.md`](.geniza/engrams/README.md).
+- **Instructions for AI agents:** [`AGENTS.md`](AGENTS.md) (Claude Code reads it directly, v2.1.277+).
+
+## Developing geniza
+
+geniza records its own development with itself: this repository's `.geniza/` directory is a working store, and
+its [`thoughts/INDEX.md`](.geniza/thoughts/INDEX.md) and [`engrams/INDEX.md`](.geniza/engrams/INDEX.md) are a
+live example. In a clone, `bin/geniza` stands in for an installed `geniza`.
+
+- **Build `geniza`** (a Rust CLI in [`cli/`](cli/README.md)). `bin/geniza` is a symlink to the release build, so
+  build it once per clone, and again after pulling changes to `cli/`:
 
   ```sh
   cargo build --release --manifest-path cli/Cargo.toml
@@ -33,40 +64,11 @@ Memory is **immutable**: nothing is edited or deleted, only superseded by newer 
   commits since the baseline), and `post-merge` (rebuild the indexes after a merge) to `.geniza/hooks/`, and sets
   `merge.geniza.driver` so generated files never conflict.
 
-## Using geniza in other projects
+- **Run the tests:**
 
-This repository is also where **geniza**, the memory tool, is developed. Any project can keep its memory with it, in
-a `.geniza/` directory:
+  ```sh
+  cargo test --manifest-path cli/Cargo.toml
+  ```
 
-```sh
-cargo install --git <this repository> geniza     # or, from a clone: cargo install --path cli
-cd <project> && geniza init                       # once per clone; safe to rerun, never overwrites
-```
-
-`geniza init` creates the store, adds a memory section to the project's `AGENTS.md` (or `CLAUDE.md`) and geniza's
-Claude Code hooks to `.claude/settings.json`, and installs the clone's git hooks and merge driver. See
-[`cli/README.md`](cli/README.md#embedding-geniza-in-another-project).
-
-## Quick start
-
-```sh
-bin/geniza orient                       # a bounded overview: start here
-bin/geniza search TERMS                 # find thoughts and engrams (--json for agents)
-bin/geniza show ID --body               # one item with its provenance, relations, and questions
-bin/geniza questions                    # open questions
-bin/geniza check && bin/geniza index    # after recording anything
-```
-
-- **Full CLI reference and conventions:** [`.geniza/thoughts/README.md`](.geniza/thoughts/README.md).
-- **Topics and relations:** [`.geniza/engrams/README.md`](.geniza/engrams/README.md).
-- **Instructions for AI agents:** [`AGENTS.md`](AGENTS.md) (Claude Code reads it directly, v2.1.277+).
-- **Generated indexes:** [`.geniza/thoughts/INDEX.md`](.geniza/thoughts/INDEX.md) and [`.geniza/engrams/INDEX.md`](.geniza/engrams/INDEX.md).
-
-## Tests
-
-```sh
-cargo test --manifest-path cli/Cargo.toml
-```
-
-Each test runs `geniza` against a fresh temporary store (`MEMORY_DIR`), so the project's own memory is never
-touched; see [`cli/README.md`](cli/README.md). One test uses Ruby, if installed, as an independent YAML parser.
+  Each test runs `geniza` against a fresh temporary store (`MEMORY_DIR`), so the repository's own memory is never
+  touched; see [`cli/README.md`](cli/README.md). One test uses Ruby, if installed, as an independent YAML parser.

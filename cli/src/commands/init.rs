@@ -169,7 +169,7 @@ Optional: audit memory in CI (catches edits that bypassed the pre-commit hook). 
         - uses: actions/checkout@v4
           with: { fetch-depth: 0 }   # check --history needs the full history
         - uses: dtolnay/rust-toolchain@stable
-        - run: cargo install --locked --git <this repository> geniza
+        - run: cargo install --locked --git https://github.com/bsf5y/geniza geniza
         - run: geniza check --history";
 
 /// `.memory-baseline`: the commit `check --history` audits from. HEAD when memory is embedded, so every commit
