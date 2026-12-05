@@ -1,16 +1,15 @@
----
-id: 01a24189-78f5-77fa-b217-055f30ec3528
-aliases: []
-title: "D4: a question's resolution carries across versions of the item"
-kind: decision
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:8e9095e2-b64a-4e7e-8709-c09381987f39
-created: 2026-12-04T08:50:58-06:00
-formed_from: [01a24179-7cfe-76d5-9e48-d8bd4e4c5e86]
-links: [refines:01a24136-de70-7579-8480-925a90bb7347, relates-to:01a2414b-346d-735e-8564-fba5277d0712]
-tags: [memory, questions, review]
----
++++
+id = "01a24189-78f5-77fa-b217-055f30ec3528"
+title = "D4: a question's resolution carries across versions of the item"
+kind = "decision"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:8e9095e2-b64a-4e7e-8709-c09381987f39"
+created = 2026-12-04T08:50:58-06:00
+formed_from = ["01a24179-7cfe-76d5-9e48-d8bd4e4c5e86"]
+links = [{ rel = "refines", to = "01a24136-de70-7579-8480-925a90bb7347" }, { rel = "relates-to", to = "01a2414b-346d-735e-8564-fba5277d0712" }]
+tags = ["memory", "questions", "review"]
++++
 
 # D4: a question's resolution carries across versions of the item
 

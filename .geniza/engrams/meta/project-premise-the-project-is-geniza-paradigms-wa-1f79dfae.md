@@ -1,16 +1,15 @@
----
-id: 01a2459e-6546-7023-aab9-c98f1f79dfae
-aliases: []
-title: "Project premise: the project is geniza; 'paradigms' was a placeholder name"
-kind: concept
-status: decided
-author: ai:claude-opus-5-5
-agent: claude-code:fe85e139-1f13-419d-a293-0123b95e326c
-created: 2026-12-05T03:52:18-06:00
-formed_from: [01a2459e-6506-765c-a876-d7e0ffb20713]
-links: [relates-to:01a240d2-3993-7f96-91bb-ad138375e982, supersedes:01a24571-0add-70be-81cd-16bca7f3b572]
-tags: [meta, origin, premise, naming]
----
++++
+id = "01a2459e-6546-7023-aab9-c98f1f79dfae"
+title = "Project premise: the project is geniza; 'paradigms' was a placeholder name"
+kind = "concept"
+status = "decided"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:fe85e139-1f13-419d-a293-0123b95e326c"
+created = 2026-12-05T03:52:18-06:00
+formed_from = ["01a2459e-6506-765c-a876-d7e0ffb20713"]
+links = [{ rel = "relates-to", to = "01a240d2-3993-7f96-91bb-ad138375e982" }, { rel = "supersedes", to = "01a24571-0add-70be-81cd-16bca7f3b572" }]
+tags = ["meta", "origin", "premise", "naming"]
++++
 
 # Project premise: the project is geniza; 'paradigms' was a placeholder name
 

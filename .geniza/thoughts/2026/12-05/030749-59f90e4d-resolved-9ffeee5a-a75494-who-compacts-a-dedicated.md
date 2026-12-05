@@ -1,16 +1,14 @@
----
-id: 01a24575-ae1d-70aa-9c14-798959f90e4d
-aliases: []
-title: "Resolved 9ffeee5a#a75494: Who compacts: a dedicated agent with its own thoughts record"
-kind: resolution
-status: recorded
-author: ai:claude-opus-5-5
-agent: claude-code:432daa6d-76c0-421a-ad33-a9de9982fa89
-created: 2026-12-05T03:07:49-06:00
-parents: [01a24575-ad8f-74fc-b910-78ecafcf8867]
-resolves: ["01a24121-61ac-73a3-9ca7-5e3e9ffeee5a#a75494"]
-tags: []
----
++++
+id = "01a24575-ae1d-70aa-9c14-798959f90e4d"
+title = "Resolved 9ffeee5a#a75494: Who compacts: a dedicated agent with its own thoughts record"
+kind = "resolution"
+status = "recorded"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:432daa6d-76c0-421a-ad33-a9de9982fa89"
+created = 2026-12-05T03:07:49-06:00
+parents = ["01a24575-ad8f-74fc-b910-78ecafcf8867"]
+resolves = [{ item = "01a24121-61ac-73a3-9ca7-5e3e9ffeee5a", question = "a75494" }]
++++
 
 # Resolved 9ffeee5a#a75494: Who compacts: a dedicated agent with its own thoughts record
 

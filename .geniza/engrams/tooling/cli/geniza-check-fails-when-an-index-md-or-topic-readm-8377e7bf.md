@@ -1,16 +1,15 @@
----
-id: 01a245b0-7dfe-7014-b76e-6f0d8377e7bf
-aliases: []
-title: geniza check fails when an INDEX.md or topic README differs from a fresh geniza index
-kind: decision
-status: decided
-author: ai:claude-opus-5-5
-agent: claude-code:f47f27ef-946c-4f85-aa0c-777d8ceafe04
-created: 2026-12-05T04:12:04-06:00
-formed_from: [01a245b0-607b-7649-ac6a-a7a819abaa0e, 01a24597-8fb4-7132-a220-0c815b8bfeca]
-links: [relates-to:01a240d9-e98e-7754-a971-31d7fa42a153]
-tags: [index, check]
----
++++
+id = "01a245b0-7dfe-7014-b76e-6f0d8377e7bf"
+title = "geniza check fails when an INDEX.md or topic README differs from a fresh geniza index"
+kind = "decision"
+status = "decided"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:f47f27ef-946c-4f85-aa0c-777d8ceafe04"
+created = 2026-12-05T04:12:04-06:00
+formed_from = ["01a245b0-607b-7649-ac6a-a7a819abaa0e", "01a24597-8fb4-7132-a220-0c815b8bfeca"]
+links = [{ rel = "relates-to", to = "01a240d9-e98e-7754-a971-31d7fa42a153" }]
+tags = ["index", "check"]
++++
 
 # geniza check fails when an INDEX.md or topic README differs from a fresh geniza index
 

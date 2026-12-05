@@ -1,11 +1,12 @@
 //! `geniza ancestry`: the provenance chain from an item back to its roots.
 
 use crate::commands::args::Output;
-use crate::commands::common::{print_json, sort_by_id, style};
+use crate::commands::common::{print_json, style};
+use crate::model::Id;
 use crate::output::outln;
 use crate::paths::Paths;
 use crate::render::{item_record, line_for};
-use crate::store::Store;
+use crate::store::{Handle, Store};
 use anyhow::Result;
 use clap::Args;
 use serde_json::json;
@@ -22,21 +23,21 @@ pub(crate) fn run(p: &Paths, a: &AncestryArgs) -> Result<()> {
     let store = Store::load(p);
     let t = store.need(&a.id, None)?;
     let s = style(&a.out);
-    let mut chain: Vec<usize> = vec![];
+    let mut chain: Vec<Handle> = vec![];
     let mut n = Some(t);
     while let Some(x) = n {
         if chain.contains(&x) {
             break;
         }
         chain.push(x);
-        n = store.items[x].sources().first().and_then(|s| store.get(s));
+        n = store[x].sources().first().and_then(|&s| store.get(s));
     }
-    let mut seen: Vec<String> = chain.iter().map(|&x| store.items[x].id().to_string()).collect();
-    let mut others: Vec<usize> = vec![];
+    let mut seen: Vec<Id> = chain.iter().map(|x| x.id()).collect();
+    let mut others: Vec<Handle> = vec![];
     let mut frontier = chain.clone();
     while let Some(f) = frontier.pop() {
         for x in store.provenance(f) {
-            let id = store.items[x].id().to_string();
+            let id = store[x].id();
             if !seen.contains(&id) {
                 seen.push(id);
                 others.push(x);
@@ -44,10 +45,10 @@ pub(crate) fn run(p: &Paths, a: &AncestryArgs) -> Result<()> {
             }
         }
     }
-    sort_by_id(&store, &mut others);
+    others.sort();
     chain.reverse();
     if a.out.json {
-        let records = |v: &[usize]| v.iter().map(|&x| item_record(&store, x)).collect::<Vec<_>>();
+        let records = |v: &[Handle]| v.iter().map(|&x| item_record(&store, x)).collect::<Vec<_>>();
         print_json(&json!({"chain": records(&chain), "also_descends_from": records(&others)}));
         return Ok(());
     }

@@ -1,16 +1,15 @@
----
-id: 01a2413e-f853-77a8-b829-6b4969500580
-aliases: []
-title: Engram topics nest wherever the structure is logical
-kind: decision
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:9efb2654-907f-4966-910b-ec2519e3c091
-created: 2026-12-04T07:29:35-06:00
-formed_from: [01a2413d-ecee-71dd-a55e-5d51e4430a96]
-links: [refines:01a24117-34a6-754c-9e56-06b7ce150f54, refines:01a240d9-e98e-7754-a971-31d7fa42a153]
-tags: [topology, layout]
----
++++
+id = "01a2413e-f853-77a8-b829-6b4969500580"
+title = "Engram topics nest wherever the structure is logical"
+kind = "decision"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:9efb2654-907f-4966-910b-ec2519e3c091"
+created = 2026-12-04T07:29:35-06:00
+formed_from = ["01a2413d-ecee-71dd-a55e-5d51e4430a96"]
+links = [{ rel = "refines", to = "01a24117-34a6-754c-9e56-06b7ce150f54" }, { rel = "refines", to = "01a240d9-e98e-7754-a971-31d7fa42a153" }]
+tags = ["topology", "layout"]
++++
 
 # Engram topics nest wherever the structure is logical
 

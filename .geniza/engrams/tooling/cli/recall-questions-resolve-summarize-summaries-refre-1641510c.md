@@ -1,17 +1,16 @@
----
-id: 01a2412a-562d-73ad-94f9-6f661641510c
-aliases: []
-title: "recall: questions, resolve, summarize, summaries, refresh"
-kind: implementation
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:9efb2654-907f-4966-910b-ec2519e3c091
-created: 2026-12-04T07:07:03-06:00
-updated: 2026-12-04T07:07:03-06:00
-formed_from: [01a24127-8a7d-703b-92a1-cace8430988c]
-links: [refines:01a24121-6134-7198-8a19-7f1c6b13ca41, depends-on:01a2412a-55b2-7376-8da8-729a35f89f1e]
-tags: [recall, questions, summaries]
----
++++
+id = "01a2412a-562d-73ad-94f9-6f661641510c"
+title = "recall: questions, resolve, summarize, summaries, refresh"
+kind = "implementation"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:9efb2654-907f-4966-910b-ec2519e3c091"
+created = 2026-12-04T07:07:03-06:00
+updated = 2026-12-04T07:07:03-06:00
+formed_from = ["01a24127-8a7d-703b-92a1-cace8430988c"]
+links = [{ rel = "refines", to = "01a24121-6134-7198-8a19-7f1c6b13ca41" }, { rel = "depends-on", to = "01a2412a-55b2-7376-8da8-729a35f89f1e" }]
+tags = ["recall", "questions", "summaries"]
++++
 
 # recall: questions, resolve, summarize, summaries, refresh
 

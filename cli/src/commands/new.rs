@@ -3,16 +3,15 @@
 
 use crate::capture;
 use crate::commands::args::WriterArgs;
-use crate::commands::common::{Make, body_text, cause_ids, current_session, make, s_list};
+use crate::commands::common::{Make, body_text, cause_ids, current_session, make};
 use crate::ledger::{self, Event};
+use crate::model::{Act, ThoughtKind, Word};
 use crate::output::outln;
 use crate::paths::Paths;
 use crate::store::{Realm, Store};
-use crate::validate::NEW_THOUGHT_KINDS;
 use crate::write::apply;
 use anyhow::{Result, bail};
 use clap::Args;
-use clap::builder::PossibleValuesParser;
 
 #[derive(Args, Debug)]
 pub(crate) struct NewArgs {
@@ -20,8 +19,8 @@ pub(crate) struct NewArgs {
     #[arg(long)]
     pub(crate) title: String,
     /// The kind (default: note; input with --from-prompt)
-    #[arg(long, value_parser = PossibleValuesParser::new(NEW_THOUGHT_KINDS))]
-    pub(crate) kind: Option<String>,
+    #[arg(long, value_parser = new_kind)]
+    pub(crate) kind: Option<ThoughtKind>,
     /// Record a logged prompt as an input: its key (`p-…`, printed by the prompt hook) supplies the body
     #[arg(long, value_name = "KEY", conflicts_with = "body")]
     pub(crate) from_prompt: Option<String>,
@@ -32,26 +31,35 @@ pub(crate) struct NewArgs {
     pub(crate) w: WriterArgs,
 }
 
+/// The kinds `new` can record; the others record acts and are made by their own commands.
+const NEW_KINDS: &[ThoughtKind] = &[ThoughtKind::Input, ThoughtKind::Note, ThoughtKind::Question];
+
+fn new_kind(s: &str) -> Result<ThoughtKind, String> {
+    ThoughtKind::parse(s)
+        .filter(|k| NEW_KINDS.contains(k))
+        .ok_or_else(|| format!("possible values: {}", ThoughtKind::list(NEW_KINDS)))
+}
+
 pub(crate) fn run(p: &Paths, a: &NewArgs) -> Result<()> {
     let mut store = Store::load(p);
     let sup = cause_ids(&store, &a.supersedes, None, Some(Realm::Thought))?;
-    let kind = a.kind.as_deref().unwrap_or(if a.from_prompt.is_some() { "input" } else { "note" });
+    let kind = a.kind.unwrap_or(if a.from_prompt.is_some() { ThoughtKind::Input } else { ThoughtKind::Note });
     let text = match &a.from_prompt {
         Some(key) => Some(prompt_text(p, key, kind)?),
         None => body_text(a.w.body.as_deref())?,
     };
     let parents = cause_ids(&store, &a.w.parent, None, None)?;
-    let mut m = Make::thought(&a.title, kind, text, parents);
-    if !sup.is_empty() {
-        m.extra = vec![("supersedes", s_list(sup))];
+    let act = Act::plain(kind).expect("new records only plain kinds");
+    let mut t = make(p, &a.w.who, &a.w.tag, Make::thought(&a.title, act, text, parents))?;
+    if let Some(th) = t.thought_mut() {
+        th.supersedes = sup;
     }
-    let t = make(p, &a.w.who, &a.w.tag, m)?;
-    let id = t.id().to_string();
+    let id = t.id();
     apply(&mut store, vec![t])?;
     if let Some(key) = &a.from_prompt {
         let mut e = Event::now("input", &current_session().unwrap_or_default(), true);
         e.key = key.clone();
-        e.item = id.clone();
+        e.item = id.to_string();
         ledger::append(p, &e)?;
     }
     outln!("{id}");
@@ -59,8 +67,8 @@ pub(crate) fn run(p: &Paths, a: &NewArgs) -> Result<()> {
 }
 
 /// The text of the logged prompt `key`, for an input.
-fn prompt_text(p: &Paths, key: &str, kind: &str) -> Result<String> {
-    if kind != "input" {
+fn prompt_text(p: &Paths, key: &str, kind: ThoughtKind) -> Result<String> {
+    if kind != ThoughtKind::Input {
         bail!("--from-prompt records an input; leave out --kind or pass --kind input");
     }
     if !capture::is_key(key) {

@@ -1,16 +1,13 @@
----
-id: 01a243e7-1d9d-755c-8333-aacc9d24c6bc
-aliases: []
-title: "Recording can be switched off per clone; refused writes and a canary keep the gap visible"
-kind: implementation
-status: exploring
-author: ai:claude-opus-5-5
-agent: claude-code:bacf0b11-afd7-41a7-a1ae-24ea6c8717a8
-created: 2026-12-04T19:52:29-06:00
-formed_from: [01a243e4-c896-705d-a1be-a9856c66d40b]
-links: []
-tags: []
----
++++
+id = "01a243e7-1d9d-755c-8333-aacc9d24c6bc"
+title = "Recording can be switched off per clone; refused writes and a canary keep the gap visible"
+kind = "implementation"
+status = "exploring"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:bacf0b11-afd7-41a7-a1ae-24ea6c8717a8"
+created = 2026-12-04T19:52:29-06:00
+formed_from = ["01a243e4-c896-705d-a1be-a9856c66d40b"]
++++
 
 # Recording can be switched off per clone; refused writes and a canary keep the gap visible
 

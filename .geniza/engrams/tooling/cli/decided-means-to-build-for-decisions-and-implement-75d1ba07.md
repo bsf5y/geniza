@@ -1,16 +1,15 @@
----
-id: 01a245b6-bfee-7599-abac-76f675d1ba07
-aliases: []
-title: "decided means 'to build' for decisions and implementations; orient lists them under To build"
-kind: implementation
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:9b9b43df-8cec-4525-bbcb-e705ccd2308a
-created: 2026-12-05T04:18:54-06:00
-formed_from: [01a245b3-df1c-73a7-92d8-8e95e6d0d804]
-links: [relates-to:01a24588-5359-7670-b75f-49d7dbb577f2]
-tags: [status, orient]
----
++++
+id = "01a245b6-bfee-7599-abac-76f675d1ba07"
+title = "decided means 'to build' for decisions and implementations; orient lists them under To build"
+kind = "implementation"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:9b9b43df-8cec-4525-bbcb-e705ccd2308a"
+created = 2026-12-05T04:18:54-06:00
+formed_from = ["01a245b3-df1c-73a7-92d8-8e95e6d0d804"]
+links = [{ rel = "relates-to", to = "01a24588-5359-7670-b75f-49d7dbb577f2" }]
+tags = ["status", "orient"]
++++
 
 # decided means 'to build' for decisions and implementations; orient lists them under To build
 

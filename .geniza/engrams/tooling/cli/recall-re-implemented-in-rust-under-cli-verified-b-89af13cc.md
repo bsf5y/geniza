@@ -1,16 +1,15 @@
----
-id: 01a2421a-2943-7512-bdd2-3e3b89af13cc
-aliases: []
-title: "recall re-implemented in Rust under cli/, verified by differential parity tests"
-kind: implementation
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:e788035b-a37a-40fd-bee9-4498c7c0a1f0
-created: 2026-12-04T11:29:00-06:00
-formed_from: [01a241f8-f8f1-71fa-89ff-0e6ceef87b5e]
-links: [relates-to:01a2417f-8cd1-773b-8fcf-99c5a28ccc56]
-tags: [rust, recall]
----
++++
+id = "01a2421a-2943-7512-bdd2-3e3b89af13cc"
+title = "recall re-implemented in Rust under cli/, verified by differential parity tests"
+kind = "implementation"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:e788035b-a37a-40fd-bee9-4498c7c0a1f0"
+created = 2026-12-04T11:29:00-06:00
+formed_from = ["01a241f8-f8f1-71fa-89ff-0e6ceef87b5e"]
+links = [{ rel = "relates-to", to = "01a2417f-8cd1-773b-8fcf-99c5a28ccc56" }]
+tags = ["rust", "recall"]
++++
 
 # recall re-implemented in Rust under cli/, verified by differential parity tests
 

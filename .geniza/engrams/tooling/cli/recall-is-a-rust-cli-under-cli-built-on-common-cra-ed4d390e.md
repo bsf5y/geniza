@@ -1,16 +1,15 @@
----
-id: 01a2426f-7b64-76e6-82ef-be20ed4d390e
-aliases: []
-title: "recall is a Rust CLI under cli/, built on common crates; the Python bin/recall is retired"
-kind: implementation
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:66f7396a-3d0a-486a-a8c2-08a99938bb15
-created: 2026-12-04T13:02:12-06:00
-formed_from: [01a2423f-d02a-741f-a01f-999f703d8e1a]
-links: [relates-to:01a2417f-8cd1-773b-8fcf-99c5a28ccc56, supersedes:01a2421a-2943-7512-bdd2-3e3b89af13cc]
-tags: [rust, recall]
----
++++
+id = "01a2426f-7b64-76e6-82ef-be20ed4d390e"
+title = "recall is a Rust CLI under cli/, built on common crates; the Python bin/recall is retired"
+kind = "implementation"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:66f7396a-3d0a-486a-a8c2-08a99938bb15"
+created = 2026-12-04T13:02:12-06:00
+formed_from = ["01a2423f-d02a-741f-a01f-999f703d8e1a"]
+links = [{ rel = "relates-to", to = "01a2417f-8cd1-773b-8fcf-99c5a28ccc56" }, { rel = "supersedes", to = "01a2421a-2943-7512-bdd2-3e3b89af13cc" }]
+tags = ["rust", "recall"]
++++
 
 # recall is a Rust CLI under cli/, built on common crates; the Python bin/recall is retired
 

@@ -1,16 +1,15 @@
----
-id: 00000000-0000-7000-8000-000000000000   # UUIDv7; `bin/geniza engram new` fills this in
-aliases: []
-title: Short title
-kind: decision           # concept | decision | outcome | implementation | artifact | note
-status: exploring        # exploring | proposed | decided | implemented | abandoned (superseded is derived)
-author: ai:name          # human:<name> or ai:<name>
-agent:                   # thinker instance or session
-created: YYYY-MM-DDTHH:MM:SS±HH:MM
-formed_from: []          # thought(s) this engram was formed from
-links: []                # relation:<engram id>, e.g. refines:5c4f6cda (see engrams/README.md)
-tags: []
----
++++
+id = "00000000-0000-7000-8000-000000000000"   # UUIDv7; `bin/geniza engram new` fills this in
+title = "Short title"
+kind = "decision"           # concept | decision | outcome | implementation | artifact | note
+status = "exploring"        # exploring | proposed | decided | accepted | implemented | abandoned (superseded is derived)
+author = "ai:name"          # human:<name> or ai:<name>
+agent = "claude-code:<session>"       # thinker instance or session; left out when there is none
+created = 2026-01-01T00:00:00-06:00   # a date-time with a UTC offset, not quoted
+formed_from = ["<thought id>"]        # thought(s) this engram was formed from
+links = [{ rel = "refines", to = "<engram id>" }]   # see engrams/README.md; left out when there are none
+tags = ["keyword"]
++++
 
 # {title}
 

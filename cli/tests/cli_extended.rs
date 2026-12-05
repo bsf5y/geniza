@@ -291,7 +291,11 @@ fn engram_link_errors() {
     dies(&m, &["engram", "link", &a, "refines", &a, "--parent", &inp, "--author", "ai:test"], "must be another engram");
     dies(&m, &["engram", "link", &a, "refines", &inp, "--parent", &inp, "--author", "ai:test"], "no engram matches");
     dies(&m, &["engram", "link", &inp, "refines", &b, "--parent", &inp, "--author", "ai:test"], "no engram matches");
-    dies(&m, &["engram", "link", &a, "likes", &b, "--parent", &inp, "--author", "ai:test"], "unknown relation 'likes'");
+    usage(
+        &m,
+        &["engram", "link", &a, "likes", &b, "--parent", &inp, "--author", "ai:test"],
+        "unknown relation 'likes'",
+    );
     dies(&m, &["engram", "link", &a, "refines", &b, "--author", "ai:test"], "needs --parent");
     dies(&m, &["engram", "link", &a, "refines", &b, "--parent", &a, "--author", "ai:test"], "no thought matches");
     usage(&m, &["engram", "link", &a, "refines"], "<TARGET>");
@@ -567,7 +571,7 @@ fn env_defaults() {
     has(&r.stderr, "needs --parent");
     // --recorded-by is written to the file (show does not report it)
     let r = m.out(&["new", "--author", "human:wes", "--recorded-by", "ai:scribe", "--title", "Transcribed"]);
-    has(&fs::read_to_string(m.dir.join(path_of(&m, &r))).unwrap(), "\nrecorded_by: ai:scribe\n");
+    has(&fs::read_to_string(m.dir.join(path_of(&m, &r))).unwrap(), "\nrecorded_by = \"ai:scribe\"\n");
 }
 
 #[test]
@@ -1500,8 +1504,8 @@ fn tree_legacy_revisions() {
     let x = m.input("Target");
     let rid = uuid7_now(5, 1);
     let text = format!(
-        "---\nid: {rid}\ntitle: Revise target\nkind: revision\nstatus: recorded\nauthor: ai:test\ncreated: {}\n\
-         parents: [{x}]\nrevises: [{x}]\n---\n\nRevised.\n",
+        "+++\nid = \"{rid}\"\ntitle = \"Revise target\"\nkind = \"revision\"\nstatus = \"recorded\"\n\
+         author = \"ai:test\"\ncreated = {}\nparents = [\"{x}\"]\nrevises = [\"{x}\"]\n+++\n\nRevised.\n",
         now_iso()
     );
     write(&m.dir.join("thoughts/legacy/rev.md"), &text);

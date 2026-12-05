@@ -1,16 +1,13 @@
----
-id: 01a243d9-fedc-75c0-a185-5f98fa221a6b
-aliases: []
-title: "Agent instructions live in AGENTS.md; CLAUDE.md is dropped"
-kind: decision
-status: exploring
-author: ai:claude-opus-5-5
-agent: claude-code:e6661e87-0807-4bde-a199-993cb4ba32f5
-created: 2026-12-04T19:38:09-06:00
-formed_from: [01a243d9-d7b0-7766-9be6-0a14247e6d9d]
-links: []
-tags: []
----
++++
+id = "01a243d9-fedc-75c0-a185-5f98fa221a6b"
+title = "Agent instructions live in AGENTS.md; CLAUDE.md is dropped"
+kind = "decision"
+status = "exploring"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:e6661e87-0807-4bde-a199-993cb4ba32f5"
+created = 2026-12-04T19:38:09-06:00
+formed_from = ["01a243d9-d7b0-7766-9be6-0a14247e6d9d"]
++++
 
 # Agent instructions live in AGENTS.md; CLAUDE.md is dropped
 

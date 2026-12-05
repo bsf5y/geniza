@@ -1,16 +1,14 @@
----
-id: 01a24167-fa1d-7614-a94e-9f489dbf923a
-aliases: []
-title: "Input: all six review recommendations accepted; commit between fixes; D3 last"
-kind: input
-status: recorded
-author: human:wes-cravens
-agent:
-recorded_by: ai:claude-fable-5-2
-created: 2026-12-04T08:14:23-06:00
-parents: [01a2414b-346d-735e-8564-fba5277d0712]
-tags: [input, review]
----
++++
+id = "01a24167-fa1d-7614-a94e-9f489dbf923a"
+title = "Input: all six review recommendations accepted; commit between fixes; D3 last"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+recorded_by = "ai:claude-fable-5-2"
+created = 2026-12-04T08:14:23-06:00
+parents = ["01a2414b-346d-735e-8564-fba5277d0712"]
+tags = ["input", "review"]
++++
 
 # Input: all six review recommendations accepted; commit between fixes; D3 last
 

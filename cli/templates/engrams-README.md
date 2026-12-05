@@ -31,7 +31,7 @@ sequential memory, in [`../thoughts/`](../thoughts/README.md), which also docume
 
 ## Beyond the core: relations
 
-Engrams link to one another with `links: [relation:<engram id>, …]`. These links form other topological and
+Engrams link to one another with `links = [{ rel = "<relation>", to = "<engram id>" }, …]`. These links form other topological and
 ontological structures that cut across the directory tree. Relations come from a controlled vocabulary:
 
 | Relation      | Inverse (shown on the target) | Structure | Must be acyclic? |
@@ -61,25 +61,27 @@ ontological structures that cut across the directory tree. Relations come from a
   Engrams at the `engrams/` root are unfiled. `index` renames any misnamed engram (its content never changes).
 - **Template:** `TEMPLATE.md` shows the usual body sections. `engram new` requires `--body`: an immutable engram
   can never be filled in later, so it is never written with placeholder text.
+- **Front matter** is TOML between `+++` lines, read strictly, as for thoughts (see
+  [`thoughts/README.md`](../thoughts/README.md)).
 
 | Field         | Meaning |
 |---------------|---------|
 | `id`, `aliases` | UUIDv7; other names (e.g. a legacy `T0001`) |
 | `title`       | Short summary |
 | `kind`        | `concept` \| `decision` \| `outcome` \| `implementation` \| `artifact` \| `note` |
-| `status`      | `exploring` \| `proposed` \| `decided` \| `implemented` \| `abandoned` at creation; later changes are `status` thoughts (`geniza engram status`), and *superseded* is derived |
+| `status`      | `exploring` \| `proposed` \| `decided` \| `accepted` \| `implemented` \| `abandoned` at creation; later changes are `status` thoughts (`geniza engram status`), and *superseded* is derived. `decided` means settled but not yet built (`orient` lists decisions and implementations at `decided` under *To build*); `accepted` means settled with nothing to build (a fact, a definition, a review) |
 | `author`, `agent`, `recorded_by` | As for thoughts |
-| `created`     | ISO 8601 timestamp (engrams are immutable, so there is no `updated`) |
+| `created`     | A TOML date-time with a UTC offset. Engrams are immutable, so only engrams from before that carry an `updated` |
 | `formed_from` | The thought(s) this engram was formed from (thoughts only) |
-| `links`       | `relation:<engram id>` entries declared at creation; later ones are `link` thoughts |
-| `files`       | Artifacts: `artifacts/<short>/<name>:<sha256>` entries (see below) |
+| `links`       | `{ rel = "<relation>", to = "<engram id>" }` tables declared at creation; later ones are `link` thoughts |
+| `files`       | Artifacts: `{ path = "artifacts/<short>/<name>", sha256 = "…" }` tables (see below) |
 | `tags`        | Lowercase keywords |
 
 ## Files: artifacts of any type
 
 An engram can carry files: source, images, data, binaries. `geniza engram new --kind artifact --file PATH …`
-(repeatable) copies each file to `artifacts/<short>/<name>` (`<short>` is the engram's short ID), records it as
-`files: [artifacts/<short>/<name>:<sha256>]`, and adds a `## Files` section linking to the copies. A new version
+(repeatable) copies each file to `artifacts/<short>/<name>` (`<short>` is the engram's short ID), records its
+path and sha256 in `files`, and adds a `## Files` section linking to the copies. A new version
 (`engram supersede`) carries the old version's files over, and `--file` adds more.
 
 Artifacts are memory, so they are immutable: `check` errors if a recorded file is missing or its sha256 differs,

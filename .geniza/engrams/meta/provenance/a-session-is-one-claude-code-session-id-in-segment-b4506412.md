@@ -1,16 +1,15 @@
----
-id: 01a243fe-b3ef-7710-a875-c549b4506412
-aliases: []
-title: "A session is one Claude Code session_id, in segments; child threads are sub-thinkers of it"
-kind: decision
-status: decided
-author: ai:claude-opus-5-5
-agent: claude-code:bacf0b11-afd7-41a7-a1ae-24ea6c8717a8
-created: 2026-12-04T20:18:15-06:00
-formed_from: [01a243fe-86a5-71bc-b58d-8e535e203f85]
-links: [refines:01a240e1-8352-72d8-a10f-1fa88650fc9e]
-tags: [sessions, provenance]
----
++++
+id = "01a243fe-b3ef-7710-a875-c549b4506412"
+title = "A session is one Claude Code session_id, in segments; child threads are sub-thinkers of it"
+kind = "decision"
+status = "decided"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:bacf0b11-afd7-41a7-a1ae-24ea6c8717a8"
+created = 2026-12-04T20:18:15-06:00
+formed_from = ["01a243fe-86a5-71bc-b58d-8e535e203f85"]
+links = [{ rel = "refines", to = "01a240e1-8352-72d8-a10f-1fa88650fc9e" }]
+tags = ["sessions", "provenance"]
++++
 
 # A session is one Claude Code session_id, in segments; child threads are sub-thinkers of it
 

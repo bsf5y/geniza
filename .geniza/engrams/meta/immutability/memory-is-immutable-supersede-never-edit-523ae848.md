@@ -1,16 +1,15 @@
----
-id: 01a24136-ddde-72ec-9e3b-799c523ae848
-aliases: []
-title: "Memory is immutable: supersede, never edit"
-kind: decision
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:9efb2654-907f-4966-910b-ec2519e3c091
-created: 2026-12-04T07:20:44-06:00
-formed_from: [01a24133-033e-744f-a59f-9195f72e3628]
-links: [refines:01a24117-34a6-754c-9e56-06b7ce150f54, relates-to:01a2412a-55b2-7376-8da8-729a35f89f1e]
-tags: [memory, immutability]
----
++++
+id = "01a24136-ddde-72ec-9e3b-799c523ae848"
+title = "Memory is immutable: supersede, never edit"
+kind = "decision"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:9efb2654-907f-4966-910b-ec2519e3c091"
+created = 2026-12-04T07:20:44-06:00
+formed_from = ["01a24133-033e-744f-a59f-9195f72e3628"]
+links = [{ rel = "refines", to = "01a24117-34a6-754c-9e56-06b7ce150f54" }, { rel = "relates-to", to = "01a2412a-55b2-7376-8da8-729a35f89f1e" }]
+tags = ["memory", "immutability"]
++++
 
 # Memory is immutable: supersede, never edit
 

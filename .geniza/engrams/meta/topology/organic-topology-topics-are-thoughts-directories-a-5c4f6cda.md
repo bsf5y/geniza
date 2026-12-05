@@ -1,19 +1,15 @@
----
-id: 01a24109-2ed6-76e3-95bf-3a4b5c4f6cda
-aliases: []
-title: "Organic topology: topics are thoughts; directories are their projection"
-kind: decision
-status: superseded
-author: ai:claude-opus-5-5
-agent: claude-code:9efb2654-907f-4966-910b-ec2519e3c091
-created: 2026-12-04T06:30:50-06:00
-updated: 2026-12-04T06:46:09-06:00
-parents: []
-revises: []
-formed_from: [01a24108-2d86-7272-93e9-3dbb7d2f5d92]
-links: []
-tags: [topology, layout, conventions]
----
++++
+id = "01a24109-2ed6-76e3-95bf-3a4b5c4f6cda"
+title = "Organic topology: topics are thoughts; directories are their projection"
+kind = "decision"
+status = "superseded"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:9efb2654-907f-4966-910b-ec2519e3c091"
+created = 2026-12-04T06:30:50-06:00
+updated = 2026-12-04T06:46:09-06:00
+formed_from = ["01a24108-2d86-7272-93e9-3dbb7d2f5d92"]
+tags = ["topology", "layout", "conventions"]
++++
 
 > **Superseded** by the working/episodic memory decision: topology now organizes *engrams* only, as a directory
 > tree plus typed links.

@@ -1,16 +1,14 @@
----
-id: 01a244c7-6bbf-7000-ba9f-79507cddce2d
-aliases: []
-title: "The capture gap check flags unrecorded durable changes per input, not inputs without an engram"
-kind: decision
-status: exploring
-author: ai:claude-opus-5-5
-agent: claude-code:30b46b20-6393-451a-9d9f-5d5232fc2723
-created: 2026-12-04T23:57:29-06:00
-formed_from: [01a244c7-6b91-742e-b8a4-6ac994892764]
-links: [refines:01a24422-8301-7141-a21b-7a174c4300ea]
-tags: []
----
++++
+id = "01a244c7-6bbf-7000-ba9f-79507cddce2d"
+title = "The capture gap check flags unrecorded durable changes per input, not inputs without an engram"
+kind = "decision"
+status = "exploring"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:30b46b20-6393-451a-9d9f-5d5232fc2723"
+created = 2026-12-04T23:57:29-06:00
+formed_from = ["01a244c7-6b91-742e-b8a4-6ac994892764"]
+links = [{ rel = "refines", to = "01a24422-8301-7141-a21b-7a174c4300ea" }]
++++
 
 # The capture gap check flags unrecorded durable changes per input, not inputs without an engram
 

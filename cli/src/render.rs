@@ -1,9 +1,8 @@
 //! Rendering: styled one-line summaries, the spawn tree, the core topology, and JSON records.
 
-use crate::frontmatter::Val;
+use crate::model::{Act, Author, AuthorKind, Id, Status, ThoughtKind};
 use crate::paths::{read_text, rel_parts};
-use crate::store::Store;
-use crate::timeutil::when;
+use crate::store::{Handle, Store};
 use crate::util::clean;
 use regex::Regex;
 use serde_json::{Value, json};
@@ -49,16 +48,14 @@ impl Style {
 
 const AI_PALETTE: [&str; 7] = ["36", "35", "34", "33", "96", "95", "94"];
 
-pub(crate) fn author_codes(author: &str) -> Vec<&'static str> {
-    let (kind, _, name) = crate::store::partition(author, ':');
-    match kind {
-        "human" => vec!["1", "32"],
-        "ai" => {
-            let d = Sha1::digest(name.as_bytes());
+pub(crate) fn author_codes(author: &Author) -> Vec<&'static str> {
+    match author.kind {
+        AuthorKind::Human => vec!["1", "32"],
+        AuthorKind::Ai => {
+            let d = Sha1::digest(author.name.as_bytes());
             let m = d.iter().fold(0u32, |acc, &b| (acc * 256 + b as u32) % AI_PALETTE.len() as u32);
             vec!["1", AI_PALETTE[m as usize]]
         }
-        _ => vec!["1"],
     }
 }
 
@@ -75,85 +72,85 @@ fn agent_tag(agent: &str) -> String {
     std::iter::once(format!("#{head}")).chain(parts.map(String::from)).collect::<Vec<_>>().join("/")
 }
 
-pub(crate) fn line_for(store: &Store, i: usize, s: &Style, orphan: bool, show_place: bool) -> String {
-    let t = &store.items[i];
-    let m = &t.meta;
+pub(crate) fn line_for(store: &Store, i: Handle, s: &Style, orphan: bool, show_place: bool) -> String {
+    let t = &store[i];
     let status = store.status(i);
-    let dim = status == "superseded" || status == "abandoned";
-    let author = if m.has("author") { m.str("author").to_string() } else { "?".to_string() };
-    let acodes = author_codes(m.str("author"));
+    let dim = status.retired();
+    let acodes = author_codes(&t.author);
     let mut parts = vec![
         s.s(&t.short(), &[if dim { "2" } else { "33" }]),
-        s.s(&when(m.str("created")), &["2"]),
-        s.s(&author, if dim { &["2"][..] } else { &acodes[..] }),
+        s.s(&t.created.when(), &["2"]),
+        s.s(&t.author.to_string(), if dim { &["2"][..] } else { &acodes[..] }),
     ];
-    if m.truthy("agent") {
-        parts.push(s.s(&agent_tag(m.str("agent")), &["2"]));
+    if let Some(agent) = &t.agent {
+        parts.push(s.s(&agent_tag(agent), &["2"]));
     }
-    if t.is_revision() {
-        let targets = store.refs(i, "revises");
-        let names = if targets.len() > 3 {
-            format!("{} items", targets.len())
-        } else {
-            targets.iter().map(|&x| store.items[x].short()).collect::<Vec<_>>().join(", ")
-        };
-        parts.insert(0, s.s("✎", &["1", "33"]));
-        parts.push(t.title() + &s.s(&format!("  → revises {names}"), &["2"]));
-    } else if t.is_engram() {
-        parts.insert(0, s.s("❖", &["1", "34"]));
-        parts.push(if dim { s.s(&t.title(), &["2"]) } else { s.s(&t.title(), &["1"]) });
-        parts.push(s.s(&format!("[{}/{}]", t.kind(), if status.is_empty() { "?" } else { &status }), &["2"]));
-        if show_place {
-            parts.push(s.s(&format!("{}/", store.paths.rel(&store.parent_dir(i))), &["34"]));
+    match t.act() {
+        Some(Act::Revision { revises }) => {
+            let targets = store.refs(revises);
+            let names = if targets.len() > 3 {
+                format!("{} items", targets.len())
+            } else {
+                targets.iter().map(|&x| store[x].short()).collect::<Vec<_>>().join(", ")
+            };
+            parts.insert(0, s.s("✎", &["1", "33"]));
+            parts.push(t.title() + &s.s(&format!("  → revises {names}"), &["2"]));
         }
-    } else {
-        let glyph = match t.kind() {
-            "topology" => Some(("▸", "35")),
-            "resolution" => Some(("✓", "32")),
-            "link" => Some(("⇄", "35")),
-            "summary" => Some(("Σ", "36")),
-            "status" => Some(("●", "34")),
-            _ => None,
-        };
-        if let Some((g, c)) = glyph {
-            parts.insert(0, s.s(g, &["1", c]));
+        None => {
+            parts.insert(0, s.s("❖", &["1", "34"]));
+            parts.push(if dim { s.s(&t.title, &["2"]) } else { s.s(&t.title, &["1"]) });
+            parts.push(s.s(&format!("[{}/{status}]", t.kind()), &["2"]));
+            if show_place {
+                parts.push(s.s(&format!("{}/", store.paths.rel(&store.parent_dir(i))), &["34"]));
+            }
         }
-        parts.push(if dim { s.s(&t.title(), &["2"]) } else { t.title() });
-        parts.push(s.s(
-            &format!(
-                "[{}{}{}]",
-                t.kind(),
-                if status == "superseded" { "/superseded" } else { "" },
-                if status == "resolved" { "/resolved" } else { "" }
-            ),
-            &["2"],
-        ));
+        Some(act) => {
+            let glyph = match act.kind() {
+                ThoughtKind::Topology => Some(("▸", "35")),
+                ThoughtKind::Resolution => Some(("✓", "32")),
+                ThoughtKind::Link => Some(("⇄", "35")),
+                ThoughtKind::Summary => Some(("Σ", "36")),
+                ThoughtKind::Status => Some(("●", "34")),
+                _ => None,
+            };
+            if let Some((g, c)) = glyph {
+                parts.insert(0, s.s(g, &["1", c]));
+            }
+            parts.push(if dim { s.s(&t.title, &["2"]) } else { t.title() });
+            parts.push(s.s(
+                &format!(
+                    "[{}{}{}]",
+                    t.kind(),
+                    if status == Status::Superseded { "/superseded" } else { "" },
+                    if status == Status::Resolved { "/resolved" } else { "" }
+                ),
+                &["2"],
+            ));
+        }
     }
-    if m.truthy("aliases") {
-        parts.push(s.s(&format!("({})", m.list("aliases").join(", ")), &["2"]));
+    if !t.aliases.is_empty() {
+        parts.push(s.s(&format!("({})", t.aliases.join(", ")), &["2"]));
     }
     if orphan {
-        let src = t.sources().first().cloned().unwrap_or_else(|| "?".into());
+        let src = t.sources().first().map_or("?".to_string(), Id::to_string);
         parts.push(s.s(&format!("⚠ missing source {src}"), &["31"]));
     }
     parts.join("  ")
 }
 
-fn rev_ref_line(store: &Store, r: usize, s: &Style) -> String {
-    let t = &store.items[r];
-    let parents = t.meta.list("parents");
-    let cause = parents.first().and_then(|p| store.get(p));
-    let author = if t.meta.has("author") { t.meta.str("author").to_string() } else { "?".into() };
+fn rev_ref_line(store: &Store, r: Handle, s: &Style) -> String {
+    let t = &store[r];
+    let cause = t.parents().first().and_then(|&p| store.get(p));
     [
         s.s("✎", &["1", "33"]),
         s.s(&t.short(), &["2"]),
-        s.s(&when(t.meta.str("created")), &["2"]),
-        s.s(&author, &author_codes(t.meta.str("author"))),
+        s.s(&t.created.when(), &["2"]),
+        s.s(&t.author.to_string(), &author_codes(&t.author)),
         s.s(
             &format!(
                 "revised: {}{}",
-                t.title(),
-                cause.map(|c| format!("  (from {})", store.items[c].short())).unwrap_or_default()
+                t.title,
+                cause.map(|c| format!("  (from {})", store[c].short())).unwrap_or_default()
             ),
             &["2"],
         ),
@@ -161,56 +158,54 @@ fn rev_ref_line(store: &Store, r: usize, s: &Style) -> String {
     .join("  ")
 }
 
-fn rev_summary_line(store: &Store, rs: &[usize], s: &Style) -> String {
+fn rev_summary_line(store: &Store, rs: &[Handle], s: &Style) -> String {
     let mut rs = rs.to_vec();
-    rs.sort_by(|a, b| store.items[*a].id().cmp(store.items[*b].id()));
-    let last = &store.items[*rs.last().unwrap()];
+    rs.sort();
+    let last = &store[*rs.last().unwrap()];
     [
         s.s("✎", &["1", "33"]),
         s.s(&format!("revised {}×:", rs.len()), &["2"]),
-        s.s(&rs.iter().map(|&r| store.items[r].short()).collect::<Vec<_>>().join(" "), &["33"]),
-        s.s(&format!("(latest {})", when(last.meta.str("created"))), &["2"]),
+        s.s(&rs.iter().map(|&r| store[r].short()).collect::<Vec<_>>().join(" "), &["33"]),
+        s.s(&format!("(latest {})", last.created.when()), &["2"]),
     ]
     .join("  ")
 }
 
 pub(crate) struct Tree {
-    pub(crate) top: Vec<usize>,
-    pub(crate) children: HashMap<usize, Vec<usize>>,
-    pub(crate) xrefs: HashMap<String, Vec<usize>>,
-    pub(crate) orphans: Vec<String>,
-    pub(crate) revs: HashMap<String, Vec<usize>>,
+    pub(crate) top: Vec<Handle>,
+    pub(crate) children: HashMap<Handle, Vec<Handle>>,
+    pub(crate) xrefs: HashMap<Id, Vec<Handle>>,
+    pub(crate) orphans: Vec<Id>,
+    pub(crate) revs: HashMap<Id, Vec<Handle>>,
 }
 
 /// Thoughts nested under their first parent; engrams under the thought they were formed from.
 pub(crate) fn build_tree(store: &Store, show_engrams: bool) -> Tree {
-    let nodes: Vec<usize> = (0..store.items.len()).filter(|&i| show_engrams || store.items[i].is_thought()).collect();
+    let nodes: Vec<Handle> = store.handles().into_iter().filter(|&i| show_engrams || store[i].is_thought()).collect();
     let mut tr =
         Tree { top: vec![], children: HashMap::new(), xrefs: HashMap::new(), orphans: vec![], revs: HashMap::new() };
-    let visible = |x: Option<usize>| -> Option<usize> {
+    let visible = |x: Option<Handle>| -> Option<Handle> {
         let mut x = x;
-        let mut seen: Vec<String> = vec![];
+        let mut seen: Vec<Handle> = vec![];
         while let Some(i) = x {
-            let t = &store.items[i];
-            if !(t.is_engram() && !show_engrams && !seen.contains(&t.id().to_string())) {
+            let t = &store[i];
+            if !(t.is_engram() && !show_engrams && !seen.contains(&i)) {
                 break;
             }
-            seen.push(t.id().to_string());
-            x = t.sources().first().and_then(|s| store.get(s));
+            seen.push(i);
+            x = t.sources().first().and_then(|&s| store.get(s));
         }
         x
     };
     for &t in &nodes {
-        let it = &store.items[t];
-        if it.is_revision() {
-            for x in store.refs(t, "revises") {
-                tr.revs.entry(store.items[x].id().to_string()).or_default().push(t);
-            }
+        let it = &store[t];
+        for x in store.refs(it.revises()) {
+            tr.revs.entry(x.id()).or_default().push(t);
         }
-        let mut ps: Vec<Option<usize>> = it.sources().iter().map(|p| store.get(p)).collect();
+        let mut ps: Vec<Option<Handle>> = it.sources().iter().map(|&p| store.get(p)).collect();
         if !show_engrams && !ps.is_empty() && ps[0].is_some() {
-            let vis: Vec<usize> = ps.iter().filter_map(|p| visible(*p)).collect();
-            let mut dedup: Vec<usize> = vec![];
+            let vis: Vec<Handle> = ps.iter().filter_map(|p| visible(*p)).collect();
+            let mut dedup: Vec<Handle> = vec![];
             for v in vis {
                 if !dedup.contains(&v) {
                     dedup.push(v);
@@ -221,67 +216,61 @@ pub(crate) fn build_tree(store: &Store, show_engrams: bool) -> Tree {
         if ps.is_empty() {
             tr.top.push(t);
         } else if ps[0].is_none() {
-            tr.orphans.push(it.id().to_string());
+            tr.orphans.push(it.id());
             tr.top.push(t);
         } else {
             tr.children.entry(ps[0].unwrap()).or_default().push(t);
         }
         for other in ps.iter().skip(1).flatten() {
-            tr.xrefs.entry(store.items[*other].id().to_string()).or_default().push(t);
+            tr.xrefs.entry(other.id()).or_default().push(t);
         }
     }
     tr
 }
 
-fn sort_ids(store: &Store, v: &mut [usize]) {
-    v.sort_by(|a, b| store.items[*a].id().cmp(store.items[*b].id()));
-}
-
 /// The spawn tree as nested records, for agents.
 pub(crate) fn tree_json(
     store: &Store,
-    roots: Option<Vec<usize>>,
+    roots: Option<Vec<Handle>>,
     depth: Option<usize>,
     show_revisions: bool,
     show_engrams: bool,
 ) -> Value {
     let tr = build_tree(store, show_engrams);
-    let mut shown: Vec<String> = vec![];
+    let mut shown: Vec<Id> = vec![];
     fn node(
         store: &Store,
         tr: &Tree,
-        t: usize,
+        t: Handle,
         level: usize,
         depth: Option<usize>,
         show_revisions: bool,
-        shown: &mut Vec<String>,
+        shown: &mut Vec<Id>,
     ) -> Value {
-        let it = &store.items[t];
-        shown.push(it.id().to_string());
-        let mut kids: Vec<usize> = tr
+        let it = &store[t];
+        shown.push(it.id());
+        let mut kids: Vec<Handle> = tr
             .children
             .get(&t)
             .cloned()
             .unwrap_or_default()
             .into_iter()
-            .filter(|&c| {
-                (show_revisions || !store.items[c].is_revision()) && !shown.contains(&store.items[c].id().to_string())
-            })
+            .filter(|&c| (show_revisions || !store[c].is_revision()) && !shown.contains(&store[c].id()))
             .collect();
         let mut rec = item_record(store, t);
-        if tr.orphans.iter().any(|o| o == it.id()) {
-            rec["missing_source"] = json!(it.sources().first().cloned().unwrap_or_default());
+        if tr.orphans.contains(&it.id()) {
+            rec["missing_source"] = json!(it.sources().first().map(Id::to_string).unwrap_or_default());
         }
-        if show_revisions && let Some(r) = tr.revs.get(it.id()).filter(|r| !r.is_empty()) {
-            rec["revised_by"] = json!(ids(store, r));
+        if show_revisions && let Some(r) = tr.revs.get(&it.id()).filter(|r| !r.is_empty()) {
+            rec["revised_by"] = json!(ids(r));
         }
-        if let Some(x) = tr.xrefs.get(it.id()).filter(|r| !r.is_empty()) {
-            rec["also_parent_of"] = json!(ids(store, x));
+        if let Some(x) = tr.xrefs.get(&it.id()).filter(|r| !r.is_empty()) {
+            rec["also_parent_of"] = json!(ids(x));
         }
         if depth.map(|d| level >= d).unwrap_or(false) {
             rec["children_hidden"] = json!(kids.len());
         } else {
-            sort_ids(store, &mut kids);
+            kids.sort();
             let ch: Vec<Value> =
                 kids.iter().map(|&c| node(store, tr, c, level + 1, depth, show_revisions, shown)).collect();
             rec["children"] = json!(ch);
@@ -289,10 +278,10 @@ pub(crate) fn tree_json(
         rec
     }
     let mut roots = roots.unwrap_or_else(|| tr.top.clone());
-    sort_ids(store, &mut roots);
+    roots.sort();
     let mut out = vec![];
     for r in roots {
-        if !shown.contains(&store.items[r].id().to_string()) {
+        if !shown.contains(&store[r].id()) {
             out.push(node(store, &tr, r, 0, depth, show_revisions, &mut shown));
         }
     }
@@ -303,29 +292,29 @@ pub(crate) fn tree_json(
 pub(crate) fn render_tree(
     store: &Store,
     s: &Style,
-    roots: Option<Vec<usize>>,
+    roots: Option<Vec<Handle>>,
     depth: Option<usize>,
     show_revisions: bool,
     expand_revisions: bool,
     show_engrams: bool,
 ) -> Vec<String> {
     let tr = build_tree(store, show_engrams);
-    let revs: HashMap<String, Vec<usize>> = if show_revisions { tr.revs.clone() } else { HashMap::new() };
+    let revs: HashMap<Id, Vec<Handle>> = if show_revisions { tr.revs.clone() } else { HashMap::new() };
     let mut out: Vec<String> = vec![];
-    let mut shown: Vec<String> = vec![];
+    let mut shown: Vec<Id> = vec![];
     enum What {
-        Child(usize),
-        Rev(usize),
-        RevSum(Vec<usize>),
-        Xref(usize),
+        Child(Handle),
+        Rev(Handle),
+        RevSum(Vec<Handle>),
+        Xref(Handle),
     }
     #[expect(clippy::too_many_arguments)]
     fn walk(
         store: &Store,
         tr: &Tree,
-        revs: &HashMap<String, Vec<usize>>,
+        revs: &HashMap<Id, Vec<Handle>>,
         s: &Style,
-        t: usize,
+        t: Handle,
         prefix: &str,
         connector: &str,
         level: usize,
@@ -333,14 +322,14 @@ pub(crate) fn render_tree(
         show_revisions: bool,
         expand_revisions: bool,
         out: &mut Vec<String>,
-        shown: &mut Vec<String>,
+        shown: &mut Vec<Id>,
     ) {
-        let it = &store.items[t];
-        if shown.contains(&it.id().to_string()) {
+        let it = &store[t];
+        if shown.contains(&it.id()) {
             return;
         }
-        shown.push(it.id().to_string());
-        let orphan = tr.orphans.iter().any(|o| o == it.id()) && level == 0;
+        shown.push(it.id());
+        let orphan = tr.orphans.contains(&it.id()) && level == 0;
         out.push(format!("{prefix}{connector}{}", line_for(store, t, s, orphan, true)));
         let child_prefix = format!(
             "{prefix}{}",
@@ -352,13 +341,13 @@ pub(crate) fn render_tree(
                 "│   "
             }
         );
-        let kids: Vec<usize> = tr
+        let kids: Vec<Handle> = tr
             .children
             .get(&t)
             .cloned()
             .unwrap_or_default()
             .into_iter()
-            .filter(|&c| show_revisions || !store.items[c].is_revision())
+            .filter(|&c| show_revisions || !store[c].is_revision())
             .collect();
         if depth.map(|d| level >= d).unwrap_or(false) {
             if !kids.is_empty() {
@@ -368,17 +357,16 @@ pub(crate) fn render_tree(
         }
         let mut items: Vec<What> = kids.iter().map(|&c| What::Child(c)).collect();
         if expand_revisions {
-            items.extend(revs.get(it.id()).cloned().unwrap_or_default().into_iter().map(What::Rev));
+            items.extend(revs.get(&it.id()).cloned().unwrap_or_default().into_iter().map(What::Rev));
         }
-        let key = |w: &What| match w {
-            What::Child(c) | What::Rev(c) => store.items[*c].id().to_string(),
-            _ => String::new(),
-        };
-        items.sort_by_key(|w| key(w));
-        if !expand_revisions && let Some(r) = revs.get(it.id()).filter(|r| !r.is_empty()) {
+        items.sort_by_key(|w| match w {
+            What::Child(c) | What::Rev(c) => Some(*c),
+            _ => None,
+        });
+        if !expand_revisions && let Some(r) = revs.get(&it.id()).filter(|r| !r.is_empty()) {
             items.insert(0, What::RevSum(r.clone()));
         }
-        items.extend(tr.xrefs.get(it.id()).cloned().unwrap_or_default().into_iter().map(What::Xref));
+        items.extend(tr.xrefs.get(&it.id()).cloned().unwrap_or_default().into_iter().map(What::Xref));
         let n = items.len();
         for (k, w) in items.into_iter().enumerate() {
             let conn = if k == n - 1 { "└── " } else { "├── " };
@@ -405,8 +393,8 @@ pub(crate) fn render_tree(
                     s.s(
                         &format!(
                             "↳ {} {} (also from here; drawn under its first source)",
-                            store.items[x].short(),
-                            store.items[x].title()
+                            store[x].short(),
+                            store[x].title
                         ),
                         &["2"]
                     )
@@ -415,7 +403,7 @@ pub(crate) fn render_tree(
         }
     }
     let mut roots = roots.unwrap_or_else(|| tr.top.clone());
-    sort_ids(store, &mut roots);
+    roots.sort();
     for r in roots {
         walk(store, &tr, &revs, s, r, "", "", 0, depth, show_revisions, expand_revisions, &mut out, &mut shown);
     }
@@ -443,7 +431,7 @@ fn parent_of(p: &Path) -> PathBuf {
 }
 
 /// Engrams directly in topic directory d.
-pub(crate) fn engrams_in(store: &Store, d: &Path) -> Vec<usize> {
+pub(crate) fn engrams_in(store: &Store, d: &Path) -> Vec<Handle> {
     let d = crate::paths::norm(d);
     store.engrams().into_iter().filter(|&e| crate::paths::norm(&store.parent_dir(e)) == d).collect()
 }
@@ -464,7 +452,7 @@ pub(crate) fn render_engrams(store: &Store, s: &Style, top: &Path, with_links: b
         out: &mut Vec<String>,
     ) {
         let here = engrams_in(store, d);
-        let n = store.engrams().into_iter().filter(|&e| rel_parts(&store.items[e].path, d).is_some()).count();
+        let n = store.engrams().into_iter().filter(|&e| rel_parts(&store[e].path, d).is_some()).count();
         let is_root = crate::paths::norm(d) == crate::paths::norm(&store.paths.engrams);
         let label = if is_root { "engrams/".to_string() } else { clean(&format!("{}/", store.topic_rel(d))) };
         out.push(format!(
@@ -494,11 +482,11 @@ pub(crate) fn render_engrams(store: &Store, s: &Style, top: &Path, with_links: b
             let conn = if last { "└── " } else { "├── " };
             out.push(format!("{child_prefix}{conn}{}", line_for(store, e, s, false, false)));
             if with_links {
-                for (r, tid) in store.links_of(e) {
-                    let y = store.get(&tid);
-                    let target = match y {
-                        Some(y) => format!("{} {}", store.items[y].short(), store.items[y].title()),
-                        None => s.s(&format!("{tid} (missing)"), &["31"]),
+                for link in store.links_of(e) {
+                    let r = link.rel;
+                    let target = match store.get(link.to) {
+                        Some(y) => format!("{} {}", store[y].short(), store[y].title),
+                        None => s.s(&format!("{} (missing)", link.to), &["31"]),
                     };
                     out.push(format!(
                         "{child_prefix}{}{}{}",
@@ -534,8 +522,8 @@ pub(crate) fn engrams_json(store: &Store, top: &Path) -> Value {
 }
 
 /// The IDs of items, for JSON output.
-pub(crate) fn ids(store: &Store, v: &[usize]) -> Vec<String> {
-    v.iter().map(|&x| store.items[x].id().to_string()).collect()
+pub(crate) fn ids(v: &[Handle]) -> Vec<String> {
+    v.iter().map(|x| x.id().to_string()).collect()
 }
 
 /// JSON output: pretty-printed with two-space indentation.
@@ -543,61 +531,65 @@ pub(crate) fn dumps(v: &Value) -> String {
     serde_json::to_string_pretty(v).expect("JSON values always serialize")
 }
 
-fn val_json(v: &Val) -> Value {
-    match v {
-        Val::S(s) => json!(s),
-        Val::L(l) => json!(l),
-    }
+fn strings<T: ToString>(v: &[T]) -> Value {
+    json!(v.iter().map(T::to_string).collect::<Vec<_>>())
 }
 
 /// A JSON-friendly view of an item, for agents.
-pub(crate) fn item_record(store: &Store, i: usize) -> Value {
-    let t = &store.items[i];
-    let m = &t.meta;
-    let get_or = |k: &str, default: Value| m.get(k).map(val_json).unwrap_or(default);
+pub(crate) fn item_record(store: &Store, i: Handle) -> Value {
+    let t = &store[i];
     let mut rec = json!({
-        "id": t.id(),
+        "id": t.id().to_string(),
         "short": t.short(),
-        "realm": t.realm.name(),
-        "kind": t.kind(),
-        "title": t.title(),
-        "status": store.status(i),
-        "author": get_or("author", json!("")),
-        "agent": get_or("agent", json!("")),
-        "created": get_or("created", json!("")),
+        "realm": t.realm().name(),
+        "kind": t.kind().name(),
+        "title": t.title,
+        "status": store.status(i).name(),
+        "author": t.author.to_string(),
+        "agent": t.agent.clone().unwrap_or_default(),
+        "created": t.created.to_string(),
         "path": store.paths.rel(&t.path),
-        "aliases": get_or("aliases", json!([])),
-        "tags": get_or("tags", json!([])),
+        "aliases": t.aliases,
+        "tags": t.tags,
     });
-    for f in [
-        "parents",
-        "supersedes",
-        "revises",
-        "resolves",
-        "answer",
-        "subject",
-        "asserts",
-        "retracts",
-        "sets",
-        "relocates",
-        "from",
-        "to",
-        "summarizes",
-        "formed_from",
-        "files",
-    ] {
-        if m.truthy(f) {
-            rec[f] = val_json(m.get(f).unwrap());
+    // kind-specific fields, present only when they hold something
+    let mut put = |k: &str, v: Value| {
+        let empty = v.as_array().is_some_and(Vec::is_empty) || v.as_str().is_some_and(str::is_empty) || v.is_null();
+        if !empty {
+            rec[k] = v;
         }
+    };
+    let opt = |x: Option<String>| x.map_or(Value::Null, Value::String);
+    put("parents", strings(t.parents()));
+    put("supersedes", strings(t.supersedes()));
+    put("revises", strings(t.revises()));
+    put("resolves", strings(t.resolves()));
+    put("answer", opt(t.answer().map(|a| a.to_string())));
+    put("subject", opt(t.subject().map(|a| a.to_string())));
+    match t.act() {
+        Some(Act::Link { asserts, retracts, .. }) => {
+            put("asserts", strings(asserts));
+            put("retracts", strings(retracts));
+        }
+        Some(Act::Status { sets, .. }) => put("sets", json!(sets.name())),
+        _ => {}
     }
+    put("relocates", strings(t.relocates()));
+    if let Some(Act::Topology { from, to, .. }) = t.act() {
+        put("from", opt(from.clone()));
+        put("to", opt(to.clone()));
+    }
+    put("summarizes", strings(t.summarizes()));
+    put("formed_from", strings(t.formed_from()));
+    put("files", strings(t.files()));
     if t.is_engram() {
         rec["topic"] = json!(store.topic_rel(&store.parent_dir(i)));
         let mut links = vec![];
-        for (r, tid) in store.links_of(i) {
-            let (_, cur) = store.link_target(&r, &tid);
-            let mut l = json!({"relation": r, "target": tid});
-            if let Some(c) = cur.filter(|&c| store.items[c].id() != tid) {
-                l["current"] = json!(store.items[c].id());
+        for link in store.links_of(i) {
+            let (_, cur) = store.link_target(&link);
+            let mut l = json!({"relation": link.rel.name(), "target": link.to.to_string()});
+            if let Some(c) = cur.filter(|c| c.id() != link.to) {
+                l["current"] = json!(c.id().to_string());
             }
             links.push(l);
         }

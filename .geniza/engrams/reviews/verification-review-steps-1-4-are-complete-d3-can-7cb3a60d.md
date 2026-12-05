@@ -1,16 +1,15 @@
----
-id: 01a241ee-06fa-75e5-8aeb-c03c7cb3a60d
-aliases: []
-title: "Verification: review steps 1-4 are complete; D3 can start once two questions are answered"
-kind: outcome
-status: implemented
-author: ai:claude-fable-5-2
-agent: claude-code:1b644981-1946-4bee-bf1f-df643be84ffb
-created: 2026-12-04T10:40:48-06:00
-formed_from: [01a241ec-1c6e-77e5-86f9-5686a7168297]
-links: [relates-to:01a2414b-346d-735e-8564-fba5277d0712, relates-to:01a241c4-e0ce-713c-b3bf-6ad5ef7beff0]
-tags: [review, verification]
----
++++
+id = "01a241ee-06fa-75e5-8aeb-c03c7cb3a60d"
+title = "Verification: review steps 1-4 are complete; D3 can start once two questions are answered"
+kind = "outcome"
+status = "implemented"
+author = "ai:claude-fable-5-2"
+agent = "claude-code:1b644981-1946-4bee-bf1f-df643be84ffb"
+created = 2026-12-04T10:40:48-06:00
+formed_from = ["01a241ec-1c6e-77e5-86f9-5686a7168297"]
+links = [{ rel = "relates-to", to = "01a2414b-346d-735e-8564-fba5277d0712" }, { rel = "relates-to", to = "01a241c4-e0ce-713c-b3bf-6ad5ef7beff0" }]
+tags = ["review", "verification"]
++++
 
 # Verification: review steps 1-4 are complete; D3 can start once two questions are answered
 

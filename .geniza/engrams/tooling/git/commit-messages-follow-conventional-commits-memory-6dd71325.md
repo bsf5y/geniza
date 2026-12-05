@@ -1,16 +1,13 @@
----
-id: 01a245ef-7646-774d-af2d-d83e6dd71325
-aliases: []
-title: "Commit messages follow Conventional Commits; memory-only commits are chore(memory)"
-kind: decision
-status: exploring
-author: ai:claude-opus-5-5
-agent: claude-code:aca09eda-0fd6-4106-84a0-a849c590b8e8
-created: 2026-12-05T05:20:51-06:00
-formed_from: [01a245ef-68a2-721e-a52f-26c4145cf1ee]
-links: []
-tags: []
----
++++
+id = "01a245ef-7646-774d-af2d-d83e6dd71325"
+title = "Commit messages follow Conventional Commits; memory-only commits are chore(memory)"
+kind = "decision"
+status = "exploring"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:aca09eda-0fd6-4106-84a0-a849c590b8e8"
+created = 2026-12-05T05:20:51-06:00
+formed_from = ["01a245ef-68a2-721e-a52f-26c4145cf1ee"]
++++
 
 # Commit messages follow Conventional Commits; memory-only commits are chore(memory)
 

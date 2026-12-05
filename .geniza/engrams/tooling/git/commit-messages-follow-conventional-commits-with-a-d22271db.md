@@ -1,16 +1,14 @@
----
-id: 01a245f3-967b-76ff-bbf8-19e3d22271db
-aliases: []
-title: "Commit messages follow Conventional Commits with a custom mem type, linted by committed"
-kind: decision
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:aca09eda-0fd6-4106-84a0-a849c590b8e8
-created: 2026-12-05T05:25:21-06:00
-formed_from: [01a245f3-9639-7752-b743-c18fa17bf22b]
-links: [supersedes:01a245ef-7646-774d-af2d-d83e6dd71325]
-tags: []
----
++++
+id = "01a245f3-967b-76ff-bbf8-19e3d22271db"
+title = "Commit messages follow Conventional Commits with a custom mem type, linted by committed"
+kind = "decision"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:aca09eda-0fd6-4106-84a0-a849c590b8e8"
+created = 2026-12-05T05:25:21-06:00
+formed_from = ["01a245f3-9639-7752-b743-c18fa17bf22b"]
+links = [{ rel = "supersedes", to = "01a245ef-7646-774d-af2d-d83e6dd71325" }]
++++
 
 # Commit messages follow Conventional Commits with a custom mem type, linted by committed
 

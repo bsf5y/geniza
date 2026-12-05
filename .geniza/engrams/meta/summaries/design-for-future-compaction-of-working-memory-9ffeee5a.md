@@ -1,20 +1,16 @@
----
-id: 01a24121-61ac-73a3-9ca7-5e3e9ffeee5a
-aliases: []
-title: Design for future compaction of working memory
-kind: decision
-status: decided
-author: ai:claude-opus-5-5
-agent: claude-code:9efb2654-907f-4966-910b-ec2519e3c091
-created: 2026-12-04T06:57:16-06:00
-updated: 2026-12-04T07:06:45-06:00
-parents: []
-revises: []
-summarizes: []
-formed_from: [01a2411f-d089-7598-bae7-252cdb8d0776]
-links: [refines:01a24117-34a6-754c-9e56-06b7ce150f54, relates-to:01a24121-6134-7198-8a19-7f1c6b13ca41]
-tags: [memory, compaction, design-principle]
----
++++
+id = "01a24121-61ac-73a3-9ca7-5e3e9ffeee5a"
+title = "Design for future compaction of working memory"
+kind = "decision"
+status = "decided"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:9efb2654-907f-4966-910b-ec2519e3c091"
+created = 2026-12-04T06:57:16-06:00
+updated = 2026-12-04T07:06:45-06:00
+formed_from = ["01a2411f-d089-7598-bae7-252cdb8d0776"]
+links = [{ rel = "refines", to = "01a24117-34a6-754c-9e56-06b7ce150f54" }, { rel = "relates-to", to = "01a24121-6134-7198-8a19-7f1c6b13ca41" }]
+tags = ["memory", "compaction", "design-principle"]
++++
 
 # Design for future compaction of working memory
 

@@ -1,17 +1,17 @@
----
-id: 01a240d2-3993-7f96-91bb-ad138375e982
-aliases: [T0001]
-title: "Thoughts directory as the project's memory store"
-kind: decision
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:9efb2654-907f-4966-910b-ec2519e3c091
-created: 2026-12-04T05:30:48-06:00
-updated: 2026-12-04T06:45:50-06:00
-formed_from: [01a240d1-bb23-7803-869e-8482e7c5b703]
-links: [relates-to:01a240d2-4e7b-7c9d-8470-fcde890b4a74, relates-to:01a240d9-e98e-7754-a971-31d7fa42a153]
-tags: [meta, memory, process, conventions]
----
++++
+id = "01a240d2-3993-7f96-91bb-ad138375e982"
+aliases = ["T0001"]
+title = "Thoughts directory as the project's memory store"
+kind = "decision"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:9efb2654-907f-4966-910b-ec2519e3c091"
+created = 2026-12-04T05:30:48-06:00
+updated = 2026-12-04T06:45:50-06:00
+formed_from = ["01a240d1-bb23-7803-869e-8482e7c5b703"]
+links = [{ rel = "relates-to", to = "01a240d2-4e7b-7c9d-8470-fcde890b4a74" }, { rel = "relates-to", to = "01a240d9-e98e-7754-a971-31d7fa42a153" }]
+tags = ["meta", "memory", "process", "conventions"]
++++
 
 # Thoughts directory as the project's memory store
 

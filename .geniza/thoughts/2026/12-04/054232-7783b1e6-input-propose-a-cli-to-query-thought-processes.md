@@ -1,18 +1,14 @@
----
-id: 01a240dc-f452-7d56-9651-4d0f7783b1e6
-aliases: []
-title: "Input: propose a CLI to query thought processes"
-kind: input
-status: recorded
-author: human:wes-cravens
-agent:
-recorded_by: ai:claude-opus-5-5
-created: 2026-12-04T05:42:32-06:00
-updated: 2026-12-04T06:30:27-06:00
-parents: []
-revises: []
-tags: [input, tooling, cli]
----
++++
+id = "01a240dc-f452-7d56-9651-4d0f7783b1e6"
+title = "Input: propose a CLI to query thought processes"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+recorded_by = "ai:claude-opus-5-5"
+created = 2026-12-04T05:42:32-06:00
+updated = 2026-12-04T06:30:27-06:00
+tags = ["input", "tooling", "cli"]
++++
 
 # Input: propose a CLI to query thought processes
 

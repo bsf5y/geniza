@@ -1,69 +1,99 @@
 === recall check (exit 1)
 --- stdout
 error: thoughts/2024/bad/dir.md is not a regular file
+error: thoughts/2024/bad/link-bogus.md: asserts: unknown relation 'bogus' (allowed: part-of, refines, depends-on, example-of, supersedes, contradicts, relates-to)
+error: thoughts/2024/bad/links.md: thoughts cannot have `links`
 error: thoughts/2024/bad/no-id.md has no front matter `id`; every .md file in thoughts/ and engrams/ (other than INDEX.md, README.md, TEMPLATE.md) must be a memory item
-error: thoughts/<DATE>/<HMS>-<S11>-child.md duplicates the id of thoughts/2024/bad/duplicate.md
-error: engrams/bad-created.md: created 'yesterday' is not an ISO 8601 timestamp with offset
-error: engrams/bad-uuid.md: id '<ID15>' is not a lowercase UUIDv7
-error: engrams/bad-uuid.md: missing required field(s): created, author
-error: provenance cycle: <S1> (T <ID1>) → <S2> (T <ID2>) → <S1> (T <ID1>)
-error: 'part-of' cycle: <S3> (T <ID3>) → <S4> (T <ID4>) → <S3> (T <ID3>)
-error: <S3> (engram): engrams cannot have `parents` (use formed_from)
-error: <S4> (engram): unknown relation 'bogus' (allowed: part-of, refines, depends-on, example-of, supersedes, contradicts, relates-to)
-error: <S4> (engram): relates-to → <S10>, which is not an engram
-error: <S5> (thought): thoughts cannot have `links`
-error: <S5> (thought): only resolution thoughts may have `answer`
-error: <S5> (thought): only status thoughts may have `sets`
-error: <S5> (thought): answer <S11> is not an engram
-error: <S6> (thought): status subject must be an existing engram
-error: <S6> (thought): sets 'superseded', not one of exploring, proposed, decided, implemented, abandoned
-error: <S7> (thought): unknown relation 'bogus'
-error: <S7> (thought): bogus → <S14> must be another engram
-error: <S7> (thought): relates-to → <S11> must be another engram
-error: <S8> (thought): summary source 018fd2a0-0099-7000-8000-000<S8>9 is missing. Source material must never be deleted; restore it (e.g. from git)
-error: <S9> (thought): a thought can only supersede thoughts (engrams use `engram supersede`)
-error: engrams/e1-<S14>.md was edited (working tree). Memory is immutable: restore it (`git restore --staged --worktree engrams/e1-<S14>.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
+error: thoughts/2024/bad/old-link-form.md: asserts: invalid type: string "refines:<UNKNOWN-ID>", expected struct Link
+error: thoughts/2024/bad/status-no-subject.md: a status thought needs a `subject`
+error: thoughts/2024/bad/status-superseded.md: sets 'superseded', not one of exploring, proposed, decided, accepted, implemented, abandoned
+error: thoughts/2024/bad/thought-status.md: a thought's status is recorded, not 'decided'
+error: thoughts/2024/bad/unknown-field.md: unknown field `mood`
+error: thoughts/2024/bad/unknown-kind.md: 'musing' is not a thought kind (input, note, question, resolution, link, status, topology, summary, revision)
+error: thoughts/2024/bad/wrong-kind-field.md: only status thoughts may have `sets`
+error: thoughts/2024/bad/yaml.md has no front matter `id`; every .md file in thoughts/ and engrams/ (other than INDEX.md, README.md, TEMPLATE.md) must be a memory item
+error: thoughts/<DATE>/<HMS>-<S31>-child.md duplicates the id of thoughts/2024/bad/duplicate.md
+error: engrams/bad-author.md: author: 'someone' does not look like human:<name> or ai:<name>
+error: engrams/bad-created.md: created: invalid type: string "yesterday", expected a TOML datetime
+error: engrams/bad-date.md: created: '2024-01-01' is not an ISO 8601 timestamp with offset
+error: engrams/bad-kind.md: 'theory' is not an engram kind (concept, decision, outcome, implementation, artifact, note)
+error: engrams/bad-missing.md: missing field `title`
+error: engrams/bad-parents.md: engrams cannot have `parents`
+error: engrams/bad-ref.md: formed_from: 'T0001' is not a lowercase UUIDv7
+error: engrams/bad-relation.md: links: unknown relation 'bogus' (allowed: part-of, refines, depends-on, example-of, supersedes, contradicts, relates-to)
+error: engrams/bad-status.md: status 'finished' is not one of exploring, proposed, decided, accepted, implemented, abandoned, superseded
+error: engrams/bad-syntax.md: tags: unclosed array, expected `]`
+error: engrams/bad-uuid.md: id: '<ID35>' is not a lowercase UUIDv7
+error: provenance cycle: <S0> (T <ID0>) → <S1> (T <ID1>) → <S0> (T <ID0>)
+error: 'part-of' cycle: <S2> (T <ID2>) → <S3> (T <ID3>) → <S2> (T <ID2>)
+error: 'refines' cycle: <S4> (T <ID4>) → <S4> (T <ID4>)
+error: <S3> (engram): relates-to → <S30>, which is not an engram
+error: <S4> (engram): formed_from <S34> is not a thought
+error: <S4> (engram): links to itself
+error: <S5> (thought): status subject must be an existing engram
+error: <S6> (thought): refines → <S34> must be another engram
+error: <S6> (thought): relates-to → <S31> must be another engram
+error: <S7> (thought): summary source 018fd2a0-0099-7000-8000-000<S7>9 is missing. Source material must never be deleted; restore it (e.g. from git)
+error: <S8> (thought): a thought can only supersede thoughts (engrams use `engram supersede`)
+error: <S8> (thought): answer <S31> is not an engram
+error: <S10> (thought): revises <S9>, which is itself a revision
+error: engrams/e1-<S34>.md was edited (working tree). Memory is immutable: restore it (`git restore --staged --worktree engrams/e1-<S34>.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
 error: engrams/e2-deleted-<GONE>.md was deleted. Memory is never deleted: restore it (`git restore engrams/e2-deleted-<GONE>.md`)
-error: thoughts/<DATE>/<HMS>-<S13>-staged-victim.md was edited (working tree). Memory is immutable: restore it (`git restore --staged --worktree thoughts/<DATE>/<HMS>-<S13>-staged-victim.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
-error: thoughts/<DATE>/<HMS>-<S13>-staged-victim.md was edited (index). Memory is immutable: restore it (`git restore --staged --worktree thoughts/<DATE>/<HMS>-<S13>-staged-victim.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
+error: thoughts/<DATE>/<HMS>-<S33>-staged-victim.md was edited (working tree). Memory is immutable: restore it (`git restore --staged --worktree thoughts/<DATE>/<HMS>-<S33>-staged-victim.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
+error: thoughts/<DATE>/<HMS>-<S33>-staged-victim.md was edited (index). Memory is immutable: restore it (`git restore --staged --worktree thoughts/<DATE>/<HMS>-<S33>-staged-victim.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
 --- stderr
-checked 10 thoughts, 5 engrams, 0 topics: 26 error(s), 0 warning(s), 0 suggestion(s)
+checked 11 thoughts, 4 engrams, 0 topics: 41 error(s), 0 warning(s), 0 suggestion(s)
 === recall check --json (exit 1)
 --- stdout
 {
   "ok": false,
   "errors": [
     "thoughts/2024/bad/dir.md is not a regular file",
+    "thoughts/2024/bad/link-bogus.md: asserts: unknown relation 'bogus' (allowed: part-of, refines, depends-on, example-of, supersedes, contradicts, relates-to)",
+    "thoughts/2024/bad/links.md: thoughts cannot have `links`",
     "thoughts/2024/bad/no-id.md has no front matter `id`; every .md file in thoughts/ and engrams/ (other than INDEX.md, README.md, TEMPLATE.md) must be a memory item",
-    "thoughts/<DATE>/<HMS>-<S11>-child.md duplicates the id of thoughts/2024/bad/duplicate.md",
-    "engrams/bad-created.md: created 'yesterday' is not an ISO 8601 timestamp with offset",
-    "engrams/bad-uuid.md: id '<ID15>' is not a lowercase UUIDv7",
-    "engrams/bad-uuid.md: missing required field(s): created, author",
-    "provenance cycle: <S1> (T <ID1>) → <S2> (T <ID2>) → <S1> (T <ID1>)",
-    "'part-of' cycle: <S3> (T <ID3>) → <S4> (T <ID4>) → <S3> (T <ID3>)",
-    "<S3> (engram): engrams cannot have `parents` (use formed_from)",
-    "<S4> (engram): unknown relation 'bogus' (allowed: part-of, refines, depends-on, example-of, supersedes, contradicts, relates-to)",
-    "<S4> (engram): relates-to → <S10>, which is not an engram",
-    "<S5> (thought): thoughts cannot have `links`",
-    "<S5> (thought): only resolution thoughts may have `answer`",
-    "<S5> (thought): only status thoughts may have `sets`",
-    "<S5> (thought): answer <S11> is not an engram",
-    "<S6> (thought): status subject must be an existing engram",
-    "<S6> (thought): sets 'superseded', not one of exploring, proposed, decided, implemented, abandoned",
-    "<S7> (thought): unknown relation 'bogus'",
-    "<S7> (thought): bogus → <S14> must be another engram",
-    "<S7> (thought): relates-to → <S11> must be another engram",
-    "<S8> (thought): summary source 018fd2a0-0099-7000-8000-000<S8>9 is missing. Source material must never be deleted; restore it (e.g. from git)",
-    "<S9> (thought): a thought can only supersede thoughts (engrams use `engram supersede`)",
-    "engrams/e1-<S14>.md was edited (working tree). Memory is immutable: restore it (`git restore --staged --worktree engrams/e1-<S14>.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)",
+    "thoughts/2024/bad/old-link-form.md: asserts: invalid type: string \"refines:<UNKNOWN-ID>\", expected struct Link",
+    "thoughts/2024/bad/status-no-subject.md: a status thought needs a `subject`",
+    "thoughts/2024/bad/status-superseded.md: sets 'superseded', not one of exploring, proposed, decided, accepted, implemented, abandoned",
+    "thoughts/2024/bad/thought-status.md: a thought's status is recorded, not 'decided'",
+    "thoughts/2024/bad/unknown-field.md: unknown field `mood`",
+    "thoughts/2024/bad/unknown-kind.md: 'musing' is not a thought kind (input, note, question, resolution, link, status, topology, summary, revision)",
+    "thoughts/2024/bad/wrong-kind-field.md: only status thoughts may have `sets`",
+    "thoughts/2024/bad/yaml.md has no front matter `id`; every .md file in thoughts/ and engrams/ (other than INDEX.md, README.md, TEMPLATE.md) must be a memory item",
+    "thoughts/<DATE>/<HMS>-<S31>-child.md duplicates the id of thoughts/2024/bad/duplicate.md",
+    "engrams/bad-author.md: author: 'someone' does not look like human:<name> or ai:<name>",
+    "engrams/bad-created.md: created: invalid type: string \"yesterday\", expected a TOML datetime",
+    "engrams/bad-date.md: created: '2024-01-01' is not an ISO 8601 timestamp with offset",
+    "engrams/bad-kind.md: 'theory' is not an engram kind (concept, decision, outcome, implementation, artifact, note)",
+    "engrams/bad-missing.md: missing field `title`",
+    "engrams/bad-parents.md: engrams cannot have `parents`",
+    "engrams/bad-ref.md: formed_from: 'T0001' is not a lowercase UUIDv7",
+    "engrams/bad-relation.md: links: unknown relation 'bogus' (allowed: part-of, refines, depends-on, example-of, supersedes, contradicts, relates-to)",
+    "engrams/bad-status.md: status 'finished' is not one of exploring, proposed, decided, accepted, implemented, abandoned, superseded",
+    "engrams/bad-syntax.md: tags: unclosed array, expected `]`",
+    "engrams/bad-uuid.md: id: '<ID35>' is not a lowercase UUIDv7",
+    "provenance cycle: <S0> (T <ID0>) → <S1> (T <ID1>) → <S0> (T <ID0>)",
+    "'part-of' cycle: <S2> (T <ID2>) → <S3> (T <ID3>) → <S2> (T <ID2>)",
+    "'refines' cycle: <S4> (T <ID4>) → <S4> (T <ID4>)",
+    "<S3> (engram): relates-to → <S30>, which is not an engram",
+    "<S4> (engram): formed_from <S34> is not a thought",
+    "<S4> (engram): links to itself",
+    "<S5> (thought): status subject must be an existing engram",
+    "<S6> (thought): refines → <S34> must be another engram",
+    "<S6> (thought): relates-to → <S31> must be another engram",
+    "<S7> (thought): summary source 018fd2a0-0099-7000-8000-000<S7>9 is missing. Source material must never be deleted; restore it (e.g. from git)",
+    "<S8> (thought): a thought can only supersede thoughts (engrams use `engram supersede`)",
+    "<S8> (thought): answer <S31> is not an engram",
+    "<S10> (thought): revises <S9>, which is itself a revision",
+    "engrams/e1-<S34>.md was edited (working tree). Memory is immutable: restore it (`git restore --staged --worktree engrams/e1-<S34>.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)",
     "engrams/e2-deleted-<GONE>.md was deleted. Memory is never deleted: restore it (`git restore engrams/e2-deleted-<GONE>.md`)",
-    "thoughts/<DATE>/<HMS>-<S13>-staged-victim.md was edited (working tree). Memory is immutable: restore it (`git restore --staged --worktree thoughts/<DATE>/<HMS>-<S13>-staged-victim.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)",
-    "thoughts/<DATE>/<HMS>-<S13>-staged-victim.md was edited (index). Memory is immutable: restore it (`git restore --staged --worktree thoughts/<DATE>/<HMS>-<S13>-staged-victim.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)"
+    "thoughts/<DATE>/<HMS>-<S33>-staged-victim.md was edited (working tree). Memory is immutable: restore it (`git restore --staged --worktree thoughts/<DATE>/<HMS>-<S33>-staged-victim.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)",
+    "thoughts/<DATE>/<HMS>-<S33>-staged-victim.md was edited (index). Memory is immutable: restore it (`git restore --staged --worktree thoughts/<DATE>/<HMS>-<S33>-staged-victim.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)"
   ],
   "warnings": [],
   "suggestions": [],
-  "thoughts": 10,
-  "engrams": 5,
+  "thoughts": 11,
+  "engrams": 4,
   "topics": 0
 }
 --- stderr
@@ -73,107 +103,154 @@ checked 10 thoughts, 5 engrams, 0 topics: 26 error(s), 0 warning(s), 0 suggestio
 0 unresolved question(s) in 0 item(s); 0 resolved shown
 === recall tree --no-color (exit 0)
 --- stdout
-❖  <S0>  yesterday  ai:x  T <ID0>  [note/recorded]  engrams/
-<S5>  <WHEN>  ai:x  T <ID5>  [note]
-●  <S6>  <WHEN>  ai:x  T <ID6>  [status]
-⇄  <S7>  <WHEN>  ai:x  T <ID7>  [link]
-Σ  <S8>  <WHEN>  ai:x  T <ID8>  [summary]
-✓  <S9>  <WHEN>  ai:x  T <ID9>  [resolution]
-<S10>  <WHEN>  ai:test  Start  [input]
-├── ❖  <S3>  <WHEN>  ai:x  T <ID3>  [note/recorded]  engrams/
-├── ❖  <S4>  <WHEN>  ai:x  T <ID4>  [note/recorded]  engrams/
-├── <S11>  <WHEN>  ai:test  Child  [note]
-├── <S13>  <WHEN>  ai:test  Staged victim  [note]
-└── ❖  <S14>  <WHEN>  ai:test  E1  [note/superseded]  engrams/
-❖  <S15>  ?  ?  Bad  [note/?]  engrams/
+●  <S5>  <WHEN>  ai:x  T <ID5>  [status]
+⇄  <S6>  <WHEN>  ai:x  T <ID6>  [link]
+Σ  <S7>  <WHEN>  ai:x  T <ID7>  [summary]
+✓  <S8>  <WHEN>  ai:x  T <ID8>  [resolution]
+<S30>  <WHEN>  ai:test  Start  [input]
+├── ❖  <S2>  <WHEN>  ai:x  T <ID2>  [note/exploring]  engrams/
+├── ❖  <S3>  <WHEN>  ai:x  T <ID3>  [note/exploring]  engrams/
+├── ✎  <S9>  <WHEN>  ai:x  T <ID9>  → revises <S31>
+│   └── ✎  revised 1×:  <S10>  (latest <WHEN>)
+├── ✎  <S10>  <WHEN>  ai:x  T <ID10>  → revises <S9>
+├── <S31>  <WHEN>  ai:test  Child  [note]
+│   └── ✎  revised 1×:  <S9>  (latest <WHEN>)
+├── <S33>  <WHEN>  ai:test  Staged victim  [note]
+└── ❖  <S34>  <WHEN>  ai:test  E1  [note/superseded]  engrams/
+    └── ❖  <S4>  <WHEN>  ai:x  T <ID4>  [note/exploring]  engrams/
 --- stderr
 === recall index (exit 1)
 --- stdout
 --- stderr
 geniza: cannot index invalid memory:
   thoughts/2024/bad/dir.md is not a regular file
+  thoughts/2024/bad/link-bogus.md: asserts: unknown relation 'bogus' (allowed: part-of, refines, depends-on, example-of, supersedes, contradicts, relates-to)
+  thoughts/2024/bad/links.md: thoughts cannot have `links`
   thoughts/2024/bad/no-id.md has no front matter `id`; every .md file in thoughts/ and engrams/ (other than INDEX.md, README.md, TEMPLATE.md) must be a memory item
-  thoughts/<DATE>/<HMS>-<S11>-child.md duplicates the id of thoughts/2024/bad/duplicate.md
-  engrams/bad-created.md: created 'yesterday' is not an ISO 8601 timestamp with offset
-  engrams/bad-uuid.md: id '<ID15>' is not a lowercase UUIDv7
-  engrams/bad-uuid.md: missing required field(s): created, author
-  provenance cycle: <S1> (T <ID1>) → <S2> (T <ID2>) → <S1> (T <ID1>)
-  'part-of' cycle: <S3> (T <ID3>) → <S4> (T <ID4>) → <S3> (T <ID3>)
-  <S3> (engram): engrams cannot have `parents` (use formed_from)
-  <S4> (engram): unknown relation 'bogus' (allowed: part-of, refines, depends-on, example-of, supersedes, contradicts, relates-to)
-  <S4> (engram): relates-to → <S10>, which is not an engram
-  <S5> (thought): thoughts cannot have `links`
-  <S5> (thought): only resolution thoughts may have `answer`
-  <S5> (thought): only status thoughts may have `sets`
-  <S5> (thought): answer <S11> is not an engram
-  <S6> (thought): status subject must be an existing engram
-  <S6> (thought): sets 'superseded', not one of exploring, proposed, decided, implemented, abandoned
-  <S7> (thought): unknown relation 'bogus'
-  <S7> (thought): bogus → <S14> must be another engram
-  <S7> (thought): relates-to → <S11> must be another engram
-  <S8> (thought): summary source 018fd2a0-0099-7000-8000-000<S8>9 is missing. Source material must never be deleted; restore it (e.g. from git)
-  <S9> (thought): a thought can only supersede thoughts (engrams use `engram supersede`)
-  engrams/e1-<S14>.md was edited (working tree). Memory is immutable: restore it (`git restore --staged --worktree engrams/e1-<S14>.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
+  thoughts/2024/bad/old-link-form.md: asserts: invalid type: string "refines:<UNKNOWN-ID>", expected struct Link
+  thoughts/2024/bad/status-no-subject.md: a status thought needs a `subject`
+  thoughts/2024/bad/status-superseded.md: sets 'superseded', not one of exploring, proposed, decided, accepted, implemented, abandoned
+  thoughts/2024/bad/thought-status.md: a thought's status is recorded, not 'decided'
+  thoughts/2024/bad/unknown-field.md: unknown field `mood`
+  thoughts/2024/bad/unknown-kind.md: 'musing' is not a thought kind (input, note, question, resolution, link, status, topology, summary, revision)
+  thoughts/2024/bad/wrong-kind-field.md: only status thoughts may have `sets`
+  thoughts/2024/bad/yaml.md has no front matter `id`; every .md file in thoughts/ and engrams/ (other than INDEX.md, README.md, TEMPLATE.md) must be a memory item
+  thoughts/<DATE>/<HMS>-<S31>-child.md duplicates the id of thoughts/2024/bad/duplicate.md
+  engrams/bad-author.md: author: 'someone' does not look like human:<name> or ai:<name>
+  engrams/bad-created.md: created: invalid type: string "yesterday", expected a TOML datetime
+  engrams/bad-date.md: created: '2024-01-01' is not an ISO 8601 timestamp with offset
+  engrams/bad-kind.md: 'theory' is not an engram kind (concept, decision, outcome, implementation, artifact, note)
+  engrams/bad-missing.md: missing field `title`
+  engrams/bad-parents.md: engrams cannot have `parents`
+  engrams/bad-ref.md: formed_from: 'T0001' is not a lowercase UUIDv7
+  engrams/bad-relation.md: links: unknown relation 'bogus' (allowed: part-of, refines, depends-on, example-of, supersedes, contradicts, relates-to)
+  engrams/bad-status.md: status 'finished' is not one of exploring, proposed, decided, accepted, implemented, abandoned, superseded
+  engrams/bad-syntax.md: tags: unclosed array, expected `]`
+  engrams/bad-uuid.md: id: '<ID35>' is not a lowercase UUIDv7
+  provenance cycle: <S0> (T <ID0>) → <S1> (T <ID1>) → <S0> (T <ID0>)
+  'part-of' cycle: <S2> (T <ID2>) → <S3> (T <ID3>) → <S2> (T <ID2>)
+  'refines' cycle: <S4> (T <ID4>) → <S4> (T <ID4>)
+  <S3> (engram): relates-to → <S30>, which is not an engram
+  <S4> (engram): formed_from <S34> is not a thought
+  <S4> (engram): links to itself
+  <S5> (thought): status subject must be an existing engram
+  <S6> (thought): refines → <S34> must be another engram
+  <S6> (thought): relates-to → <S31> must be another engram
+  <S7> (thought): summary source 018fd2a0-0099-7000-8000-000<S7>9 is missing. Source material must never be deleted; restore it (e.g. from git)
+  <S8> (thought): a thought can only supersede thoughts (engrams use `engram supersede`)
+  <S8> (thought): answer <S31> is not an engram
+  <S10> (thought): revises <S9>, which is itself a revision
+  engrams/e1-<S34>.md was edited (working tree). Memory is immutable: restore it (`git restore --staged --worktree engrams/e1-<S34>.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
   engrams/e2-deleted-<GONE>.md was deleted. Memory is never deleted: restore it (`git restore engrams/e2-deleted-<GONE>.md`)
-  thoughts/<DATE>/<HMS>-<S13>-staged-victim.md was edited (working tree). Memory is immutable: restore it (`git restore --staged --worktree thoughts/<DATE>/<HMS>-<S13>-staged-victim.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
-  thoughts/<DATE>/<HMS>-<S13>-staged-victim.md was edited (index). Memory is immutable: restore it (`git restore --staged --worktree thoughts/<DATE>/<HMS>-<S13>-staged-victim.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
+  thoughts/<DATE>/<HMS>-<S33>-staged-victim.md was edited (working tree). Memory is immutable: restore it (`git restore --staged --worktree thoughts/<DATE>/<HMS>-<S33>-staged-victim.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
+  thoughts/<DATE>/<HMS>-<S33>-staged-victim.md was edited (index). Memory is immutable: restore it (`git restore --staged --worktree thoughts/<DATE>/<HMS>-<S33>-staged-victim.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
 === recall new --title x --author ai:t (exit 1)
 --- stdout
 --- stderr
 geniza: refusing to write; memory would be invalid:
   thoughts/2024/bad/dir.md is not a regular file
+  thoughts/2024/bad/link-bogus.md: asserts: unknown relation 'bogus' (allowed: part-of, refines, depends-on, example-of, supersedes, contradicts, relates-to)
+  thoughts/2024/bad/links.md: thoughts cannot have `links`
   thoughts/2024/bad/no-id.md has no front matter `id`; every .md file in thoughts/ and engrams/ (other than INDEX.md, README.md, TEMPLATE.md) must be a memory item
-  thoughts/<DATE>/<HMS>-<S11>-child.md duplicates the id of thoughts/2024/bad/duplicate.md
-  engrams/bad-created.md: created 'yesterday' is not an ISO 8601 timestamp with offset
-  engrams/bad-uuid.md: id '<ID15>' is not a lowercase UUIDv7
-  engrams/bad-uuid.md: missing required field(s): created, author
-  provenance cycle: <S1> (T <ID1>) → <S2> (T <ID2>) → <S1> (T <ID1>)
-  'part-of' cycle: <S3> (T <ID3>) → <S4> (T <ID4>) → <S3> (T <ID3>)
-  <S3> (engram): engrams cannot have `parents` (use formed_from)
-  <S4> (engram): unknown relation 'bogus' (allowed: part-of, refines, depends-on, example-of, supersedes, contradicts, relates-to)
-  <S4> (engram): relates-to → <S10>, which is not an engram
-  <S5> (thought): thoughts cannot have `links`
-  <S5> (thought): only resolution thoughts may have `answer`
-  <S5> (thought): only status thoughts may have `sets`
-  <S5> (thought): answer <S11> is not an engram
-  <S6> (thought): status subject must be an existing engram
-  <S6> (thought): sets 'superseded', not one of exploring, proposed, decided, implemented, abandoned
-  <S7> (thought): unknown relation 'bogus'
-  <S7> (thought): bogus → <S14> must be another engram
-  <S7> (thought): relates-to → <S11> must be another engram
-  <S8> (thought): summary source 018fd2a0-0099-7000-8000-000<S8>9 is missing. Source material must never be deleted; restore it (e.g. from git)
-  <S9> (thought): a thought can only supersede thoughts (engrams use `engram supersede`)
-  engrams/e1-<S14>.md was edited (working tree). Memory is immutable: restore it (`git restore --staged --worktree engrams/e1-<S14>.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
+  thoughts/2024/bad/old-link-form.md: asserts: invalid type: string "refines:<UNKNOWN-ID>", expected struct Link
+  thoughts/2024/bad/status-no-subject.md: a status thought needs a `subject`
+  thoughts/2024/bad/status-superseded.md: sets 'superseded', not one of exploring, proposed, decided, accepted, implemented, abandoned
+  thoughts/2024/bad/thought-status.md: a thought's status is recorded, not 'decided'
+  thoughts/2024/bad/unknown-field.md: unknown field `mood`
+  thoughts/2024/bad/unknown-kind.md: 'musing' is not a thought kind (input, note, question, resolution, link, status, topology, summary, revision)
+  thoughts/2024/bad/wrong-kind-field.md: only status thoughts may have `sets`
+  thoughts/2024/bad/yaml.md has no front matter `id`; every .md file in thoughts/ and engrams/ (other than INDEX.md, README.md, TEMPLATE.md) must be a memory item
+  thoughts/<DATE>/<HMS>-<S31>-child.md duplicates the id of thoughts/2024/bad/duplicate.md
+  engrams/bad-author.md: author: 'someone' does not look like human:<name> or ai:<name>
+  engrams/bad-created.md: created: invalid type: string "yesterday", expected a TOML datetime
+  engrams/bad-date.md: created: '2024-01-01' is not an ISO 8601 timestamp with offset
+  engrams/bad-kind.md: 'theory' is not an engram kind (concept, decision, outcome, implementation, artifact, note)
+  engrams/bad-missing.md: missing field `title`
+  engrams/bad-parents.md: engrams cannot have `parents`
+  engrams/bad-ref.md: formed_from: 'T0001' is not a lowercase UUIDv7
+  engrams/bad-relation.md: links: unknown relation 'bogus' (allowed: part-of, refines, depends-on, example-of, supersedes, contradicts, relates-to)
+  engrams/bad-status.md: status 'finished' is not one of exploring, proposed, decided, accepted, implemented, abandoned, superseded
+  engrams/bad-syntax.md: tags: unclosed array, expected `]`
+  engrams/bad-uuid.md: id: '<ID35>' is not a lowercase UUIDv7
+  provenance cycle: <S0> (T <ID0>) → <S1> (T <ID1>) → <S0> (T <ID0>)
+  'part-of' cycle: <S2> (T <ID2>) → <S3> (T <ID3>) → <S2> (T <ID2>)
+  'refines' cycle: <S4> (T <ID4>) → <S4> (T <ID4>)
+  <S3> (engram): relates-to → <S30>, which is not an engram
+  <S4> (engram): formed_from <S34> is not a thought
+  <S4> (engram): links to itself
+  <S5> (thought): status subject must be an existing engram
+  <S6> (thought): refines → <S34> must be another engram
+  <S6> (thought): relates-to → <S31> must be another engram
+  <S7> (thought): summary source 018fd2a0-0099-7000-8000-000<S7>9 is missing. Source material must never be deleted; restore it (e.g. from git)
+  <S8> (thought): a thought can only supersede thoughts (engrams use `engram supersede`)
+  <S8> (thought): answer <S31> is not an engram
+  <S10> (thought): revises <S9>, which is itself a revision
+  engrams/e1-<S34>.md was edited (working tree). Memory is immutable: restore it (`git restore --staged --worktree engrams/e1-<S34>.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
   engrams/e2-deleted-<GONE>.md was deleted. Memory is never deleted: restore it (`git restore engrams/e2-deleted-<GONE>.md`)
-  thoughts/<DATE>/<HMS>-<S13>-staged-victim.md was edited (working tree). Memory is immutable: restore it (`git restore --staged --worktree thoughts/<DATE>/<HMS>-<S13>-staged-victim.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
-  thoughts/<DATE>/<HMS>-<S13>-staged-victim.md was edited (index). Memory is immutable: restore it (`git restore --staged --worktree thoughts/<DATE>/<HMS>-<S13>-staged-victim.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
-=== recall engram new --kind note --title x --from <ID10> --author ai:t --body b (exit 1)
+  thoughts/<DATE>/<HMS>-<S33>-staged-victim.md was edited (working tree). Memory is immutable: restore it (`git restore --staged --worktree thoughts/<DATE>/<HMS>-<S33>-staged-victim.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
+  thoughts/<DATE>/<HMS>-<S33>-staged-victim.md was edited (index). Memory is immutable: restore it (`git restore --staged --worktree thoughts/<DATE>/<HMS>-<S33>-staged-victim.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
+=== recall engram new --kind note --title x --from <ID30> --author ai:t --body b (exit 1)
 --- stdout
 --- stderr
 geniza: refusing to write; memory would be invalid:
   thoughts/2024/bad/dir.md is not a regular file
+  thoughts/2024/bad/link-bogus.md: asserts: unknown relation 'bogus' (allowed: part-of, refines, depends-on, example-of, supersedes, contradicts, relates-to)
+  thoughts/2024/bad/links.md: thoughts cannot have `links`
   thoughts/2024/bad/no-id.md has no front matter `id`; every .md file in thoughts/ and engrams/ (other than INDEX.md, README.md, TEMPLATE.md) must be a memory item
-  thoughts/<DATE>/<HMS>-<S11>-child.md duplicates the id of thoughts/2024/bad/duplicate.md
-  engrams/bad-created.md: created 'yesterday' is not an ISO 8601 timestamp with offset
-  engrams/bad-uuid.md: id '<ID15>' is not a lowercase UUIDv7
-  engrams/bad-uuid.md: missing required field(s): created, author
-  provenance cycle: <S1> (T <ID1>) → <S2> (T <ID2>) → <S1> (T <ID1>)
-  'part-of' cycle: <S3> (T <ID3>) → <S4> (T <ID4>) → <S3> (T <ID3>)
-  <S3> (engram): engrams cannot have `parents` (use formed_from)
-  <S4> (engram): unknown relation 'bogus' (allowed: part-of, refines, depends-on, example-of, supersedes, contradicts, relates-to)
-  <S4> (engram): relates-to → <S10>, which is not an engram
-  <S5> (thought): thoughts cannot have `links`
-  <S5> (thought): only resolution thoughts may have `answer`
-  <S5> (thought): only status thoughts may have `sets`
-  <S5> (thought): answer <S11> is not an engram
-  <S6> (thought): status subject must be an existing engram
-  <S6> (thought): sets 'superseded', not one of exploring, proposed, decided, implemented, abandoned
-  <S7> (thought): unknown relation 'bogus'
-  <S7> (thought): bogus → <S14> must be another engram
-  <S7> (thought): relates-to → <S11> must be another engram
-  <S8> (thought): summary source 018fd2a0-0099-7000-8000-000<S8>9 is missing. Source material must never be deleted; restore it (e.g. from git)
-  <S9> (thought): a thought can only supersede thoughts (engrams use `engram supersede`)
-  engrams/e1-<S14>.md was edited (working tree). Memory is immutable: restore it (`git restore --staged --worktree engrams/e1-<S14>.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
+  thoughts/2024/bad/old-link-form.md: asserts: invalid type: string "refines:<UNKNOWN-ID>", expected struct Link
+  thoughts/2024/bad/status-no-subject.md: a status thought needs a `subject`
+  thoughts/2024/bad/status-superseded.md: sets 'superseded', not one of exploring, proposed, decided, accepted, implemented, abandoned
+  thoughts/2024/bad/thought-status.md: a thought's status is recorded, not 'decided'
+  thoughts/2024/bad/unknown-field.md: unknown field `mood`
+  thoughts/2024/bad/unknown-kind.md: 'musing' is not a thought kind (input, note, question, resolution, link, status, topology, summary, revision)
+  thoughts/2024/bad/wrong-kind-field.md: only status thoughts may have `sets`
+  thoughts/2024/bad/yaml.md has no front matter `id`; every .md file in thoughts/ and engrams/ (other than INDEX.md, README.md, TEMPLATE.md) must be a memory item
+  thoughts/<DATE>/<HMS>-<S31>-child.md duplicates the id of thoughts/2024/bad/duplicate.md
+  engrams/bad-author.md: author: 'someone' does not look like human:<name> or ai:<name>
+  engrams/bad-created.md: created: invalid type: string "yesterday", expected a TOML datetime
+  engrams/bad-date.md: created: '2024-01-01' is not an ISO 8601 timestamp with offset
+  engrams/bad-kind.md: 'theory' is not an engram kind (concept, decision, outcome, implementation, artifact, note)
+  engrams/bad-missing.md: missing field `title`
+  engrams/bad-parents.md: engrams cannot have `parents`
+  engrams/bad-ref.md: formed_from: 'T0001' is not a lowercase UUIDv7
+  engrams/bad-relation.md: links: unknown relation 'bogus' (allowed: part-of, refines, depends-on, example-of, supersedes, contradicts, relates-to)
+  engrams/bad-status.md: status 'finished' is not one of exploring, proposed, decided, accepted, implemented, abandoned, superseded
+  engrams/bad-syntax.md: tags: unclosed array, expected `]`
+  engrams/bad-uuid.md: id: '<ID35>' is not a lowercase UUIDv7
+  provenance cycle: <S0> (T <ID0>) → <S1> (T <ID1>) → <S0> (T <ID0>)
+  'part-of' cycle: <S2> (T <ID2>) → <S3> (T <ID3>) → <S2> (T <ID2>)
+  'refines' cycle: <S4> (T <ID4>) → <S4> (T <ID4>)
+  <S3> (engram): relates-to → <S30>, which is not an engram
+  <S4> (engram): formed_from <S34> is not a thought
+  <S4> (engram): links to itself
+  <S5> (thought): status subject must be an existing engram
+  <S6> (thought): refines → <S34> must be another engram
+  <S6> (thought): relates-to → <S31> must be another engram
+  <S7> (thought): summary source 018fd2a0-0099-7000-8000-000<S7>9 is missing. Source material must never be deleted; restore it (e.g. from git)
+  <S8> (thought): a thought can only supersede thoughts (engrams use `engram supersede`)
+  <S8> (thought): answer <S31> is not an engram
+  <S10> (thought): revises <S9>, which is itself a revision
+  engrams/e1-<S34>.md was edited (working tree). Memory is immutable: restore it (`git restore --staged --worktree engrams/e1-<S34>.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
   engrams/e2-deleted-<GONE>.md was deleted. Memory is never deleted: restore it (`git restore engrams/e2-deleted-<GONE>.md`)
-  thoughts/<DATE>/<HMS>-<S13>-staged-victim.md was edited (working tree). Memory is immutable: restore it (`git restore --staged --worktree thoughts/<DATE>/<HMS>-<S13>-staged-victim.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
-  thoughts/<DATE>/<HMS>-<S13>-staged-victim.md was edited (index). Memory is immutable: restore it (`git restore --staged --worktree thoughts/<DATE>/<HMS>-<S13>-staged-victim.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
+  thoughts/<DATE>/<HMS>-<S33>-staged-victim.md was edited (working tree). Memory is immutable: restore it (`git restore --staged --worktree thoughts/<DATE>/<HMS>-<S33>-staged-victim.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)
+  thoughts/<DATE>/<HMS>-<S33>-staged-victim.md was edited (index). Memory is immutable: restore it (`git restore --staged --worktree thoughts/<DATE>/<HMS>-<S33>-staged-victim.md`) and record a new version instead (`engram supersede`, or a thought with `--supersedes`)

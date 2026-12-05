@@ -1,16 +1,14 @@
----
-id: 01a2461d-7a3c-7354-b2c2-decead441031
-aliases: []
-title: "geniza commit commits new memory alone as mem: record …; the Stop hook runs it every turn"
-kind: implementation
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:61f5ede5-8296-4b90-81c8-3df76932b66d
-created: 2026-12-05T06:11:06-06:00
-formed_from: [01a2461a-205a-776b-b4be-db4527fdb6a6]
-links: [refines:01a245fe-f3ef-778e-9c4c-71499f56793d]
-tags: []
----
++++
+id = "01a2461d-7a3c-7354-b2c2-decead441031"
+title = "geniza commit commits new memory alone as mem: record …; the Stop hook runs it every turn"
+kind = "implementation"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:61f5ede5-8296-4b90-81c8-3df76932b66d"
+created = 2026-12-05T06:11:06-06:00
+formed_from = ["01a2461a-205a-776b-b4be-db4527fdb6a6"]
+links = [{ rel = "refines", to = "01a245fe-f3ef-778e-9c4c-71499f56793d" }]
++++
 
 # geniza commit commits new memory alone as mem: record …; the Stop hook runs it every turn
 

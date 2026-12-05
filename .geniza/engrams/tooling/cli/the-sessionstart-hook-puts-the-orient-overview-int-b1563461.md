@@ -1,16 +1,15 @@
----
-id: 01a2449f-3b72-77cf-afb0-c737b1563461
-aliases: []
-title: "The SessionStart hook puts the orient overview into the agent's context"
-kind: implementation
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:4942d549-b89b-494a-a96a-6b3dc9139ea5
-created: 2026-12-04T23:13:35-06:00
-formed_from: [01a2449f-3b3e-715b-ba05-85afade1b5cc]
-links: [refines:01a24422-8301-7141-a21b-7a174c4300ea, supersedes:01a24496-6770-749e-a79d-59e569d63121]
-tags: [hooks]
----
++++
+id = "01a2449f-3b72-77cf-afb0-c737b1563461"
+title = "The SessionStart hook puts the orient overview into the agent's context"
+kind = "implementation"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:4942d549-b89b-494a-a96a-6b3dc9139ea5"
+created = 2026-12-04T23:13:35-06:00
+formed_from = ["01a2449f-3b3e-715b-ba05-85afade1b5cc"]
+links = [{ rel = "refines", to = "01a24422-8301-7141-a21b-7a174c4300ea" }, { rel = "supersedes", to = "01a24496-6770-749e-a79d-59e569d63121" }]
+tags = ["hooks"]
++++
 
 # The SessionStart hook puts the orient overview into the agent's context
 

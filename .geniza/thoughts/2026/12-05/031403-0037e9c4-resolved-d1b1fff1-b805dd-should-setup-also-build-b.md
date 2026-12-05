@@ -1,16 +1,14 @@
----
-id: 01a2457b-61a3-776a-8bfa-bf3a0037e9c4
-aliases: []
-title: "Resolved d1b1fff1#b805dd: Should `setup` also build `bin/recall` when the binary is mi"
-kind: resolution
-status: recorded
-author: ai:claude-opus-5-5
-agent: claude-code:432daa6d-76c0-421a-ad33-a9de9982fa89
-created: 2026-12-05T03:14:03-06:00
-parents: [01a2457b-60bc-7449-b9fc-1dced249512f]
-resolves: ["01a243d3-9713-727d-9724-b427d1b1fff1#b805dd"]
-tags: []
----
++++
+id = "01a2457b-61a3-776a-8bfa-bf3a0037e9c4"
+title = "Resolved d1b1fff1#b805dd: Should `setup` also build `bin/recall` when the binary is mi"
+kind = "resolution"
+status = "recorded"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:432daa6d-76c0-421a-ad33-a9de9982fa89"
+created = 2026-12-05T03:14:03-06:00
+parents = ["01a2457b-60bc-7449-b9fc-1dced249512f"]
+resolves = [{ item = "01a243d3-9713-727d-9724-b427d1b1fff1", question = "b805dd" }]
++++
 
 # Resolved d1b1fff1#b805dd: Should `setup` also build `bin/recall` when the binary is mi
 

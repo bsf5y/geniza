@@ -1,21 +1,19 @@
----
-id: 01a2412a-56ad-741d-b9af-a979675cb904
-aliases: []
-title: "Memory system design (engrams in meta/)"
-kind: summary
-status: recorded
-author: ai:claude-opus-5-5
-agent: claude-code:9efb2654-907f-4966-910b-ec2519e3c091
-created: 2026-12-04T07:07:03-06:00
-updated: 2026-12-04T07:07:03-06:00
-parents: [01a24127-8a7d-703b-92a1-cace8430988c]
-revises: []
-summarizes: [01a240d2-3993-7f96-91bb-ad138375e982, 01a240d2-4e7b-7c9d-8470-fcde890b4a74, 01a240d9-e98e-7754-a971-31d7fa42a153, 01a240e1-8352-72d8-a10f-1fa88650fc9e, 01a24109-2e5f-76cc-acd4-64f59b96aedb, 01a24109-2ed6-76e3-95bf-3a4b5c4f6cda, 01a24117-34a6-754c-9e56-06b7ce150f54, 01a24121-61ac-73a3-9ca7-5e3e9ffeee5a, 01a2412a-55b2-7376-8da8-729a35f89f1e]
-view: "--engrams --topic meta"
-materialized: 2026-12-04T07:07:03-06:00
-digest: 3ac1fc633e03
-tags: [summary, memory]
----
++++
+id = "01a2412a-56ad-741d-b9af-a979675cb904"
+title = "Memory system design (engrams in meta/)"
+kind = "summary"
+status = "recorded"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:9efb2654-907f-4966-910b-ec2519e3c091"
+created = 2026-12-04T07:07:03-06:00
+updated = 2026-12-04T07:07:03-06:00
+parents = ["01a24127-8a7d-703b-92a1-cace8430988c"]
+summarizes = ["01a240d2-3993-7f96-91bb-ad138375e982", "01a240d2-4e7b-7c9d-8470-fcde890b4a74", "01a240d9-e98e-7754-a971-31d7fa42a153", "01a240e1-8352-72d8-a10f-1fa88650fc9e", "01a24109-2e5f-76cc-acd4-64f59b96aedb", "01a24109-2ed6-76e3-95bf-3a4b5c4f6cda", "01a24117-34a6-754c-9e56-06b7ce150f54", "01a24121-61ac-73a3-9ca7-5e3e9ffeee5a", "01a2412a-55b2-7376-8da8-729a35f89f1e"]
+view = "--engrams --topic meta"
+materialized = 2026-12-04T07:07:03-06:00
+digest = "3ac1fc633e03"
+tags = ["summary", "memory"]
++++
 
 # Memory system design (engrams in meta/)
 

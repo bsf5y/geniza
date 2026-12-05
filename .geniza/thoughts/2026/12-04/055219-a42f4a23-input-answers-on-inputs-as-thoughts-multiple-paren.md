@@ -1,18 +1,15 @@
----
-id: 01a240e5-ebcc-74ef-a761-5abca42f4a23
-aliases: []
-title: "Input: answers on inputs-as-thoughts, multiple parents, ID format"
-kind: input
-status: recorded
-author: human:wes-cravens
-agent:
-recorded_by: ai:claude-opus-5-5
-created: 2026-12-04T05:52:19-06:00
-updated: 2026-12-04T06:30:27-06:00
-parents: [01a240e1-8352-72d8-a10f-1fa88650fc9e]
-revises: []
-tags: [input, provenance, schema]
----
++++
+id = "01a240e5-ebcc-74ef-a761-5abca42f4a23"
+title = "Input: answers on inputs-as-thoughts, multiple parents, ID format"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+recorded_by = "ai:claude-opus-5-5"
+created = 2026-12-04T05:52:19-06:00
+updated = 2026-12-04T06:30:27-06:00
+parents = ["01a240e1-8352-72d8-a10f-1fa88650fc9e"]
+tags = ["input", "provenance", "schema"]
++++
 
 # Input: answers on inputs-as-thoughts, multiple parents, ID format
 

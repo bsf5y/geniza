@@ -1,16 +1,14 @@
----
-id: 01a2457b-60f4-77dc-bc15-4c48290a6fa6
-aliases: []
-title: "Writes proceed with a warning on a filesystem without file locks; other lock errors still refuse"
-kind: implementation
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:432daa6d-76c0-421a-ad33-a9de9982fa89
-created: 2026-12-05T03:14:03-06:00
-formed_from: [01a2457b-60bc-7449-b9fc-1dced249512f]
-links: [refines:01a2432b-7ad5-739a-9bc5-5eadf3885e07]
-tags: []
----
++++
+id = "01a2457b-60f4-77dc-bc15-4c48290a6fa6"
+title = "Writes proceed with a warning on a filesystem without file locks; other lock errors still refuse"
+kind = "implementation"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:432daa6d-76c0-421a-ad33-a9de9982fa89"
+created = 2026-12-05T03:14:03-06:00
+formed_from = ["01a2457b-60bc-7449-b9fc-1dced249512f"]
+links = [{ rel = "refines", to = "01a2432b-7ad5-739a-9bc5-5eadf3885e07" }]
++++
 
 # Writes proceed with a warning on a filesystem without file locks; other lock errors still refuse
 

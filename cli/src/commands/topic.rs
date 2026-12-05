@@ -2,7 +2,7 @@
 
 use crate::commands::args::WriterArgs;
 use crate::commands::common::{TOPOLOGY_NEEDS_CAUSE, cause_ids, need_topic_dir, record_change};
-use crate::frontmatter::Val;
+use crate::model::Act;
 use crate::output::outln;
 use crate::paths::{Paths, read_text};
 use crate::render::GENERATED_MARK;
@@ -99,10 +99,9 @@ pub(crate) fn new(p: &Paths, a: &TopicNewArgs) -> Result<()> {
         made.push(record_change(
             &store,
             &a.w,
-            "topology",
+            Act::Topology { relocates: vec![], from: None, to: Some(store.topic_label(dir)) },
             &format!("Created topic {}/", store.topic_rel(dir)),
             desc,
-            vec![("to", Val::S(store.topic_label(dir)))],
         )?);
     }
     let ids = stage(&mut store, made)?;
@@ -132,10 +131,9 @@ pub(crate) fn rename(p: &Paths, a: &TopicRenameArgs) -> Result<()> {
     let t = record_change(
         &store,
         &a.w,
-        "topology",
+        Act::Topology { relocates: vec![], from: Some(store.topic_label(&d)), to: Some(store.topic_label(&dest)) },
         &format!("Renamed topic {}/ → {}/", store.topic_rel(&d), store.topic_rel(&dest)),
         "",
-        vec![("from", Val::S(store.topic_label(&d))), ("to", Val::S(store.topic_label(&dest)))],
     )?;
     let ids = stage(&mut store, vec![t])?;
     move_all(p, &[(d.clone(), dest.clone())])?;
@@ -170,10 +168,9 @@ pub(crate) fn move_(p: &Paths, a: &TopicMoveArgs) -> Result<()> {
     let t = record_change(
         &store,
         &a.w,
-        "topology",
+        Act::Topology { relocates: vec![], from: Some(store.topic_label(&d)), to: Some(store.topic_label(&dest)) },
         &format!("Moved topic {}/ → {}/", store.topic_rel(&d), store.topic_rel(&dest)),
         "",
-        vec![("from", Val::S(store.topic_label(&d))), ("to", Val::S(store.topic_label(&dest)))],
     )?;
     let ids = stage(&mut store, vec![t])?;
     move_all(p, &[(d, dest)])?;

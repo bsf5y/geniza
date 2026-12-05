@@ -92,7 +92,7 @@ fn on(p: &Paths, a: &OnArgs) -> Result<()> {
     } else {
         let from = was.since.as_deref().map_or_else(|| "an unknown time".to_string(), when);
         let title = format!("Gap: memory recording was off from {from} to {}", when(&now_iso()));
-        let m = Make::thought(&title, "note", Some(gap_body(p, &was, &gaps)), vec![]);
+        let m = Make::thought(&title, crate::model::Act::Note, Some(gap_body(p, &was, &gaps)), vec![]);
         Some(
             make(p, &a.who, &["gap".to_string()], m)
                 .context("cannot record the gap note (pass --author, or --no-note)")?,
@@ -104,7 +104,7 @@ fn on(p: &Paths, a: &OnArgs) -> Result<()> {
     if let Some(t) = note {
         let _lock = crate::write::lock_memory(p)?;
         let mut store = Store::load(p);
-        let id = t.id().to_string();
+        let id = t.id();
         crate::write::apply(&mut store, vec![t])?;
         outln!("recorded the gap ({} session(s) worked while it was off): {id}", gaps.len());
     }

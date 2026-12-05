@@ -1,16 +1,13 @@
----
-id: 01a2469c-db56-754d-8412-96f94ab6cd43
-aliases: []
-title: "Architecture review of cli/ (paad:agentic-architecture, 2026-12-05): 15 strengths and 24 flaws in the report"
-kind: outcome
-status: decided
-author: ai:claude-fable-5-2
-agent: claude-code:64e8d3cb-284d-4242-b9be-b2a18dbc91aa
-created: 2026-12-05T08:30:14-06:00
-formed_from: [01a2468c-a775-77f7-b0fe-0b5710679b72]
-links: []
-tags: []
----
++++
+id = "01a2469c-db56-754d-8412-96f94ab6cd43"
+title = "Architecture review of cli/ (paad:agentic-architecture, 2026-12-05): 15 strengths and 24 flaws in the report"
+kind = "outcome"
+status = "decided"
+author = "ai:claude-fable-5-2"
+agent = "claude-code:64e8d3cb-284d-4242-b9be-b2a18dbc91aa"
+created = 2026-12-05T08:30:14-06:00
+formed_from = ["01a2468c-a775-77f7-b0fe-0b5710679b72"]
++++
 
 # Architecture review of cli/ (paad:agentic-architecture, 2026-12-05): 15 strengths and 24 flaws in the report
 

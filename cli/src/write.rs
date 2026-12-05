@@ -1,10 +1,11 @@
 //! Writing memory: validate in memory first, then create files exclusively (never overwriting), all or none.
 
-use crate::frontmatter::dump_front_matter;
+use crate::frontmatter::dump_item;
+use crate::model::Id;
 use crate::output::errln;
 use crate::paths::Paths;
 use crate::store::{Item, Store};
-use crate::validate::{expected_path, file_name, hard_errors, thought_dir};
+use crate::validate::{expected_path, hard_errors};
 use anyhow::{Context, Result, anyhow, bail};
 use std::fs::OpenOptions;
 use std::io::Write;
@@ -51,8 +52,8 @@ pub(crate) fn safe_write(p: &Paths, path: &Path, text: &str) -> Result<()> {
 }
 
 /// Add NEW items to the store and validate the result; nothing is written yet. Returns their IDs.
-pub(crate) fn stage(store: &mut Store, new: Vec<Item>) -> Result<Vec<String>> {
-    let ids: Vec<String> = new.iter().map(|t| t.id().to_string()).collect();
+pub(crate) fn stage(store: &mut Store, new: Vec<Item>) -> Result<Vec<Id>> {
+    let ids: Vec<Id> = new.iter().map(|t| t.id()).collect();
     for t in new {
         store.add(t);
     }
@@ -61,21 +62,21 @@ pub(crate) fn stage(store: &mut Store, new: Vec<Item>) -> Result<Vec<String>> {
         bail!("refusing to write; memory would be invalid:\n  {}", errs.join("\n  "));
     }
     for id in &ids {
-        let i = store.by_id(id).unwrap();
-        if store.items[i].is_thought() {
-            let path = thought_dir(store, i).join(file_name(store, i));
-            store.items[i].path = path;
+        let h = store.get(*id).unwrap();
+        if store[h].is_thought() {
+            let path = expected_path(&store.paths, &store[h]);
+            store.item_mut(h).path = path;
         }
-        if store.items[i].path.exists() {
-            bail!("refusing to overwrite {}: memory is immutable", store.paths.rel(&store.items[i].path));
+        if store[h].path.exists() {
+            bail!("refusing to overwrite {}: memory is immutable", store.paths.rel(&store[h].path));
         }
     }
     Ok(ids)
 }
 
 /// The staged items, by ID.
-pub(crate) fn staged(store: &Store, ids: &[String]) -> Vec<Item> {
-    ids.iter().map(|id| store.items[store.by_id(id).unwrap()].clone()).collect()
+pub(crate) fn staged(store: &Store, ids: &[Id]) -> Vec<Item> {
+    ids.iter().map(|id| store[store.get(*id).unwrap()].clone()).collect()
 }
 
 /// Write staged items, all or none: each goes to a hidden temporary file beside its target, then is hard-linked
@@ -100,8 +101,7 @@ pub(crate) fn write_items(p: &Paths, new: &[Item]) -> Result<()> {
                 .open(&tmp)
                 .map_err(|e| os_error(&e, &tmp, None).context("nothing written"))?;
             temps.push(tmp.clone());
-            f.write_all((dump_front_matter(&t.meta) + &t.body).as_bytes())
-                .map_err(|e| os_error(&e, &tmp, None).context("nothing written"))?;
+            f.write_all(dump_item(t).as_bytes()).map_err(|e| os_error(&e, &tmp, None).context("nothing written"))?;
         }
         for (t, tmp) in new.iter().zip(temps.iter()) {
             std::fs::hard_link(tmp, &t.path)
@@ -126,7 +126,7 @@ pub(crate) fn write_items(p: &Paths, new: &[Item]) -> Result<()> {
 }
 
 /// Validate everything in memory, then write the NEW items.
-pub(crate) fn apply(store: &mut Store, new: Vec<Item>) -> Result<Vec<String>> {
+pub(crate) fn apply(store: &mut Store, new: Vec<Item>) -> Result<Vec<Id>> {
     let ids = stage(store, new)?;
     write_items(&store.paths.clone(), &staged(store, &ids))?;
     Ok(ids)
@@ -165,13 +165,13 @@ pub(crate) fn move_all(p: &Paths, moves: &[(PathBuf, PathBuf)]) -> Result<()> {
 /// Keep thoughts in their date layout and every file under its canonical name; remove empty date directories.
 pub(crate) fn sync_layout(store: &mut Store) -> Result<()> {
     let p = store.paths.clone();
-    for i in 0..store.items.len() {
-        let dest = expected_path(store, i);
-        if crate::paths::norm(&store.items[i].path) != crate::paths::norm(&dest) {
-            let src = store.items[i].path.clone();
+    for i in store.handles() {
+        let dest = expected_path(&p, &store[i]);
+        if crate::paths::norm(&store[i].path) != crate::paths::norm(&dest) {
+            let src = store[i].path.clone();
             safe_rename(&p, &src, &dest)?;
             errln!("moved {} → {}", p.rel(&src), p.rel(&dest));
-            store.items[i].path = dest;
+            store.item_mut(i).path = dest;
         }
     }
     let mut all = vec![];
@@ -221,8 +221,15 @@ pub(crate) fn lock_memory(p: &Paths) -> Result<std::fs::File> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::frontmatter::Meta;
-    use crate::store::Realm;
+    use crate::model::Act;
+    use crate::model::testing::{id, thought};
+
+    fn at(path: PathBuf, body: &str) -> Item {
+        let mut t = thought(id("1"), "Hello: world", Act::Note);
+        t.path = path;
+        t.body = body.into();
+        t
+    }
 
     #[test]
     fn write_items_never_overwrites_and_is_all_or_nothing() {
@@ -230,11 +237,8 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let p = Paths::new(tmp.path());
         std::fs::create_dir_all(&p.thoughts).unwrap();
-        let mut meta = Meta::default();
-        meta.set_str("id", "x");
-        meta.set_str("title", "t");
-        let a = Item::new(p.thoughts.join("a.md"), meta.clone(), "\nA\n".into(), Realm::Thought);
-        let b = Item::new(p.thoughts.join("b.md"), meta, "\nB\n".into(), Realm::Thought);
+        let a = at(p.thoughts.join("a.md"), "\nA\n");
+        let b = at(p.thoughts.join("b.md"), "\nB\n");
         std::fs::write(&b.path, "existing\n").unwrap(); // e.g. written by a concurrent writer after validation
         assert!(write_items(&p, &[a.clone(), b.clone()]).is_err());
         assert!(!a.path.exists());
@@ -250,12 +254,11 @@ mod tests {
     fn write_items_writes_front_matter_and_body() {
         let tmp = tempfile::tempdir().unwrap();
         let p = Paths::new(tmp.path());
-        let mut meta = Meta::default();
-        meta.set_str("title", "Hello: world");
-        meta.set_str("id", "x");
-        let a = Item::new(p.thoughts.join("2026/12-04/a.md"), meta, "\nbody\n".into(), Realm::Thought);
+        let a = at(p.thoughts.join("2026/12-04/a.md"), "\nbody\n");
         write_items(&p, std::slice::from_ref(&a)).unwrap();
-        assert_eq!(std::fs::read_to_string(&a.path).unwrap(), "---\nid: x\ntitle: \"Hello: world\"\n---\n\nbody\n");
+        let text = std::fs::read_to_string(&a.path).unwrap();
+        assert_eq!(text, dump_item(&a));
+        assert_eq!(crate::frontmatter::parse_item(&text, crate::model::Realm::Thought, a.path.clone()), Ok(a.clone()));
         assert_eq!(std::fs::read_dir(a.path.parent().unwrap()).unwrap().count(), 1);
         // no temporary left behind
     }

@@ -1,10 +1,23 @@
 //! Selections: the terms and filters shared by search, summarize (as a stored view), and questions.
 
-use crate::store::{Store, partition};
-use crate::timeutil::{instant, time_bound};
+use crate::model::{EngramKind, Relation, Status, ThoughtKind};
+use crate::store::{Handle, Store, partition};
+use crate::timeutil::time_bound;
 use crate::util::{clean, take_chars};
 use anyhow::{Result, anyhow};
+use clap::builder::PossibleValuesParser;
 use clap::{Args, Parser};
+
+/// Every kind a thought or an engram can have (`note` is both).
+fn kind_names() -> Vec<&'static str> {
+    let mut v: Vec<&str> = ThoughtKind::ALL.iter().map(|k| k.name()).collect();
+    v.extend(EngramKind::ALL.iter().map(|k| k.name()).filter(|k| *k != "note"));
+    v
+}
+
+fn status_names() -> Vec<&'static str> {
+    Status::ALL.iter().map(|s| s.name()).collect()
+}
 
 /// The filters of a selection (search terms are positional where a command takes them).
 #[derive(Args, Debug, Clone, Default, PartialEq)]
@@ -18,10 +31,10 @@ pub(crate) struct Sel {
     #[arg(long)]
     pub(crate) engrams: bool,
     /// Kind (repeatable)
-    #[arg(long)]
+    #[arg(long, value_parser = PossibleValuesParser::new(kind_names()))]
     pub(crate) kind: Vec<String>,
     /// Status (repeatable)
-    #[arg(long)]
+    #[arg(long, value_parser = PossibleValuesParser::new(status_names()))]
     pub(crate) status: Vec<String>,
     /// 'human', 'ai', a full author (ai:claude), or a name (claude); exact (repeatable)
     #[arg(long)]
@@ -128,32 +141,29 @@ pub(crate) fn author_matches(author: &str, x: &str) -> bool {
     author == x || (xr == kind && (xr == "human" || xr == "ai")) || x == name
 }
 
-pub(crate) fn matches_filters(store: &Store, i: usize, a: &Sel) -> Result<bool> {
-    let t = &store.items[i];
-    let m = &t.meta;
+pub(crate) fn matches_filters(store: &Store, i: Handle, a: &Sel) -> Result<bool> {
+    let t = &store[i];
     if (a.thoughts && !t.is_thought()) || (a.engrams && !t.is_engram()) {
         return Ok(false);
     }
-    if !a.kind.is_empty() && !a.kind.iter().any(|x| x == t.kind()) {
+    if !a.kind.is_empty() && !a.kind.iter().any(|x| x == t.kind().name()) {
         return Ok(false);
     }
     if !a.status.is_empty() {
         let st = store.status(i);
-        if !a.status.contains(&st) {
+        if !a.status.iter().any(|x| x == st.name()) {
             return Ok(false);
         }
     }
-    if !a.author.is_empty() && !a.author.iter().any(|x| author_matches(m.str("author"), x)) {
+    if !a.author.is_empty() && !a.author.iter().any(|x| author_matches(&t.author.to_string(), x)) {
         return Ok(false);
     }
-    if !a.agent.is_empty() && !a.agent.iter().any(|x| !x.is_empty() && m.str("agent").contains(x.as_str())) {
+    let agent = t.agent.as_deref().unwrap_or_default();
+    if !a.agent.is_empty() && !a.agent.iter().any(|x| !x.is_empty() && agent.contains(x.as_str())) {
         return Ok(false);
     }
-    if !a.tag.is_empty() {
-        let have = m.list("tags");
-        if !a.tag.iter().all(|x| have.contains(x)) {
-            return Ok(false);
-        }
+    if !a.tag.iter().all(|x| t.tags.contains(x)) {
+        return Ok(false);
     }
     if let Some(topic) = nonempty(&a.topic) {
         let want = format!("{}/", topic.trim_matches('/'));
@@ -161,33 +171,26 @@ pub(crate) fn matches_filters(store: &Store, i: usize, a: &Sel) -> Result<bool> 
             return Ok(false);
         }
     }
-    let since = nonempty(&a.since);
-    let until = nonempty(&a.until);
-    if since.is_some() || until.is_some() {
-        let Some(when) = instant(m.str("created")) else {
-            return Ok(false);
-        };
-        if let Some(s) = since {
-            let b = time_bound(s, false)?;
-            if when < b {
-                return Ok(false);
-            }
-        }
-        if let Some(u) = until {
-            let b = time_bound(u, true)?;
-            if when >= b {
-                return Ok(false);
-            }
-        }
+    let when = t.created.instant();
+    if let Some(s) = nonempty(&a.since)
+        && when < time_bound(s, false)?
+    {
+        return Ok(false);
+    }
+    if let Some(u) = nonempty(&a.until)
+        && when >= time_bound(u, true)?
+    {
+        return Ok(false);
     }
     if let Some(relspec) = nonempty(&a.rel) {
         let (r, _, target) = partition(relspec, ':');
+        let rel = Relation::need(r).map_err(|e| anyhow!("--rel: {e}"))?;
         let frag = target.to_lowercase().replace('-', "");
-        let hit = store.links_of(i).iter().any(|(lr, tid)| {
-            lr == r
+        let hit = store.links_of(i).iter().any(|link| {
+            link.rel == rel
                 && (frag.is_empty() || {
-                    let (lit, cur) = store.link_target(lr, tid);
-                    [lit, cur].iter().flatten().any(|&x| store.items[x].id().replace('-', "").contains(&frag))
+                    let (lit, cur) = store.link_target(link);
+                    [lit, cur].iter().flatten().any(|x| x.id().hex().contains(&frag))
                 })
         });
         if !hit {
@@ -196,7 +199,7 @@ pub(crate) fn matches_filters(store: &Store, i: usize, a: &Sel) -> Result<bool> 
     }
     if let Some(under) = nonempty(&a.under) {
         let root = store.need(under, None)?;
-        let mut seen: Vec<String> = vec![];
+        let mut seen: Vec<Handle> = vec![];
         let mut frontier = vec![i];
         let mut found = false;
         while let Some(n) = frontier.pop() {
@@ -204,11 +207,10 @@ pub(crate) fn matches_filters(store: &Store, i: usize, a: &Sel) -> Result<bool> 
                 found = true;
                 break;
             }
-            let id = store.items[n].id().to_string();
-            if seen.contains(&id) {
+            if seen.contains(&n) {
                 continue;
             }
-            seen.push(id);
+            seen.push(n);
             frontier.extend(store.provenance(n));
         }
         if !found {
@@ -223,19 +225,20 @@ fn count(hay: &str, needle: &str) -> usize {
 }
 
 /// All terms must match somewhere. Title hits weigh most, then tags/aliases/kind, then the body.
-pub(crate) fn score(store: &Store, i: usize, terms: &[String]) -> (usize, String) {
-    let t = &store.items[i];
-    let title = t.title().to_lowercase();
+pub(crate) fn score(store: &Store, i: Handle, terms: &[String]) -> (usize, String) {
+    let t = &store[i];
+    let title = t.title.to_lowercase();
     let body = t.body.to_lowercase();
-    let mut keys_v = t.meta.list("tags");
-    keys_v.extend(t.meta.list("aliases"));
+    let id = t.id().to_string();
+    let mut keys_v = t.tags.clone();
+    keys_v.extend(t.aliases.iter().cloned());
     keys_v.push(t.kind().to_string());
     let keys = keys_v.join(" ").to_lowercase();
     let mut total = 0;
     let mut snippet = String::new();
     for term in terms {
         let hit = 5 * count(&title, term) + 3 * count(&keys, term) + count(&body, term);
-        if hit == 0 && !t.id().contains(term.as_str()) {
+        if hit == 0 && !id.contains(term.as_str()) {
             return (0, String::new());
         }
         total += hit.max(1);
@@ -252,21 +255,13 @@ pub(crate) fn score(store: &Store, i: usize, terms: &[String]) -> (usize, String
 }
 
 /// (score, item, snippet) for items matching a selection; chronological if there are no terms.
-pub(crate) fn select(store: &Store, a: &Sel) -> Result<Vec<(usize, usize, String)>> {
+pub(crate) fn select(store: &Store, a: &Sel) -> Result<Vec<(usize, Handle, String)>> {
     let terms: Vec<String> = a.terms.iter().map(|x| x.to_lowercase()).collect();
-    let ids: Option<Vec<String>> = if a.id.is_empty() {
-        None
-    } else {
-        Some(a.id.iter().map(|x| Ok(store.items[store.need(x, None)?].id().to_string())).collect::<Result<_>>()?)
-    };
+    let ids: Option<Vec<Handle>> =
+        if a.id.is_empty() { None } else { Some(a.id.iter().map(|x| store.need(x, None)).collect::<Result<_>>()?) };
     let mut hits = vec![];
-    for i in 0..store.items.len() {
-        if let Some(ids) = &ids
-            && !ids.iter().any(|x| x == store.items[i].id())
-        {
-            continue;
-        }
-        if !matches_filters(store, i, a)? {
+    for i in store.handles() {
+        if ids.as_ref().is_some_and(|ids| !ids.contains(&i)) || !matches_filters(store, i, a)? {
             continue;
         }
         let (sc, snip) = if terms.is_empty() { (1, String::new()) } else { score(store, i, &terms) };
@@ -275,9 +270,9 @@ pub(crate) fn select(store: &Store, a: &Sel) -> Result<Vec<(usize, usize, String
         }
     }
     if terms.is_empty() {
-        hits.sort_by(|x, y| store.items[x.1].id().cmp(store.items[y.1].id()));
+        hits.sort_by_key(|x| x.1);
     } else {
-        hits.sort_by(|x, y| y.0.cmp(&x.0).then_with(|| store.items[x.1].id().cmp(store.items[y.1].id())));
+        hits.sort_by(|x, y| y.0.cmp(&x.0).then_with(|| x.1.cmp(&y.1)));
     }
     Ok(hits)
 }
@@ -285,16 +280,16 @@ pub(crate) fn select(store: &Store, a: &Sel) -> Result<Vec<(usize, usize, String
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::frontmatter::Meta;
+    use crate::model::testing::{id, thought};
+    use crate::model::{Act, Stamp};
     use crate::paths::Paths;
-    use crate::store::{Item, Realm};
-    use std::path::{Path, PathBuf};
+    use crate::store::Item;
+    use std::path::Path;
 
-    fn item(id: &str, created: &str) -> Item {
-        let mut m = Meta::default();
-        m.set_str("id", id);
-        m.set_str("created", created);
-        Item::new(PathBuf::from(format!("{id}.md")), m, String::new(), Realm::Thought)
+    fn item(tail: &str, created: &str) -> Item {
+        let mut t = thought(id(tail), tail, Act::Note);
+        t.created = Stamp::parse(created).unwrap();
+        t
     }
 
     #[test]
@@ -311,9 +306,9 @@ mod tests {
         let sel = |flags: &str| -> Result<Vec<String>> {
             let a = parse_selection(flags)?;
             let mut out = vec![];
-            for i in 0..st.items.len() {
+            for i in st.handles() {
                 if matches_filters(&st, i, &a)? {
-                    out.push(st.items[i].id().to_string());
+                    out.push(st[i].title());
                 }
             }
             Ok(out)
@@ -323,6 +318,9 @@ mod tests {
         assert_eq!(sel("--since 2026-12-05T05:30:00+00:00 --until 2026-12-05T05:30:00Z").unwrap(), ["a"]);
         assert_eq!(sel("--since 2026 --until 2026").unwrap(), ["a", "b"]);
         assert!(sel("--since yesterday").is_err());
+        assert!(sel("--rel bogus").is_err());
+        assert!(parse_selection("--kind musing").is_err());
+        assert!(parse_selection("--status accepted --kind note --kind decision").is_ok());
     }
 
     #[test]

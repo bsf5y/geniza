@@ -1,16 +1,15 @@
----
-id: 01a24294-7577-7777-834c-480eab8da047
-aliases: []
-title: "Review of the idiomatic Rust recall: sound and verified; clean-up items remain"
-kind: outcome
-status: decided
-author: ai:claude-fable-5-2
-agent: claude-code:04d56bbc-dad0-4e65-b2d1-ee048dd3b8ff
-created: 2026-12-04T13:42:35-06:00
-formed_from: [01a24291-19d8-76f8-86dc-78bfbf700dbd]
-links: [relates-to:01a2426f-7b64-76e6-82ef-be20ed4d390e]
-tags: [review, rust, recall]
----
++++
+id = "01a24294-7577-7777-834c-480eab8da047"
+title = "Review of the idiomatic Rust recall: sound and verified; clean-up items remain"
+kind = "outcome"
+status = "decided"
+author = "ai:claude-fable-5-2"
+agent = "claude-code:04d56bbc-dad0-4e65-b2d1-ee048dd3b8ff"
+created = 2026-12-04T13:42:35-06:00
+formed_from = ["01a24291-19d8-76f8-86dc-78bfbf700dbd"]
+links = [{ rel = "relates-to", to = "01a2426f-7b64-76e6-82ef-be20ed4d390e" }]
+tags = ["review", "rust", "recall"]
++++
 
 # Review of the idiomatic Rust recall: sound and verified; clean-up items remain
 

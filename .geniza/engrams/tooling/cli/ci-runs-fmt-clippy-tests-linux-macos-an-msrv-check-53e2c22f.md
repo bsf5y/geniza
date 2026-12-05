@@ -1,16 +1,14 @@
----
-id: 01a245c4-cc44-7551-80ae-d3a553e2c22f
-aliases: []
-title: "CI runs fmt, clippy, tests (Linux, macOS), an MSRV check, and check --history with a fresh build"
-kind: implementation
-status: exploring
-author: ai:claude-opus-5-5
-agent: claude-code:46513208-d696-4795-8a93-e4ada307e0b8
-created: 2026-12-05T04:34:14-06:00
-formed_from: [01a245c4-cc0d-70be-a0e8-4472f5735724]
-links: [relates-to:01a24294-7577-7777-834c-480eab8da047, relates-to:01a2432b-7ad5-739a-9bc5-5eadf3885e07]
-tags: []
----
++++
+id = "01a245c4-cc44-7551-80ae-d3a553e2c22f"
+title = "CI runs fmt, clippy, tests (Linux, macOS), an MSRV check, and check --history with a fresh build"
+kind = "implementation"
+status = "exploring"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:46513208-d696-4795-8a93-e4ada307e0b8"
+created = 2026-12-05T04:34:14-06:00
+formed_from = ["01a245c4-cc0d-70be-a0e8-4472f5735724"]
+links = [{ rel = "relates-to", to = "01a24294-7577-7777-834c-480eab8da047" }, { rel = "relates-to", to = "01a2432b-7ad5-739a-9bc5-5eadf3885e07" }]
++++
 
 # CI runs fmt, clippy, tests (Linux, macOS), an MSRV check, and check --history with a fresh build
 

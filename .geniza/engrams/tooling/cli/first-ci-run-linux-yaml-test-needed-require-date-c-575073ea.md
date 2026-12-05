@@ -1,16 +1,14 @@
----
-id: 01a245e5-9fc2-7036-910b-0ed8575073ea
-aliases: []
-title: "First CI run: Linux YAML test needed require 'date'; checkout bumped to v7 for Node 24"
-kind: implementation
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:518a5933-3d94-4252-aee6-15795bfed1cc
-created: 2026-12-05T05:10:06-06:00
-formed_from: [01a245e5-9f91-75ae-926b-725ab813b9d3]
-links: [refines:01a245c4-cc44-7551-80ae-d3a553e2c22f]
-tags: []
----
++++
+id = "01a245e5-9fc2-7036-910b-0ed8575073ea"
+title = "First CI run: Linux YAML test needed require 'date'; checkout bumped to v7 for Node 24"
+kind = "implementation"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:518a5933-3d94-4252-aee6-15795bfed1cc"
+created = 2026-12-05T05:10:06-06:00
+formed_from = ["01a245e5-9f91-75ae-926b-725ab813b9d3"]
+links = [{ rel = "refines", to = "01a245c4-cc44-7551-80ae-d3a553e2c22f" }]
++++
 
 # First CI run: Linux YAML test needed require 'date'; checkout bumped to v7 for Node 24
 

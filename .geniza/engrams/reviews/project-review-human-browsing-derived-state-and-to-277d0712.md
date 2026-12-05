@@ -1,16 +1,15 @@
----
-id: 01a2414b-346d-735e-8564-fba5277d0712
-aliases: []
-title: "Project review: human browsing, derived state, and tool defects"
-kind: outcome
-status: proposed
-author: ai:claude-fable-5-2
-agent: claude-code:1b644981-1946-4bee-bf1f-df643be84ffb
-created: 2026-12-04T07:42:57-06:00
-formed_from: [01a24147-95b6-76a5-bf4b-66662538c308]
-links: [relates-to:01a24136-ddde-72ec-9e3b-799c523ae848, relates-to:01a24121-6134-7198-8a19-7f1c6b13ca41]
-tags: [review, tooling, memory]
----
++++
+id = "01a2414b-346d-735e-8564-fba5277d0712"
+title = "Project review: human browsing, derived state, and tool defects"
+kind = "outcome"
+status = "proposed"
+author = "ai:claude-fable-5-2"
+agent = "claude-code:1b644981-1946-4bee-bf1f-df643be84ffb"
+created = 2026-12-04T07:42:57-06:00
+formed_from = ["01a24147-95b6-76a5-bf4b-66662538c308"]
+links = [{ rel = "relates-to", to = "01a24136-ddde-72ec-9e3b-799c523ae848" }, { rel = "relates-to", to = "01a24121-6134-7198-8a19-7f1c6b13ca41" }]
+tags = ["review", "tooling", "memory"]
++++
 
 # Project review: human browsing, derived state, and tool defects
 

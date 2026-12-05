@@ -1,16 +1,13 @@
----
-id: 01a24326-9ce6-723d-9e63-82cf65db329e
-aliases: []
-title: "Input: execute the review clean-up of the Rust recall (all findings except the typed model)"
-kind: input
-status: recorded
-author: human:wes-cravens
-agent:
-recorded_by: ai:claude-fable-5-2
-created: 2026-12-04T16:22:13-06:00
-parents: [01a24294-7577-7777-834c-480eab8da047]
-tags: []
----
++++
+id = "01a24326-9ce6-723d-9e63-82cf65db329e"
+title = "Input: execute the review clean-up of the Rust recall (all findings except the typed model)"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+recorded_by = "ai:claude-fable-5-2"
+created = 2026-12-04T16:22:13-06:00
+parents = ["01a24294-7577-7777-834c-480eab8da047"]
++++
 
 # Input: execute the review clean-up of the Rust recall (all findings except the typed model)
 

@@ -1,16 +1,14 @@
----
-id: 01a243d3-9713-727d-9724-b427d1b1fff1
-aliases: []
-title: "recall setup installs a clone's hooks and merge driver; orient and check report what is missing"
-kind: implementation
-status: exploring
-author: ai:claude-opus-5-5
-agent: claude-code:6d1323cc-a68a-4f67-b084-c9756964cbbf
-created: 2026-12-04T19:31:09-06:00
-formed_from: [01a243d0-1f09-7169-a3a0-a6567e2063ab]
-links: [refines:01a241c1-ad0e-774d-8bda-82373e4d08cc, refines:01a2413b-76ef-7233-804d-dc1f0d756d45]
-tags: []
----
++++
+id = "01a243d3-9713-727d-9724-b427d1b1fff1"
+title = "recall setup installs a clone's hooks and merge driver; orient and check report what is missing"
+kind = "implementation"
+status = "exploring"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:6d1323cc-a68a-4f67-b084-c9756964cbbf"
+created = 2026-12-04T19:31:09-06:00
+formed_from = ["01a243d0-1f09-7169-a3a0-a6567e2063ab"]
+links = [{ rel = "refines", to = "01a241c1-ad0e-774d-8bda-82373e4d08cc" }, { rel = "refines", to = "01a2413b-76ef-7233-804d-dc1f0d756d45" }]
++++
 
 # recall setup installs a clone's hooks and merge driver; orient and check report what is missing
 

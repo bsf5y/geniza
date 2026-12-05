@@ -1,17 +1,16 @@
----
-id: 01a2412f-45e1-7651-a6a3-3336a57af20f
-aliases: []
-title: "Only thoughts resolve questions; durable answers live in engrams"
-kind: decision
-status: proposed
-author: ai:claude-opus-5-5
-agent: claude-code:9efb2654-907f-4966-910b-ec2519e3c091
-created: 2026-12-04T07:12:26-06:00
-updated: 2026-12-04T07:12:26-06:00
-formed_from: [01a2412f-4564-76f0-a469-46000e077243]
-links: [refines:01a2412a-562d-73ad-94f9-6f661641510c, depends-on:01a24117-34a6-754c-9e56-06b7ce150f54]
-tags: [questions, provenance]
----
++++
+id = "01a2412f-45e1-7651-a6a3-3336a57af20f"
+title = "Only thoughts resolve questions; durable answers live in engrams"
+kind = "decision"
+status = "proposed"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:9efb2654-907f-4966-910b-ec2519e3c091"
+created = 2026-12-04T07:12:26-06:00
+updated = 2026-12-04T07:12:26-06:00
+formed_from = ["01a2412f-4564-76f0-a469-46000e077243"]
+links = [{ rel = "refines", to = "01a2412a-562d-73ad-94f9-6f661641510c" }, { rel = "depends-on", to = "01a24117-34a6-754c-9e56-06b7ce150f54" }]
+tags = ["questions", "provenance"]
++++
 
 # Only thoughts resolve questions; durable answers live in engrams
 

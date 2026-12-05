@@ -1,14 +1,14 @@
 //! `geniza questions` and `geniza resolve`: open questions and their resolutions.
 
 use crate::commands::args::{Output, WriterArgs};
-use crate::commands::common::{print_json, record_change, s_list, style};
-use crate::frontmatter::Val;
+use crate::commands::common::{print_json, record_change, style};
+use crate::model::{Act, QuestionRef};
 use crate::output::{errln, outln};
 use crate::paths::Paths;
 use crate::questions::{Question, all_questions, question_items, reopened_marker, resolution_marker};
 use crate::render::{ids, item_record, line_for};
 use crate::select::{Sel, select};
-use crate::store::{Realm, Store, partition};
+use crate::store::{Handle, Realm, Store, partition};
 use crate::util::{clean, take_chars};
 use crate::write::apply;
 use anyhow::{Result, bail};
@@ -42,12 +42,9 @@ pub(crate) struct ResolveArgs {
 
 pub(crate) fn run(p: &Paths, a: &QuestionsArgs) -> Result<()> {
     let store = Store::load(p);
-    let mut items: Vec<usize> = select(&store, &a.sel)?.into_iter().map(|(_, t, _)| t).collect();
+    let mut items: Vec<Handle> = select(&store, &a.sel)?.into_iter().map(|(_, t, _)| t).collect();
     if a.sel.status.is_empty() {
-        items.retain(|&t| {
-            let s = store.status(t);
-            s != "superseded" && s != "abandoned"
-        });
+        items.retain(|&t| !store.status(t).retired());
     }
     let qs: Vec<Question> = all_questions(&store, &items).into_iter().filter(|q| a.all || q.is_open()).collect();
     if a.out.json {
@@ -55,11 +52,11 @@ pub(crate) fn run(p: &Paths, a: &QuestionsArgs) -> Result<()> {
             .iter()
             .map(|q| {
                 json!({
-                    "key": q.key, "full_key": q.full_key, "question": q.question, "open": q.is_open(),
-                    "resolved_by": ids(&store, &q.resolved_by),
-                    "withdrawn": ids(&store, &q.withdrawn),
-                    "answers": q.resolved_by.iter().filter(|&&r| store.items[r].meta.truthy("answer"))
-                        .map(|&r| store.items[r].meta.str("answer")).collect::<Vec<_>>(),
+                    "key": q.key, "full_key": q.full_key.to_string(), "question": q.question, "open": q.is_open(),
+                    "resolved_by": ids(&q.resolved_by),
+                    "withdrawn": ids(&q.withdrawn),
+                    "answers": q.resolved_by.iter().filter_map(|&r| store[r].answer())
+                        .map(|a| a.to_string()).collect::<Vec<_>>(),
                     "item": item_record(&store, q.item),
                 })
             })
@@ -68,7 +65,7 @@ pub(crate) fn run(p: &Paths, a: &QuestionsArgs) -> Result<()> {
         return Ok(());
     }
     let s = style(&a.out);
-    let mut last: Option<usize> = None;
+    let mut last: Option<Handle> = None;
     for q in &qs {
         if last != Some(q.item) {
             outln!("{}", line_for(&store, q.item, &s, false, true));
@@ -87,7 +84,7 @@ pub(crate) fn run(p: &Paths, a: &QuestionsArgs) -> Result<()> {
         }
     }
     let n_open = qs.iter().filter(|q| q.is_open()).count();
-    let mut with_open: Vec<usize> = qs.iter().filter(|q| q.is_open()).map(|q| q.item).collect();
+    let mut with_open: Vec<Handle> = qs.iter().filter(|q| q.is_open()).map(|q| q.item).collect();
     with_open.sort();
     with_open.dedup();
     errln!(
@@ -103,18 +100,19 @@ fn find_question(store: &Store, key: &str) -> Result<Question> {
     let (r, sep, h) = partition(key, '#');
     let (r, colon, n) = partition(r, ':');
     let t = store.need(r, None)?;
-    let it = &store.items[t];
+    let it = &store[t];
     let qs = all_questions(store, &[t]);
+    let bullet = |hash: &str| QuestionRef { item: it.id(), question: Some(hash.to_string()) };
     let hit: Vec<Question> = if sep {
-        qs.into_iter().filter(|q| q.full_key == format!("{}#{h}", it.id())).collect()
+        qs.into_iter().filter(|q| q.full_key == bullet(h)).collect()
     } else if colon {
         let found = question_items(&it.body).into_iter().find(|x| x.n.to_string() == n);
         match found {
-            Some(f) => qs.into_iter().filter(|q| q.full_key == format!("{}#{}", it.id(), f.hash)).collect(),
+            Some(f) => qs.into_iter().filter(|q| q.full_key == bullet(&f.hash)).collect(),
             None => vec![],
         }
     } else {
-        let h: Vec<Question> = qs.into_iter().filter(|q| q.full_key == it.id()).collect();
+        let h: Vec<Question> = qs.into_iter().filter(|q| q.full_key.question.is_none()).collect();
         if h.is_empty() {
             bail!(
                 "{} is not a question thought; use a key like {}#<hash> (see `geniza questions --id {}`)",
@@ -156,17 +154,14 @@ pub(crate) fn resolve(p: &Paths, a: &ResolveArgs) -> Result<()> {
         text.push_str(&format!(
             "{}See engram `{}` ({}).",
             if answer_text.is_some() { " " } else { "" },
-            store.items[e].short(),
-            store.items[e].title()
+            store[e].short(),
+            store[e].title
         ));
     }
-    let mut extra: Vec<(&str, Val)> = vec![("resolves", s_list(vec![q.full_key.clone()]))];
-    if let Some(e) = answer {
-        extra.push(("answer", Val::S(store.items[e].id().to_string())));
-    }
+    let act = Act::Resolution { resolves: vec![q.full_key.clone()], answer: answer.map(|e| e.id()) };
     let title = format!("Resolved {}: {}", q.key, take_chars(&q.question, 60));
-    let t = record_change(&store, &a.w, "resolution", &title, &text, extra)?;
-    let id = t.id().to_string();
+    let t = record_change(&store, &a.w, act, &title, &text)?;
+    let id = t.id();
     apply(&mut store, vec![t])?;
     outln!("{id}");
     Ok(())

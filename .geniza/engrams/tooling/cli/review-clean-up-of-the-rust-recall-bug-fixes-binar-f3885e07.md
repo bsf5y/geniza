@@ -1,16 +1,15 @@
----
-id: 01a2432b-7ad5-739a-9bc5-5eadf3885e07
-aliases: []
-title: "Review clean-up of the Rust recall: bug fixes, binary-only crate, rustfmt, edition 2024"
-kind: implementation
-status: implemented
-author: ai:claude-fable-5-2
-agent: claude-code:d210b419-df24-4718-ab80-5a59c1ae491a
-created: 2026-12-04T16:27:32-06:00
-formed_from: [01a24326-9ce6-723d-9e63-82cf65db329e]
-links: [relates-to:01a24294-7577-7777-834c-480eab8da047]
-tags: [rust, recall]
----
++++
+id = "01a2432b-7ad5-739a-9bc5-5eadf3885e07"
+title = "Review clean-up of the Rust recall: bug fixes, binary-only crate, rustfmt, edition 2024"
+kind = "implementation"
+status = "implemented"
+author = "ai:claude-fable-5-2"
+agent = "claude-code:d210b419-df24-4718-ab80-5a59c1ae491a"
+created = 2026-12-04T16:27:32-06:00
+formed_from = ["01a24326-9ce6-723d-9e63-82cf65db329e"]
+links = [{ rel = "relates-to", to = "01a24294-7577-7777-834c-480eab8da047" }]
+tags = ["rust", "recall"]
++++
 
 # Review clean-up of the Rust recall: bug fixes, binary-only crate, rustfmt, edition 2024
 

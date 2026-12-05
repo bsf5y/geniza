@@ -7,16 +7,15 @@ indexed 44 thoughts, 13 engrams, 10 topics
 --- stdout
 warning: <S1>: parents → <UNKNOWN-ID> does not exist
 warning: <S2>: relates-to → <UNKNOWN-ID> does not exist
-warning: <S3>: 'musing' is not a thought kind (input, note, question, resolution, link, status, topology, summary, revision)
-warning: <S4>: 'theory' is not an engram kind (concept, decision, outcome, implementation, artifact, note)
 warning: <S4>: engram has no formed_from (which thought produced it?)
 warning: <S40>: summary 'Questions view' is stale; run `geniza refresh`
+suggestion: <S2>: `decided` means to build, and this concept has nothing to build: `geniza engram status <S2> accepted`
 suggestion: topic deep/l2/l3/l4/l5/ is 5 levels deep (> 4): consider a flatter structure, or relations instead of nesting
 suggestion: topic deep/l2/l3/l4/l5/ is empty: file engrams under it, or move them elsewhere
 suggestion: 3 of 4 engrams in design/ops/ are tagged 'deploy': consider nesting them in `design/ops/deploy/` (geniza topic new … then engram move)
 suggestion: topic empty/ is empty: file engrams under it, or move them elsewhere
 --- stderr
-checked 44 thoughts, 13 engrams, 10 topics: 0 error(s), 6 warning(s), 4 suggestion(s)
+checked 44 thoughts, 13 engrams, 10 topics: 0 error(s), 4 warning(s), 5 suggestion(s)
 === .memory-baseline (73 bytes)
 === artifacts/
 === artifacts/<S19>/
@@ -40,7 +39,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 
 ```
 ▸  engrams/  2 here, 13 total  
-├── ❖  <S4>  <WHEN>  ai:legacy  Untethered theory  [theory/exploring]
+├── ❖  <S4>  <WHEN>  ai:legacy  Untethered theory  [concept/exploring]
 ├── ❖  <S22>  <WHEN>  ai:test  To be abandoned  [implementation/abandoned]
 ├── ▸  deep/  0 here, 0 total  Groups the subtopics under `deep/` (created for `deep/l2/l3/l4/l5/`; describe it here).
 │   └── ▸  deep/l2/  0 here, 0 total  Groups the subtopics under `deep/l2/` (created for `deep/l2/l3/l4/l5/`; describe it here).
@@ -70,7 +69,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | ID | Alias | Engram | Kind | Status | Topic | Formed from | Links | Tags |
 |----|-------|--------|------|--------|-------|-------------|-------|------|
 | `<S2>` | old-alias, Legacy: name | [Legacy aliased engram](design/legacy-aliased-engram-<S2>.md) | concept | decided | design | `<S6>` | part-of `<S29>` | legacy, quoted tag |
-| `<S4>` | — | [Untethered theory](untethered-theory-<S4>.md) | theory | exploring | — | — | — | deploy |
+| `<S4>` | — | [Untethered theory](untethered-theory-<S4>.md) | concept | exploring | — | — | — | deploy |
 | `<S15>` | — | [Use Rust for the CLI](design/use-rust-for-the-cli-<S15>.md) | decision | superseded | design | `<S6>` | — | rust, cli |
 | `<S16>` | — | [Spawn tree: 'nested' view #1](design/cli/spawn-tree-nested-view-1-<S16>.md) | concept | exploring | design/cli | `<S6>`, `<S7>` | refines `<S15>`, depends-on `<S15>` | cli |
 | `<S17>` | — | [Deployed: v1 (on-call)](design/ops/deployed-v1-on-call-<S17>.md) | outcome | implemented | design/ops | `<S8>` | contradicts `<S18>` | deploy, infra |
@@ -252,19 +251,17 @@ CLI design: "commands" & flags.
 
 Up: [engrams index](../../INDEX.md).
 === engrams/design/cli/spawn-tree-nested-view-1-<S16>.md
----
-id: <ID16>
-aliases: []
-title: "Spawn tree: 'nested' view #1"
-kind: concept
-status: exploring
-author: ai:test
-agent:
-created: <TS>
-formed_from: [<ID6>, <ID7>]
-links: [refines:<ID15>]
-tags: [cli]
----
++++
+id = "<ID16>"
+title = "Spawn tree: 'nested' view #1"
+kind = "concept"
+status = "exploring"
+author = "ai:test"
+created = <TS>
+formed_from = ["<ID6>", "<ID7>"]
+links = [{ rel = "refines", to = "<ID15>" }]
+tags = ["cli"]
++++
 
 # Spawn tree: 'nested' view #1
 
@@ -276,18 +273,21 @@ A concept.
 
 - Draw DAG edges?
 === engrams/design/legacy-aliased-engram-<S2>.md
----
-id: <ID2>
-aliases: [old-alias, "Legacy: name"]
-title: Legacy aliased engram
-kind: concept
-status: decided
-author: human:wes-cravens
-created: <TS>
-formed_from: [<ID6>]
-links: [part-of:<ID29>, relates-to:<UNKNOWN-ID>]
-tags: [legacy, 'quoted tag']
----
++++
+id = "<ID2>"
+title = "Legacy aliased engram"
+kind = "concept"
+status = "decided"
+author = "human:wes-cravens"
+created = <TS>
+aliases = ["old-alias", "Legacy: name"]
+formed_from = ["<ID6>"]
+links = [
+  { rel = "part-of", to = "<ID29>" },
+  { rel = "relates-to", to = "<UNKNOWN-ID>" },
+]
+tags = ["legacy", 'quoted tag']
++++
 
 # Legacy aliased engram
 
@@ -316,20 +316,17 @@ across two lines.
 
 Up: [engrams index](../../INDEX.md).
 === engrams/design/ops/deploy-report-<S19>.md
----
-id: <ID19>
-aliases: []
-title: Deploy report
-kind: artifact
-status: decided
-author: ai:test
-agent:
-created: <TS>
-formed_from: [<ID8>]
-links: []
-files: [artifacts/<S19>/my report.txt:75bc884a9b86e1ead2ddb5f2a7252002cbca7a1b9e7680852fca653599678495, artifacts/<S19>/data.bin:40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880]
-tags: [deploy, infra]
----
++++
+id = "<ID19>"
+title = "Deploy report"
+kind = "artifact"
+status = "decided"
+author = "ai:test"
+created = <TS>
+formed_from = ["<ID8>"]
+files = [{ path = "artifacts/<S19>/my report.txt", sha256 = "75bc884a9b86e1ead2ddb5f2a7252002cbca7a1b9e7680852fca653599678495" }, { path = "artifacts/<S19>/data.bin", sha256 = "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880" }]
+tags = ["deploy", "infra"]
++++
 
 # Deploy report
 
@@ -342,20 +339,18 @@ The report.
 - [my report.txt](../../artifacts/<S19>/my report.txt) (sha256 `75bc884a9b86…`)
 - [data.bin](../../artifacts/<S19>/data.bin) (sha256 `40aff2e9d2d8…`)
 === engrams/design/ops/deploy-report-<S30>.md
----
-id: <ID30>
-aliases: []
-title: Deploy report
-kind: artifact
-status: decided
-author: ai:test
-agent:
-created: <TS>
-formed_from: [<ID26>]
-links: [supersedes:<ID19>]
-files: [artifacts/<S19>/my report.txt:75bc884a9b86e1ead2ddb5f2a7252002cbca7a1b9e7680852fca653599678495, artifacts/<S19>/data.bin:40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880, artifacts/<S30>/extra.csv:492d5ea496056f1a6a6592241032fab764c321596317930b4fa0e1e8bc3b7470]
-tags: [deploy, infra]
----
++++
+id = "<ID30>"
+title = "Deploy report"
+kind = "artifact"
+status = "decided"
+author = "ai:test"
+created = <TS>
+formed_from = ["<ID26>"]
+links = [{ rel = "supersedes", to = "<ID19>" }]
+files = [{ path = "artifacts/<S19>/my report.txt", sha256 = "75bc884a9b86e1ead2ddb5f2a7252002cbca7a1b9e7680852fca653599678495" }, { path = "artifacts/<S19>/data.bin", sha256 = "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880" }, { path = "artifacts/<S30>/extra.csv", sha256 = "492d5ea496056f1a6a6592241032fab764c321596317930b4fa0e1e8bc3b7470" }]
+tags = ["deploy", "infra"]
++++
 
 # Deploy report
 
@@ -369,19 +364,17 @@ Deploy report, with the CSV.
 - [data.bin](../../artifacts/<S19>/data.bin) (sha256 `40aff2e9d2d8…`)
 - [extra.csv](../../artifacts/<S30>/extra.csv) (sha256 `492d5ea49605…`)
 === engrams/design/ops/deploy-script-<S18>.md
----
-id: <ID18>
-aliases: []
-title: Deploy script
-kind: implementation
-status: implemented
-author: ai:test
-agent:
-created: <TS>
-formed_from: [<ID8>]
-links: [depends-on:<ID15>]
-tags: [deploy]
----
++++
+id = "<ID18>"
+title = "Deploy script"
+kind = "implementation"
+status = "implemented"
+author = "ai:test"
+created = <TS>
+formed_from = ["<ID8>"]
+links = [{ rel = "depends-on", to = "<ID15>" }]
+tags = ["deploy"]
++++
 
 # Deploy script
 
@@ -389,19 +382,16 @@ tags: [deploy]
 
 Script.
 === engrams/design/ops/deployed-v1-on-call-<S17>.md
----
-id: <ID17>
-aliases: []
-title: "Deployed: v1 (on-call)"
-kind: outcome
-status: implemented
-author: ai:test
-agent:
-created: <TS>
-formed_from: [<ID8>]
-links: []
-tags: [deploy, infra]
----
++++
+id = "<ID17>"
+title = "Deployed: v1 (on-call)"
+kind = "outcome"
+status = "implemented"
+author = "ai:test"
+created = <TS>
+formed_from = ["<ID8>"]
+tags = ["deploy", "infra"]
++++
 
 # Deployed: v1 (on-call)
 
@@ -409,19 +399,16 @@ tags: [deploy, infra]
 
 Outcome body mentions rust twice: rust.
 === engrams/design/ops/monitoring-note-<S20>.md
----
-id: <ID20>
-aliases: []
-title: Monitoring note
-kind: note
-status: exploring
-author: ai:test
-agent:
-created: <TS>
-formed_from: [<ID8>]
-links: []
-tags: [monitoring]
----
++++
+id = "<ID20>"
+title = "Monitoring note"
+kind = "note"
+status = "exploring"
+author = "ai:test"
+created = <TS>
+formed_from = ["<ID8>"]
+tags = ["monitoring"]
++++
 
 # Monitoring note
 
@@ -429,19 +416,16 @@ tags: [monitoring]
 
 Watch it.
 === engrams/design/use-rust-for-the-cli-<S15>.md
----
-id: <ID15>
-aliases: []
-title: Use Rust for the CLI
-kind: decision
-status: proposed
-author: ai:test
-agent:
-created: <TS>
-formed_from: [<ID6>]
-links: []
-tags: [rust, cli]
----
++++
+id = "<ID15>"
+title = "Use Rust for the CLI"
+kind = "decision"
+status = "proposed"
+author = "ai:test"
+created = <TS>
+formed_from = ["<ID6>"]
+tags = ["rust", "cli"]
++++
 
 # Use Rust for the CLI
 
@@ -456,19 +440,17 @@ We port the CLI to Rust.
 - Keep Python as the reference?
 - Which crate parses arguments?
 === engrams/design/use-rust-for-the-cli-<S28>.md
----
-id: <ID28>
-aliases: []
-title: Use Rust for the CLI
-kind: decision
-status: decided
-author: ai:test
-agent:
-created: <TS>
-formed_from: [<ID26>]
-links: [supersedes:<ID15>]
-tags: [rust, cli]
----
++++
+id = "<ID28>"
+title = "Use Rust for the CLI"
+kind = "decision"
+status = "decided"
+author = "ai:test"
+created = <TS>
+formed_from = ["<ID26>"]
+links = [{ rel = "supersedes", to = "<ID15>" }]
+tags = ["rust", "cli"]
++++
 
 # Use Rust for the CLI
 
@@ -484,19 +466,17 @@ We port the CLI to Rust, v2.
 - Which crate parses the arguments, if any?
 - New in v2?
 === engrams/design/use-rust-for-the-cli-v3-<S29>.md
----
-id: <ID29>
-aliases: []
-title: "Use Rust for the CLI (v3)"
-kind: decision
-status: decided
-author: ai:test
-agent:
-created: <TS>
-formed_from: [<ID26>]
-links: [supersedes:<ID28>, relates-to:<ID21>]
-tags: [rust, core]
----
++++
+id = "<ID29>"
+title = "Use Rust for the CLI (v3)"
+kind = "decision"
+status = "decided"
+author = "ai:test"
+created = <TS>
+formed_from = ["<ID26>"]
+links = [{ rel = "supersedes", to = "<ID28>" }, { rel = "relates-to", to = "<ID21>" }]
+tags = ["rust", "core"]
++++
 
 # Use Rust for the CLI (v3)
 
@@ -538,19 +518,15 @@ Misc.
 
 Up: [engrams index](../INDEX.md).
 === engrams/miscellany/root-note-engram-<S21>.md
----
-id: <ID21>
-aliases: []
-title: Root note engram
-kind: note
-status: exploring
-author: ai:test
-agent:
-created: <TS>
-formed_from: [<ID9>]
-links: []
-tags: []
----
++++
+id = "<ID21>"
+title = "Root note engram"
+kind = "note"
+status = "exploring"
+author = "ai:test"
+created = <TS>
+formed_from = ["<ID9>"]
++++
 
 # Root note engram
 
@@ -562,19 +538,15 @@ From stdin.
 
 - Root engram question?
 === engrams/to-be-abandoned-<S22>.md
----
-id: <ID22>
-aliases: []
-title: To be abandoned
-kind: implementation
-status: exploring
-author: ai:test
-agent:
-created: <TS>
-formed_from: [<ID8>]
-links: []
-tags: []
----
++++
+id = "<ID22>"
+title = "To be abandoned"
+kind = "implementation"
+status = "exploring"
+author = "ai:test"
+created = <TS>
+formed_from = ["<ID8>"]
++++
 
 # To be abandoned
 
@@ -582,15 +554,15 @@ tags: []
 
 Doomed.
 === engrams/untethered-theory-<S4>.md
----
-id: <ID4>
-title: Untethered theory
-kind: theory
-status: exploring
-author: ai:legacy
-created: <TS>
-tags: [deploy]
----
++++
+id = "<ID4>"
+title = "Untethered theory"
+kind = "concept"
+status = "exploring"
+author = "ai:legacy"
+created = <TS>
+tags = ["deploy"]
++++
 
 # Untethered theory
 
@@ -601,34 +573,30 @@ No source.
 === thoughts/<DATE>/
 === thoughts/<DATE> <collision after normalization>/
 === thoughts/<DATE>/<HMS>-<S0>-legacy-revision-of-the-two-parents-note.md
----
-id: <ID0>
-title: Legacy revision of the two-parents note
-kind: revision
-status: recorded
-author: ai:legacy
-created: <TS>
-parents: [<ID6>]
-revises: [<ID24>]
-tags: []
----
++++
+id = "<ID0>"
+title = "Legacy revision of the two-parents note"
+kind = "revision"
+status = "recorded"
+author = "ai:legacy"
+created = <TS>
+parents = ["<ID6>"]
+revises = ["<ID24>"]
++++
 
 # Legacy revision
 
 Revised the note.
 === thoughts/<DATE>/<HMS>-<S10>-which-license.md
----
-id: <ID10>
-aliases: []
-title: "Which license?"
-kind: question
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID8>]
-tags: []
----
++++
+id = "<ID10>"
+title = "Which license?"
+kind = "question"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID8>"]
++++
 
 # Which license?
 
@@ -638,19 +606,16 @@ tags: []
 
 - Nested question inside a question thought?
 === thoughts/<DATE>/<HMS>-<S11>-created-topic-design.md
----
-id: <ID11>
-aliases: []
-title: Created topic design/
-kind: topology
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID6>]
-to: design/
-tags: []
----
++++
+id = "<ID11>"
+title = "Created topic design/"
+kind = "topology"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID6>"]
+to = "design/"
++++
 
 # Created topic design/
 
@@ -658,19 +623,16 @@ tags: []
 
 Groups the subtopics under `design/` (created for `design/cli/`; describe it here).
 === thoughts/<DATE>/<HMS>-<S12>-created-topic-design-cli.md
----
-id: <ID12>
-aliases: []
-title: Created topic design/cli/
-kind: topology
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID6>]
-to: design/cli/
-tags: []
----
++++
+id = "<ID12>"
+title = "Created topic design/cli/"
+kind = "topology"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID6>"]
+to = "design/cli/"
++++
 
 # Created topic design/cli/
 
@@ -678,19 +640,16 @@ tags: []
 
 CLI design: "commands" & flags.
 === thoughts/<DATE>/<HMS>-<S13>-created-topic-ops.md
----
-id: <ID13>
-aliases: []
-title: Created topic ops/
-kind: topology
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID6>]
-to: ops/
-tags: []
----
++++
+id = "<ID13>"
+title = "Created topic ops/"
+kind = "topology"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID6>"]
+to = "ops/"
++++
 
 # Created topic ops/
 
@@ -699,19 +658,16 @@ tags: []
 Operations
 across two lines.
 === thoughts/<DATE>/<HMS>-<S14>-created-topic-misc.md
----
-id: <ID14>
-aliases: []
-title: Created topic misc/
-kind: topology
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID8>]
-to: misc/
-tags: []
----
++++
+id = "<ID14>"
+title = "Created topic misc/"
+kind = "topology"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID8>"]
+to = "misc/"
++++
 
 # Created topic misc/
 
@@ -719,34 +675,31 @@ tags: []
 
 Misc.
 === thoughts/<DATE>/<HMS>-<S1>-orphaned-note.md
----
-id: <ID1>
-title: Orphaned note
-kind: note
-status: recorded
-author: ai:legacy
-agent: abcdef-123456-7890
-created: <TS>
-parents: [<UNKNOWN-ID>]
-tags: [legacy]  # a comment
----
++++
+id = "<ID1>"
+title = "Orphaned note"
+kind = "note"
+status = "recorded"
+author = "ai:legacy"
+created = <TS>
+agent = "abcdef-123456-7890"
+parents = ["<UNKNOWN-ID>"]
+tags = ["legacy"]  # a comment
++++
 
 # Orphaned note
 
 Its parent is gone. rust
 === thoughts/<DATE>/<HMS>-<S23>-reply-to-an-engram.md
----
-id: <ID23>
-aliases: []
-title: Reply to an engram
-kind: note
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID17>]
-tags: []
----
++++
+id = "<ID23>"
+title = "Reply to an engram"
+kind = "note"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID17>"]
++++
 
 # Reply to an engram
 
@@ -754,18 +707,16 @@ tags: []
 
 
 === thoughts/<DATE>/<HMS>-<S24>-two-parents-one-tree.md
----
-id: <ID24>
-aliases: []
-title: "Two parents, one tree"
-kind: note
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID6>, <ID8>]
-tags: ["x, y", "#hash"]
----
++++
+id = "<ID24>"
+title = "Two parents, one tree"
+kind = "note"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID6>", "<ID8>"]
+tags = ["x, y", "#hash"]
++++
 
 # Two parents, one tree
 
@@ -773,19 +724,16 @@ tags: ["x, y", "#hash"]
 
 
 === thoughts/<DATE>/<HMS>-<S25>-note-corrected.md
----
-id: <ID25>
-aliases: []
-title: "Note, corrected"
-kind: note
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID6>]
-supersedes: [<ID7>]
-tags: []
----
++++
+id = "<ID25>"
+title = "Note, corrected"
+kind = "note"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID6>"]
+supersedes = ["<ID7>"]
++++
 
 # Note, corrected
 
@@ -793,18 +741,14 @@ tags: []
 
 
 === thoughts/<DATE>/<HMS>-<S26>-second-round.md
----
-id: <ID26>
-aliases: []
-title: Second round
-kind: input
-status: recorded
-author: human:wes-cravens
-agent:
-created: <TS>
-parents: []
-tags: []
----
++++
+id = "<ID26>"
+title = "Second round"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+created = <TS>
++++
 
 # Second round
 
@@ -814,19 +758,16 @@ tags: []
 
 Round two.
 === thoughts/<DATE>/<HMS>-<S27>-resolved-<S15>-8fb3f6-keep-python-as-the-refere.md
----
-id: <ID27>
-aliases: []
-title: "Resolved <S15>#8fb3f6: Keep Python as the reference?"
-kind: resolution
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID26>]
-resolves: ["<ID15>#8fb3f6"]
-tags: []
----
++++
+id = "<ID27>"
+title = "Resolved <S15>#8fb3f6: Keep Python as the reference?"
+kind = "resolution"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID26>"]
+resolves = [{ item = "<ID15>", question = "8fb3f6" }]
++++
 
 # Resolved <S15>#8fb3f6: Keep Python as the reference?
 
@@ -836,20 +777,17 @@ tags: []
 
 **A:** Yes, as the reference.
 === thoughts/<DATE>/<HMS>-<S31>-linked-<S17>-relates-to-<S21>.md
----
-id: <ID31>
-aliases: []
-title: Linked <S17> relates-to <S21>
-kind: link
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID26>]
-subject: <ID17>
-asserts: [relates-to:<ID21>]
-tags: []
----
++++
+id = "<ID31>"
+title = "Linked <S17> relates-to <S21>"
+kind = "link"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID26>"]
+subject = "<ID17>"
+asserts = [{ rel = "relates-to", to = "<ID21>" }]
++++
 
 # Linked <S17> relates-to <S21>
 
@@ -857,20 +795,17 @@ tags: []
 
 'Deployed: v1 (on-call)' relates-to 'Root note engram'.
 === thoughts/<DATE>/<HMS>-<S32>-linked-<S17>-contradicts-<S18>.md
----
-id: <ID32>
-aliases: []
-title: Linked <S17> contradicts <S18>
-kind: link
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID26>]
-subject: <ID17>
-asserts: [contradicts:<ID18>]
-tags: []
----
++++
+id = "<ID32>"
+title = "Linked <S17> contradicts <S18>"
+kind = "link"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID26>"]
+subject = "<ID17>"
+asserts = [{ rel = "contradicts", to = "<ID18>" }]
++++
 
 # Linked <S17> contradicts <S18>
 
@@ -878,20 +813,17 @@ tags: []
 
 'Deployed: v1 (on-call)' contradicts 'Deploy script'.
 === thoughts/<DATE>/<HMS>-<S33>-retracted-<S17>-relates-to-<S21>.md
----
-id: <ID33>
-aliases: []
-title: Retracted <S17> relates-to <S21>
-kind: link
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID26>]
-subject: <ID17>
-retracts: [relates-to:<ID21>]
-tags: []
----
++++
+id = "<ID33>"
+title = "Retracted <S17> relates-to <S21>"
+kind = "link"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID26>"]
+subject = "<ID17>"
+retracts = [{ rel = "relates-to", to = "<ID21>" }]
++++
 
 # Retracted <S17> relates-to <S21>
 
@@ -899,20 +831,17 @@ tags: []
 
 No longer related.
 === thoughts/<DATE>/<HMS>-<S34>-linked-<S16>-depends-on-<S15>.md
----
-id: <ID34>
-aliases: []
-title: Linked <S16> depends-on <S15>
-kind: link
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID26>]
-subject: <ID16>
-asserts: [depends-on:<ID15>]
-tags: []
----
++++
+id = "<ID34>"
+title = "Linked <S16> depends-on <S15>"
+kind = "link"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID26>"]
+subject = "<ID16>"
+asserts = [{ rel = "depends-on", to = "<ID15>" }]
++++
 
 # Linked <S16> depends-on <S15>
 
@@ -920,20 +849,17 @@ tags: []
 
 'Spawn tree: 'nested' view #1' depends-on 'Use Rust for the CLI'.
 === thoughts/<DATE>/<HMS>-<S35>-set-<S18>-implemented-decided-deploy-script.md
----
-id: <ID35>
-aliases: []
-title: "Set <S18> implemented → decided: Deploy script"
-kind: status
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID26>]
-subject: <ID18>
-sets: decided
-tags: []
----
++++
+id = "<ID35>"
+title = "Set <S18> implemented → decided: Deploy script"
+kind = "status"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID26>"]
+subject = "<ID18>"
+sets = "decided"
++++
 
 # Set <S18> implemented → decided: Deploy script
 
@@ -941,20 +867,17 @@ tags: []
 
 'Deploy script' changes status from implemented to decided.
 === thoughts/<DATE>/<HMS>-<S36>-set-<S22>-exploring-abandoned-to-be-abandoned.md
----
-id: <ID36>
-aliases: []
-title: "Set <S22> exploring → abandoned: To be abandoned"
-kind: status
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID26>]
-subject: <ID22>
-sets: abandoned
-tags: []
----
++++
+id = "<ID36>"
+title = "Set <S22> exploring → abandoned: To be abandoned"
+kind = "status"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID26>"]
+subject = "<ID22>"
+sets = "abandoned"
++++
 
 # Set <S22> exploring → abandoned: To be abandoned
 
@@ -962,20 +885,17 @@ tags: []
 
 'To be abandoned' changes status from exploring to abandoned.
 === thoughts/<DATE>/<HMS>-<S37>-resolved-<S10>-which-license.md
----
-id: <ID37>
-aliases: []
-title: "Resolved <S10>: Which license?"
-kind: resolution
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID26>]
-resolves: [<ID10>]
-answer: <ID17>
-tags: []
----
++++
+id = "<ID37>"
+title = "Resolved <S10>: Which license?"
+kind = "resolution"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID26>"]
+resolves = [{ item = "<ID10>" }]
+answer = "<ID17>"
++++
 
 # Resolved <S10>: Which license?
 
@@ -985,19 +905,16 @@ tags: []
 
 **A:** See engram `<S17>` (Deployed: v1 (on-call)).
 === thoughts/<DATE>/<HMS>-<S38>-resolved-<S6>-ccb094-second-question-continued.md
----
-id: <ID38>
-aliases: []
-title: "Resolved <S6>#ccb094: Second question continued on a second line"
-kind: resolution
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID26>]
-resolves: ["<ID6>#ccb094"]
-tags: []
----
++++
+id = "<ID38>"
+title = "Resolved <S6>#ccb094: Second question continued on a second line"
+kind = "resolution"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID26>"]
+resolves = [{ item = "<ID6>", question = "ccb094" }]
++++
 
 # Resolved <S6>#ccb094: Second question continued on a second line
 
@@ -1007,20 +924,17 @@ tags: []
 
 **A:** Legacy positional key.
 === thoughts/<DATE>/<HMS>-<S39>-resolved-<S6>-72da86-fourth-numbered.md
----
-id: <ID39>
-aliases: []
-title: "Resolved <S6>#72da86: Fourth, numbered"
-kind: resolution
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID26>]
-resolves: ["<ID6>#72da86"]
-answer: <ID21>
-tags: []
----
++++
+id = "<ID39>"
+title = "Resolved <S6>#72da86: Fourth, numbered"
+kind = "resolution"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID26>"]
+resolves = [{ item = "<ID6>", question = "72da86" }]
+answer = "<ID21>"
++++
 
 # Resolved <S6>#72da86: Fourth, numbered
 
@@ -1030,16 +944,14 @@ tags: []
 
 **A:** Both. See engram `<S21>` (Root note engram).
 === thoughts/<DATE>/<HMS>-<S3>-a-musing-with-a-colon.md
----
-id: <ID3>
-title: "A musing: with a colon"
-kind: musing
-status: recorded
-author: human:someone
-created: <TS>
-parents: []
-tags: []
----
++++
+id = "<ID3>"
+title = "A musing: with a colon"
+kind = "note"
+status = "recorded"
+author = "human:someone"
+created = <TS>
++++
 
 # A musing
 
@@ -1047,22 +959,20 @@ tags: []
 
 A gist paragraph.
 === thoughts/<DATE>/<HMS>-<S40>-questions-view.md
----
-id: <ID40>
-aliases: []
-title: Questions view
-kind: summary
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID26>]
-summarizes: [<ID9>, <ID10>]
-view: "--thoughts --kind question"
-materialized: <TS>
-digest: <DIGEST>
-tags: [summary]
----
++++
+id = "<ID40>"
+title = "Questions view"
+kind = "summary"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID26>"]
+summarizes = ["<ID9>", "<ID10>"]
+view = "--thoughts --kind question"
+materialized = <TS>
+digest = <DIGEST>
+tags = ["summary"]
++++
 
 # Questions view
 
@@ -1098,19 +1008,16 @@ Open questions:
 Open questions:
 - Nested question inside a question thought?
 === thoughts/<DATE>/<HMS>-<S41>-resolved-<S9>-should-we-port-to-rust.md
----
-id: <ID41>
-aliases: []
-title: "Resolved <S9>: Should we port to Rust?"
-kind: resolution
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID26>]
-resolves: [<ID9>]
-tags: []
----
++++
+id = "<ID41>"
+title = "Resolved <S9>: Should we port to Rust?"
+kind = "resolution"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID26>"]
+resolves = [{ item = "<ID9>" }]
++++
 
 # Resolved <S9>: Should we port to Rust?
 
@@ -1120,22 +1027,20 @@ tags: []
 
 **A:** Yes.
 === thoughts/<DATE>/<HMS>-<S42>-inputs-all.md
----
-id: <ID42>
-aliases: []
-title: "Inputs: \"all\""
-kind: summary
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID26>]
-summarizes: [<ID6>, <ID8>, <ID26>]
-view: "--kind input"
-materialized: <TS>
-digest: <DIGEST>
-tags: [summary, overview]
----
++++
+id = "<ID42>"
+title = "Inputs: \"all\""
+kind = "summary"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID26>"]
+summarizes = ["<ID6>", "<ID8>", "<ID26>"]
+view = "--kind input"
+materialized = <TS>
+digest = <DIGEST>
+tags = ["summary", "overview"]
++++
 
 # Inputs: "all"
 
@@ -1177,18 +1082,14 @@ CRLF line.
 
 Round two.
 === thoughts/<DATE>/<HMS>-<S43>-third-round-topology-summaries.md
----
-id: <ID43>
-aliases: []
-title: "Third round: topology & summaries"
-kind: input
-status: recorded
-author: human:wes-cravens
-agent:
-created: <TS>
-parents: []
-tags: []
----
++++
+id = "<ID43>"
+title = "Third round: topology & summaries"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+created = <TS>
++++
 
 # Third round: topology & summaries
 
@@ -1196,23 +1097,21 @@ tags: []
 
 
 === thoughts/<DATE>/<HMS>-<S44>-inputs-all.md
----
-id: <ID44>
-aliases: []
-title: "Inputs: \"all\""
-kind: summary
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID26>]
-supersedes: [<ID42>]
-summarizes: [<ID6>, <ID8>, <ID26>, <ID43>]
-view: "--kind input"
-materialized: <TS>
-digest: <DIGEST>
-tags: [summary, overview]
----
++++
+id = "<ID44>"
+title = "Inputs: \"all\""
+kind = "summary"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID26>"]
+supersedes = ["<ID42>"]
+summarizes = ["<ID6>", "<ID8>", "<ID26>", "<ID43>"]
+view = "--kind input"
+materialized = <TS>
+digest = <DIGEST>
+tags = ["summary", "overview"]
++++
 
 # Inputs: "all"
 
@@ -1258,20 +1157,17 @@ Round two.
 
 *thought · input/recorded · human:wes-cravens · <TS>*
 === thoughts/<DATE>/<HMS>-<S45>-renamed-topic-misc-miscellany.md
----
-id: <ID45>
-aliases: []
-title: "Renamed topic misc/ → miscellany/"
-kind: topology
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID43>]
-from: misc/
-to: miscellany/
-tags: []
----
++++
+id = "<ID45>"
+title = "Renamed topic misc/ → miscellany/"
+kind = "topology"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID43>"]
+from = "misc/"
+to = "miscellany/"
++++
 
 # Renamed topic misc/ → miscellany/
 
@@ -1279,20 +1175,17 @@ tags: []
 
 
 === thoughts/<DATE>/<HMS>-<S46>-moved-topic-ops-design-ops.md
----
-id: <ID46>
-aliases: []
-title: "Moved topic ops/ → design/ops/"
-kind: topology
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID43>]
-from: ops/
-to: design/ops/
-tags: []
----
++++
+id = "<ID46>"
+title = "Moved topic ops/ → design/ops/"
+kind = "topology"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID43>"]
+from = "ops/"
+to = "design/ops/"
++++
 
 # Moved topic ops/ → design/ops/
 
@@ -1300,19 +1193,16 @@ tags: []
 
 
 === thoughts/<DATE>/<HMS>-<S47>-created-topic-deep.md
----
-id: <ID47>
-aliases: []
-title: Created topic deep/
-kind: topology
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID43>]
-to: deep/
-tags: []
----
++++
+id = "<ID47>"
+title = "Created topic deep/"
+kind = "topology"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID43>"]
+to = "deep/"
++++
 
 # Created topic deep/
 
@@ -1320,19 +1210,16 @@ tags: []
 
 Groups the subtopics under `deep/` (created for `deep/l2/l3/l4/l5/`; describe it here).
 === thoughts/<DATE>/<HMS>-<S48>-created-topic-deep-l2.md
----
-id: <ID48>
-aliases: []
-title: Created topic deep/l2/
-kind: topology
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID43>]
-to: deep/l2/
-tags: []
----
++++
+id = "<ID48>"
+title = "Created topic deep/l2/"
+kind = "topology"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID43>"]
+to = "deep/l2/"
++++
 
 # Created topic deep/l2/
 
@@ -1340,19 +1227,16 @@ tags: []
 
 Groups the subtopics under `deep/l2/` (created for `deep/l2/l3/l4/l5/`; describe it here).
 === thoughts/<DATE>/<HMS>-<S49>-created-topic-deep-l2-l3.md
----
-id: <ID49>
-aliases: []
-title: Created topic deep/l2/l3/
-kind: topology
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID43>]
-to: deep/l2/l3/
-tags: []
----
++++
+id = "<ID49>"
+title = "Created topic deep/l2/l3/"
+kind = "topology"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID43>"]
+to = "deep/l2/l3/"
++++
 
 # Created topic deep/l2/l3/
 
@@ -1360,19 +1244,16 @@ tags: []
 
 Groups the subtopics under `deep/l2/l3/` (created for `deep/l2/l3/l4/l5/`; describe it here).
 === thoughts/<DATE>/<HMS>-<S50>-created-topic-deep-l2-l3-l4.md
----
-id: <ID50>
-aliases: []
-title: Created topic deep/l2/l3/l4/
-kind: topology
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID43>]
-to: deep/l2/l3/l4/
-tags: []
----
++++
+id = "<ID50>"
+title = "Created topic deep/l2/l3/l4/"
+kind = "topology"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID43>"]
+to = "deep/l2/l3/l4/"
++++
 
 # Created topic deep/l2/l3/l4/
 
@@ -1380,19 +1261,16 @@ tags: []
 
 Groups the subtopics under `deep/l2/l3/l4/` (created for `deep/l2/l3/l4/l5/`; describe it here).
 === thoughts/<DATE>/<HMS>-<S51>-created-topic-deep-l2-l3-l4-l5.md
----
-id: <ID51>
-aliases: []
-title: Created topic deep/l2/l3/l4/l5/
-kind: topology
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID43>]
-to: deep/l2/l3/l4/l5/
-tags: []
----
++++
+id = "<ID51>"
+title = "Created topic deep/l2/l3/l4/l5/"
+kind = "topology"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID43>"]
+to = "deep/l2/l3/l4/l5/"
++++
 
 # Created topic deep/l2/l3/l4/l5/
 
@@ -1400,19 +1278,16 @@ tags: []
 
 Too deep.
 === thoughts/<DATE>/<HMS>-<S52>-created-topic-empty.md
----
-id: <ID52>
-aliases: []
-title: Created topic empty/
-kind: topology
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID43>]
-to: empty/
-tags: []
----
++++
+id = "<ID52>"
+title = "Created topic empty/"
+kind = "topology"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID43>"]
+to = "empty/"
++++
 
 # Created topic empty/
 
@@ -1420,20 +1295,17 @@ tags: []
 
 Nothing here.
 === thoughts/<DATE>/<HMS>-<S53>-moved-1-engram-s-to-miscellany.md
----
-id: <ID53>
-aliases: []
-title: "Moved 1 engram(s) to miscellany/"
-kind: topology
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID43>]
-relocates: [<ID21>]
-to: miscellany/
-tags: []
----
++++
+id = "<ID53>"
+title = "Moved 1 engram(s) to miscellany/"
+kind = "topology"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID43>"]
+relocates = ["<ID21>"]
+to = "miscellany/"
++++
 
 # Moved 1 engram(s) to miscellany/
 
@@ -1441,20 +1313,17 @@ tags: []
 
 - <S21> Root note engram: root/ → miscellany/
 === thoughts/<DATE>/<HMS>-<S54>-moved-1-engram-s-to-the-engrams-root.md
----
-id: <ID54>
-aliases: []
-title: "Moved 1 engram(s) to the engrams root/"
-kind: topology
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID43>]
-relocates: [<ID22>]
-to: /
-tags: []
----
++++
+id = "<ID54>"
+title = "Moved 1 engram(s) to the engrams root/"
+kind = "topology"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID43>"]
+relocates = ["<ID22>"]
+to = "/"
++++
 
 # Moved 1 engram(s) to the engrams root/
 
@@ -1462,22 +1331,20 @@ tags: []
 
 - <S22> To be abandoned: miscellany/ → the engrams root/
 === thoughts/<DATE>/<HMS>-<S55>-ops-view.md
----
-id: <ID55>
-aliases: []
-title: Ops view
-kind: summary
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID43>]
-summarizes: [<ID17>, <ID18>, <ID19>, <ID20>, <ID30>]
-view: "--engrams --topic design/ops"
-materialized: <TS>
-digest: <DIGEST>
-tags: [summary]
----
++++
+id = "<ID55>"
+title = "Ops view"
+kind = "summary"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID43>"]
+summarizes = ["<ID17>", "<ID18>", "<ID19>", "<ID20>", "<ID30>"]
+view = "--engrams --topic design/ops"
+materialized = <TS>
+digest = <DIGEST>
+tags = ["summary"]
++++
 
 # Ops view
 
@@ -1525,22 +1392,20 @@ Watch it.
 
 Deploy report, with the CSV.
 === thoughts/<DATE>/<HMS>-<S56>-under-round-two.md
----
-id: <ID56>
-aliases: []
-title: Under round two
-kind: summary
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID43>]
-summarizes: [<ID26>, <ID27>, <ID31>, <ID32>, <ID33>, <ID34>, <ID35>, <ID36>, <ID37>, <ID38>, <ID39>, <ID41>]
-view: "--thoughts --under <ID26>"
-materialized: <TS>
-digest: <DIGEST>
-tags: [summary]
----
++++
+id = "<ID56>"
+title = "Under round two"
+kind = "summary"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID43>"]
+summarizes = ["<ID26>", "<ID27>", "<ID31>", "<ID32>", "<ID33>", "<ID34>", "<ID35>", "<ID36>", "<ID37>", "<ID38>", "<ID39>", "<ID41>"]
+view = "--thoughts --under <ID26>"
+materialized = <TS>
+digest = <DIGEST>
+tags = ["summary"]
++++
 
 # Under round two
 
@@ -1630,32 +1495,28 @@ No longer related.
 
 **Q** (<S9>): Should we port to Rust?
 === thoughts/<DATE>/<HMS>-<S5>-misplaced-note.md
----
-id: <ID5>
-title: Misplaced note
-kind: note
-status: recorded
-author: ai:legacy
-created: <TS>
-parents: [<ID21>]
-tags: []
----
++++
+id = "<ID5>"
+title = "Misplaced note"
+kind = "note"
+status = "recorded"
+author = "ai:legacy"
+created = <TS>
+parents = ["<ID21>"]
++++
 
 # Misplaced
 === thoughts/<DATE>/<HMS>-<S6>-root-input-caf-design.md
----
-id: <ID6>
-aliases: []
-title: "Root input: café ☕ — design"
-kind: input
-status: recorded
-author: human:wes-cravens
-agent:
-recorded_by: ai:test
-created: <TS>
-parents: []
-tags: [input, port]
----
++++
+id = "<ID6>"
+title = "Root input: café ☕ — design"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+recorded_by = "ai:test"
+created = <TS>
+tags = ["input", "port"]
++++
 
 # Root input: café ☕ — design
 
@@ -1682,18 +1543,16 @@ Not a question (after the blank line).
 
 - not a question either
 === thoughts/<DATE>/<HMS>-<S7>-note-quoted-hash-single-a-b.md
----
-id: <ID7>
-aliases: []
-title: "Note: \"quoted\" #hash 'single' a: b"
-kind: note
-status: recorded
-author: ai:test
-agent: claude-code:1234-abcd-ef56
-created: <TS>
-parents: [<ID6>]
-tags: []
----
++++
+id = "<ID7>"
+title = "Note: \"quoted\" #hash 'single' a: b"
+kind = "note"
+status = "recorded"
+author = "ai:test"
+agent = "claude-code:1234-abcd-ef56"
+created = <TS>
+parents = ["<ID6>"]
++++
 
 # Note: "quoted" #hash 'single' a: b
 
@@ -1703,18 +1562,14 @@ Plain body line.
 
 Second para mentions rust.
 === thoughts/<DATE>/<HMS>-<S8>-escape-31mred-0m-and-tab.md
----
-id: <ID8>
-aliases: []
-title: "Escape ?[31mred?[0m and?tab"
-kind: input
-status: recorded
-author: human:wes-cravens
-agent:
-created: <TS>
-parents: []
-tags: []
----
++++
+id = "<ID8>"
+title = "Escape ?[31mred?[0m and?tab"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+created = <TS>
++++
 
 # Escape [31mred[0m and	tab
 
@@ -1723,18 +1578,15 @@ tags: []
 Body with [2J control and rust.
 CRLF line.
 === thoughts/<DATE>/<HMS>-<S9>-should-we-port-to-rust.md
----
-id: <ID9>
-aliases: []
-title: "Should we port to Rust?"
-kind: question
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID6>]
-tags: []
----
++++
+id = "<ID9>"
+title = "Should we port to Rust?"
+kind = "question"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID6>"]
++++
 
 # Should we port to Rust?
 
@@ -1747,7 +1599,7 @@ tags: []
 <!-- generated by `geniza index`: do not edit by hand -->
 
 The sequential stream of thinking: inputs, notes, questions, resolutions, links, topology changes, and summaries.
-Eachthought sits under the thought that started its thinker; `❖` engrams hang under the thought they were
+Each thought sits under the thought that started its thinker; `❖` engrams hang under the thought they were
 formed from. `✓` marks resolutions, `⇄` links, `▸` topology changes, `Σ` summaries, `✎` legacy revisions,
 and `↳` extra DAG edges. Conventions: [README](README.md).
 
@@ -1755,8 +1607,8 @@ and `↳` extra DAG edges. Conventions: [README](README.md).
 
 ```
 <S1>  <WHEN>  ai:legacy  #567890  Orphaned note  [note]  ⚠ missing source <UNKNOWN-ID>
-<S3>  <WHEN>  human:someone  A musing: with a colon  [musing]
-❖  <S4>  <WHEN>  ai:legacy  Untethered theory  [theory/exploring]  engrams/
+<S3>  <WHEN>  human:someone  A musing: with a colon  [note]
+❖  <S4>  <WHEN>  ai:legacy  Untethered theory  [concept/exploring]  engrams/
 <S6>  <WHEN>  human:wes-cravens  Root input: café ☕ — design  [input]
 ├── ✎  <S0>  <WHEN>  ai:legacy  Legacy revision of the two-parents note  → revises <S24>
 ├── ❖  <S2>  <WHEN>  human:wes-cravens  Legacy aliased engram  [concept/decided]  engrams/design/  (old-alias, Legacy: name)
@@ -1822,7 +1674,7 @@ and `↳` extra DAG edges. Conventions: [README](README.md).
 |----|---------|------|--------|---------|--------|---------|
 | `<S0>` | <TS> | revision | ai:legacy | [Legacy revision of the two-parents note](<DATE>/<HMS>-<S0>-legacy-revision-of-the-two-parents-note.md) | `<S6>` | `<S24>` |
 | `<S1>` | <TS> | note | ai:legacy | [Orphaned note](<DATE>/<HMS>-<S1>-orphaned-note.md) | — | — |
-| `<S3>` | <TS> | musing | human:someone | [A musing: with a colon](<DATE>/<HMS>-<S3>-a-musing-with-a-colon.md) | — | — |
+| `<S3>` | <TS> | note | human:someone | [A musing: with a colon](<DATE>/<HMS>-<S3>-a-musing-with-a-colon.md) | — | — |
 | `<S5>` | <TS> | note | ai:legacy | [Misplaced note](<DATE>/<HMS>-<S5>-misplaced-note.md) | `<S21>` | — |
 | `<S6>` | <TS> | input | human:wes-cravens | [Root input: café ☕ — design](<DATE>/<HMS>-<S6>-root-input-caf-design.md) | — | — |
 | `<S7>` | <TS> | note | ai:test | [Note: "quoted" #hash 'single' a: b](<DATE>/<HMS>-<S7>-note-quoted-hash-single-a-b.md) | `<S6>` | — |

@@ -1,25 +1,22 @@
 //! Helpers shared by the commands: output style, authorship, causes, and recording a thought.
 
 use crate::commands::args::{Output, Who, WriterArgs};
-use crate::frontmatter::{Meta, Val};
-use crate::ids::new_id;
+use crate::model::{Act, Author, Data, EngramKind, Id, Stamp, Status, Thought};
 use crate::output::outln;
 use crate::paths::Paths;
 use crate::render::{BANNER, Style, dumps};
 use crate::store::{Item, Realm, Store};
-use crate::timeutil::now_iso;
 use crate::util::{clean, slugify};
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, anyhow, bail};
 use serde_json::Value;
 use std::io::IsTerminal;
 use std::path::PathBuf;
-use std::sync::LazyLock;
 
 /// Statuses of engrams still being worked out.
-pub(crate) const IN_FLIGHT: &[&str] = &["exploring", "proposed"];
+pub(crate) const IN_FLIGHT: &[Status] = &[Status::Exploring, Status::Proposed];
 /// Kinds whose `decided` status means "settled, not yet built". A `decided` concept or outcome
 /// (a fact, a definition, a review) has nothing to build, so it drops out of the to-build view by kind.
-pub(crate) const BUILDABLE_KINDS: &[&str] = &["decision", "implementation"];
+pub(crate) const BUILDABLE_KINDS: &[EngramKind] = &[EngramKind::Decision, EngramKind::Implementation];
 /// The `search` filters that list what is still to build.
 pub(crate) const TO_BUILD_SEARCH: &str =
     "geniza search --engrams --status decided --kind decision --kind implementation";
@@ -40,10 +37,6 @@ pub(crate) fn style(out: &Output) -> Style {
 
 pub(crate) fn print_json(v: &Value) {
     outln!("{}", dumps(v));
-}
-
-pub(crate) fn sort_by_id(store: &Store, v: &mut [usize]) {
-    v.sort_by(|a, b| store.items[*a].id().cmp(store.items[*b].id()));
 }
 
 /// The author when --author (or $THOUGHT_AUTHOR) is not given: the git user, for humans only.
@@ -75,12 +68,9 @@ pub(crate) fn current_agent() -> Option<String> {
 
 /// The agent when --agent (or $THOUGHT_AGENT) is not given: the Claude Code session, when an AI authored or
 /// recorded the item (an AI recording a human's input stamps it with its session).
-pub(crate) fn default_agent(author: &str, recorded_by: Option<&str>) -> String {
-    let by_ai = author.starts_with("ai:") || recorded_by.is_some_and(|r| r.starts_with("ai:"));
-    match current_session() {
-        Some(s) if by_ai => format!("claude-code:{s}"),
-        _ => String::new(),
-    }
+pub(crate) fn default_agent(author: &Author, recorded_by: Option<&Author>) -> Option<String> {
+    let by_ai = author.is_ai() || recorded_by.is_some_and(Author::is_ai);
+    current_session().filter(|_| by_ai).map(|s| format!("claude-code:{s}"))
 }
 
 /// --body: the text, '-' for stdin, or None.
@@ -96,103 +86,70 @@ pub(crate) fn given(refs: &[String]) -> impl Iterator<Item = &String> {
     refs.iter().filter(|r| !r.is_empty())
 }
 
-/// Resolve references (from --parent/--from or $THOUGHT_PARENT) to full IDs; `required` is the error if none.
+/// Resolve references (from --parent/--from or $THOUGHT_PARENT) to IDs; `required` is the error if none.
 pub(crate) fn cause_ids(
     store: &Store,
     refs: &[String],
     required: Option<&str>,
     realm: Option<Realm>,
-) -> Result<Vec<String>> {
-    let out: Vec<String> =
-        given(refs).map(|r| Ok(store.items[store.need(r, realm)?].id().to_string())).collect::<Result<_>>()?;
+) -> Result<Vec<Id>> {
+    let out: Vec<Id> = given(refs).map(|r| Ok(store.need(r, realm)?.id())).collect::<Result<_>>()?;
     if let (true, Some(msg)) = (out.is_empty(), required) {
         bail!("{msg}");
     }
     Ok(out)
 }
 
+/// A new item to make: its title, body text, and what it is.
 pub(crate) struct Make<'a> {
-    pub(crate) realm: Realm,
     pub(crate) title: &'a str,
-    pub(crate) kind: &'a str,
-    pub(crate) status: &'a str,
     pub(crate) text: Option<String>,
-    pub(crate) parents: Vec<String>,
-    pub(crate) formed_from: Vec<String>,
-    pub(crate) links: Vec<String>,
-    pub(crate) extra: Vec<(&'a str, Val)>,
+    pub(crate) data: Data,
 }
 
 impl<'a> Make<'a> {
-    pub(crate) fn thought(title: &'a str, kind: &'a str, text: Option<String>, parents: Vec<String>) -> Make<'a> {
-        Make {
-            realm: Realm::Thought,
-            title,
-            kind,
-            status: "recorded",
-            text,
-            parents,
-            formed_from: vec![],
-            links: vec![],
-            extra: vec![],
-        }
+    pub(crate) fn thought(title: &'a str, act: Act, text: Option<String>, parents: Vec<Id>) -> Make<'a> {
+        Make { title, text, data: Data::Thought(Thought { parents, supersedes: vec![], act }) }
     }
 }
-
-static AUTHOR: LazyLock<regex::Regex> = LazyLock::new(|| regex::Regex::new(r"^(human|ai):\S+$").unwrap());
 
 pub(crate) fn make(p: &Paths, who: &Who, tags: &[String], m: Make) -> Result<Item> {
     let author = match who.author.as_ref().filter(|x| !x.is_empty()) {
         Some(x) => x.clone(),
         None => default_author()?,
     };
-    if !AUTHOR.is_match(&author) {
+    let Ok(author) = Author::parse(&author) else {
         bail!("--author must look like human:<name> or ai:<name>");
-    }
-    let mut meta = Meta::default();
-    meta.set_str("id", new_id());
-    meta.set_list("aliases", vec![]);
-    meta.set_str("title", clean(m.title));
-    meta.set_str("kind", m.kind);
-    meta.set_str("status", m.status);
-    meta.set_str("author", author.clone());
-    meta.set_str(
-        "agent",
-        who.agent
-            .clone()
-            .filter(|x| !x.is_empty())
-            .unwrap_or_else(|| default_agent(&author, who.recorded_by.as_deref())),
-    );
-    meta.set_str("created", now_iso());
-    if let Some(r) = who.recorded_by.clone().filter(|r| !r.is_empty()) {
-        meta.set_str("recorded_by", r);
-    }
-    if m.realm == Realm::Thought {
-        meta.set_list("parents", m.parents);
-    } else {
-        meta.set_list("formed_from", m.formed_from);
-        meta.set_list("links", m.links);
-    }
-    for (k, v) in m.extra {
-        meta.set(k, v);
-    }
-    meta.set_list("tags", tags.to_vec());
-    if m.text.is_none() && m.realm == Realm::Engram {
+    };
+    let recorded_by = match who.recorded_by.as_ref().filter(|r| !r.is_empty()) {
+        Some(r) => {
+            Some(Author::parse(r).map_err(|_| anyhow!("--recorded-by must look like human:<name> or ai:<name>"))?)
+        }
+        None => None,
+    };
+    let agent = who.agent.clone().filter(|x| !x.is_empty()).or_else(|| default_agent(&author, recorded_by.as_ref()));
+    if m.text.is_none() && matches!(m.data, Data::Engram(_)) {
         bail!("an engram needs its body (--body TEXT, or --body - for stdin); engrams/TEMPLATE.md shows the sections");
     }
     let body = format!("\n# {}\n\n{BANNER}\n\n{}\n", m.title, (m.text.as_deref().unwrap_or("")).trim_end());
-    Ok(Item::new(p.thoughts.join("pending.md"), meta, body, m.realm))
+    Ok(Item {
+        path: p.thoughts.join("pending.md"),
+        body,
+        id: Id::new(),
+        aliases: vec![],
+        title: clean(m.title),
+        author,
+        agent,
+        recorded_by,
+        created: Stamp::now(),
+        updated: None,
+        tags: tags.iter().map(|t| clean(t)).collect(),
+        data: m.data,
+    })
 }
 
-/// A thought recording an act on memory (resolution, link, topology change).
-pub(crate) fn record_change(
-    store: &Store,
-    w: &WriterArgs,
-    kind: &str,
-    title: &str,
-    default_text: &str,
-    extra: Vec<(&str, Val)>,
-) -> Result<Item> {
+/// A thought recording an act on memory (resolution, link, status, topology change).
+pub(crate) fn record_change(store: &Store, w: &WriterArgs, act: Act, title: &str, default_text: &str) -> Result<Item> {
     let parents = cause_ids(
         store,
         &w.parent,
@@ -200,9 +157,7 @@ pub(crate) fn record_change(
         Some(Realm::Thought),
     )?;
     let text = body_text(w.body.as_deref())?.unwrap_or_else(|| default_text.to_string());
-    let mut m = Make::thought(title, kind, Some(text), parents);
-    m.extra = extra;
-    make(&store.paths, &w.who, &w.tag, m)
+    make(&store.paths, &w.who, &w.tag, Make::thought(title, act, Some(text), parents))
 }
 
 pub(crate) fn need_topic_dir(p: &Paths, path: &str, must_exist: bool) -> Result<PathBuf> {
@@ -216,8 +171,4 @@ pub(crate) fn need_topic_dir(p: &Paths, path: &str, must_exist: bool) -> Result<
         bail!("topic {path}/ does not exist (create it with `topic new`)");
     }
     Ok(d)
-}
-
-pub(crate) fn s_list(v: Vec<String>) -> Val {
-    Val::L(v)
 }

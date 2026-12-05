@@ -1,20 +1,19 @@
----
-id: 01a24186-4bb1-7218-9f17-dae9f916a40a
-aliases: []
-title: "Memory system design (engrams in meta/)"
-kind: summary
-status: recorded
-author: ai:claude-opus-5-5
-agent: claude-code:8e9095e2-b64a-4e7e-8709-c09381987f39
-created: 2026-12-04T08:47:29-06:00
-parents: [01a24127-8a7d-703b-92a1-cace8430988c]
-supersedes: [01a2417b-76d4-7406-a0c4-fa04d7f89d63]
-summarizes: [01a240d2-3993-7f96-91bb-ad138375e982, 01a240d2-4e7b-7c9d-8470-fcde890b4a74, 01a240d9-e98e-7754-a971-31d7fa42a153, 01a240e1-8352-72d8-a10f-1fa88650fc9e, 01a24109-2e5f-76cc-acd4-64f59b96aedb, 01a24109-2ed6-76e3-95bf-3a4b5c4f6cda, 01a24117-34a6-754c-9e56-06b7ce150f54, 01a24121-61ac-73a3-9ca7-5e3e9ffeee5a, 01a2412a-55b2-7376-8da8-729a35f89f1e, 01a2412f-45e1-7651-a6a3-3336a57af20f, 01a24136-ddde-72ec-9e3b-799c523ae848, 01a24136-de70-7579-8480-925a90bb7347, 01a2413e-f853-77a8-b829-6b4969500580, 01a2413f-af9a-72c5-ba8f-b64db23bb83d, 01a24185-8b03-7004-a576-df90de61cdd1, 01a24185-b9fe-735c-9f57-e7d8b2342a1b]
-view: "--engrams --topic meta"
-materialized: 2026-12-04T08:47:29-06:00
-digest: 2371768015c8
-tags: [summary, memory]
----
++++
+id = "01a24186-4bb1-7218-9f17-dae9f916a40a"
+title = "Memory system design (engrams in meta/)"
+kind = "summary"
+status = "recorded"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:8e9095e2-b64a-4e7e-8709-c09381987f39"
+created = 2026-12-04T08:47:29-06:00
+parents = ["01a24127-8a7d-703b-92a1-cace8430988c"]
+supersedes = ["01a2417b-76d4-7406-a0c4-fa04d7f89d63"]
+summarizes = ["01a240d2-3993-7f96-91bb-ad138375e982", "01a240d2-4e7b-7c9d-8470-fcde890b4a74", "01a240d9-e98e-7754-a971-31d7fa42a153", "01a240e1-8352-72d8-a10f-1fa88650fc9e", "01a24109-2e5f-76cc-acd4-64f59b96aedb", "01a24109-2ed6-76e3-95bf-3a4b5c4f6cda", "01a24117-34a6-754c-9e56-06b7ce150f54", "01a24121-61ac-73a3-9ca7-5e3e9ffeee5a", "01a2412a-55b2-7376-8da8-729a35f89f1e", "01a2412f-45e1-7651-a6a3-3336a57af20f", "01a24136-ddde-72ec-9e3b-799c523ae848", "01a24136-de70-7579-8480-925a90bb7347", "01a2413e-f853-77a8-b829-6b4969500580", "01a2413f-af9a-72c5-ba8f-b64db23bb83d", "01a24185-8b03-7004-a576-df90de61cdd1", "01a24185-b9fe-735c-9f57-e7d8b2342a1b"]
+view = "--engrams --topic meta"
+materialized = 2026-12-04T08:47:29-06:00
+digest = "2371768015c8"
+tags = ["summary", "memory"]
++++
 
 # Memory system design (engrams in meta/)
 

@@ -1,17 +1,17 @@
----
-id: 01a240d9-e98e-7754-a971-31d7fa42a153
-aliases: [T0003]
-title: Emergent topic directories for human navigation
-kind: decision
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:9efb2654-907f-4966-910b-ec2519e3c091
-created: 2026-12-04T05:39:12-06:00
-updated: 2026-12-04T06:45:50-06:00
-formed_from: [01a240d9-7ffc-7161-a4b0-3ab59fbee321]
-links: [relates-to:01a240d2-3993-7f96-91bb-ad138375e982]
-tags: [meta, memory, conventions, layout]
----
++++
+id = "01a240d9-e98e-7754-a971-31d7fa42a153"
+aliases = ["T0003"]
+title = "Emergent topic directories for human navigation"
+kind = "decision"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:9efb2654-907f-4966-910b-ec2519e3c091"
+created = 2026-12-04T05:39:12-06:00
+updated = 2026-12-04T06:45:50-06:00
+formed_from = ["01a240d9-7ffc-7161-a4b0-3ab59fbee321"]
+links = [{ rel = "relates-to", to = "01a240d2-3993-7f96-91bb-ad138375e982" }]
+tags = ["meta", "memory", "conventions", "layout"]
++++
 
 # Emergent topic directories for human navigation
 

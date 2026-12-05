@@ -27,8 +27,8 @@ pub(crate) const DIGEST_MARK: &str =
 pub(crate) fn front_id(text: &str) -> String {
     text.lines()
         .skip(1)
-        .take_while(|l| *l != "---")
-        .find_map(|l| l.strip_prefix("id:").map(|v| v.trim().to_string()))
+        .take_while(|l| *l != "+++")
+        .find_map(|l| l.strip_prefix("id = ").map(|v| v.trim().trim_matches('"').to_string()))
         .unwrap_or_default()
 }
 

@@ -1,18 +1,15 @@
----
-id: 01a2412f-4564-76f0-a469-46000e077243
-aliases: []
-title: "Input: mark resolved questions with the resolving thought; should engrams resolve, or only hold answers?"
-kind: input
-status: recorded
-author: human:wes-cravens
-agent:
-recorded_by: ai:claude-opus-5-5
-created: 2026-12-04T07:12:26-06:00
-updated: 2026-12-04T07:12:26-06:00
-parents: [01a2412a-562d-73ad-94f9-6f661641510c]
-revises: []
-tags: [input, questions]
----
++++
+id = "01a2412f-4564-76f0-a469-46000e077243"
+title = "Input: mark resolved questions with the resolving thought; should engrams resolve, or only hold answers?"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+recorded_by = "ai:claude-opus-5-5"
+created = 2026-12-04T07:12:26-06:00
+updated = 2026-12-04T07:12:26-06:00
+parents = ["01a2412a-562d-73ad-94f9-6f661641510c"]
+tags = ["input", "questions"]
++++
 
 # Input: mark resolved questions with the resolving thought; should engrams resolve, or only hold answers?
 

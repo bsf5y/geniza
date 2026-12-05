@@ -1,16 +1,15 @@
----
-id: 01a24188-0d90-7201-b227-424afc5f7dea
-aliases: []
-title: "D5: immutability is audited over git history from a baseline commit"
-kind: decision
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:8e9095e2-b64a-4e7e-8709-c09381987f39
-created: 2026-12-04T08:49:25-06:00
-formed_from: [01a24179-7cfe-76d5-9e48-d8bd4e4c5e86]
-links: [relates-to:01a24136-ddde-72ec-9e3b-799c523ae848, relates-to:01a2414b-346d-735e-8564-fba5277d0712]
-tags: [immutability, git, hooks, review]
----
++++
+id = "01a24188-0d90-7201-b227-424afc5f7dea"
+title = "D5: immutability is audited over git history from a baseline commit"
+kind = "decision"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:8e9095e2-b64a-4e7e-8709-c09381987f39"
+created = 2026-12-04T08:49:25-06:00
+formed_from = ["01a24179-7cfe-76d5-9e48-d8bd4e4c5e86"]
+links = [{ rel = "relates-to", to = "01a24136-ddde-72ec-9e3b-799c523ae848" }, { rel = "relates-to", to = "01a2414b-346d-735e-8564-fba5277d0712" }]
+tags = ["immutability", "git", "hooks", "review"]
++++
 
 # D5: immutability is audited over git history from a baseline commit
 

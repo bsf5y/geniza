@@ -1,16 +1,14 @@
----
-id: 01a2457e-9b86-71f4-8d8c-c2e55abbd025
-aliases: []
-title: geniza init prints an optional CI job that runs check --history
-kind: implementation
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:432daa6d-76c0-421a-ad33-a9de9982fa89
-created: 2026-12-05T03:17:34-06:00
-formed_from: [01a2457e-9b55-75a7-ab17-4108b2ec9465]
-links: [refines:01a2441e-2e36-75ec-815c-ebe875ee0a86]
-tags: []
----
++++
+id = "01a2457e-9b86-71f4-8d8c-c2e55abbd025"
+title = "geniza init prints an optional CI job that runs check --history"
+kind = "implementation"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:432daa6d-76c0-421a-ad33-a9de9982fa89"
+created = 2026-12-05T03:17:34-06:00
+formed_from = ["01a2457e-9b55-75a7-ab17-4108b2ec9465"]
+links = [{ rel = "refines", to = "01a2441e-2e36-75ec-815c-ebe875ee0a86" }]
++++
 
 # geniza init prints an optional CI job that runs check --history
 

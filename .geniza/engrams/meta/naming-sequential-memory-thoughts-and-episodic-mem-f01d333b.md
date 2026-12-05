@@ -1,16 +1,15 @@
----
-id: 01a241f2-e3d4-702b-ac96-98ddf01d333b
-aliases: []
-title: "Naming: sequential memory (thoughts) and episodic memory (engrams)"
-kind: decision
-status: implemented
-author: ai:claude-fable-5-2
-agent: claude-code:1b644981-1946-4bee-bf1f-df643be84ffb
-created: 2026-12-04T10:46:06-06:00
-formed_from: [01a241f2-638a-7531-8890-5c23adbda0f5]
-links: [refines:01a24117-34a6-754c-9e56-06b7ce150f54]
-tags: [memory, naming, conventions]
----
++++
+id = "01a241f2-e3d4-702b-ac96-98ddf01d333b"
+title = "Naming: sequential memory (thoughts) and episodic memory (engrams)"
+kind = "decision"
+status = "implemented"
+author = "ai:claude-fable-5-2"
+agent = "claude-code:1b644981-1946-4bee-bf1f-df643be84ffb"
+created = 2026-12-04T10:46:06-06:00
+formed_from = ["01a241f2-638a-7531-8890-5c23adbda0f5"]
+links = [{ rel = "refines", to = "01a24117-34a6-754c-9e56-06b7ce150f54" }]
+tags = ["memory", "naming", "conventions"]
++++
 
 # Naming: sequential memory (thoughts) and episodic memory (engrams)
 

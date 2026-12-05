@@ -1,16 +1,14 @@
----
-id: 01a241c0-9bf7-73d3-9e8d-b4b8a6c6b179
-aliases: []
-title: "Input: M4 keep generated files with merge=ours; M5 copy artifacts under artifacts/"
-kind: input
-status: recorded
-author: human:wes-cravens
-agent:
-recorded_by: ai:claude-opus-5-5
-created: 2026-12-04T09:51:11-06:00
-parents: [01a24179-7cfe-76d5-9e48-d8bd4e4c5e86]
-tags: [input, review]
----
++++
+id = "01a241c0-9bf7-73d3-9e8d-b4b8a6c6b179"
+title = "Input: M4 keep generated files with merge=ours; M5 copy artifacts under artifacts/"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+recorded_by = "ai:claude-opus-5-5"
+created = 2026-12-04T09:51:11-06:00
+parents = ["01a24179-7cfe-76d5-9e48-d8bd4e4c5e86"]
+tags = ["input", "review"]
++++
 
 # Input: M4 keep generated files with merge=ours; M5 copy artifacts under artifacts/
 

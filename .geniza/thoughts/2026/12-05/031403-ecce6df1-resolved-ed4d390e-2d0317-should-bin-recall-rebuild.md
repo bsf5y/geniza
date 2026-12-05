@@ -1,16 +1,14 @@
----
-id: 01a2457b-6177-749f-9e31-3f3aecce6df1
-aliases: []
-title: "Resolved ed4d390e#2d0317: Should `bin/recall` rebuild itself when `cli/` is newer than"
-kind: resolution
-status: recorded
-author: ai:claude-opus-5-5
-agent: claude-code:432daa6d-76c0-421a-ad33-a9de9982fa89
-created: 2026-12-05T03:14:03-06:00
-parents: [01a2457b-60bc-7449-b9fc-1dced249512f]
-resolves: ["01a2426f-7b64-76e6-82ef-be20ed4d390e#2d0317"]
-tags: []
----
++++
+id = "01a2457b-6177-749f-9e31-3f3aecce6df1"
+title = "Resolved ed4d390e#2d0317: Should `bin/recall` rebuild itself when `cli/` is newer than"
+kind = "resolution"
+status = "recorded"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:432daa6d-76c0-421a-ad33-a9de9982fa89"
+created = 2026-12-05T03:14:03-06:00
+parents = ["01a2457b-60bc-7449-b9fc-1dced249512f"]
+resolves = [{ item = "01a2426f-7b64-76e6-82ef-be20ed4d390e", question = "2d0317" }]
++++
 
 # Resolved ed4d390e#2d0317: Should `bin/recall` rebuild itself when `cli/` is newer than
 
