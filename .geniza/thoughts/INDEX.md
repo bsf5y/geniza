@@ -279,7 +279,7 @@ b813b9d3  2026-12-05 05:10  human:wes-cravens  #fed1cc  Input: inspect the CI ru
 ├── ❖  ad441031  2026-12-05 06:11  ai:claude-opus-5-5  #32b66d  geniza commit commits new memory alone as mem: record …; the Stop hook runs it every turn  [implementation/superseded]  engrams/tooling/git/
 └── ❖  79ee5154  2026-12-05 06:13  ai:claude-opus-5-5  #32b66d  geniza commit commits new memory alone as mem: record …; the Stop hook runs it every turn  [implementation/implemented]  engrams/tooling/git/
 10679b72  2026-12-05 08:12  human:wes-cravens  #bc91aa  Input: run paad:agentic-architecture on ./cli  [input]
-└── ❖  4ab6cd43  2026-12-05 08:30  ai:claude-fable-5-2  #bc91aa  Architecture review of cli/ (paad:agentic-architecture, 2026-12-05): 15 strengths and 24 flaws in the report  [outcome/decided]  engrams/reviews/
+└── ❖  4ab6cd43  2026-12-05 08:30  ai:claude-fable-5-2  #bc91aa  Architecture review of cli/ (paad:agentic-architecture, 2026-12-05): 15 strengths and 24 flaws in the report  [outcome/accepted]  engrams/reviews/
 4fb115c7  2026-12-05 08:38  human:wes-cravens  #5e891e  Input: plan the TOML migration, typed domain model, and tracking decisions to build as one batch  [input]
 └── ebbc7947  2026-12-05 08:49  human:wes-cravens  #5e891e  Input: execute the typed domain model plan on its working branch  [input]
     ├── ●  14bba97c  2026-12-05 09:33  ai:claude-fable-5-2  #5e891e  Set 1f79dfae decided → accepted: Project premise: the project is geniza; 'paradigms  [status]
@@ -287,7 +287,9 @@ b813b9d3  2026-12-05 05:10  human:wes-cravens  #fed1cc  Input: inspect the CI ru
     ├── ●  58315ac7  2026-12-05 09:34  ai:claude-fable-5-2  #5e891e  Set 277d0712 decided → accepted: Project review: human browsing, derived state, and  [status]
     ├── ●  a54445f2  2026-12-05 09:34  ai:claude-fable-5-2  #5e891e  Set dbb577f2 decided → implemented: Front matter migrates from YAML to TOML in one aud  [status]
     ├── ●  43d2a76d  2026-12-05 09:34  ai:claude-fable-5-2  #5e891e  Set 77437a09 decided → implemented: The domain model becomes fully typed as part of th  [status]
-    └── ❖  2f682817  2026-12-05 09:34  ai:claude-fable-5-2  #5e891e  Front matter is TOML, the domain model is typed, and accepted marks settled engrams with nothing to build  [implementation/implemented]  engrams/tooling/cli/
+    ├── ❖  2f682817  2026-12-05 09:34  ai:claude-fable-5-2  #5e891e  Front matter is TOML, the domain model is typed, and accepted marks settled engrams with nothing to build  [implementation/implemented]  engrams/tooling/cli/
+    └── a3c61629  2026-12-05 09:43  human:wes-cravens  #5e891e  Input: mark 4ab6cd43 accepted  [input]
+        └── ●  01f445e9  2026-12-05 09:43  ai:claude-fable-5-2  #5e891e  Set 4ab6cd43 decided → accepted: Architecture review of cli/ (paad:agentic-architec  [status]
 ```
 
 ## Timeline
@@ -472,6 +474,8 @@ b813b9d3  2026-12-05 05:10  human:wes-cravens  #fed1cc  Input: inspect the CI ru
 | `a54445f2` | 2026-12-05T09:34:07-06:00 | status | ai:claude-fable-5-2 | [Set dbb577f2 decided → implemented: Front matter migrates from YAML to TOML in one aud](2026/12-05/093407-a54445f2-set-dbb577f2-decided-implemented-front-matter-migr.md) | `ebbc7947` | — |
 | `43d2a76d` | 2026-12-05T09:34:07-06:00 | status | ai:claude-fable-5-2 | [Set 77437a09 decided → implemented: The domain model becomes fully typed as part of th](2026/12-05/093407-43d2a76d-set-77437a09-decided-implemented-the-domain-model.md) | `ebbc7947` | — |
 | `cff7b95b` | 2026-12-05T09:34:11-06:00 | summary | ai:claude-fable-5-2 | [Memory system design (engrams in meta/)](2026/12-05/093411-cff7b95b-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
+| `a3c61629` | 2026-12-05T09:43:15-06:00 | input | human:wes-cravens | [Input: mark 4ab6cd43 accepted](2026/12-05/094315-a3c61629-input-mark-4ab6cd43-accepted.md) | `ebbc7947` | — |
+| `01f445e9` | 2026-12-05T09:43:15-06:00 | status | ai:claude-fable-5-2 | [Set 4ab6cd43 decided → accepted: Architecture review of cli/ (paad:agentic-architec](2026/12-05/094315-01f445e9-set-4ab6cd43-decided-accepted-architecture-review.md) | `a3c61629` | — |
 
 ## Summaries (materialized views)
 

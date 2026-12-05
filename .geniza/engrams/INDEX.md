@@ -49,7 +49,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 │   ├── ❖  7cb3a60d  2026-12-04 10:40  ai:claude-fable-5-2  #e84ffb  Verification: review steps 1-4 are complete; D3 can start once two questions are answered  [outcome/implemented]
 │   ├── ❖  ab8da047  2026-12-04 13:42  ai:claude-fable-5-2  #d3b8ff  Review of the idiomatic Rust recall: sound and verified; clean-up items remain  [outcome/accepted]
 │   ├── ❖  624b6498  2026-12-05 04:18  ai:claude-opus-5-5  #d2308a  D3: derived state for humans goes in a rebuildable tree of rendered pages  [decision/decided]
-│   └── ❖  4ab6cd43  2026-12-05 08:30  ai:claude-fable-5-2  #bc91aa  Architecture review of cli/ (paad:agentic-architecture, 2026-12-05): 15 strengths and 24 flaws in the report  [outcome/decided]
+│   └── ❖  4ab6cd43  2026-12-05 08:30  ai:claude-fable-5-2  #bc91aa  Architecture review of cli/ (paad:agentic-architecture, 2026-12-05): 15 strengths and 24 flaws in the report  [outcome/accepted]
 └── ▸  tooling/  0 here, 43 total  Engrams about the tools that record, query, render, and protect memory: the `bin/geniza` CLI (`cli/`) and git integration (`git/`).
     ├── ▸  tooling/cli/  34 here, 34 total  Engrams about the command-line tools that record and query memory (`bin/geniza`, formerly `bin/thoughts`).
     │   ├── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/implemented]  (T0004)
@@ -178,7 +178,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `79ee5154` | — | [geniza commit commits new memory alone as mem: record …; the Stop hook runs it every turn](tooling/git/geniza-commit-commits-new-memory-alone-as-mem-reco-79ee5154.md) | implementation | implemented | tooling/git | `27fdb6a6` | refines `9f56793d`, supersedes `ad441031` |  |
 | `9cf418fc` | — | [Capture is built: prompt keys in the ledger, new --from-prompt, a tool log and content hash, and a once-per-turn Stop nudge](tooling/cli/capture-is-built-prompt-keys-in-the-ledger-new-fro-9cf418fc.md) | implementation | superseded | tooling/cli | `4171c2c2` | refines `43327688` |  |
 | `c2e9d464` | — | [Capture is built: prompt keys in the ledger, new --from-prompt, a tool log and content hash, and a once-per-turn Stop nudge](tooling/cli/capture-is-built-prompt-keys-in-the-ledger-new-fro-c2e9d464.md) | implementation | implemented | tooling/cli | `4171c2c2` | refines `43327688`, supersedes `9cf418fc` |  |
-| `4ab6cd43` | — | [Architecture review of cli/ (paad:agentic-architecture, 2026-12-05): 15 strengths and 24 flaws in the report](reviews/architecture-review-of-cli-paad-agentic-architectu-4ab6cd43.md) | outcome | decided | reviews | `10679b72` | — |  |
+| `4ab6cd43` | — | [Architecture review of cli/ (paad:agentic-architecture, 2026-12-05): 15 strengths and 24 flaws in the report](reviews/architecture-review-of-cli-paad-agentic-architectu-4ab6cd43.md) | outcome | accepted | reviews | `10679b72` | — |  |
 | `2f682817` | — | [Front matter is TOML, the domain model is typed, and accepted marks settled engrams with nothing to build](tooling/cli/front-matter-is-toml-the-domain-model-is-typed-and-2f682817.md) | implementation | implemented | tooling/cli | `ebbc7947` | refines `dbb577f2`, refines `77437a09`, refines `75d1ba07` | toml, front-matter, rust, status |
 
 ## Relations
@@ -304,8 +304,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
 ## By status
 
 - **exploring:** `4c4300ea`
-- **decided:** `8377e7bf`, `32793590`, `624b6498`, `4ab6cd43`
-- **accepted:** `277d0712`, `ab8da047`, `1f79dfae`
+- **decided:** `8377e7bf`, `32793590`, `624b6498`
+- **accepted:** `277d0712`, `ab8da047`, `1f79dfae`, `4ab6cd43`
 - **implemented:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `9ffeee5a`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `f01d333b`, `ed4d390e`, `ac18d470`, `f3885e07`, `d1b1fff1`, `fa221a6b`, `9d24c6bc`, `b4506412`, `90cd7c44`, `75ee0a86`, `179bdf16`, `b1563461`, `43327688`, `95970435`, `85175792`, `290a6fa6`, `5abbd025`, `dbb577f2`, `77437a09`, `6a134c2d`, `0f6b9840`, `75d1ba07`, `53e2c22f`, `575073ea`, `9f56793d`, `79ee5154`, `c2e9d464`, `2f682817`
 - **superseded:** `890b4a74`, `5c4f6cda`, `a57af20f`, `69500580`, `89af13cc`, `e34662ee`, `69d63121`, `7cddce2d`, `a7f3b572`, `9e53eb1b`, `bbddd585`, `6dd71325`, `d22271db`, `ad441031`, `9cf418fc`
 
