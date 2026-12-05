@@ -25,7 +25,7 @@ What to do:
   sessions; resume and compaction continue the current one. Items are stamped with it in `agent`, and hooks log
   each session's activity in a per-clone ledger. `bin/geniza sessions` lists sessions, and `bin/geniza search
   --agent <session>` lists what one recorded. A sub-agent is a sub-thinker of its session, not a new session.
-- **Before starting work:** run `bin/geniza orient`, a bounded overview (counts, recent inputs, in-flight engrams,
+- **Before starting work:** run `bin/geniza orient`, a bounded overview (counts, recent inputs, engrams to build and in flight,
   topics). In Claude Code the SessionStart hook already puts it in your context; run it again only to refresh it
   or if it is missing. Drill down only as needed: `bin/geniza tree <id> --depth 2`, `bin/geniza engrams <topic> --links`.
   To find prior work, use `bin/geniza search <terms>` (`--json` for structured output), `bin/geniza show <id>`,
@@ -37,6 +37,10 @@ What to do:
 - **When you reach a conclusion, decision, outcome, or artifact:** form an engram from the input:
   `bin/geniza engram new --author ai:<model> --kind decision --topic <path> --from <input id> [--link rel:<id>] --body -`.
   Use `bin/geniza new --kind note|question` only for intermediate working notes worth keeping.
+- **Decisions that still need building** (engram `75d1ba07`): every one becomes a `decision` or `implementation`
+  engram with status `decided`, never only a resolution answer (resolve with `--engram <id>`). `orient` lists
+  these under *To build*. When it is built, run `bin/geniza engram status <id> implemented --parent <input id>`.
+  A `decided` concept or outcome (a fact, a definition, a review) has nothing to build.
 - **Memory is immutable: never edit or delete a thought or engram file.** To change an engram, create a new
   version: `bin/geniza engram supersede <id> --author ai:<model> --from <input id> --body -`. To correct a thought:
   `bin/geniza new … --supersedes <id>`. Superseded and resolved states are derived. `bin/geniza check` fails

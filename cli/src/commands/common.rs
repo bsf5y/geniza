@@ -15,7 +15,14 @@ use std::io::IsTerminal;
 use std::path::PathBuf;
 use std::sync::LazyLock;
 
-pub(crate) const IN_FLIGHT: &[&str] = &["exploring", "proposed", "decided"];
+/// Statuses of engrams still being worked out.
+pub(crate) const IN_FLIGHT: &[&str] = &["exploring", "proposed"];
+/// Kinds whose `decided` status means "settled, not yet built". A `decided` concept or outcome
+/// (a fact, a definition, a review) has nothing to build, so it drops out of the to-build view by kind.
+pub(crate) const BUILDABLE_KINDS: &[&str] = &["decision", "implementation"];
+/// The `search` filters that list what is still to build.
+pub(crate) const TO_BUILD_SEARCH: &str =
+    "geniza search --engrams --status decided --kind decision --kind implementation";
 pub(crate) const TOPOLOGY_NEEDS_CAUSE: &str =
     "a topology change is recorded as a thought and needs --parent: the input that caused it";
 

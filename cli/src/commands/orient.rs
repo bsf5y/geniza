@@ -1,7 +1,7 @@
 //! `geniza orient`: a bounded overview to start work.
 
 use crate::commands::args::Output;
-use crate::commands::common::{IN_FLIGHT, print_json, sort_by_id, style};
+use crate::commands::common::{BUILDABLE_KINDS, IN_FLIGHT, TO_BUILD_SEARCH, print_json, sort_by_id, style};
 use crate::output::outln;
 use crate::paths::Paths;
 use crate::questions::{Question, all_questions};
@@ -55,6 +55,13 @@ pub(crate) fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
         live.iter().copied().filter(|&e| IN_FLIGHT.contains(&store.status(e).as_str())).collect();
     sort_by_id(&store, &mut flight);
     flight.reverse();
+    let mut build: Vec<usize> = live
+        .iter()
+        .copied()
+        .filter(|&e| store.status(e) == "decided" && BUILDABLE_KINDS.contains(&store.items[e].kind()))
+        .collect();
+    sort_by_id(&store, &mut build);
+    build.reverse();
     let dirs = store.topic_dirs();
     let mut all_dirs = vec![p.engrams.clone()];
     all_dirs.extend(dirs.iter().cloned());
@@ -77,6 +84,7 @@ pub(crate) fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
     let n_thoughts = store.thoughts().len();
     let n_engrams = store.engrams().len();
     let in_flight = &flight[..flight.len().min(8)];
+    let to_build = &build[..build.len().min(8)];
     let topics_shown = &topics[..topics.len().min(15)];
     if a.out.json {
         print_json(&json!({
@@ -88,6 +96,7 @@ pub(crate) fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
             "setup_missing": setup_missing,
             "recording": {"on": off.is_none(), "since": off.as_ref().and_then(|o| o.since.clone())},
             "inputs_total": inputs.len(),
+            "to_build_total": build.len(),
             "in_flight_total": flight.len(),
             "recent_inputs": recent_inputs.iter().map(|(t, es, more)| {
                 let mut rec = item_record(&store, *t);
@@ -95,6 +104,7 @@ pub(crate) fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
                 rec["more_children"] = json!(more);
                 rec
             }).collect::<Vec<_>>(),
+            "to_build": to_build.iter().map(|&e| item_record(&store, e)).collect::<Vec<_>>(),
             "in_flight": in_flight.iter().map(|&e| item_record(&store, e)).collect::<Vec<_>>(),
             "topics": topics_shown.iter().map(|(path, n, k)| json!({"topic": path, "current": n, "superseded": k}))
                 .collect::<Vec<_>>(),
@@ -154,17 +164,26 @@ pub(crate) fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
     outln!();
     outln!(
         "{}{}",
+        h("To build"),
+        s.s(&format!(" (decided decisions and implementations: {} of {})", to_build.len(), build.len()), &["2"])
+    );
+    for &e in to_build {
+        outln!("  {}", line_for(&store, e, &s, false, true));
+    }
+    if build.len() > to_build.len() {
+        outln!("  {}", s.s(&format!("… → {TO_BUILD_SEARCH}"), &["2"]));
+    }
+    outln!();
+    outln!(
+        "{}{}",
         h("In flight"),
-        s.s(&format!(" (exploring, proposed, decided: {} of {})", in_flight.len(), flight.len()), &["2"])
+        s.s(&format!(" (exploring, proposed: {} of {})", in_flight.len(), flight.len()), &["2"])
     );
     for &e in in_flight {
         outln!("  {}", line_for(&store, e, &s, false, true));
     }
     if flight.len() > in_flight.len() {
-        outln!(
-            "  {}",
-            s.s("… → geniza search --engrams --status decided --status proposed --status exploring", &["2"])
-        );
+        outln!("  {}", s.s("… → geniza search --engrams --status proposed --status exploring", &["2"]));
     }
     outln!();
     outln!(

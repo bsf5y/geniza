@@ -138,7 +138,8 @@ fn orient_tests_orient_is_bounded_and_hides_superseded() {
     newest.truncate(3);
     assert_eq!(ids(&o["recent_inputs"]), newest);
     assert_eq!(o["recent_inputs"][0]["engrams"], json!([e2]));
-    assert_eq!(ids(&o["in_flight"]), vec![e2.clone()]);
+    assert_eq!(ids(&o["to_build"]), vec![e2.clone()]);
+    assert_eq!(o["in_flight"], json!([]));
     assert_eq!(o["counts"]["superseded_engrams"], 1);
     let text = m.out(&["orient", "--no-color"]);
     lacks(&text, &short(&e));

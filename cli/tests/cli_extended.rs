@@ -1147,30 +1147,46 @@ fn orient_text_and_counts() {
     m.topic("t", &inp);
     let e = m.engram("E", &inp, Some("t"), "## Open questions\n\n- Q?\n", &["--status", "decided"]);
     let done = m.engram("Done", &inp, None, "Body.", &["--status", "implemented"]);
+    // Settled with nothing to build: a decided concept or outcome is neither to build nor in flight.
+    let concept = |title: &str, status: &str| {
+        m.out(&[
+            "engram", "new", "--author", "ai:test", "--kind", "concept", "--title", title, "--from", &inp, "--body",
+            "Body.", "--status", status,
+        ])
+    };
+    let fact = concept("Fact", "decided");
+    let open = concept("Open", "exploring");
     m.thought("Child", "note", Some(&inp), &[]);
     let o = m.json(&["orient", "--json"]);
     assert_eq!(
         o["counts"],
-        json!({"thoughts": 3, "engrams": 2, "superseded_engrams": 0, "topics": 1,
+        json!({"thoughts": 3, "engrams": 4, "superseded_engrams": 0, "topics": 1,
                                    "open_questions": 1, "questions_in_items": 1, "stale_summaries": 0})
     );
     assert_eq!(o["inputs_total"], 1);
+    assert_eq!(o["to_build_total"], 1);
+    assert_eq!(ids(&o["to_build"]), v(&[&e]));
     assert_eq!(o["in_flight_total"], 1);
-    assert_eq!(ids(&o["in_flight"]), v(&[&e]));
-    assert_eq!(o["recent_inputs"][0]["engrams"], json!([e, done]));
-    assert_eq!(o["recent_inputs"][0]["more_children"], 2); // the topic thought and the child note
+    assert_eq!(ids(&o["in_flight"]), v(&[&open]));
+    assert_eq!(o["recent_inputs"][0]["engrams"], json!([e, done, fact]));
+    // The topic thought, the child note, and the fourth engram (orient shows three per input).
+    assert_eq!(o["recent_inputs"][0]["more_children"], 3);
     assert_eq!(
         o["topics"],
-        json!([{"topic": "", "current": 1, "superseded": 0}, {"topic": "t", "current": 1, "superseded": 0}])
+        json!([{"topic": "", "current": 3, "superseded": 0}, {"topic": "t", "current": 1, "superseded": 0}])
     );
     let text = m.out(&["orient", "--no-color"]);
-    has(&text, "Memory: 3 thoughts; 2 current engrams (0 superseded, hidden) in 1 topics");
+    has(&text, "Memory: 3 thoughts; 4 current engrams (0 superseded, hidden) in 1 topics");
     has(&text, "  1 open question(s) in 1 item(s)  → geniza questions");
     has(&text, "Recent inputs (1 of 1, newest first)");
-    has(&text, &format!("      … 2 more below  → geniza tree {}", short(&inp)));
-    has(&text, "In flight (exploring, proposed, decided: 1 of 1)");
+    has(&text, &format!("      … 3 more below  → geniza tree {}", short(&inp)));
+    has(&text, "To build (decided decisions and implementations: 1 of 1)");
+    has(&text, "In flight (exploring, proposed: 1 of 1)");
+    let (_, worklists) = text.split_once("To build").unwrap();
+    let (worklists, _) = worklists.split_once("Topics").unwrap();
+    lacks(worklists, &short(&fact));
     has(&text, "Topics (current engrams; 2 of 2)");
-    has(&text, "  engrams root/  1");
+    has(&text, "  engrams root/  3");
     has(&text, "  t/  1");
     lacks(&text, "stale summar");
     let o = m.json(&["orient", "--json", "--recent", "0"]);
