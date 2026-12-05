@@ -1,9 +1,4 @@
 {
-  "enabledPlugins": {
-    "context7@anthropic-plugin-directory": true,
-    "beautiful-rust@beautiful-rust": true,
-    "rust-analyzer-lsp@claude-plugins-official": true
-  },
   "hooks": {
     "SessionStart": [
       {
@@ -80,5 +75,11 @@
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "context7@anthropic-plugin-directory": true,
+    "beautiful-rust@beautiful-rust": true,
+    "rust-analyzer-lsp@claude-plugins-official": true,
+    "paad@paad": true
   }
 }
