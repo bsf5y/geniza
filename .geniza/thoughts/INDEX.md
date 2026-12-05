@@ -261,6 +261,8 @@ e6d0d804  2026-12-05 04:15  human:wes-cravens  #d2308a  Input: work on the 'Trac
 f5735724  2026-12-05 04:34  human:wes-cravens  #07e0b8  Input: work on the 'CI for cli/' item in _TODO.md  [input]
 ├── ❖  53e2c22f  2026-12-05 04:34  ai:claude-opus-5-5  #07e0b8  CI runs fmt, clippy, tests (Linux, macOS), an MSRV check, and check --history with a fresh build  [implementation/implemented]  engrams/tooling/cli/
 └── ●  64bdfddf  2026-12-05 04:34  ai:claude-opus-5-5  #07e0b8  Set 53e2c22f exploring → implemented: CI runs fmt, clippy, tests (Linux, macOS), an MSRV  [status]
+b813b9d3  2026-12-05 05:10  human:wes-cravens  #fed1cc  Input: inspect the CI run log with gh; it's throwing warnings  [input]
+└── ❖  575073ea  2026-12-05 05:10  ai:claude-opus-5-5  #fed1cc  First CI run: Linux YAML test needed require 'date'; checkout bumped to v7 for Node 24  [implementation/implemented]  engrams/tooling/cli/
 ```
 
 ## Timeline
@@ -428,6 +430,7 @@ f5735724  2026-12-05 04:34  human:wes-cravens  #07e0b8  Input: work on the 'CI f
 | `cae36c61` | 2026-12-05T04:19:19-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-05/041919-cae36c61-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
 | `f5735724` | 2026-12-05T04:34:14-06:00 | input | human:wes-cravens | [Input: work on the 'CI for cli/' item in _TODO.md](2026/12-05/043414-f5735724-input-work-on-the-ci-for-cli-item-in-todo-md.md) | — | — |
 | `64bdfddf` | 2026-12-05T04:34:23-06:00 | status | ai:claude-opus-5-5 | [Set 53e2c22f exploring → implemented: CI runs fmt, clippy, tests (Linux, macOS), an MSRV](2026/12-05/043423-64bdfddf-set-53e2c22f-exploring-implemented-ci-runs-fmt-cli.md) | `f5735724` | — |
+| `b813b9d3` | 2026-12-05T05:10:06-06:00 | input | human:wes-cravens | [Input: inspect the CI run log with gh; it's throwing warnings](2026/12-05/051006-b813b9d3-input-inspect-the-ci-run-log-with-gh-it-s-throwing.md) | — | — |
 
 ## Summaries (materialized views)
 

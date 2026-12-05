@@ -38,5 +38,6 @@ Engrams about the command-line tools that record and query memory (`bin/geniza`,
 | `8377e7bf` | — | [geniza check fails when an INDEX.md or topic README differs from a fresh geniza index](geniza-check-fails-when-an-index-md-or-topic-readm-8377e7bf.md) | decision | decided | tooling/cli | `19abaa0e`, `5b8bfeca` | relates-to `fa42a153` | index, check |
 | `75d1ba07` | — | [decided means 'to build' for decisions and implementations; orient lists them under To build](decided-means-to-build-for-decisions-and-implement-75d1ba07.md) | implementation | implemented | tooling/cli | `e6d0d804` | relates-to `dbb577f2` | status, orient |
 | `53e2c22f` | — | [CI runs fmt, clippy, tests (Linux, macOS), an MSRV check, and check --history with a fresh build](ci-runs-fmt-clippy-tests-linux-macos-an-msrv-check-53e2c22f.md) | implementation | implemented | tooling/cli | `f5735724` | relates-to `ab8da047`, relates-to `f3885e07` |  |
+| `575073ea` | — | [First CI run: Linux YAML test needed require 'date'; checkout bumped to v7 for Node 24](first-ci-run-linux-yaml-test-needed-require-date-c-575073ea.md) | implementation | implemented | tooling/cli | `b813b9d3` | refines `53e2c22f` |  |
 
 Up: [engrams index](../../INDEX.md).
