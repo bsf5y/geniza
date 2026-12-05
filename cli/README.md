@@ -33,6 +33,26 @@ never committed, shared by worktrees, on by default and outside a git checkout. 
   `UserPromptSubmit` hooks in `.claude/settings.json` run `bin/recall memory status --canary`, which prints the
   warning into the agent's context only while recording is off.
 
+## Sessions and gaps
+
+A session is one Claude Code `session_id`. Each SessionStart opens a *segment* of it (`startup`, `resume`,
+`compact`, `clear`, `fork`). A sub-agent is a sub-thinker of its session, with `agent` set to
+`claude-code:<session>/<spawn short id>` (`recall whoami --child <spawn input>`). The full definition is in engram
+`b4506412`.
+
+- **Ledger:** the Claude Code hooks in `.claude/settings.json` run `recall hook <event>` (hidden from help; it
+  never fails). It appends one JSON line per event to `<git common dir>/recall/sessions.jsonl`, which is per clone
+  and never committed: session start and end, each prompt (its time only, never its text), subagent start and stop,
+  and whether recording was on. `memory off` and `memory on` add markers.
+- **Session ID:** the SessionStart hook also exports `RECALL_SESSION` (the hook's authoritative `session_id`)
+  through `CLAUDE_ENV_FILE`. Items are stamped from it, or from `$CLAUDE_CODE_SESSION_ID`, which can be stale after
+  `--continue`. Inputs that an AI records for a human are stamped too.
+- **Queries:** `recall sessions [--gaps] [--since …] [--json]` lists sessions with their segments, prompts,
+  subagents, items, and gap. `search --agent <fragment>` finds what a session and its sub-agents recorded.
+- **Gaps:** a gap is prompts submitted while recording was off (idle time doesn't count). When recording is
+  turned back on, `memory on` records the gap since the last `memory off` as one `note` thought, tagged `gap`. The
+  note lists each session and its subagent IDs, so their transcripts can be found. `--no-note` skips it.
+
 ## Tests
 
 ```sh

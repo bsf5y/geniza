@@ -4,6 +4,7 @@ use crate::commands::ancestry::{self, AncestryArgs};
 use crate::commands::check::{self, CheckArgs};
 use crate::commands::engram::{self, EngramCommand};
 use crate::commands::engrams::{self, EngramsArgs};
+use crate::commands::hook::{self, HookArgs};
 use crate::commands::index;
 use crate::commands::memory::{self, MemoryCommand};
 use crate::commands::merge_driver::{self, MergeDriverArgs};
@@ -11,11 +12,13 @@ use crate::commands::new::{self, NewArgs};
 use crate::commands::orient::{self, OrientArgs};
 use crate::commands::questions::{self, QuestionsArgs, ResolveArgs};
 use crate::commands::search::{self, SearchArgs};
+use crate::commands::sessions::{self, SessionsArgs};
 use crate::commands::setup;
 use crate::commands::show::{self, ShowArgs};
 use crate::commands::summaries::{self, RefreshArgs, SummariesArgs, SummarizeArgs};
 use crate::commands::topic::{self, TopicCommand};
 use crate::commands::tree::{self, TreeArgs};
+use crate::commands::whoami::{self, WhoamiArgs};
 use crate::paths::Paths;
 use crate::store::Store;
 use anyhow::{Result, bail};
@@ -74,6 +77,13 @@ pub(crate) enum Command {
     /// Turn recording memory on or off in this clone, or show whether it is on
     #[command(subcommand)]
     Memory(MemoryCommand),
+    /// Claude Code sessions in this clone (from the session ledger): spans, prompts, items, gaps
+    Sessions(SessionsArgs),
+    /// The current thinker's `agent` path (and, with --child, the one to give a sub-agent)
+    Whoami(WhoamiArgs),
+    /// Run by Claude Code hooks: log a session event, print the recording canary (never fails)
+    #[command(hide = true)]
+    Hook(HookArgs),
     /// Install this clone's git hooks and merge driver (once per clone; safe to rerun)
     Setup,
     /// Git merge driver for generated files (see .gitattributes)
@@ -94,7 +104,7 @@ impl Command {
     /// Whether the command warns on stderr while recording is off: all but the switch itself and the merge
     /// driver (git runs it, mid-merge).
     fn warns_when_off(&self) -> bool {
-        !matches!(self, Command::Memory(_) | Command::MergeDriver(_))
+        !matches!(self, Command::Memory(_) | Command::MergeDriver(_) | Command::Hook(_) | Command::Whoami(_))
     }
 
     /// Whether the command writes to memory, and so must hold the write lock.
@@ -117,6 +127,9 @@ impl Command {
             | Command::Engrams(_)
             | Command::Check(_)
             | Command::Memory(_)
+            | Command::Sessions(_)
+            | Command::Whoami(_)
+            | Command::Hook(_)
             | Command::Setup
             | Command::MergeDriver(_) => false,
         }
@@ -157,6 +170,12 @@ fn dispatch(p: &Paths, cmd: Command) -> Result<ExitCode> {
         }),
         Command::Check(a) => check::run(p, &a),
         Command::Memory(m) => ok(memory::run(p, &m)),
+        Command::Sessions(a) => ok(sessions::run(p, &a)),
+        Command::Whoami(a) => ok(whoami::run(p, &a)),
+        Command::Hook(a) => {
+            hook::run(p, &a);
+            Ok(ExitCode::SUCCESS)
+        }
         Command::Setup => setup::run(p),
         Command::MergeDriver(a) => merge_driver::run(&a),
         Command::Index => ok(index::run(p)),

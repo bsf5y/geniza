@@ -26,6 +26,8 @@ pub(crate) const SCRUBBED_ENV: &[&str] = &[
     "THOUGHT_PARENT",
     "THOUGHT_AGENT",
     "CLAUDE_CODE_SESSION_ID",
+    "RECALL_SESSION",
+    "CLAUDE_ENV_FILE",
     "NO_COLOR",
 ];
 

@@ -29,6 +29,9 @@ pub(crate) struct Sel {
     /// Required tag (repeatable)
     #[arg(long)]
     pub(crate) tag: Vec<String>,
+    /// Recorded in this session or thinker: a fragment of the `agent` path, matching its children too (repeatable)
+    #[arg(long)]
+    pub(crate) agent: Vec<String>,
     /// Only these items (repeatable)
     #[arg(long)]
     pub(crate) id: Vec<String>,
@@ -73,6 +76,7 @@ impl Sel {
             ("--status", &self.status),
             ("--author", &self.author),
             ("--tag", &self.tag),
+            ("--agent", &self.agent),
             ("--id", &self.id),
         ] {
             for x in v {
@@ -140,6 +144,9 @@ pub(crate) fn matches_filters(store: &Store, i: usize, a: &Sel) -> Result<bool> 
         }
     }
     if !a.author.is_empty() && !a.author.iter().any(|x| author_matches(m.str("author"), x)) {
+        return Ok(false);
+    }
+    if !a.agent.is_empty() && !a.agent.iter().any(|x| !x.is_empty() && m.str("agent").contains(x.as_str())) {
         return Ok(false);
     }
     if !a.tag.is_empty() {

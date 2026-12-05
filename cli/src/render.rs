@@ -67,6 +67,14 @@ fn last_chars(s: &str, n: usize) -> String {
     cs[cs.len().saturating_sub(n)..].iter().collect()
 }
 
+/// How an `agent` is shown: `#` and the session's last six hex digits, then each sub-agent's spawn short ID
+/// (`claude-code:<session>/<spawn short>/…` → `#c3a1f0/1a2b3c4d`).
+fn agent_tag(agent: &str) -> String {
+    let mut parts = agent.split('/');
+    let head = last_chars(&parts.next().unwrap_or_default().replace('-', ""), 6);
+    std::iter::once(format!("#{head}")).chain(parts.map(String::from)).collect::<Vec<_>>().join("/")
+}
+
 pub(crate) fn line_for(store: &Store, i: usize, s: &Style, orphan: bool, show_place: bool) -> String {
     let t = &store.items[i];
     let m = &t.meta;
@@ -80,7 +88,7 @@ pub(crate) fn line_for(store: &Store, i: usize, s: &Style, orphan: bool, show_pl
         s.s(&author, if dim { &["2"][..] } else { &acodes[..] }),
     ];
     if m.truthy("agent") {
-        parts.push(s.s(&format!("#{}", last_chars(&m.str("agent").replace('-', ""), 6)), &["2"]));
+        parts.push(s.s(&agent_tag(m.str("agent")), &["2"]));
     }
     if t.is_revision() {
         let targets = store.refs(i, "revises");
@@ -596,4 +604,16 @@ pub(crate) fn item_record(store: &Store, i: usize) -> Value {
         rec["links"] = json!(links);
     }
     rec
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn agent_tags_show_the_session_tail_and_sub_agent_path() {
+        let session = "claude-code:bacf0b11-afd7-41a7-a1ae-24ea6c8717a8";
+        assert_eq!(agent_tag(session), "#8717a8");
+        assert_eq!(agent_tag(&format!("{session}/5e203f85/b4506412")), "#8717a8/5e203f85/b4506412");
+    }
 }

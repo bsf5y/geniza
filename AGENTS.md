@@ -21,6 +21,10 @@ What to do:
 - **Recording can be switched off** per clone (`bin/recall memory off|on|status`). While it is off, `orient`, every
   `recall` command, and a session hook say so, and commands that record refuse. Then don't record, and don't
   turn it back on yourself: tell the human, who decides.
+- **Sessions** (engram `b4506412`): a session is one Claude Code `session_id`. `/clear` and forks start new
+  sessions; resume and compaction continue the current one. Items are stamped with it in `agent`, and hooks log
+  each session's activity in a per-clone ledger. `bin/recall sessions` lists sessions, and `bin/recall search
+  --agent <session>` lists what one recorded. A sub-agent is a sub-thinker of its session, not a new session.
 - **Before starting work:** run `bin/recall orient`, a bounded overview (counts, recent inputs, in-flight engrams,
   topics). Drill down only as needed: `bin/recall tree <id> --depth 2`, `bin/recall engrams <topic> --links`.
   To find prior work, use `bin/recall search <terms>` (`--json` for structured output), `bin/recall show <id>`,
@@ -48,7 +52,8 @@ What to do:
   when the content logically calls for it; no structure is prescribed. Treat `bin/recall check` suggestions as
   hints, and record why when you act on one.
 - **When spawning a sub-agent:** record the prompt you send as an `input` thought (author `ai:<you>`), then pass
-  its ID to the sub-agent, for example `THOUGHT_PARENT=<id>`, along with these instructions.
+  the sub-agent its ID as `THOUGHT_PARENT=<id>` and its thinker path as `THOUGHT_AGENT=$(bin/recall whoami
+  --child <id>)`, along with these instructions.
 - **Summaries are materialized views:** `bin/recall summarize --view "…"` condenses a selection without ever
   deleting it. Run `bin/recall refresh` when `bin/recall summaries` shows one is stale; this creates a new
   version that supersedes the old one. **Never delete source material.** Refer to items by ID, and put anything that must last into engrams.

@@ -55,14 +55,25 @@ pub(crate) fn default_author() -> Result<String> {
     Ok(format!("human:{}", slugify(&name)))
 }
 
-/// The agent when --agent (or $THOUGHT_AGENT) is not given: the Claude Code session, for AI authors.
-pub(crate) fn default_agent(author: &str) -> String {
-    if author.starts_with("ai:")
-        && let Some(s) = env("CLAUDE_CODE_SESSION_ID")
-    {
-        return format!("claude-code:{s}");
+/// The current Claude Code session: `$RECALL_SESSION` (exported by the SessionStart hook, from the hook's
+/// authoritative `session_id`), else `$CLAUDE_CODE_SESSION_ID` (which may be stale after `--continue`).
+pub(crate) fn current_session() -> Option<String> {
+    env("RECALL_SESSION").or_else(|| env("CLAUDE_CODE_SESSION_ID"))
+}
+
+/// The current thinker: `$THOUGHT_AGENT` (a sub-agent's path, set by its parent), else the session.
+pub(crate) fn current_agent() -> Option<String> {
+    env("THOUGHT_AGENT").or_else(|| current_session().map(|s| format!("claude-code:{s}")))
+}
+
+/// The agent when --agent (or $THOUGHT_AGENT) is not given: the Claude Code session, when an AI authored or
+/// recorded the item (an AI recording a human's input stamps it with its session).
+pub(crate) fn default_agent(author: &str, recorded_by: Option<&str>) -> String {
+    let by_ai = author.starts_with("ai:") || recorded_by.is_some_and(|r| r.starts_with("ai:"));
+    match current_session() {
+        Some(s) if by_ai => format!("claude-code:{s}"),
+        _ => String::new(),
     }
-    String::new()
 }
 
 /// --body: the text, '-' for stdin, or None.
@@ -138,7 +149,13 @@ pub(crate) fn make(p: &Paths, who: &Who, tags: &[String], m: Make) -> Result<Ite
     meta.set_str("kind", m.kind);
     meta.set_str("status", m.status);
     meta.set_str("author", author.clone());
-    meta.set_str("agent", who.agent.clone().filter(|x| !x.is_empty()).unwrap_or_else(|| default_agent(&author)));
+    meta.set_str(
+        "agent",
+        who.agent
+            .clone()
+            .filter(|x| !x.is_empty())
+            .unwrap_or_else(|| default_agent(&author, who.recorded_by.as_deref())),
+    );
     meta.set_str("created", now_iso());
     if let Some(r) = who.recorded_by.clone().filter(|r| !r.is_empty()) {
         meta.set_str("recorded_by", r);

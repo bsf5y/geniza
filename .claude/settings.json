@@ -10,7 +10,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/bin/recall memory status --canary 2>/dev/null || true"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/bin/recall hook session-start 2>/dev/null || true"
           }
         ]
       }
@@ -20,7 +20,37 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/bin/recall memory status --canary 2>/dev/null || true"
+            "command": "\"$CLAUDE_PROJECT_DIR\"/bin/recall hook prompt 2>/dev/null || true"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/bin/recall hook session-end 2>/dev/null || true"
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/bin/recall hook subagent-start 2>/dev/null || true"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/bin/recall hook subagent-stop 2>/dev/null || true"
           }
         ]
       }

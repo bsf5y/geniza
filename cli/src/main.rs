@@ -8,6 +8,7 @@ mod cli;
 mod commands;
 mod frontmatter;
 mod ids;
+mod ledger;
 mod output;
 mod paths;
 mod questions;

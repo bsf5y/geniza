@@ -1797,3 +1797,82 @@ fn memory_off_refuses_recording_and_keeps_warning() {
     m.thought("N", "note", Some(&src), &[]);
     has(&m.ok(&["memory", "on"]).stdout, "it already was");
 }
+
+// ------------------------------------------------------------------ sessions (the ledger, hooks, gaps)
+
+fn hook(m: &Mem, event: &str, input: &str, env: &[(&str, &str)]) -> Run {
+    let r = m.run_with(&["hook", event], Some(input), env);
+    assert_eq!(r.code, 0, "hooks never fail: {r:?}");
+    r
+}
+
+#[test]
+fn hooks_log_sessions_print_the_canary_and_export_the_session() {
+    let m = Mem::new();
+    let env_file = m.dir.join("claude-env.sh");
+    let ef = env_file.to_string_lossy().into_owned();
+    let start = r#"{"session_id":"s-1","source":"startup"}"#;
+    assert_eq!(hook(&m, "session-start", start, &[("CLAUDE_ENV_FILE", &ef)]).stdout, "", "silent while on");
+    assert_eq!(fs::read_to_string(&env_file).unwrap(), "export RECALL_SESSION=s-1\n");
+    hook(&m, "prompt", r#"{"session_id":"s-1","prompt":"secret text"}"#, &[]);
+    hook(&m, "subagent-start", r#"{"session_id":"s-1","agent_id":"agent-9","agent_type":"Explore"}"#, &[]);
+    hook(&m, "prompt", "not json", &[]); // ignored, still exit 0
+    hook(&m, "session-start", r#"{"session_id":"x; rm -rf /","source":"startup"}"#, &[("CLAUDE_ENV_FILE", &ef)]);
+    assert_eq!(fs::read_to_string(&env_file).unwrap().lines().count(), 1, "unsafe ids are never exported");
+    let ledger = fs::read_to_string(m.dir.join(".git/recall/sessions.jsonl")).unwrap();
+    lacks(&ledger, "secret text");
+
+    // items recorded by the session and its sub-agents are joined to it
+    let src = m
+        .ok_with(
+            &["new", "--author", "human:h", "--recorded-by", "ai:t", "--kind", "input", "--title", "I", "--body", "b"],
+            None,
+            &[("RECALL_SESSION", "s-1")],
+        )
+        .stdout
+        .trim()
+        .to_string();
+    assert_eq!(s(&m.show(&src)["agent"]), "claude-code:s-1", "an input an AI records carries its session");
+    let child = m.ok_with(&["whoami", "--child", &src], None, &[("RECALL_SESSION", "s-1")]).stdout.trim().to_string();
+    assert_eq!(child, format!("claude-code:s-1/{}", short(&src)));
+    m.ok_with(
+        &["new", "--author", "ai:t", "--kind", "note", "--title", "N", "--body", "b", "--parent", &src],
+        None,
+        &[("THOUGHT_AGENT", &child)],
+    );
+    assert_eq!(search_ids(&m, &["--agent", "s-1"]).len(), 2);
+    let v = m.json(&["sessions", "--json"]);
+    let s1 = v.as_array().unwrap().iter().find(|x| x["session"] == json!("s-1")).unwrap().clone();
+    assert_eq!(s1["prompts"], json!(1));
+    assert_eq!(s1["items"].as_array().unwrap().len(), 2);
+    assert_eq!(s1["subagents"][0]["agent_id"], json!("agent-9"));
+    assert_eq!(s1["segments"][0]["source"], json!("startup"));
+    assert_eq!(s1["gap"]["prompts"], json!(0));
+
+    // while off: the canary goes into the agent's context, and prompts form a gap
+    m.ok(&["memory", "off"]);
+    has(&hook(&m, "prompt", r#"{"session_id":"s-2"}"#, &[]).stdout, "memory recording is OFF");
+    hook(&m, "prompt", r#"{"session_id":"s-2"}"#, &[]);
+    hook(&m, "session-end", r#"{"session_id":"s-2","reason":"clear"}"#, &[]);
+    let g = m.json(&["sessions", "--gaps", "--json"]);
+    assert_eq!(g.as_array().unwrap().len(), 1);
+    assert_eq!(g[0]["gap"]["prompts"], json!(2));
+
+    // turning it on records the gap once, as a note naming the session
+    let before = m.files("thoughts").len();
+    has(&m.ok_with(&["memory", "on"], None, &[("THOUGHT_AUTHOR", "human:h")]).stdout, "recorded the gap (1 session(s)");
+    assert_eq!(m.files("thoughts").len(), before + 1);
+    let note = search_ids(&m, &["--tag", "gap"]);
+    assert_eq!(note.len(), 1);
+    has(&s(&m.show(&note[0])["body"]), "`s-2`: 2 prompt(s) while off");
+    m.ok(&["memory", "off"]);
+    m.ok_with(&["memory", "on"], None, &[("THOUGHT_AUTHOR", "human:h")]);
+    assert_eq!(search_ids(&m, &["--tag", "gap"]).len(), 1, "the earlier gap is not recorded again");
+    m.ok(&["memory", "off"]);
+    hook(&m, "prompt", r#"{"session_id":"s-3"}"#, &[]);
+    lacks(
+        &m.ok_with(&["memory", "on", "--no-note"], None, &[("THOUGHT_AUTHOR", "human:h")]).stdout,
+        "recorded the gap",
+    );
+    assert_eq!(search_ids(&m, &["--tag", "gap"]).len(), 1);
+}
