@@ -1,0 +1,19 @@
+#!/bin/sh
+# Commit message lint: checks the message against Conventional Commits with `committed` (committed.toml).
+# Conventions: CONTRIBUTING.md#commit-messages. CI enforces the same check.
+# Merge commits are not linted (their messages are generated; the merged commits are linted on their own).
+#
+# Install (once per clone):  ln -s ../../.githooks/commit-msg .git/hooks/commit-msg
+if git rev-parse -q --verify MERGE_HEAD >/dev/null; then
+  exit 0
+fi
+if ! command -v committed >/dev/null 2>&1; then
+  echo "commit-msg: committed is not installed; message not linted (cargo install committed --locked)." >&2
+  exit 0
+fi
+root=$(git rev-parse --show-toplevel) || exit 1
+if ! committed --config "$root/committed.toml" --commit-file "$1"; then
+  echo >&2
+  echo "commit-msg: rejected; see CONTRIBUTING.md#commit-messages. Your message is in $1." >&2
+  exit 1
+fi

@@ -67,3 +67,34 @@ jobs:
       - run: cargo build --release --locked
       - run: bin/geniza check --history
         working-directory: .
+
+  # Commit messages follow Conventional Commits (CONTRIBUTING.md#commit-messages, committed.toml). Lints the
+  # commits this push or pull request adds; commits up to CONVENTION_START predate the convention and are exempt.
+  commits:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    env:
+      CONVENTION_START: d13bf2b
+      BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: taiki-e/install-action@v2
+        with: { tool: committed }
+      - name: Lint commit messages
+        run: |
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            BASE=$CONVENTION_START   # a new branch, a manual run, or a force push
+          fi
+          status=0
+          msg=$(mktemp)
+          for sha in $(git rev-list --no-merges --reverse "$BASE..HEAD" "^$CONVENTION_START"); do
+            git log -1 --format=%B "$sha" > "$msg"
+            if ! committed --config committed.toml --commit-file "$msg"; then
+              echo "::error::$(git log -1 --format='%h %s' "$sha")"
+              status=1
+            fi
+          done
+          exit $status

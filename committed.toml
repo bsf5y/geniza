@@ -1,0 +1,10 @@
+# Commit message lint (https://github.com/crate-ci/committed). Conventions: CONTRIBUTING.md#commit-messages.
+style = "conventional"
+allowed_types = [
+  "feat", "fix", "docs", "refactor", "perf", "test", "build", "ci", "style", "chore", "revert",
+  "mem", # commits that only add project memory (.geniza/)
+]
+subject_capitalized = false
+subject_length = 72
+line_length = 120
+merge_commit = true  # allow merges; their generated messages still fail the format, so CI and the hook skip them
