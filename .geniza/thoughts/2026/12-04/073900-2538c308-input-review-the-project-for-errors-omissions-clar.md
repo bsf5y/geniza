@@ -1,16 +1,13 @@
----
-id: 01a24147-95b6-76a5-bf4b-66662538c308
-aliases: []
-title: "Input: review the project for errors, omissions, clarity, model design, requirements, and code quality"
-kind: input
-status: recorded
-author: human:wes-cravens
-agent:
-recorded_by: ai:claude-fable-5-2
-created: 2026-12-04T07:39:00-06:00
-parents: []
-tags: [input, review]
----
++++
+id = "01a24147-95b6-76a5-bf4b-66662538c308"
+title = "Input: review the project for errors, omissions, clarity, model design, requirements, and code quality"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+recorded_by = "ai:claude-fable-5-2"
+created = 2026-12-04T07:39:00-06:00
+tags = ["input", "review"]
++++
 
 # Input: review the project for errors, omissions, clarity, model design, requirements, and code quality
 

@@ -1,20 +1,16 @@
----
-id: 01a24121-6134-7198-8a19-7f1c6b13ca41
-aliases: []
-title: "recall: one CLI to record and query thoughts and engrams"
-kind: implementation
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:9efb2654-907f-4966-910b-ec2519e3c091
-created: 2026-12-04T06:57:16-06:00
-updated: 2026-12-04T07:06:45-06:00
-parents: []
-revises: []
-summarizes: []
-formed_from: [01a2411f-d089-7598-bae7-252cdb8d0776]
-links: [refines:01a240dd-6fe4-78ec-b0b9-552bb2953f21, depends-on:01a24117-34a6-754c-9e56-06b7ce150f54]
-tags: [tooling, cli, recall]
----
++++
+id = "01a24121-6134-7198-8a19-7f1c6b13ca41"
+title = "recall: one CLI to record and query thoughts and engrams"
+kind = "implementation"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:9efb2654-907f-4966-910b-ec2519e3c091"
+created = 2026-12-04T06:57:16-06:00
+updated = 2026-12-04T07:06:45-06:00
+formed_from = ["01a2411f-d089-7598-bae7-252cdb8d0776"]
+links = [{ rel = "refines", to = "01a240dd-6fe4-78ec-b0b9-552bb2953f21" }, { rel = "depends-on", to = "01a24117-34a6-754c-9e56-06b7ce150f54" }]
+tags = ["tooling", "cli", "recall"]
++++
 
 # recall: one CLI to record and query thoughts and engrams
 

@@ -1,16 +1,14 @@
----
-id: 01a24677-a90f-706c-95d3-2449c2e9d464
-aliases: []
-title: "Capture is built: prompt keys in the ledger, new --from-prompt, a tool log and content hash, and a once-per-turn Stop nudge"
-kind: implementation
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:124e09dc-6822-467d-b38d-9e9299bd7201
-created: 2026-12-05T07:49:36-06:00
-formed_from: [01a2462f-2d0c-758b-a135-b99c4171c2c2]
-links: [refines:01a2455a-7292-7288-ad69-c78d43327688, supersedes:01a24637-afe4-75da-8d8c-b5f09cf418fc]
-tags: []
----
++++
+id = "01a24677-a90f-706c-95d3-2449c2e9d464"
+title = "Capture is built: prompt keys in the ledger, new --from-prompt, a tool log and content hash, and a once-per-turn Stop nudge"
+kind = "implementation"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:124e09dc-6822-467d-b38d-9e9299bd7201"
+created = 2026-12-05T07:49:36-06:00
+formed_from = ["01a2462f-2d0c-758b-a135-b99c4171c2c2"]
+links = [{ rel = "refines", to = "01a2455a-7292-7288-ad69-c78d43327688" }, { rel = "supersedes", to = "01a24637-afe4-75da-8d8c-b5f09cf418fc" }]
++++
 
 # Capture is built: prompt keys in the ledger, new --from-prompt, a tool log and content hash, and a once-per-turn Stop nudge
 

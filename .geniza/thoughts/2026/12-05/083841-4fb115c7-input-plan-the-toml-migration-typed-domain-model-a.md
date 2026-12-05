@@ -1,16 +1,13 @@
----
-id: 01a246a4-96e5-7469-9200-11614fb115c7
-aliases: []
-title: "Input: plan the TOML migration, typed domain model, and tracking decisions to build as one batch"
-kind: input
-status: recorded
-author: human:wes-cravens
-agent: claude-code:4c809b88-cba3-40e6-b9a9-177ba55e891e
-recorded_by: ai:claude-fable-5-2
-created: 2026-12-05T08:38:41-06:00
-parents: []
-tags: []
----
++++
+id = "01a246a4-96e5-7469-9200-11614fb115c7"
+title = "Input: plan the TOML migration, typed domain model, and tracking decisions to build as one batch"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+agent = "claude-code:4c809b88-cba3-40e6-b9a9-177ba55e891e"
+recorded_by = "ai:claude-fable-5-2"
+created = 2026-12-05T08:38:41-06:00
++++
 
 # Input: plan the TOML migration, typed domain model, and tracking decisions to build as one batch
 

@@ -1,16 +1,15 @@
----
-id: 01a2413f-af9a-72c5-ba8f-b64db23bb83d
-aliases: []
-title: "Engram topics can nest; agents decide if and when"
-kind: decision
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:9efb2654-907f-4966-910b-ec2519e3c091
-created: 2026-12-04T07:30:22-06:00
-formed_from: [01a2413f-8811-72bc-85c9-9d1495962d2f]
-links: [refines:01a240d9-e98e-7754-a971-31d7fa42a153, refines:01a24117-34a6-754c-9e56-06b7ce150f54, supersedes:01a2413e-f853-77a8-b829-6b4969500580]
-tags: [topology, layout]
----
++++
+id = "01a2413f-af9a-72c5-ba8f-b64db23bb83d"
+title = "Engram topics can nest; agents decide if and when"
+kind = "decision"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:9efb2654-907f-4966-910b-ec2519e3c091"
+created = 2026-12-04T07:30:22-06:00
+formed_from = ["01a2413f-8811-72bc-85c9-9d1495962d2f"]
+links = [{ rel = "refines", to = "01a240d9-e98e-7754-a971-31d7fa42a153" }, { rel = "refines", to = "01a24117-34a6-754c-9e56-06b7ce150f54" }, { rel = "supersedes", to = "01a2413e-f853-77a8-b829-6b4969500580" }]
+tags = ["topology", "layout"]
++++
 
 # Engram topics can nest; agents decide if and when
 

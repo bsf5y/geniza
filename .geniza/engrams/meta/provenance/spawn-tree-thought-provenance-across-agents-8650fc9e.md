@@ -1,19 +1,17 @@
----
-id: 01a240e1-8352-72d8-a10f-1fa88650fc9e
-aliases: [T0005]
-title: "Spawn tree — thought provenance across agents"
-kind: decision
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:9efb2654-907f-4966-910b-ec2519e3c091
-created: 2026-12-04T05:47:30-06:00
-updated: 2026-12-04T06:46:18-06:00
-parents: []
-revises: []
-formed_from: [01a240e1-018e-7e69-aa51-9220a00c3d73]
-links: [relates-to:01a240d2-3993-7f96-91bb-ad138375e982, relates-to:01a240d9-e98e-7754-a971-31d7fa42a153, relates-to:01a240dd-6fe4-78ec-b0b9-552bb2953f21]
-tags: [memory, provenance, agents, schema]
----
++++
+id = "01a240e1-8352-72d8-a10f-1fa88650fc9e"
+aliases = ["T0005"]
+title = "Spawn tree — thought provenance across agents"
+kind = "decision"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:9efb2654-907f-4966-910b-ec2519e3c091"
+created = 2026-12-04T05:47:30-06:00
+updated = 2026-12-04T06:46:18-06:00
+formed_from = ["01a240e1-018e-7e69-aa51-9220a00c3d73"]
+links = [{ rel = "relates-to", to = "01a240d2-3993-7f96-91bb-ad138375e982" }, { rel = "relates-to", to = "01a240d9-e98e-7754-a971-31d7fa42a153" }, { rel = "relates-to", to = "01a240dd-6fe4-78ec-b0b9-552bb2953f21" }]
+tags = ["memory", "provenance", "agents", "schema"]
++++
 
 # Spawn tree: thought provenance across agents
 

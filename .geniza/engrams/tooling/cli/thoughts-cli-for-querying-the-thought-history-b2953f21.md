@@ -1,20 +1,17 @@
----
-id: 01a240dd-6fe4-78ec-b0b9-552bb2953f21
-aliases: [T0004]
-title: "`thoughts` CLI for querying the thought history"
-kind: decision
-status: decided
-author: ai:claude-opus-5-5
-agent: claude-code:9efb2654-907f-4966-910b-ec2519e3c091
-created: 2026-12-04T05:43:03-06:00
-updated: 2026-12-04T06:57:16-06:00
-parents: []
-revises: []
-summarizes: []
-formed_from: [01a240dc-f452-7d56-9651-4d0f7783b1e6]
-links: [relates-to:01a240d2-3993-7f96-91bb-ad138375e982, relates-to:01a240d9-e98e-7754-a971-31d7fa42a153, relates-to:01a240e1-8352-72d8-a10f-1fa88650fc9e, relates-to:01a240f3-606c-7781-a116-022f2394f9ed]
-tags: [tooling, cli, memory, retrieval]
----
++++
+id = "01a240dd-6fe4-78ec-b0b9-552bb2953f21"
+aliases = ["T0004"]
+title = "`thoughts` CLI for querying the thought history"
+kind = "decision"
+status = "decided"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:9efb2654-907f-4966-910b-ec2519e3c091"
+created = 2026-12-04T05:43:03-06:00
+updated = 2026-12-04T06:57:16-06:00
+formed_from = ["01a240dc-f452-7d56-9651-4d0f7783b1e6"]
+links = [{ rel = "relates-to", to = "01a240d2-3993-7f96-91bb-ad138375e982" }, { rel = "relates-to", to = "01a240d9-e98e-7754-a971-31d7fa42a153" }, { rel = "relates-to", to = "01a240e1-8352-72d8-a10f-1fa88650fc9e" }, { rel = "relates-to", to = "01a240f3-606c-7781-a116-022f2394f9ed" }]
+tags = ["tooling", "cli", "memory", "retrieval"]
++++
 
 # `thoughts` CLI for querying the thought history
 

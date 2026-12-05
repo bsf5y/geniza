@@ -1,16 +1,15 @@
----
-id: 01a245b6-9ac4-71fd-857a-ce36624b6498
-aliases: []
-title: "D3: derived state for humans goes in a rebuildable tree of rendered pages"
-kind: decision
-status: decided
-author: ai:claude-opus-5-5
-agent: claude-code:9b9b43df-8cec-4525-bbcb-e705ccd2308a
-created: 2026-12-05T04:18:44-06:00
-formed_from: [01a24167-fa1d-7614-a94e-9f489dbf923a, 01a245b3-df1c-73a7-92d8-8e95e6d0d804]
-links: [refines:01a2414b-346d-735e-8564-fba5277d0712]
-tags: [review, rendering]
----
++++
+id = "01a245b6-9ac4-71fd-857a-ce36624b6498"
+title = "D3: derived state for humans goes in a rebuildable tree of rendered pages"
+kind = "decision"
+status = "decided"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:9b9b43df-8cec-4525-bbcb-e705ccd2308a"
+created = 2026-12-05T04:18:44-06:00
+formed_from = ["01a24167-fa1d-7614-a94e-9f489dbf923a", "01a245b3-df1c-73a7-92d8-8e95e6d0d804"]
+links = [{ rel = "refines", to = "01a2414b-346d-735e-8564-fba5277d0712" }]
+tags = ["review", "rendering"]
++++
 
 # D3: derived state for humans goes in a rebuildable tree of rendered pages
 

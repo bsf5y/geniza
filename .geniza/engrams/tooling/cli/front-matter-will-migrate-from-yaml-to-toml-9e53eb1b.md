@@ -1,16 +1,15 @@
----
-id: 01a24585-90fe-7407-ac20-6e219e53eb1b
-aliases: []
-title: Front matter will migrate from YAML to TOML
-kind: decision
-status: decided
-author: ai:claude-opus-5-5
-agent: claude-code:432daa6d-76c0-421a-ad33-a9de9982fa89
-created: 2026-12-05T03:25:11-06:00
-formed_from: [01a24585-90c9-7440-82be-e2c1e7eb6322]
-links: [refines:01a2426f-7b64-76e6-82ef-be20ed4d390e]
-tags: [front-matter, toml, rust]
----
++++
+id = "01a24585-90fe-7407-ac20-6e219e53eb1b"
+title = "Front matter will migrate from YAML to TOML"
+kind = "decision"
+status = "decided"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:432daa6d-76c0-421a-ad33-a9de9982fa89"
+created = 2026-12-05T03:25:11-06:00
+formed_from = ["01a24585-90c9-7440-82be-e2c1e7eb6322"]
+links = [{ rel = "refines", to = "01a2426f-7b64-76e6-82ef-be20ed4d390e" }]
+tags = ["front-matter", "toml", "rust"]
++++
 
 # Front matter will migrate from YAML to TOML
 

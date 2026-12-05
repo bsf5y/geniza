@@ -1,16 +1,15 @@
----
-id: 01a245a9-9cf1-7377-86b4-a4726a134c2d
-aliases: []
-title: "geniza sessions reports turn latency: median and max per session, each turn with --turns"
-kind: implementation
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:d543e7ec-33c4-4794-ba41-07ca85b4125c
-created: 2026-12-05T04:04:33-06:00
-formed_from: [01a245a7-0d4d-75e2-a707-9452c43c92cb]
-links: [refines:01a2456f-dac5-76db-aa68-0df995970435]
-tags: [sessions, latency]
----
++++
+id = "01a245a9-9cf1-7377-86b4-a4726a134c2d"
+title = "geniza sessions reports turn latency: median and max per session, each turn with --turns"
+kind = "implementation"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:d543e7ec-33c4-4794-ba41-07ca85b4125c"
+created = 2026-12-05T04:04:33-06:00
+formed_from = ["01a245a7-0d4d-75e2-a707-9452c43c92cb"]
+links = [{ rel = "refines", to = "01a2456f-dac5-76db-aa68-0df995970435" }]
+tags = ["sessions", "latency"]
++++
 
 # geniza sessions reports turn latency: median and max per session, each turn with --turns
 

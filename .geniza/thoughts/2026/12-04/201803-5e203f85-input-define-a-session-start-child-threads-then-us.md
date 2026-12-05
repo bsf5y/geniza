@@ -1,16 +1,13 @@
----
-id: 01a243fe-86a5-71bc-b58d-8e535e203f85
-aliases: []
-title: "Input: define a session (start, child threads), then use sessions to track memory gaps"
-kind: input
-status: recorded
-author: human:wes-cravens
-agent:
-recorded_by: ai:claude-opus-5-5
-created: 2026-12-04T20:18:03-06:00
-parents: [01a243e7-1d9d-755c-8333-aacc9d24c6bc]
-tags: []
----
++++
+id = "01a243fe-86a5-71bc-b58d-8e535e203f85"
+title = "Input: define a session (start, child threads), then use sessions to track memory gaps"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+recorded_by = "ai:claude-opus-5-5"
+created = 2026-12-04T20:18:03-06:00
+parents = ["01a243e7-1d9d-755c-8333-aacc9d24c6bc"]
++++
 
 # Input: define a session (start, child threads), then use sessions to track memory gaps
 

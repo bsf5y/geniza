@@ -1,16 +1,14 @@
----
-id: 01a245fe-f3ef-778e-9c4c-71499f56793d
-aliases: []
-title: "Commit messages follow Conventional Commits with a custom mem type, linted by committed; merges are not linted"
-kind: decision
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:aca09eda-0fd6-4106-84a0-a849c590b8e8
-created: 2026-12-05T05:37:46-06:00
-formed_from: [01a245fe-f3b8-7123-ba04-d96a539f1093]
-links: [supersedes:01a245f3-967b-76ff-bbf8-19e3d22271db]
-tags: []
----
++++
+id = "01a245fe-f3ef-778e-9c4c-71499f56793d"
+title = "Commit messages follow Conventional Commits with a custom mem type, linted by committed; merges are not linted"
+kind = "decision"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:aca09eda-0fd6-4106-84a0-a849c590b8e8"
+created = 2026-12-05T05:37:46-06:00
+formed_from = ["01a245fe-f3b8-7123-ba04-d96a539f1093"]
+links = [{ rel = "supersedes", to = "01a245f3-967b-76ff-bbf8-19e3d22271db" }]
++++
 
 # Commit messages follow Conventional Commits with a custom mem type, linted by committed; merges are not linted
 

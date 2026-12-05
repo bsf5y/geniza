@@ -1,18 +1,15 @@
----
-id: 01a240fc-9c9c-7548-be4c-8e8cce470cb6
-aliases: []
-title: "Input: replies are children, revisions in the tree, migrate originals"
-kind: input
-status: recorded
-author: human:wes-cravens
-agent:
-recorded_by: ai:claude-opus-5-5
-created: 2026-12-04T06:17:06-06:00
-updated: 2026-12-04T06:30:27-06:00
-parents: [01a240f3-606c-7781-a116-022f2394f9ed]
-revises: []
-tags: [input, provenance, migration]
----
++++
+id = "01a240fc-9c9c-7548-be4c-8e8cce470cb6"
+title = "Input: replies are children, revisions in the tree, migrate originals"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+recorded_by = "ai:claude-opus-5-5"
+created = 2026-12-04T06:17:06-06:00
+updated = 2026-12-04T06:30:27-06:00
+parents = ["01a240f3-606c-7781-a116-022f2394f9ed"]
+tags = ["input", "provenance", "migration"]
++++
 
 # Input: replies are children, revisions in the tree, migrate originals
 

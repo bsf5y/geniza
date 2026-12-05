@@ -1,16 +1,14 @@
----
-id: 01a245b0-60af-7724-b50d-ecb10f6b9840
-aliases: []
-title: "A superseded resolution is withdrawn: its question reopens and can be resolved again"
-kind: implementation
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:f47f27ef-946c-4f85-aa0c-777d8ceafe04
-created: 2026-12-05T04:11:56-06:00
-formed_from: [01a245b0-607b-7649-ac6a-a7a819abaa0e]
-links: []
-tags: [questions, supersession]
----
++++
+id = "01a245b0-60af-7724-b50d-ecb10f6b9840"
+title = "A superseded resolution is withdrawn: its question reopens and can be resolved again"
+kind = "implementation"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:f47f27ef-946c-4f85-aa0c-777d8ceafe04"
+created = 2026-12-05T04:11:56-06:00
+formed_from = ["01a245b0-607b-7649-ac6a-a7a819abaa0e"]
+tags = ["questions", "supersession"]
++++
 
 # A superseded resolution is withdrawn: its question reopens and can be resolved again
 

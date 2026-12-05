@@ -1,16 +1,15 @@
----
-id: 01a24185-b9fe-735c-9f57-e7d8b2342a1b
-aliases: []
-title: "D2: thought files are named time-short-slug, engram files slug-short"
-kind: decision
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:8e9095e2-b64a-4e7e-8709-c09381987f39
-created: 2026-12-04T08:46:52-06:00
-formed_from: [01a24179-7cfe-76d5-9e48-d8bd4e4c5e86]
-links: [relates-to:01a2414b-346d-735e-8564-fba5277d0712, relates-to:01a240d9-e98e-7754-a971-31d7fa42a153]
-tags: [memory, conventions, migration, review]
----
++++
+id = "01a24185-b9fe-735c-9f57-e7d8b2342a1b"
+title = "D2: thought files are named time-short-slug, engram files slug-short"
+kind = "decision"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:8e9095e2-b64a-4e7e-8709-c09381987f39"
+created = 2026-12-04T08:46:52-06:00
+formed_from = ["01a24179-7cfe-76d5-9e48-d8bd4e4c5e86"]
+links = [{ rel = "relates-to", to = "01a2414b-346d-735e-8564-fba5277d0712" }, { rel = "relates-to", to = "01a240d9-e98e-7754-a971-31d7fa42a153" }]
+tags = ["memory", "conventions", "migration", "review"]
++++
 
 # D2: thought files are named time-short-slug, engram files slug-short
 

@@ -1,16 +1,15 @@
----
-id: 01a242f1-2a73-723f-8518-da92ac18d470
-aliases: []
-title: "commands.rs split into one module per command group; cli depends on commands, not the reverse"
-kind: implementation
-status: implemented
-author: ai:claude-fable-5-2
-agent: claude-code:04d56bbc-dad0-4e65-b2d1-ee048dd3b8ff
-created: 2026-12-04T15:23:51-06:00
-formed_from: [01a242ed-7dc0-7118-98ce-bdf856168978]
-links: [relates-to:01a24294-7577-7777-834c-480eab8da047]
-tags: [rust, recall]
----
++++
+id = "01a242f1-2a73-723f-8518-da92ac18d470"
+title = "commands.rs split into one module per command group; cli depends on commands, not the reverse"
+kind = "implementation"
+status = "implemented"
+author = "ai:claude-fable-5-2"
+agent = "claude-code:04d56bbc-dad0-4e65-b2d1-ee048dd3b8ff"
+created = 2026-12-04T15:23:51-06:00
+formed_from = ["01a242ed-7dc0-7118-98ce-bdf856168978"]
+links = [{ rel = "relates-to", to = "01a24294-7577-7777-834c-480eab8da047" }]
+tags = ["rust", "recall"]
++++
 
 # commands.rs split into one module per command group; cli depends on commands, not the reverse
 

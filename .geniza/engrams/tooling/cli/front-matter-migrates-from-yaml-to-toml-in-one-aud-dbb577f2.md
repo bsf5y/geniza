@@ -1,16 +1,15 @@
----
-id: 01a24588-5359-7670-b75f-49d7dbb577f2
-aliases: []
-title: "Front matter migrates from YAML to TOML in one audited pass; YAML support is dropped"
-kind: decision
-status: decided
-author: ai:claude-opus-5-5
-agent: claude-code:432daa6d-76c0-421a-ad33-a9de9982fa89
-created: 2026-12-05T03:28:11-06:00
-formed_from: [01a24588-5325-777b-90ca-c7a2a636a76f]
-links: [refines:01a2426f-7b64-76e6-82ef-be20ed4d390e, supersedes:01a24586-9bf6-7767-86e4-d32fbbddd585]
-tags: [front-matter, toml, rust]
----
++++
+id = "01a24588-5359-7670-b75f-49d7dbb577f2"
+title = "Front matter migrates from YAML to TOML in one audited pass; YAML support is dropped"
+kind = "decision"
+status = "decided"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:432daa6d-76c0-421a-ad33-a9de9982fa89"
+created = 2026-12-05T03:28:11-06:00
+formed_from = ["01a24588-5325-777b-90ca-c7a2a636a76f"]
+links = [{ rel = "refines", to = "01a2426f-7b64-76e6-82ef-be20ed4d390e" }, { rel = "supersedes", to = "01a24586-9bf6-7767-86e4-d32fbbddd585" }]
+tags = ["front-matter", "toml", "rust"]
++++
 
 # Front matter migrates from YAML to TOML in one audited pass; YAML support is dropped
 

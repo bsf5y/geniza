@@ -1,16 +1,12 @@
----
-id: 01a243e4-c896-705d-a1be-a9856c66d40b
-aliases: []
-title: "Input: a memory toggle that switches recording on and off, with a canary"
-kind: input
-status: recorded
-author: human:wes-cravens
-agent:
-recorded_by: ai:claude-opus-5-5
-created: 2026-12-04T19:49:56-06:00
-parents: []
-tags: []
----
++++
+id = "01a243e4-c896-705d-a1be-a9856c66d40b"
+title = "Input: a memory toggle that switches recording on and off, with a canary"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+recorded_by = "ai:claude-opus-5-5"
+created = 2026-12-04T19:49:56-06:00
++++
 
 # Input: a memory toggle that switches recording on and off, with a canary
 

@@ -1,16 +1,14 @@
----
-id: 01a2455a-7292-7288-ad69-c78d43327688
-aliases: []
-title: "Capture logs prompts in the ledger, detects durable changes per turn, and nudges at Stop"
-kind: decision
-status: exploring
-author: ai:claude-opus-5-5
-agent: claude-code:26d0d50a-d532-4c19-b965-e1ac2f4d6f1c
-created: 2026-12-05T02:38:05-06:00
-formed_from: [01a2455a-725d-742f-b47e-4943792fae1e]
-links: [refines:01a24422-8301-7141-a21b-7a174c4300ea, supersedes:01a244c7-6bbf-7000-ba9f-79507cddce2d]
-tags: []
----
++++
+id = "01a2455a-7292-7288-ad69-c78d43327688"
+title = "Capture logs prompts in the ledger, detects durable changes per turn, and nudges at Stop"
+kind = "decision"
+status = "exploring"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:26d0d50a-d532-4c19-b965-e1ac2f4d6f1c"
+created = 2026-12-05T02:38:05-06:00
+formed_from = ["01a2455a-725d-742f-b47e-4943792fae1e"]
+links = [{ rel = "refines", to = "01a24422-8301-7141-a21b-7a174c4300ea" }, { rel = "supersedes", to = "01a244c7-6bbf-7000-ba9f-79507cddce2d" }]
++++
 
 # Capture logs prompts in the ledger, detects durable changes per turn, and nudges at Stop
 

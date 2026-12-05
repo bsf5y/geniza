@@ -1,18 +1,14 @@
----
-id: 01a240d1-bb23-7803-869e-8482e7c5b703
-aliases: []
-title: "Input: create a 'thoughts' permanent memory store"
-kind: input
-status: recorded
-author: human:wes-cravens
-agent:
-recorded_by: ai:claude-opus-5-5
-created: 2026-12-04T05:30:16-06:00
-updated: 2026-12-04T06:30:27-06:00
-parents: []
-revises: []
-tags: [input, meta, memory]
----
++++
+id = "01a240d1-bb23-7803-869e-8482e7c5b703"
+title = "Input: create a 'thoughts' permanent memory store"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+recorded_by = "ai:claude-opus-5-5"
+created = 2026-12-04T05:30:16-06:00
+updated = 2026-12-04T06:30:27-06:00
+tags = ["input", "meta", "memory"]
++++
 
 # Input: create a 'thoughts' permanent memory store
 

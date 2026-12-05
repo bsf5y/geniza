@@ -1,17 +1,15 @@
----
-id: 01a24100-5bc7-7710-b795-bdcbe5f582c3
-aliases: []
-title: Revision rendering and the revise command
-kind: revision
-status: recorded
-author: ai:claude-opus-5-5
-agent: claude-code:9efb2654-907f-4966-910b-ec2519e3c091
-created: 2026-12-04T06:21:12-06:00
-updated: 2026-12-04T06:21:12-06:00
-parents: [01a240fc-9c9c-7548-be4c-8e8cce470cb6]
-revises: [01a240dd-6fe4-78ec-b0b9-552bb2953f21]
-tags: []
----
++++
+id = "01a24100-5bc7-7710-b795-bdcbe5f582c3"
+title = "Revision rendering and the revise command"
+kind = "revision"
+status = "recorded"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:9efb2654-907f-4966-910b-ec2519e3c091"
+created = 2026-12-04T06:21:12-06:00
+updated = 2026-12-04T06:21:12-06:00
+parents = ["01a240fc-9c9c-7548-be4c-8e8cce470cb6"]
+revises = ["01a240dd-6fe4-78ec-b0b9-552bb2953f21"]
++++
 
 # Revision rendering and the revise command
 

@@ -1,16 +1,13 @@
----
-id: 01a2423f-d02a-741f-a01f-999f703d8e1a
-aliases: []
-title: "Input: make the Rust recall idiomatic, use common libraries, retire Python"
-kind: input
-status: recorded
-author: human:wes-cravens
-agent:
-recorded_by: ai:claude-opus-5-5
-created: 2026-12-04T12:10:08-06:00
-parents: [01a241f8-f8f1-71fa-89ff-0e6ceef87b5e]
-tags: []
----
++++
+id = "01a2423f-d02a-741f-a01f-999f703d8e1a"
+title = "Input: make the Rust recall idiomatic, use common libraries, retire Python"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+recorded_by = "ai:claude-opus-5-5"
+created = 2026-12-04T12:10:08-06:00
+parents = ["01a241f8-f8f1-71fa-89ff-0e6ceef87b5e"]
++++
 
 # Input: make the Rust recall idiomatic, use common libraries, retire Python
 

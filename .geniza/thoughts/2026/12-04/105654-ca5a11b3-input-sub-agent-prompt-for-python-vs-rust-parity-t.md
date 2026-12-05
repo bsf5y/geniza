@@ -1,15 +1,13 @@
----
-id: 01a241fc-c7a3-7317-a713-42aeca5a11b3
-aliases: []
-title: "Input: sub-agent prompt for Python-vs-Rust parity tests of recall"
-kind: input
-status: recorded
-author: ai:claude-opus-5-5
-agent: claude-code:e788035b-a37a-40fd-bee9-4498c7c0a1f0
-created: 2026-12-04T10:56:54-06:00
-parents: [01a241f8-f8f1-71fa-89ff-0e6ceef87b5e]
-tags: []
----
++++
+id = "01a241fc-c7a3-7317-a713-42aeca5a11b3"
+title = "Input: sub-agent prompt for Python-vs-Rust parity tests of recall"
+kind = "input"
+status = "recorded"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:e788035b-a37a-40fd-bee9-4498c7c0a1f0"
+created = 2026-12-04T10:56:54-06:00
+parents = ["01a241f8-f8f1-71fa-89ff-0e6ceef87b5e"]
++++
 
 # Input: sub-agent prompt for Python-vs-Rust parity tests of recall
 

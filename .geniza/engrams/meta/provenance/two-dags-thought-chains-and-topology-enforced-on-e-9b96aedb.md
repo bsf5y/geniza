@@ -1,19 +1,15 @@
----
-id: 01a24109-2e5f-76cc-acd4-64f59b96aedb
-aliases: []
-title: "Two DAGs: thought chains and topology, enforced on every write"
-kind: decision
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:9efb2654-907f-4966-910b-ec2519e3c091
-created: 2026-12-04T06:30:50-06:00
-updated: 2026-12-04T06:46:09-06:00
-parents: []
-revises: []
-formed_from: [01a24108-2d86-7272-93e9-3dbb7d2f5d92]
-links: []
-tags: [provenance, topology, schema]
----
++++
+id = "01a24109-2e5f-76cc-acd4-64f59b96aedb"
+title = "Two DAGs: thought chains and topology, enforced on every write"
+kind = "decision"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:9efb2654-907f-4966-910b-ec2519e3c091"
+created = 2026-12-04T06:30:50-06:00
+updated = 2026-12-04T06:46:09-06:00
+formed_from = ["01a24108-2d86-7272-93e9-3dbb7d2f5d92"]
+tags = ["provenance", "topology", "schema"]
++++
 
 # Two DAGs: thought chains and topology, enforced on every write
 

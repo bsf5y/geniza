@@ -1,18 +1,15 @@
----
-id: 01a2410d-d832-7518-bf34-4d146b8cd5ea
-aliases: []
-title: "Input: thoughts are working memory; engrams are episodic memory with a core topology"
-kind: input
-status: recorded
-author: human:wes-cravens
-agent:
-recorded_by: ai:claude-opus-5-5
-created: 2026-12-04T06:35:56-06:00
-updated: 2026-12-04T06:35:56-06:00
-parents: [01a24109-2ed6-76e3-95bf-3a4b5c4f6cda]
-revises: []
-tags: [input, memory, engrams]
----
++++
+id = "01a2410d-d832-7518-bf34-4d146b8cd5ea"
+title = "Input: thoughts are working memory; engrams are episodic memory with a core topology"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+recorded_by = "ai:claude-opus-5-5"
+created = 2026-12-04T06:35:56-06:00
+updated = 2026-12-04T06:35:56-06:00
+parents = ["01a24109-2ed6-76e3-95bf-3a4b5c4f6cda"]
+tags = ["input", "memory", "engrams"]
++++
 
 # Input: thoughts are working memory; engrams are episodic memory with a core topology
 

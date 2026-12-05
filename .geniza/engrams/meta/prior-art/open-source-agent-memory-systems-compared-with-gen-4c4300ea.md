@@ -1,16 +1,14 @@
----
-id: 01a24422-8301-7141-a21b-7a174c4300ea
-aliases: []
-title: Open-source agent memory systems compared with geniza
-kind: concept
-status: exploring
-author: ai:claude-opus-5-5
-agent: claude-code:0fbe19de-544e-4bc4-8a20-5dcd9e2b0366
-created: 2026-12-04T20:57:22-06:00
-formed_from: [01a24422-219b-7258-8dc9-50ddf2ea1c8e]
-links: [supersedes:01a24422-6243-73c9-a352-a445e34662ee]
-tags: []
----
++++
+id = "01a24422-8301-7141-a21b-7a174c4300ea"
+title = "Open-source agent memory systems compared with geniza"
+kind = "concept"
+status = "exploring"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:0fbe19de-544e-4bc4-8a20-5dcd9e2b0366"
+created = 2026-12-04T20:57:22-06:00
+formed_from = ["01a24422-219b-7258-8dc9-50ddf2ea1c8e"]
+links = [{ rel = "supersedes", to = "01a24422-6243-73c9-a352-a445e34662ee" }]
++++
 
 # Open-source agent memory systems compared with geniza
 

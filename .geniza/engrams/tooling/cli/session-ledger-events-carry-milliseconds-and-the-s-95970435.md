@@ -1,16 +1,15 @@
----
-id: 01a2456f-dac5-76db-aa68-0df995970435
-aliases: []
-title: "Session ledger events carry milliseconds, and the Stop hook is logged, to measure turn latency"
-kind: implementation
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:26d0d50a-d532-4c19-b965-e1ac2f4d6f1c
-created: 2026-12-05T03:01:28-06:00
-formed_from: [01a2456f-da95-72e0-8fee-05ef1d71fdc1]
-links: [refines:01a24402-ceed-7163-850e-d7ef90cd7c44]
-tags: [sessions, latency]
----
++++
+id = "01a2456f-dac5-76db-aa68-0df995970435"
+title = "Session ledger events carry milliseconds, and the Stop hook is logged, to measure turn latency"
+kind = "implementation"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:26d0d50a-d532-4c19-b965-e1ac2f4d6f1c"
+created = 2026-12-05T03:01:28-06:00
+formed_from = ["01a2456f-da95-72e0-8fee-05ef1d71fdc1"]
+links = [{ rel = "refines", to = "01a24402-ceed-7163-850e-d7ef90cd7c44" }]
+tags = ["sessions", "latency"]
++++
 
 # Session ledger events carry milliseconds, and the Stop hook is logged, to measure turn latency
 

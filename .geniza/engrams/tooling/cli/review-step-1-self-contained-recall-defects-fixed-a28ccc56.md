@@ -1,16 +1,15 @@
----
-id: 01a2417f-8cd1-773b-8fcf-99c5a28ccc56
-aliases: []
-title: "Review step 1: self-contained recall defects fixed, with a test suite"
-kind: outcome
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:8e9095e2-b64a-4e7e-8709-c09381987f39
-created: 2026-12-04T08:40:07-06:00
-formed_from: [01a24179-7cfe-76d5-9e48-d8bd4e4c5e86]
-links: [relates-to:01a2414b-346d-735e-8564-fba5277d0712, relates-to:01a24121-6134-7198-8a19-7f1c6b13ca41]
-tags: [review, tooling, tests]
----
++++
+id = "01a2417f-8cd1-773b-8fcf-99c5a28ccc56"
+title = "Review step 1: self-contained recall defects fixed, with a test suite"
+kind = "outcome"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:8e9095e2-b64a-4e7e-8709-c09381987f39"
+created = 2026-12-04T08:40:07-06:00
+formed_from = ["01a24179-7cfe-76d5-9e48-d8bd4e4c5e86"]
+links = [{ rel = "relates-to", to = "01a2414b-346d-735e-8564-fba5277d0712" }, { rel = "relates-to", to = "01a24121-6134-7198-8a19-7f1c6b13ca41" }]
+tags = ["review", "tooling", "tests"]
++++
 
 # Review step 1: self-contained recall defects fixed, with a test suite
 

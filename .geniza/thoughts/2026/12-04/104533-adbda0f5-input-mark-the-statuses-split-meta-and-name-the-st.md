@@ -1,16 +1,14 @@
----
-id: 01a241f2-638a-7531-8890-5c23adbda0f5
-aliases: []
-title: "Input: mark the statuses, split meta/, and name the stores sequential and episodic memory"
-kind: input
-status: recorded
-author: human:wes-cravens
-agent:
-recorded_by: ai:claude-fable-5-2
-created: 2026-12-04T10:45:33-06:00
-parents: [01a241ee-06fa-75e5-8aeb-c03c7cb3a60d]
-tags: [input, review]
----
++++
+id = "01a241f2-638a-7531-8890-5c23adbda0f5"
+title = "Input: mark the statuses, split meta/, and name the stores sequential and episodic memory"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+recorded_by = "ai:claude-fable-5-2"
+created = 2026-12-04T10:45:33-06:00
+parents = ["01a241ee-06fa-75e5-8aeb-c03c7cb3a60d"]
+tags = ["input", "review"]
++++
 
 # Input: mark the statuses, split meta/, and name the stores sequential and episodic memory
 

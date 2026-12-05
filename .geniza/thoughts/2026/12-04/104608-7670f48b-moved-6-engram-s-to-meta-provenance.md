@@ -1,17 +1,15 @@
----
-id: 01a241f2-ea8f-731e-86cd-27bc7670f48b
-aliases: []
-title: "Moved 6 engram(s) to meta/provenance/"
-kind: topology
-status: recorded
-author: ai:claude-fable-5-2
-agent: claude-code:1b644981-1946-4bee-bf1f-df643be84ffb
-created: 2026-12-04T10:46:08-06:00
-parents: [01a241f2-638a-7531-8890-5c23adbda0f5]
-relocates: [01a240e1-8352-72d8-a10f-1fa88650fc9e, 01a24109-2e5f-76cc-acd4-64f59b96aedb, 01a2412f-45e1-7651-a6a3-3336a57af20f, 01a24136-de70-7579-8480-925a90bb7347, 01a24189-78f5-77fa-b217-055f30ec3528, 01a2418b-ef7e-710c-b2a8-48560cb0e490]
-to: meta/provenance/
-tags: []
----
++++
+id = "01a241f2-ea8f-731e-86cd-27bc7670f48b"
+title = "Moved 6 engram(s) to meta/provenance/"
+kind = "topology"
+status = "recorded"
+author = "ai:claude-fable-5-2"
+agent = "claude-code:1b644981-1946-4bee-bf1f-df643be84ffb"
+created = 2026-12-04T10:46:08-06:00
+parents = ["01a241f2-638a-7531-8890-5c23adbda0f5"]
+relocates = ["01a240e1-8352-72d8-a10f-1fa88650fc9e", "01a24109-2e5f-76cc-acd4-64f59b96aedb", "01a2412f-45e1-7651-a6a3-3336a57af20f", "01a24136-de70-7579-8480-925a90bb7347", "01a24189-78f5-77fa-b217-055f30ec3528", "01a2418b-ef7e-710c-b2a8-48560cb0e490"]
+to = "meta/provenance/"
++++
 
 # Moved 6 engram(s) to meta/provenance/
 

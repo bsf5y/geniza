@@ -1,20 +1,16 @@
----
-id: 01a24117-34a6-754c-9e56-06b7ce150f54
-aliases: []
-title: "Working memory (thoughts) and episodic memory (engrams)"
-kind: decision
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:9efb2654-907f-4966-910b-ec2519e3c091
-created: 2026-12-04T06:46:09-06:00
-updated: 2026-12-04T06:57:16-06:00
-parents: []
-revises: []
-summarizes: []
-formed_from: [01a2410d-d832-7518-bf34-4d146b8cd5ea]
-links: [supersedes:01a24109-2ed6-76e3-95bf-3a4b5c4f6cda, refines:01a240d2-3993-7f96-91bb-ad138375e982, relates-to:01a24109-2e5f-76cc-acd4-64f59b96aedb]
-tags: [memory, engrams, topology]
----
++++
+id = "01a24117-34a6-754c-9e56-06b7ce150f54"
+title = "Working memory (thoughts) and episodic memory (engrams)"
+kind = "decision"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:9efb2654-907f-4966-910b-ec2519e3c091"
+created = 2026-12-04T06:46:09-06:00
+updated = 2026-12-04T06:57:16-06:00
+formed_from = ["01a2410d-d832-7518-bf34-4d146b8cd5ea"]
+links = [{ rel = "supersedes", to = "01a24109-2ed6-76e3-95bf-3a4b5c4f6cda" }, { rel = "refines", to = "01a240d2-3993-7f96-91bb-ad138375e982" }, { rel = "relates-to", to = "01a24109-2e5f-76cc-acd4-64f59b96aedb" }]
+tags = ["memory", "engrams", "topology"]
++++
 
 # Working memory (thoughts) and episodic memory (engrams)
 

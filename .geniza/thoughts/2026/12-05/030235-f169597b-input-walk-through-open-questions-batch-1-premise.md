@@ -1,16 +1,13 @@
----
-id: 01a24570-e23b-72b3-aa53-8278f169597b
-aliases: []
-title: "Input: walk through open questions (batch 1: premise, thresholds, INDEX check, search)"
-kind: input
-status: recorded
-author: human:wes-cravens
-agent: claude-code:432daa6d-76c0-421a-ad33-a9de9982fa89
-recorded_by: ai:claude-opus-5-5
-created: 2026-12-05T03:02:35-06:00
-parents: []
-tags: []
----
++++
+id = "01a24570-e23b-72b3-aa53-8278f169597b"
+title = "Input: walk through open questions (batch 1: premise, thresholds, INDEX check, search)"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+agent = "claude-code:432daa6d-76c0-421a-ad33-a9de9982fa89"
+recorded_by = "ai:claude-opus-5-5"
+created = 2026-12-05T03:02:35-06:00
++++
 
 # Input: walk through open questions (batch 1: premise, thresholds, INDEX check, search)
 

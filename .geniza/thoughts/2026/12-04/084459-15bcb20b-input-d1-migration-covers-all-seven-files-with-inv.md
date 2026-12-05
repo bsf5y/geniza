@@ -1,16 +1,14 @@
----
-id: 01a24184-0035-7233-b32f-395815bcb20b
-aliases: []
-title: "Input: D1 migration covers all seven files with invalid YAML"
-kind: input
-status: recorded
-author: human:wes-cravens
-agent:
-recorded_by: ai:claude-opus-5-5
-created: 2026-12-04T08:44:59-06:00
-parents: [01a24179-7cfe-76d5-9e48-d8bd4e4c5e86]
-tags: [input, review]
----
++++
+id = "01a24184-0035-7233-b32f-395815bcb20b"
+title = "Input: D1 migration covers all seven files with invalid YAML"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+recorded_by = "ai:claude-opus-5-5"
+created = 2026-12-04T08:44:59-06:00
+parents = ["01a24179-7cfe-76d5-9e48-d8bd4e4c5e86"]
+tags = ["input", "review"]
++++
 
 # Input: D1 migration covers all seven files with invalid YAML
 

@@ -1,16 +1,15 @@
----
-id: 01a241c3-d5e1-74a1-9452-d0e48a08c3dc
-aliases: []
-title: Artifacts are copied under artifacts/ and recorded by sha256
-kind: decision
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:8e9095e2-b64a-4e7e-8709-c09381987f39
-created: 2026-12-04T09:54:43-06:00
-formed_from: [01a241c0-9bf7-73d3-9e8d-b4b8a6c6b179]
-links: [relates-to:01a2414b-346d-735e-8564-fba5277d0712, relates-to:01a24136-ddde-72ec-9e3b-799c523ae848]
-tags: [memory, artifacts, immutability, review]
----
++++
+id = "01a241c3-d5e1-74a1-9452-d0e48a08c3dc"
+title = "Artifacts are copied under artifacts/ and recorded by sha256"
+kind = "decision"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:8e9095e2-b64a-4e7e-8709-c09381987f39"
+created = 2026-12-04T09:54:43-06:00
+formed_from = ["01a241c0-9bf7-73d3-9e8d-b4b8a6c6b179"]
+links = [{ rel = "relates-to", to = "01a2414b-346d-735e-8564-fba5277d0712" }, { rel = "relates-to", to = "01a24136-ddde-72ec-9e3b-799c523ae848" }]
+tags = ["memory", "artifacts", "immutability", "review"]
++++
 
 # Artifacts are copied under artifacts/ and recorded by sha256
 

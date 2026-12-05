@@ -1,16 +1,12 @@
----
-id: 01a243d9-d7b0-7766-9be6-0a14247e6d9d
-aliases: []
-title: "Input: make AGENTS.md the agent instructions file and drop CLAUDE.md"
-kind: input
-status: recorded
-author: human:wes-cravens
-agent:
-recorded_by: ai:claude-opus-5-5
-created: 2026-12-04T19:37:59-06:00
-parents: []
-tags: []
----
++++
+id = "01a243d9-d7b0-7766-9be6-0a14247e6d9d"
+title = "Input: make AGENTS.md the agent instructions file and drop CLAUDE.md"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+recorded_by = "ai:claude-opus-5-5"
+created = 2026-12-04T19:37:59-06:00
++++
 
 # Input: make AGENTS.md the agent instructions file and drop CLAUDE.md
 

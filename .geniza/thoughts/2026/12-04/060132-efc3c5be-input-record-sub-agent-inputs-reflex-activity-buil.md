@@ -1,18 +1,15 @@
----
-id: 01a240ee-5c9e-73cc-a32b-5a83efc3c5be
-aliases: []
-title: "Input: record sub-agent inputs, reflex activity, build the CLI, note thoughts tap"
-kind: input
-status: recorded
-author: human:wes-cravens
-agent:
-recorded_by: ai:claude-opus-5-5
-created: 2026-12-04T06:01:32-06:00
-updated: 2026-12-04T06:30:27-06:00
-parents: [01a240e1-8352-72d8-a10f-1fa88650fc9e]
-revises: []
-tags: [input, tooling, reflex-activity]
----
++++
+id = "01a240ee-5c9e-73cc-a32b-5a83efc3c5be"
+title = "Input: record sub-agent inputs, reflex activity, build the CLI, note thoughts tap"
+kind = "input"
+status = "recorded"
+author = "human:wes-cravens"
+recorded_by = "ai:claude-opus-5-5"
+created = 2026-12-04T06:01:32-06:00
+updated = 2026-12-04T06:30:27-06:00
+parents = ["01a240e1-8352-72d8-a10f-1fa88650fc9e"]
+tags = ["input", "tooling", "reflex-activity"]
++++
 
 # Input: record sub-agent inputs, reflex activity, build the CLI, note thoughts tap
 

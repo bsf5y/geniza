@@ -1,16 +1,15 @@
----
-id: 01a241c4-e0ce-713c-b3bf-6ad5ef7beff0
-aliases: []
-title: "Review steps 2-4 complete; D3 (rendered pages) waits for confirmation"
-kind: outcome
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:8e9095e2-b64a-4e7e-8709-c09381987f39
-created: 2026-12-04T09:55:51-06:00
-formed_from: [01a24179-7cfe-76d5-9e48-d8bd4e4c5e86]
-links: [relates-to:01a2414b-346d-735e-8564-fba5277d0712, relates-to:01a2417f-8cd1-773b-8fcf-99c5a28ccc56]
-tags: [review, tooling]
----
++++
+id = "01a241c4-e0ce-713c-b3bf-6ad5ef7beff0"
+title = "Review steps 2-4 complete; D3 (rendered pages) waits for confirmation"
+kind = "outcome"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:8e9095e2-b64a-4e7e-8709-c09381987f39"
+created = 2026-12-04T09:55:51-06:00
+formed_from = ["01a24179-7cfe-76d5-9e48-d8bd4e4c5e86"]
+links = [{ rel = "relates-to", to = "01a2414b-346d-735e-8564-fba5277d0712" }, { rel = "relates-to", to = "01a2417f-8cd1-773b-8fcf-99c5a28ccc56" }]
+tags = ["review", "tooling"]
++++
 
 # Review steps 2-4 complete; D3 (rendered pages) waits for confirmation
 

@@ -1,16 +1,15 @@
----
-id: 01a24589-da7b-71ad-83b1-956377437a09
-aliases: []
-title: The domain model becomes fully typed as part of the TOML migration
-kind: decision
-status: decided
-author: ai:claude-opus-5-5
-agent: claude-code:432daa6d-76c0-421a-ad33-a9de9982fa89
-created: 2026-12-05T03:29:51-06:00
-formed_from: [01a24589-da49-7649-8408-247dc77d1b22]
-links: [refines:01a24294-7577-7777-834c-480eab8da047, relates-to:01a24588-5359-7670-b75f-49d7dbb577f2]
-tags: [rust, types, front-matter]
----
++++
+id = "01a24589-da7b-71ad-83b1-956377437a09"
+title = "The domain model becomes fully typed as part of the TOML migration"
+kind = "decision"
+status = "decided"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:432daa6d-76c0-421a-ad33-a9de9982fa89"
+created = 2026-12-05T03:29:51-06:00
+formed_from = ["01a24589-da49-7649-8408-247dc77d1b22"]
+links = [{ rel = "refines", to = "01a24294-7577-7777-834c-480eab8da047" }, { rel = "relates-to", to = "01a24588-5359-7670-b75f-49d7dbb577f2" }]
+tags = ["rust", "types", "front-matter"]
++++
 
 # The domain model becomes fully typed as part of the TOML migration
 

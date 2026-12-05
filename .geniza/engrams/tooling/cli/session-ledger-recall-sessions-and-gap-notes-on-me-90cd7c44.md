@@ -1,16 +1,15 @@
----
-id: 01a24402-ceed-7163-850e-d7ef90cd7c44
-aliases: []
-title: "Session ledger, recall sessions, and gap notes on memory on"
-kind: implementation
-status: exploring
-author: ai:claude-opus-5-5
-agent: claude-code:bacf0b11-afd7-41a7-a1ae-24ea6c8717a8
-created: 2026-12-04T20:22:44-06:00
-formed_from: [01a243fe-86a5-71bc-b58d-8e535e203f85]
-links: [depends-on:01a243fe-b3ef-7710-a875-c549b4506412, refines:01a243e7-1d9d-755c-8333-aacc9d24c6bc]
-tags: [sessions]
----
++++
+id = "01a24402-ceed-7163-850e-d7ef90cd7c44"
+title = "Session ledger, recall sessions, and gap notes on memory on"
+kind = "implementation"
+status = "exploring"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:bacf0b11-afd7-41a7-a1ae-24ea6c8717a8"
+created = 2026-12-04T20:22:44-06:00
+formed_from = ["01a243fe-86a5-71bc-b58d-8e535e203f85"]
+links = [{ rel = "depends-on", to = "01a243fe-b3ef-7710-a875-c549b4506412" }, { rel = "refines", to = "01a243e7-1d9d-755c-8333-aacc9d24c6bc" }]
+tags = ["sessions"]
++++
 
 # Session ledger, recall sessions, and gap notes on memory on
 

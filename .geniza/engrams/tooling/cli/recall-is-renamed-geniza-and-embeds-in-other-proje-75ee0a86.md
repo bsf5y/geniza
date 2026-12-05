@@ -1,16 +1,15 @@
----
-id: 01a2441e-2e36-75ec-815c-ebe875ee0a86
-aliases: []
-title: "recall is renamed geniza and embeds in other projects: cargo install, then geniza init creates .geniza/"
-kind: implementation
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:2554a95d-560b-4eaa-b929-57d8f09e7fd0
-created: 2026-12-04T20:52:38-06:00
-formed_from: [01a2438a-3c50-718a-992c-7aa86d998a4d, 01a24408-cc45-762a-8c76-3a8b99b214c7]
-links: [refines:01a243d3-9713-727d-9724-b427d1b1fff1, relates-to:01a2426f-7b64-76e6-82ef-be20ed4d390e]
-tags: [geniza, embedding, init]
----
++++
+id = "01a2441e-2e36-75ec-815c-ebe875ee0a86"
+title = "recall is renamed geniza and embeds in other projects: cargo install, then geniza init creates .geniza/"
+kind = "implementation"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:2554a95d-560b-4eaa-b929-57d8f09e7fd0"
+created = 2026-12-04T20:52:38-06:00
+formed_from = ["01a2438a-3c50-718a-992c-7aa86d998a4d", "01a24408-cc45-762a-8c76-3a8b99b214c7"]
+links = [{ rel = "refines", to = "01a243d3-9713-727d-9724-b427d1b1fff1" }, { rel = "relates-to", to = "01a2426f-7b64-76e6-82ef-be20ed4d390e" }]
+tags = ["geniza", "embedding", "init"]
++++
 
 # recall is renamed geniza and embeds in other projects: cargo install, then geniza init creates .geniza/
 

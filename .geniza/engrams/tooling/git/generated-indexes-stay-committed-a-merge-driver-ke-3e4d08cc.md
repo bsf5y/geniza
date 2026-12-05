@@ -1,16 +1,15 @@
----
-id: 01a241c1-ad0e-774d-8bda-82373e4d08cc
-aliases: []
-title: "Generated indexes stay committed; a merge driver keeps them conflict-free"
-kind: decision
-status: implemented
-author: ai:claude-opus-5-5
-agent: claude-code:8e9095e2-b64a-4e7e-8709-c09381987f39
-created: 2026-12-04T09:52:21-06:00
-formed_from: [01a241c0-9bf7-73d3-9e8d-b4b8a6c6b179]
-links: [relates-to:01a2414b-346d-735e-8564-fba5277d0712]
-tags: [git, indexes, review]
----
++++
+id = "01a241c1-ad0e-774d-8bda-82373e4d08cc"
+title = "Generated indexes stay committed; a merge driver keeps them conflict-free"
+kind = "decision"
+status = "implemented"
+author = "ai:claude-opus-5-5"
+agent = "claude-code:8e9095e2-b64a-4e7e-8709-c09381987f39"
+created = 2026-12-04T09:52:21-06:00
+formed_from = ["01a241c0-9bf7-73d3-9e8d-b4b8a6c6b179"]
+links = [{ rel = "relates-to", to = "01a2414b-346d-735e-8564-fba5277d0712" }]
+tags = ["git", "indexes", "review"]
++++
 
 # Generated indexes stay committed; a merge driver keeps them conflict-free
 
