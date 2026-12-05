@@ -1906,3 +1906,101 @@ fn hooks_log_sessions_print_the_canary_and_export_the_session() {
     );
     assert_eq!(search_ids(&m, &["--tag", "gap"]).len(), 1);
 }
+
+// ------------------------------------------------------------------ commit
+
+/// A store with one commit, so that HEAD exists.
+fn committed_store() -> Mem {
+    let m = Mem::new();
+    fs::write(m.dir.join("README.md"), "x\n").unwrap();
+    m.commit("init");
+    m
+}
+
+fn head_count(m: &Mem) -> usize {
+    m.git_run(&["rev-list", "--count", "HEAD"]).stdout.trim().parse().unwrap_or(0)
+}
+
+#[test]
+fn commit_records_new_memory_alone_in_a_mem_commit() {
+    let m = committed_store();
+    let i = m.input("Input: Make the widget faster.");
+    let e = m.engram("Widgets are cached", &i, None, "Body.", &[]);
+    fs::write(m.dir.join("code.txt"), "code\n").unwrap();
+    m.git(&["add", "code.txt"]);
+    let dry = m.out(&["commit", "--dry-run"]);
+    assert_eq!(head_count(&m), 1, "a dry run commits nothing");
+    has(&dry, "mem: record make the widget faster\n\n");
+    has(&dry, &format!("- {} input: Input: Make the widget faster.", short(&i)));
+    has(&dry, &format!("- {} engram/decision: Widgets are cached", short(&e)));
+    has(&m.out(&["commit"]), "committed mem: record make the widget faster");
+    assert_eq!(head_count(&m), 2);
+    assert_eq!(m.git(&["log", "-1", "--format=%B"]).trim_end(), dry.trim_end());
+    let files = m.git(&["show", "--name-only", "--format=", "HEAD"]);
+    lacks(&files, "code.txt");
+    has(&files, "thoughts/INDEX.md");
+    has(&files, "engrams/INDEX.md");
+    has(&m.git(&["diff", "--cached", "--name-only"]), "code.txt");
+    assert_eq!(m.git(&["status", "--porcelain", "--", "thoughts", "engrams"]), "");
+    m.ok(&["commit"]);
+    assert_eq!(head_count(&m), 2, "nothing new, nothing committed");
+}
+
+#[test]
+fn commit_counts_items_without_a_single_input() {
+    let m = committed_store();
+    let a = m.input("Input: one");
+    m.input("Input: two");
+    m.engram("E", &a, None, "Body.", &[]);
+    has(&m.out(&["commit", "--dry-run"]), "mem: record 2 thoughts and 1 engram\n");
+}
+
+#[test]
+fn commit_refuses_edited_memory_and_recording_off() {
+    let m = Mem::new();
+    let i = m.input("Input: first");
+    m.commit("init");
+    let f = path_of(&m, &i);
+    m.input("Input: second");
+    fs::write(&f, fs::read_to_string(&f).unwrap() + "edited\n").unwrap();
+    let r = m.ok(&["commit"]);
+    has(&r.stderr, "not committing memory: `geniza check` finds errors");
+    assert_eq!(head_count(&m), 1);
+    m.git(&["checkout", "--", "."]);
+    m.ok(&["memory", "off"]);
+    has(&m.ok(&["commit"]).stderr, "not committing memory: memory recording is off");
+    assert_eq!(head_count(&m), 1);
+    m.ok(&["memory", "on", "--no-note"]);
+    m.ok(&["commit"]);
+    assert_eq!(head_count(&m), 2);
+}
+
+#[test]
+fn commit_leaves_out_hand_edits_but_keeps_moves_and_generated_listings() {
+    let m = committed_store();
+    let i = m.input("Input: topics");
+    m.topic("alpha", &i);
+    m.topic("beta", &i);
+    let e = m.engram("E", &i, Some("alpha"), "Body.", &[]);
+    fs::write(m.dir.join("engrams/README.md"), "# Engrams\n").unwrap();
+    m.ok(&["commit"]);
+    assert_eq!(head_count(&m), 2);
+    fs::write(m.dir.join("engrams/README.md"), m.read("engrams/README.md") + "\nA hand edit.\n").unwrap();
+    let readme = m.dir.join("engrams/alpha/README.md");
+    let alpha = fs::read_to_string(&readme).unwrap();
+    let m2 = m.input("Input: move it");
+    m.ok(&["engram", "move", &e, "--topic", "beta", "--parent", &m2]);
+    fs::write(&readme, alpha.replacen("About alpha.", "About alpha, by hand.", 1)).unwrap();
+    let r = m.ok(&["commit"]);
+    has(&r.stdout, "committed mem: record move it");
+    has(
+        &r.stdout,
+        "left out (hand edits, commit them with the change they belong to): engrams/README.md, engrams/alpha/README.md",
+    );
+    assert_eq!(head_count(&m), 3);
+    assert_eq!(
+        m.git(&["status", "--porcelain", "--", "engrams", "thoughts"]),
+        " M engrams/README.md\n M engrams/alpha/README.md\n"
+    );
+    has(&m.git(&["show", "--stat", "--format=", "HEAD"]), "engrams/beta/README.md");
+}

@@ -4,6 +4,7 @@
 pub(crate) mod ancestry;
 pub(crate) mod args;
 pub(crate) mod check;
+pub(crate) mod commit;
 pub(crate) mod common;
 pub(crate) mod engram;
 pub(crate) mod engrams;

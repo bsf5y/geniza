@@ -2,6 +2,7 @@
 
 use crate::commands::ancestry::{self, AncestryArgs};
 use crate::commands::check::{self, CheckArgs};
+use crate::commands::commit::{self, CommitArgs};
 use crate::commands::engram::{self, EngramCommand};
 use crate::commands::engrams::{self, EngramsArgs};
 use crate::commands::hook::{self, HookArgs};
@@ -94,6 +95,8 @@ pub(crate) enum Command {
     MergeDriver(MergeDriverArgs),
     /// Regenerate INDEX.md files and topic READMEs
     Index,
+    /// Commit new memory on its own, with a `mem:` message (run by a Claude Code Stop hook)
+    Commit(CommitArgs),
 }
 
 // ------------------------------------------------------------------ dispatch
@@ -102,7 +105,7 @@ impl Command {
     /// Whether the command records memory (thoughts or engrams), and so is refused while recording is off.
     /// `index` writes only generated files, so it is not.
     fn records(&self) -> bool {
-        self.writes() && !matches!(self, Command::Index)
+        self.writes() && !matches!(self, Command::Index | Command::Commit(_))
     }
 
     /// Whether the command warns on stderr while recording is off: all but the switch itself and the merge
@@ -119,7 +122,8 @@ impl Command {
             | Command::Summarize(_)
             | Command::Refresh(_)
             | Command::Topic(_)
-            | Command::Index => true,
+            | Command::Index
+            | Command::Commit(_) => true,
             Command::Engram(e) => !matches!(e, EngramCommand::Show(_)),
             Command::Tree(_)
             | Command::Orient(_)
@@ -185,6 +189,7 @@ fn dispatch(p: &Paths, cmd: Command) -> Result<ExitCode> {
         Command::Setup => setup::run(p),
         Command::MergeDriver(a) => merge_driver::run(&a),
         Command::Index => ok(index::run(p)),
+        Command::Commit(a) => ok(commit::run(p, &a)),
     }
 }
 
