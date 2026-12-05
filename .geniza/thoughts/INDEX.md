@@ -20,7 +20,7 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 │       ├── ❖  fa42a153  2026-12-04 05:39  ai:claude-opus-5-5  #e3c091  Emergent topic directories for human navigation  [decision/implemented]  engrams/meta/topology/  (T0003)
 │       │   └── ✎  revised 5×:  61d97d9c 7a5243b0 b783a970 efc07af9 16ebea9f  (latest 2026-12-04 06:45)
 │       └── ✎  ab528b67  2026-12-04 05:39  ai:claude-opus-5-5  #e3c091  Flat layout superseded by topic directories; moved to meta/  → revises 8375e982, 890b4a74
-└── ❖  890b4a74  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Project premise  [concept/exploring]  engrams/meta/  (T0002)
+└── ❖  890b4a74  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Project premise  [concept/superseded]  engrams/meta/  (T0002)
     └── ✎  revised 5×:  ab528b67 61d97d9c 7a5243b0 b783a970 16ebea9f  (latest 2026-12-04 06:45)
 7783b1e6  2026-12-04 05:42  human:wes-cravens  Input: propose a CLI to query thought processes  [input]
 ├── ✎  revised 2×:  7a5243b0 b783a970  (latest 2026-12-04 06:30)
@@ -91,7 +91,9 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 │       │   │   │       ├── Σ  332a611e  2026-12-04 10:46  ai:claude-fable-5-2  #e84ffb  Memory system design (engrams in meta/)  [summary/superseded]
 │       │   │   │       ├── Σ  d89be4ec  2026-12-04 19:38  ai:claude-opus-5-5  #ba32f5  Memory system design (engrams in meta/)  [summary/superseded]
 │       │   │   │       ├── Σ  d6823ccb  2026-12-04 20:22  ai:claude-opus-5-5  #8717a8  Memory system design (engrams in meta/)  [summary/superseded]
-│       │   │   │       └── Σ  3a23251d  2026-12-05 02:50  human:wes-cravens  Memory system design (engrams in meta/)  [summary]
+│       │   │   │       ├── Σ  3a23251d  2026-12-05 02:50  human:wes-cravens  Memory system design (engrams in meta/)  [summary/superseded]
+│       │   │   │       ├── Σ  6cf5d887  2026-12-05 03:24  human:wes-cravens  Memory system design (engrams in meta/)  [summary/superseded]
+│       │   │   │       └── Σ  a4877e98  2026-12-05 03:52  ai:claude-opus-5-5  #5e326c  Memory system design (engrams in meta/)  [summary]
 │       │   │   ├── ❖  9ffeee5a  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Design for future compaction of working memory  [decision/implemented]  engrams/meta/summaries/
 │       │   │   │   └── ✎  revised 2×:  57f7508f bd0d49a2  (latest 2026-12-04 07:06)
 │       │   │   ├── ✎  371727bb  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Open questions answered: CLI renamed to recall; compaction deferred by design  → revises ce150f54
@@ -201,6 +203,41 @@ f2ea1c8e  2026-12-04 20:56  human:wes-cravens  #2b0366  Input: compare open-sour
 1d71fdc1  2026-12-05 03:01  human:wes-cravens  #4d6f1c  Input: does the memory match the repo's activity? Add the missing records  [input]
 ├── ❖  95970435  2026-12-05 03:01  ai:claude-opus-5-5  #4d6f1c  Session ledger events carry milliseconds, and the Stop hook is logged, to measure turn latency  [implementation/implemented]  engrams/tooling/cli/
 └── ❖  85175792  2026-12-05 03:01  ai:claude-opus-5-5  #4d6f1c  geniza init never writes through a symbolic link planted in the project  [decision/implemented]  engrams/tooling/cli/
+f169597b  2026-12-05 03:02  human:wes-cravens  #82fa89  Input: walk through open questions (batch 1: premise, thresholds, INDEX check, search)  [input]
+├── ❖  a7f3b572  2026-12-05 03:02  ai:claude-opus-5-5  #82fa89  Project premise: the project is geniza; 'paradigms' was a placeholder name  [concept/superseded]  engrams/meta/
+│   └── ffb20713  2026-12-05 03:52  human:wes-cravens  #5e326c  Input: the repository rename from paradigms to geniza is done  [input]
+│       └── ❖  1f79dfae  2026-12-05 03:52  ai:claude-opus-5-5  #5e326c  Project premise: the project is geniza; 'paradigms' was a placeholder name  [concept/decided]  engrams/meta/
+├── ✓  79bd38c8  2026-12-05 03:02  ai:claude-opus-5-5  #82fa89  Resolved 890b4a74#fa6704: What does "paradigm" mean in this project (programming parad  [resolution]
+├── ✓  4d7a4817  2026-12-05 03:02  ai:claude-opus-5-5  #82fa89  Resolved fa42a153#24bd82: Is 3 the right emergence threshold, and is 12 the right spli  [resolution]
+├── ✓  d4ad9d2e  2026-12-05 03:02  ai:claude-opus-5-5  #82fa89  Resolved fa42a153#c22206: Should a script check that `INDEX.md` paths and links still   [resolution/superseded]
+├── ✓  e52ac6e9  2026-12-05 03:02  ai:claude-opus-5-5  #82fa89  Resolved 6b13ca41#367999: Should search support ranking by recency, or regular express  [resolution]
+├── afcf8867  2026-12-05 03:07  human:wes-cravens  #82fa89  Input: open questions batch 2 (compaction, stale summary flag)  [input]
+│   ├── ✓  932a1d58  2026-12-05 03:07  ai:claude-opus-5-5  #82fa89  Resolved 9ffeee5a#6f46f5: What triggers compaction: age, stream size, or an explicit r  [resolution]
+│   ├── ✓  06d9aa4e  2026-12-05 03:07  ai:claude-opus-5-5  #82fa89  Resolved 9ffeee5a#f2595b: At what granularity should thoughts be compacted: by day, by  [resolution]
+│   ├── ✓  59f90e4d  2026-12-05 03:07  ai:claude-opus-5-5  #82fa89  Resolved 9ffeee5a#a75494: Who compacts: a dedicated agent with its own thoughts record  [resolution]
+│   └── ✓  c4aeed03  2026-12-05 03:07  ai:claude-opus-5-5  #82fa89  Resolved 35f89f1e#373e20: Should a summary's synthesis be flagged in its body (not onl  [resolution]
+├── d249512f  2026-12-05 03:14  human:wes-cravens  #82fa89  Input: open questions batch 3 (topic summary, YAML, self-build, unlockable filesystems)  [input]
+│   ├── ❖  290a6fa6  2026-12-05 03:14  ai:claude-opus-5-5  #82fa89  Writes proceed with a warning on a filesystem without file locks; other lock errors still refuse  [implementation/implemented]  engrams/tooling/cli/
+│   ├── ✓  50e32589  2026-12-05 03:14  ai:claude-opus-5-5  #82fa89  Resolved f3885e07#52da38: Should writes be allowed, with a warning, on a filesystem th  [resolution]
+│   ├── ✓  fbe21290  2026-12-05 03:14  ai:claude-opus-5-5  #82fa89  Resolved 35f89f1e#36b76e: Should engram topics carry a standing summary that `index` k  [resolution]
+│   ├── ✓  ecce6df1  2026-12-05 03:14  ai:claude-opus-5-5  #82fa89  Resolved ed4d390e#2d0317: Should `bin/recall` rebuild itself when `cli/` is newer than  [resolution]
+│   └── ✓  0037e9c4  2026-12-05 03:14  ai:claude-opus-5-5  #82fa89  Resolved d1b1fff1#b805dd: Should `setup` also build `bin/recall` when the binary is mi  [resolution]
+├── b2ec9465  2026-12-05 03:17  human:wes-cravens  #82fa89  Input: open questions batch 4 (typed model, CI snippet, prior-art gaps)  [input]
+│   ├── ❖  5abbd025  2026-12-05 03:17  ai:claude-opus-5-5  #82fa89  geniza init prints an optional CI job that runs check --history  [implementation/implemented]  engrams/tooling/cli/
+│   ├── ✓  a02b6b30  2026-12-05 03:17  ai:claude-opus-5-5  #82fa89  Resolved 75ee0a86#e3f1fe: Should `geniza init` also offer a CI snippet that runs `geni  [resolution]
+│   └── ✓  0dc12288  2026-12-05 03:17  ai:claude-opus-5-5  #82fa89  Resolved 4c4300ea#a02d97: Which of the gaps, if any, should geniza adopt without weake  [resolution]
+├── e7eb6322  2026-12-05 03:25  human:wes-cravens  #82fa89  Input: answer the YAML crate question: migrate front matter to TOML  [input]
+│   ├── ❖  9e53eb1b  2026-12-05 03:25  ai:claude-opus-5-5  #82fa89  Front matter will migrate from YAML to TOML  [decision/superseded]  engrams/tooling/cli/
+│   ├── ✓  515e7e04  2026-12-05 03:25  ai:claude-opus-5-5  #82fa89  Resolved ed4d390e#790298: Should the front matter reader/writer move to a YAML crate (  [resolution]
+│   └── 26cd4563  2026-12-05 03:26  human:wes-cravens  #82fa89  Input: one-time migration to TOML; drop YAML support  [input]
+│       ├── ❖  bbddd585  2026-12-05 03:26  ai:claude-opus-5-5  #82fa89  Front matter migrates from YAML to TOML in one audited pass; YAML support is dropped  [decision/superseded]  engrams/tooling/cli/
+│       └── a636a76f  2026-12-05 03:28  human:wes-cravens  #82fa89  Input: the TOML migration need not be reusable; this is the only geniza instance  [input]
+│           ├── ❖  dbb577f2  2026-12-05 03:28  ai:claude-opus-5-5  #82fa89  Front matter migrates from YAML to TOML in one audited pass; YAML support is dropped  [decision/decided]  engrams/tooling/cli/
+│           └── c77d1b22  2026-12-05 03:29  human:wes-cravens  #82fa89  Input: how does the TOML migration affect the typed domain question? Type everything  [input]
+│               ├── ❖  77437a09  2026-12-05 03:29  ai:claude-opus-5-5  #82fa89  The domain model becomes fully typed as part of the TOML migration  [decision/decided]  engrams/tooling/cli/
+│               └── ✓  cb945d35  2026-12-05 03:29  ai:claude-opus-5-5  #82fa89  Resolved ab8da047#f35f16: Should the domain model (finding 8) be made typed, or is the  [resolution]
+└── 22962792  2026-12-05 03:44  human:wes-cravens  #82fa89  Input: add the untracked work to _TODO.md; correct the fa42a153#c22206 resolution  [input]
+    └── 5b8bfeca  2026-12-05 03:44  ai:claude-opus-5-5  #82fa89  Correction: fa42a153#c22206 is not moot; a stale INDEX.md can go undetected (B8)  [note]
 ```
 
 ## Timeline
@@ -326,6 +363,35 @@ f2ea1c8e  2026-12-04 20:56  human:wes-cravens  #2b0366  Input: compare open-sour
 | `792fae1e` | 2026-12-05T02:38:05-06:00 | input | human:wes-cravens | [Input: consider the Automatic capture item; what is the working-tree hash; does it scale; update _TODO.md](2026/12-05/023805-792fae1e-input-consider-the-automatic-capture-item-what-is.md) | `94892764` | — |
 | `3a23251d` | 2026-12-05T02:50:21-06:00 | summary | human:wes-cravens | [Memory system design (engrams in meta/)](2026/12-05/025021-3a23251d-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
 | `1d71fdc1` | 2026-12-05T03:01:28-06:00 | input | human:wes-cravens | [Input: does the memory match the repo's activity? Add the missing records](2026/12-05/030128-1d71fdc1-input-does-the-memory-match-the-repo-s-activity-ad.md) | — | — |
+| `f169597b` | 2026-12-05T03:02:35-06:00 | input | human:wes-cravens | [Input: walk through open questions (batch 1: premise, thresholds, INDEX check, search)](2026/12-05/030235-f169597b-input-walk-through-open-questions-batch-1-premise.md) | — | — |
+| `79bd38c8` | 2026-12-05T03:02:46-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 890b4a74#fa6704: What does "paradigm" mean in this project (programming parad](2026/12-05/030246-79bd38c8-resolved-890b4a74-fa6704-what-does-paradigm-mean-i.md) | `f169597b` | — |
+| `4d7a4817` | 2026-12-05T03:02:46-06:00 | resolution | ai:claude-opus-5-5 | [Resolved fa42a153#24bd82: Is 3 the right emergence threshold, and is 12 the right spli](2026/12-05/030246-4d7a4817-resolved-fa42a153-24bd82-is-3-the-right-emergence.md) | `f169597b` | — |
+| `d4ad9d2e` | 2026-12-05T03:02:46-06:00 | resolution | ai:claude-opus-5-5 | [Resolved fa42a153#c22206: Should a script check that `INDEX.md` paths and links still ](2026/12-05/030246-d4ad9d2e-resolved-fa42a153-c22206-should-a-script-check-tha.md) | `f169597b` | — |
+| `e52ac6e9` | 2026-12-05T03:02:46-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 6b13ca41#367999: Should search support ranking by recency, or regular express](2026/12-05/030246-e52ac6e9-resolved-6b13ca41-367999-should-search-support-ran.md) | `f169597b` | — |
+| `afcf8867` | 2026-12-05T03:07:49-06:00 | input | human:wes-cravens | [Input: open questions batch 2 (compaction, stale summary flag)](2026/12-05/030749-afcf8867-input-open-questions-batch-2-compaction-stale-summ.md) | `f169597b` | — |
+| `932a1d58` | 2026-12-05T03:07:49-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 9ffeee5a#6f46f5: What triggers compaction: age, stream size, or an explicit r](2026/12-05/030749-932a1d58-resolved-9ffeee5a-6f46f5-what-triggers-compaction.md) | `afcf8867` | — |
+| `06d9aa4e` | 2026-12-05T03:07:49-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 9ffeee5a#f2595b: At what granularity should thoughts be compacted: by day, by](2026/12-05/030749-06d9aa4e-resolved-9ffeee5a-f2595b-at-what-granularity-shoul.md) | `afcf8867` | — |
+| `59f90e4d` | 2026-12-05T03:07:49-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 9ffeee5a#a75494: Who compacts: a dedicated agent with its own thoughts record](2026/12-05/030749-59f90e4d-resolved-9ffeee5a-a75494-who-compacts-a-dedicated.md) | `afcf8867` | — |
+| `c4aeed03` | 2026-12-05T03:07:49-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 35f89f1e#373e20: Should a summary's synthesis be flagged in its body (not onl](2026/12-05/030749-c4aeed03-resolved-35f89f1e-373e20-should-a-summary-s-synthe.md) | `afcf8867` | — |
+| `d249512f` | 2026-12-05T03:14:03-06:00 | input | human:wes-cravens | [Input: open questions batch 3 (topic summary, YAML, self-build, unlockable filesystems)](2026/12-05/031403-d249512f-input-open-questions-batch-3-topic-summary-yaml-se.md) | `f169597b` | — |
+| `50e32589` | 2026-12-05T03:14:03-06:00 | resolution | ai:claude-opus-5-5 | [Resolved f3885e07#52da38: Should writes be allowed, with a warning, on a filesystem th](2026/12-05/031403-50e32589-resolved-f3885e07-52da38-should-writes-be-allowed.md) | `d249512f` | — |
+| `fbe21290` | 2026-12-05T03:14:03-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 35f89f1e#36b76e: Should engram topics carry a standing summary that `index` k](2026/12-05/031403-fbe21290-resolved-35f89f1e-36b76e-should-engram-topics-carr.md) | `d249512f` | — |
+| `ecce6df1` | 2026-12-05T03:14:03-06:00 | resolution | ai:claude-opus-5-5 | [Resolved ed4d390e#2d0317: Should `bin/recall` rebuild itself when `cli/` is newer than](2026/12-05/031403-ecce6df1-resolved-ed4d390e-2d0317-should-bin-recall-rebuild.md) | `d249512f` | — |
+| `0037e9c4` | 2026-12-05T03:14:03-06:00 | resolution | ai:claude-opus-5-5 | [Resolved d1b1fff1#b805dd: Should `setup` also build `bin/recall` when the binary is mi](2026/12-05/031403-0037e9c4-resolved-d1b1fff1-b805dd-should-setup-also-build-b.md) | `d249512f` | — |
+| `b2ec9465` | 2026-12-05T03:17:34-06:00 | input | human:wes-cravens | [Input: open questions batch 4 (typed model, CI snippet, prior-art gaps)](2026/12-05/031734-b2ec9465-input-open-questions-batch-4-typed-model-ci-snippe.md) | `f169597b` | — |
+| `a02b6b30` | 2026-12-05T03:17:35-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 75ee0a86#e3f1fe: Should `geniza init` also offer a CI snippet that runs `geni](2026/12-05/031735-a02b6b30-resolved-75ee0a86-e3f1fe-should-geniza-init-also-o.md) | `b2ec9465` | — |
+| `0dc12288` | 2026-12-05T03:17:35-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 4c4300ea#a02d97: Which of the gaps, if any, should geniza adopt without weake](2026/12-05/031735-0dc12288-resolved-4c4300ea-a02d97-which-of-the-gaps-if-any.md) | `b2ec9465` | — |
+| `6cf5d887` | 2026-12-05T03:24:01-06:00 | summary | human:wes-cravens | [Memory system design (engrams in meta/)](2026/12-05/032401-6cf5d887-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
+| `e7eb6322` | 2026-12-05T03:25:10-06:00 | input | human:wes-cravens | [Input: answer the YAML crate question: migrate front matter to TOML](2026/12-05/032510-e7eb6322-input-answer-the-yaml-crate-question-migrate-front.md) | `f169597b` | — |
+| `515e7e04` | 2026-12-05T03:25:11-06:00 | resolution | ai:claude-opus-5-5 | [Resolved ed4d390e#790298: Should the front matter reader/writer move to a YAML crate (](2026/12-05/032511-515e7e04-resolved-ed4d390e-790298-should-the-front-matter-r.md) | `e7eb6322` | — |
+| `26cd4563` | 2026-12-05T03:26:19-06:00 | input | human:wes-cravens | [Input: one-time migration to TOML; drop YAML support](2026/12-05/032619-26cd4563-input-one-time-migration-to-toml-drop-yaml-support.md) | `e7eb6322` | — |
+| `a636a76f` | 2026-12-05T03:28:11-06:00 | input | human:wes-cravens | [Input: the TOML migration need not be reusable; this is the only geniza instance](2026/12-05/032811-a636a76f-input-the-toml-migration-need-not-be-reusable-this.md) | `26cd4563` | — |
+| `c77d1b22` | 2026-12-05T03:29:51-06:00 | input | human:wes-cravens | [Input: how does the TOML migration affect the typed domain question? Type everything](2026/12-05/032951-c77d1b22-input-how-does-the-toml-migration-affect-the-typed.md) | `a636a76f` | — |
+| `cb945d35` | 2026-12-05T03:29:52-06:00 | resolution | ai:claude-opus-5-5 | [Resolved ab8da047#f35f16: Should the domain model (finding 8) be made typed, or is the](2026/12-05/032952-cb945d35-resolved-ab8da047-f35f16-should-the-domain-model-f.md) | `c77d1b22` | — |
+| `22962792` | 2026-12-05T03:44:50-06:00 | input | human:wes-cravens | [Input: add the untracked work to _TODO.md; correct the fa42a153#c22206 resolution](2026/12-05/034450-22962792-input-add-the-untracked-work-to-todo-md-correct-th.md) | `f169597b` | — |
+| `5b8bfeca` | 2026-12-05T03:44:50-06:00 | note | ai:claude-opus-5-5 | [Correction: fa42a153#c22206 is not moot; a stale INDEX.md can go undetected (B8)](2026/12-05/034450-5b8bfeca-correction-fa42a153-c22206-is-not-moot-a-stale-ind.md) | `22962792` | — |
+| `ffb20713` | 2026-12-05T03:52:18-06:00 | input | human:wes-cravens | [Input: the repository rename from paradigms to geniza is done](2026/12-05/035218-ffb20713-input-the-repository-rename-from-paradigms-to-geni.md) | `a7f3b572` | — |
+| `a4877e98` | 2026-12-05T03:52:25-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-05/035225-a4877e98-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
 
 ## Summaries (materialized views)
 
@@ -341,7 +407,9 @@ f2ea1c8e  2026-12-04 20:56  human:wes-cravens  #2b0366  Input: compare open-sour
 | `332a611e` | [Memory system design (engrams in meta/)](2026/12-04/104643-332a611e-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 21 | stale |
 | `d89be4ec` | [Memory system design (engrams in meta/)](2026/12-04/193817-d89be4ec-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 22 | stale |
 | `d6823ccb` | [Memory system design (engrams in meta/)](2026/12-04/202247-d6823ccb-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 23 | stale |
-| `3a23251d` | [Memory system design (engrams in meta/)](2026/12-05/025021-3a23251d-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 25 | fresh |
+| `3a23251d` | [Memory system design (engrams in meta/)](2026/12-05/025021-3a23251d-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 25 | stale |
+| `6cf5d887` | [Memory system design (engrams in meta/)](2026/12-05/032401-6cf5d887-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 26 | stale |
+| `a4877e98` | [Memory system design (engrams in meta/)](2026/12-05/035225-a4877e98-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 27 | fresh |
 
 ## Open questions in thoughts
 
