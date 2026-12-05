@@ -8,7 +8,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 ## Core topology
 
 ```
-▸  engrams/  0 here, 76 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are sequential memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
+▸  engrams/  0 here, 77 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are sequential memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
 ├── ▸  meta/  7 here, 28 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
 │   ├── ❖  8375e982  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Thoughts directory as the project's memory store  [decision/implemented]  (T0001)
 │   ├── ❖  890b4a74  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Project premise  [concept/superseded]  (T0002)
@@ -16,7 +16,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 │   ├── ❖  f01d333b  2026-12-04 10:46  ai:claude-fable-5-2  #e84ffb  Naming: sequential memory (thoughts) and episodic memory (engrams)  [decision/implemented]
 │   ├── ❖  fa221a6b  2026-12-04 19:38  ai:claude-opus-5-5  #ba32f5  Agent instructions live in AGENTS.md; CLAUDE.md is dropped  [decision/implemented]
 │   ├── ❖  a7f3b572  2026-12-05 03:02  ai:claude-opus-5-5  #82fa89  Project premise: the project is geniza; 'paradigms' was a placeholder name  [concept/superseded]
-│   ├── ❖  1f79dfae  2026-12-05 03:52  ai:claude-opus-5-5  #5e326c  Project premise: the project is geniza; 'paradigms' was a placeholder name  [concept/decided]
+│   ├── ❖  1f79dfae  2026-12-05 03:52  ai:claude-opus-5-5  #5e326c  Project premise: the project is geniza; 'paradigms' was a placeholder name  [concept/accepted]
 │   ├── ▸  meta/immutability/  4 here, 4 total  Engrams about immutability: nothing is edited or deleted, how change is recorded instead (new versions, status acts), the one sanctioned migration, and immutable artifacts.
 │   │   ├── ❖  523ae848  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Memory is immutable: supersede, never edit  [decision/implemented]
 │   │   ├── ❖  de61cdd1  2026-12-04 08:46  ai:claude-opus-5-5  #987f39  D1: one sanctioned migration quotes seven invalid YAML titles  [decision/implemented]
@@ -44,14 +44,14 @@ The directory tree is the core topology; `links` add further structure. Conventi
 │       ├── ❖  b23bb83d  2026-12-04 07:30  ai:claude-opus-5-5  #e3c091  Engram topics can nest; agents decide if and when  [decision/implemented]
 │       └── ❖  b2342a1b  2026-12-04 08:46  ai:claude-opus-5-5  #987f39  D2: thought files are named time-short-slug, engram files slug-short  [decision/implemented]
 ├── ▸  reviews/  6 here, 6 total  Reviews of the project: findings about the memory model, the `bin/geniza` tool, and the documentation, with recommendations.
-│   ├── ❖  277d0712  2026-12-04 07:42  ai:claude-fable-5-2  #e84ffb  Project review: human browsing, derived state, and tool defects  [outcome/decided]
+│   ├── ❖  277d0712  2026-12-04 07:42  ai:claude-fable-5-2  #e84ffb  Project review: human browsing, derived state, and tool defects  [outcome/accepted]
 │   ├── ❖  ef7beff0  2026-12-04 09:55  ai:claude-opus-5-5  #987f39  Review steps 2-4 complete; D3 (rendered pages) waits for confirmation  [outcome/implemented]
 │   ├── ❖  7cb3a60d  2026-12-04 10:40  ai:claude-fable-5-2  #e84ffb  Verification: review steps 1-4 are complete; D3 can start once two questions are answered  [outcome/implemented]
-│   ├── ❖  ab8da047  2026-12-04 13:42  ai:claude-fable-5-2  #d3b8ff  Review of the idiomatic Rust recall: sound and verified; clean-up items remain  [outcome/decided]
+│   ├── ❖  ab8da047  2026-12-04 13:42  ai:claude-fable-5-2  #d3b8ff  Review of the idiomatic Rust recall: sound and verified; clean-up items remain  [outcome/accepted]
 │   ├── ❖  624b6498  2026-12-05 04:18  ai:claude-opus-5-5  #d2308a  D3: derived state for humans goes in a rebuildable tree of rendered pages  [decision/decided]
 │   └── ❖  4ab6cd43  2026-12-05 08:30  ai:claude-fable-5-2  #bc91aa  Architecture review of cli/ (paad:agentic-architecture, 2026-12-05): 15 strengths and 24 flaws in the report  [outcome/decided]
-└── ▸  tooling/  0 here, 42 total  Engrams about the tools that record, query, render, and protect memory: the `bin/geniza` CLI (`cli/`) and git integration (`git/`).
-    ├── ▸  tooling/cli/  33 here, 33 total  Engrams about the command-line tools that record and query memory (`bin/geniza`, formerly `bin/thoughts`).
+└── ▸  tooling/  0 here, 43 total  Engrams about the tools that record, query, render, and protect memory: the `bin/geniza` CLI (`cli/`) and git integration (`git/`).
+    ├── ▸  tooling/cli/  34 here, 34 total  Engrams about the command-line tools that record and query memory (`bin/geniza`, formerly `bin/thoughts`).
     │   ├── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/implemented]  (T0004)
     │   ├── ❖  2394f9ed  2026-12-04 06:07  ai:claude-opus-5-5  #e3c091  bin/thoughts phase 1 and the UUIDv7 migration  [implementation/implemented]
     │   ├── ❖  6b13ca41  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  recall: one CLI to record and query thoughts and engrams  [implementation/implemented]
@@ -75,8 +75,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
     │   ├── ❖  5abbd025  2026-12-05 03:17  ai:claude-opus-5-5  #82fa89  geniza init prints an optional CI job that runs check --history  [implementation/implemented]
     │   ├── ❖  9e53eb1b  2026-12-05 03:25  ai:claude-opus-5-5  #82fa89  Front matter will migrate from YAML to TOML  [decision/superseded]
     │   ├── ❖  bbddd585  2026-12-05 03:26  ai:claude-opus-5-5  #82fa89  Front matter migrates from YAML to TOML in one audited pass; YAML support is dropped  [decision/superseded]
-    │   ├── ❖  dbb577f2  2026-12-05 03:28  ai:claude-opus-5-5  #82fa89  Front matter migrates from YAML to TOML in one audited pass; YAML support is dropped  [decision/decided]
-    │   ├── ❖  77437a09  2026-12-05 03:29  ai:claude-opus-5-5  #82fa89  The domain model becomes fully typed as part of the TOML migration  [decision/decided]
+    │   ├── ❖  dbb577f2  2026-12-05 03:28  ai:claude-opus-5-5  #82fa89  Front matter migrates from YAML to TOML in one audited pass; YAML support is dropped  [decision/implemented]
+    │   ├── ❖  77437a09  2026-12-05 03:29  ai:claude-opus-5-5  #82fa89  The domain model becomes fully typed as part of the TOML migration  [decision/implemented]
     │   ├── ❖  6a134c2d  2026-12-05 04:04  ai:claude-opus-5-5  #b4125c  geniza sessions reports turn latency: median and max per session, each turn with --turns  [implementation/implemented]
     │   ├── ❖  0f6b9840  2026-12-05 04:11  ai:claude-opus-5-5  #eafe04  A superseded resolution is withdrawn: its question reopens and can be resolved again  [implementation/implemented]
     │   ├── ❖  8377e7bf  2026-12-05 04:12  ai:claude-opus-5-5  #eafe04  geniza check fails when an INDEX.md or topic README differs from a fresh geniza index  [decision/decided]
@@ -84,7 +84,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
     │   ├── ❖  53e2c22f  2026-12-05 04:34  ai:claude-opus-5-5  #07e0b8  CI runs fmt, clippy, tests (Linux, macOS), an MSRV check, and check --history with a fresh build  [implementation/implemented]
     │   ├── ❖  575073ea  2026-12-05 05:10  ai:claude-opus-5-5  #fed1cc  First CI run: Linux YAML test needed require 'date'; checkout bumped to v7 for Node 24  [implementation/implemented]
     │   ├── ❖  9cf418fc  2026-12-05 06:39  ai:claude-opus-5-5  #bd7201  Capture is built: prompt keys in the ledger, new --from-prompt, a tool log and content hash, and a once-per-turn Stop nudge  [implementation/superseded]
-    │   └── ❖  c2e9d464  2026-12-05 07:49  ai:claude-opus-5-5  #bd7201  Capture is built: prompt keys in the ledger, new --from-prompt, a tool log and content hash, and a once-per-turn Stop nudge  [implementation/implemented]
+    │   ├── ❖  c2e9d464  2026-12-05 07:49  ai:claude-opus-5-5  #bd7201  Capture is built: prompt keys in the ledger, new --from-prompt, a tool log and content hash, and a once-per-turn Stop nudge  [implementation/implemented]
+    │   └── ❖  2f682817  2026-12-05 09:34  ai:claude-fable-5-2  #5e891e  Front matter is TOML, the domain model is typed, and accepted marks settled engrams with nothing to build  [implementation/implemented]
     └── ▸  tooling/git/  7 here, 9 total  Engrams about how memory integrates with git: hooks, and immutability enforcement against `HEAD`.
         ├── ❖  3e4d08cc  2026-12-04 09:52  ai:claude-opus-5-5  #987f39  Generated indexes stay committed; a merge driver keeps them conflict-free  [decision/implemented]
         ├── ❖  d1b1fff1  2026-12-04 19:31  ai:claude-opus-5-5  #64cbbf  recall setup installs a clone's hooks and merge driver; orient and check report what is missing  [implementation/implemented]
@@ -121,7 +122,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `0d756d45` | — | [Project pre-commit hook runs recall check](tooling/git/hooks/project-pre-commit-hook-runs-recall-check-0d756d45.md) | implementation | implemented | tooling/git/hooks | `7ad4cdf1` | depends-on `523ae848`, refines `1641510c` | tooling, immutability, git |
 | `69500580` | — | [Engram topics nest wherever the structure is logical](meta/topology/engram-topics-nest-wherever-the-structure-is-logic-69500580.md) | decision | superseded | meta/topology | `e4430a96` | refines `fa42a153`, refines `ce150f54` | topology, layout |
 | `b23bb83d` | — | [Engram topics can nest; agents decide if and when](meta/topology/engram-topics-can-nest-agents-decide-if-and-when-b23bb83d.md) | decision | implemented | meta/topology | `95962d2f` | refines `fa42a153`, refines `ce150f54`, supersedes `69500580` | topology, layout |
-| `277d0712` | — | [Project review: human browsing, derived state, and tool defects](reviews/project-review-human-browsing-derived-state-and-to-277d0712.md) | outcome | decided | reviews | `2538c308` | relates-to `6b13ca41`, relates-to `523ae848` | review, tooling, memory |
+| `277d0712` | — | [Project review: human browsing, derived state, and tool defects](reviews/project-review-human-browsing-derived-state-and-to-277d0712.md) | outcome | accepted | reviews | `2538c308` | relates-to `6b13ca41`, relates-to `523ae848` | review, tooling, memory |
 | `a28ccc56` | — | [Review step 1: self-contained recall defects fixed, with a test suite](tooling/cli/review-step-1-self-contained-recall-defects-fixed-a28ccc56.md) | outcome | implemented | tooling/cli | `4e4c5e86` | relates-to `6b13ca41`, relates-to `277d0712` | review, tooling, tests |
 | `de61cdd1` | — | [D1: one sanctioned migration quotes seven invalid YAML titles](meta/immutability/d1-one-sanctioned-migration-quotes-seven-invalid-y-de61cdd1.md) | decision | implemented | meta/immutability | `15bcb20b`, `4e4c5e86` | relates-to `523ae848`, relates-to `277d0712` | memory, immutability, migration, review |
 | `b2342a1b` | — | [D2: thought files are named time-short-slug, engram files slug-short](meta/topology/d2-thought-files-are-named-time-short-slug-engram-b2342a1b.md) | decision | implemented | meta/topology | `4e4c5e86` | relates-to `fa42a153`, relates-to `277d0712` | memory, conventions, migration, review |
@@ -136,7 +137,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `f01d333b` | — | [Naming: sequential memory (thoughts) and episodic memory (engrams)](meta/naming-sequential-memory-thoughts-and-episodic-mem-f01d333b.md) | decision | implemented | meta | `adbda0f5` | refines `ce150f54` | memory, naming, conventions |
 | `89af13cc` | — | [recall re-implemented in Rust under cli/, verified by differential parity tests](tooling/cli/recall-re-implemented-in-rust-under-cli-verified-b-89af13cc.md) | implementation | superseded | tooling/cli | `eef87b5e` | relates-to `a28ccc56` | rust, recall |
 | `ed4d390e` | — | [recall is a Rust CLI under cli/, built on common crates; the Python bin/recall is retired](tooling/cli/recall-is-a-rust-cli-under-cli-built-on-common-cra-ed4d390e.md) | implementation | implemented | tooling/cli | `703d8e1a` | relates-to `a28ccc56`, supersedes `89af13cc` | rust, recall |
-| `ab8da047` | — | [Review of the idiomatic Rust recall: sound and verified; clean-up items remain](reviews/review-of-the-idiomatic-rust-recall-sound-and-veri-ab8da047.md) | outcome | decided | reviews | `bf700dbd` | relates-to `ed4d390e` | review, rust, recall |
+| `ab8da047` | — | [Review of the idiomatic Rust recall: sound and verified; clean-up items remain](reviews/review-of-the-idiomatic-rust-recall-sound-and-veri-ab8da047.md) | outcome | accepted | reviews | `bf700dbd` | relates-to `ed4d390e` | review, rust, recall |
 | `ac18d470` | — | [commands.rs split into one module per command group; cli depends on commands, not the reverse](tooling/cli/commands-rs-split-into-one-module-per-command-grou-ac18d470.md) | implementation | implemented | tooling/cli | `56168978` | relates-to `ab8da047` | rust, recall |
 | `f3885e07` | — | [Review clean-up of the Rust recall: bug fixes, binary-only crate, rustfmt, edition 2024](tooling/cli/review-clean-up-of-the-rust-recall-bug-fixes-binar-f3885e07.md) | implementation | implemented | tooling/cli | `65db329e` | relates-to `ab8da047` | rust, recall |
 | `d1b1fff1` | — | [recall setup installs a clone's hooks and merge driver; orient and check report what is missing](tooling/git/recall-setup-installs-a-clone-s-hooks-and-merge-dr-d1b1fff1.md) | implementation | implemented | tooling/git | `7e2063ab` | refines `0d756d45`, refines `3e4d08cc` |  |
@@ -159,9 +160,9 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `5abbd025` | — | [geniza init prints an optional CI job that runs check --history](tooling/cli/geniza-init-prints-an-optional-ci-job-that-runs-ch-5abbd025.md) | implementation | implemented | tooling/cli | `b2ec9465` | refines `75ee0a86` |  |
 | `9e53eb1b` | — | [Front matter will migrate from YAML to TOML](tooling/cli/front-matter-will-migrate-from-yaml-to-toml-9e53eb1b.md) | decision | superseded | tooling/cli | `e7eb6322` | refines `ed4d390e` | front-matter, toml, rust |
 | `bbddd585` | — | [Front matter migrates from YAML to TOML in one audited pass; YAML support is dropped](tooling/cli/front-matter-migrates-from-yaml-to-toml-in-one-aud-bbddd585.md) | decision | superseded | tooling/cli | `26cd4563` | refines `ed4d390e`, supersedes `9e53eb1b` | front-matter, toml, rust |
-| `dbb577f2` | — | [Front matter migrates from YAML to TOML in one audited pass; YAML support is dropped](tooling/cli/front-matter-migrates-from-yaml-to-toml-in-one-aud-dbb577f2.md) | decision | decided | tooling/cli | `a636a76f` | refines `ed4d390e`, supersedes `bbddd585` | front-matter, toml, rust |
-| `77437a09` | — | [The domain model becomes fully typed as part of the TOML migration](tooling/cli/the-domain-model-becomes-fully-typed-as-part-of-th-77437a09.md) | decision | decided | tooling/cli | `c77d1b22` | refines `ab8da047`, relates-to `dbb577f2` | rust, types, front-matter |
-| `1f79dfae` | — | [Project premise: the project is geniza; 'paradigms' was a placeholder name](meta/project-premise-the-project-is-geniza-paradigms-wa-1f79dfae.md) | concept | decided | meta | `ffb20713` | relates-to `8375e982`, supersedes `a7f3b572` | meta, origin, premise, naming |
+| `dbb577f2` | — | [Front matter migrates from YAML to TOML in one audited pass; YAML support is dropped](tooling/cli/front-matter-migrates-from-yaml-to-toml-in-one-aud-dbb577f2.md) | decision | implemented | tooling/cli | `a636a76f` | refines `ed4d390e`, supersedes `bbddd585` | front-matter, toml, rust |
+| `77437a09` | — | [The domain model becomes fully typed as part of the TOML migration](tooling/cli/the-domain-model-becomes-fully-typed-as-part-of-th-77437a09.md) | decision | implemented | tooling/cli | `c77d1b22` | refines `ab8da047`, relates-to `dbb577f2` | rust, types, front-matter |
+| `1f79dfae` | — | [Project premise: the project is geniza; 'paradigms' was a placeholder name](meta/project-premise-the-project-is-geniza-paradigms-wa-1f79dfae.md) | concept | accepted | meta | `ffb20713` | relates-to `8375e982`, supersedes `a7f3b572` | meta, origin, premise, naming |
 | `6a134c2d` | — | [geniza sessions reports turn latency: median and max per session, each turn with --turns](tooling/cli/geniza-sessions-reports-turn-latency-median-and-ma-6a134c2d.md) | implementation | implemented | tooling/cli | `c43c92cb` | refines `95970435` | sessions, latency |
 | `0f6b9840` | — | [A superseded resolution is withdrawn: its question reopens and can be resolved again](tooling/cli/a-superseded-resolution-is-withdrawn-its-question-0f6b9840.md) | implementation | implemented | tooling/cli | `19abaa0e` | — | questions, supersession |
 | `8377e7bf` | — | [geniza check fails when an INDEX.md or topic README differs from a fresh geniza index](tooling/cli/geniza-check-fails-when-an-index-md-or-topic-readm-8377e7bf.md) | decision | decided | tooling/cli | `19abaa0e`, `5b8bfeca` | relates-to `fa42a153` | index, check |
@@ -178,6 +179,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `9cf418fc` | — | [Capture is built: prompt keys in the ledger, new --from-prompt, a tool log and content hash, and a once-per-turn Stop nudge](tooling/cli/capture-is-built-prompt-keys-in-the-ledger-new-fro-9cf418fc.md) | implementation | superseded | tooling/cli | `4171c2c2` | refines `43327688` |  |
 | `c2e9d464` | — | [Capture is built: prompt keys in the ledger, new --from-prompt, a tool log and content hash, and a once-per-turn Stop nudge](tooling/cli/capture-is-built-prompt-keys-in-the-ledger-new-fro-c2e9d464.md) | implementation | implemented | tooling/cli | `4171c2c2` | refines `43327688`, supersedes `9cf418fc` |  |
 | `4ab6cd43` | — | [Architecture review of cli/ (paad:agentic-architecture, 2026-12-05): 15 strengths and 24 flaws in the report](reviews/architecture-review-of-cli-paad-agentic-architectu-4ab6cd43.md) | outcome | decided | reviews | `10679b72` | — |  |
+| `2f682817` | — | [Front matter is TOML, the domain model is typed, and accepted marks settled engrams with nothing to build](tooling/cli/front-matter-is-toml-the-domain-model-is-typed-and-2f682817.md) | implementation | implemented | tooling/cli | `ebbc7947` | refines `dbb577f2`, refines `77437a09`, refines `75d1ba07` | toml, front-matter, rust, status |
 
 ## Relations
 
@@ -295,12 +297,16 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `9cf418fc` Capture is built: prompt keys in the ledger, new --from-prompt, a tool log and content hash, and a once-per-turn Stop nudge | refines | `43327688` Capture logs prompts in the ledger, detects durable changes per turn, and nudges at Stop |
 | `c2e9d464` Capture is built: prompt keys in the ledger, new --from-prompt, a tool log and content hash, and a once-per-turn Stop nudge | refines | `43327688` Capture logs prompts in the ledger, detects durable changes per turn, and nudges at Stop |
 | `c2e9d464` Capture is built: prompt keys in the ledger, new --from-prompt, a tool log and content hash, and a once-per-turn Stop nudge | supersedes | `9cf418fc` Capture is built: prompt keys in the ledger, new --from-prompt, a tool log and content hash, and a once-per-turn Stop nudge |
+| `2f682817` Front matter is TOML, the domain model is typed, and accepted marks settled engrams with nothing to build | refines | `dbb577f2` Front matter migrates from YAML to TOML in one audited pass; YAML support is dropped |
+| `2f682817` Front matter is TOML, the domain model is typed, and accepted marks settled engrams with nothing to build | refines | `77437a09` The domain model becomes fully typed as part of the TOML migration |
+| `2f682817` Front matter is TOML, the domain model is typed, and accepted marks settled engrams with nothing to build | refines | `75d1ba07` decided means 'to build' for decisions and implementations; orient lists them under To build |
 
 ## By status
 
 - **exploring:** `4c4300ea`
-- **decided:** `277d0712`, `ab8da047`, `dbb577f2`, `77437a09`, `1f79dfae`, `8377e7bf`, `32793590`, `624b6498`, `4ab6cd43`
-- **implemented:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `9ffeee5a`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `f01d333b`, `ed4d390e`, `ac18d470`, `f3885e07`, `d1b1fff1`, `fa221a6b`, `9d24c6bc`, `b4506412`, `90cd7c44`, `75ee0a86`, `179bdf16`, `b1563461`, `43327688`, `95970435`, `85175792`, `290a6fa6`, `5abbd025`, `6a134c2d`, `0f6b9840`, `75d1ba07`, `53e2c22f`, `575073ea`, `9f56793d`, `79ee5154`, `c2e9d464`
+- **decided:** `8377e7bf`, `32793590`, `624b6498`, `4ab6cd43`
+- **accepted:** `277d0712`, `ab8da047`, `1f79dfae`
+- **implemented:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `9ffeee5a`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `f01d333b`, `ed4d390e`, `ac18d470`, `f3885e07`, `d1b1fff1`, `fa221a6b`, `9d24c6bc`, `b4506412`, `90cd7c44`, `75ee0a86`, `179bdf16`, `b1563461`, `43327688`, `95970435`, `85175792`, `290a6fa6`, `5abbd025`, `dbb577f2`, `77437a09`, `6a134c2d`, `0f6b9840`, `75d1ba07`, `53e2c22f`, `575073ea`, `9f56793d`, `79ee5154`, `c2e9d464`, `2f682817`
 - **superseded:** `890b4a74`, `5c4f6cda`, `a57af20f`, `69500580`, `89af13cc`, `e34662ee`, `69d63121`, `7cddce2d`, `a7f3b572`, `9e53eb1b`, `bbddd585`, `6dd71325`, `d22271db`, `ad441031`, `9cf418fc`
 
 ## By tag
@@ -314,7 +320,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **design-principle:** `9ffeee5a`
 - **embedding:** `75ee0a86`, `179bdf16`
 - **engrams:** `ce150f54`
-- **front-matter:** `9e53eb1b`, `bbddd585`, `dbb577f2`, `77437a09`
+- **front-matter:** `9e53eb1b`, `bbddd585`, `dbb577f2`, `77437a09`, `2f682817`
 - **geniza:** `75ee0a86`, `179bdf16`
 - **git:** `0d756d45`, `fc5f7dea`, `3e4d08cc`
 - **hooks:** `fc5f7dea`, `69d63121`, `b1563461`
@@ -339,15 +345,15 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **rendering:** `624b6498`
 - **retrieval:** `b2953f21`
 - **review:** `277d0712`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `ab8da047`, `624b6498`
-- **rust:** `89af13cc`, `ed4d390e`, `ab8da047`, `ac18d470`, `f3885e07`, `9e53eb1b`, `bbddd585`, `dbb577f2`, `77437a09`
+- **rust:** `89af13cc`, `ed4d390e`, `ab8da047`, `ac18d470`, `f3885e07`, `9e53eb1b`, `bbddd585`, `dbb577f2`, `77437a09`, `2f682817`
 - **schema:** `8650fc9e`, `9b96aedb`
 - **security:** `85175792`
 - **sessions:** `b4506412`, `90cd7c44`, `95970435`, `6a134c2d`
-- **status:** `75d1ba07`
+- **status:** `75d1ba07`, `2f682817`
 - **summaries:** `35f89f1e`, `1641510c`, `32793590`
 - **supersession:** `0f6b9840`
 - **tests:** `a28ccc56`
-- **toml:** `9e53eb1b`, `bbddd585`, `dbb577f2`
+- **toml:** `9e53eb1b`, `bbddd585`, `dbb577f2`, `2f682817`
 - **tooling:** `b2953f21`, `2394f9ed`, `6b13ca41`, `0d756d45`, `277d0712`, `a28ccc56`, `ef7beff0`
 - **topology:** `9b96aedb`, `5c4f6cda`, `ce150f54`, `69500580`, `b23bb83d`
 - **types:** `77437a09`
@@ -355,7 +361,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 
 ## Open questions
 
-- —
+- `2f682817#d61abc` Should review `4ab6cd43` (an outcome at `decided`, recorded by another session during this work) move to `accepted` too?
 
 ## Resolved questions
 

@@ -94,7 +94,8 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 │       │   │   │       ├── Σ  3a23251d  2026-12-05 02:50  human:wes-cravens  Memory system design (engrams in meta/)  [summary/superseded]
 │       │   │   │       ├── Σ  6cf5d887  2026-12-05 03:24  human:wes-cravens  Memory system design (engrams in meta/)  [summary/superseded]
 │       │   │   │       ├── Σ  a4877e98  2026-12-05 03:52  ai:claude-opus-5-5  #5e326c  Memory system design (engrams in meta/)  [summary/superseded]
-│       │   │   │       └── Σ  cae36c61  2026-12-05 04:19  ai:claude-opus-5-5  #d2308a  Memory system design (engrams in meta/)  [summary]
+│       │   │   │       ├── Σ  cae36c61  2026-12-05 04:19  ai:claude-opus-5-5  #d2308a  Memory system design (engrams in meta/)  [summary/superseded]
+│       │   │   │       └── Σ  cff7b95b  2026-12-05 09:34  ai:claude-fable-5-2  #5e891e  Memory system design (engrams in meta/)  [summary]
 │       │   │   ├── ❖  9ffeee5a  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Design for future compaction of working memory  [decision/implemented]  engrams/meta/summaries/
 │       │   │   │   └── ✎  revised 2×:  57f7508f bd0d49a2  (latest 2026-12-04 07:06)
 │       │   │   ├── ✎  371727bb  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Open questions answered: CLI renamed to recall; compaction deferred by design  → revises ce150f54
@@ -119,7 +120,7 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 2538c308  2026-12-04 07:39  human:wes-cravens  Input: review the project for errors, omissions, clarity, model design, requirements, and code quality  [input]
 ├── ✓  70fe1a71  2026-12-04 07:42  ai:claude-fable-5-2  #e84ffb  Resolved 890b4a74#be53b4: What is the project meant to produce?  [resolution]
 ├── ▸  441a419e  2026-12-04 07:42  ai:claude-fable-5-2  #e84ffb  Created topic reviews/  [topology]
-└── ❖  277d0712  2026-12-04 07:42  ai:claude-fable-5-2  #e84ffb  Project review: human browsing, derived state, and tool defects  [outcome/decided]  engrams/reviews/
+└── ❖  277d0712  2026-12-04 07:42  ai:claude-fable-5-2  #e84ffb  Project review: human browsing, derived state, and tool defects  [outcome/accepted]  engrams/reviews/
     ├── 03ff369f  2026-12-04 08:04  human:wes-cravens  Input: write the review findings to a Markdown file for the coding agent  [input]
     ├── 9dbf923a  2026-12-04 08:14  human:wes-cravens  Input: all six review recommendations accepted; commit between fixes; D3 last  [input]
     │   ├── ✓  9edd94d7  2026-12-04 08:14  ai:claude-fable-5-2  #e84ffb  Resolved 277d0712#c531f6: Should human-facing derived state live in generated pages, o  [resolution]
@@ -167,7 +168,7 @@ eef87b5e  2026-12-04 10:52  human:wes-cravens  Input: re-implement recall as a R
     ├── ✓  43186e06  2026-12-04 13:01  ai:claude-opus-5-5  #38bb15  Resolved 89af13cc#20453e: Should the hooks (bin/hooks/*) and the merge driver switch t  [resolution]
     ├── ❖  ed4d390e  2026-12-04 13:02  ai:claude-opus-5-5  #38bb15  recall is a Rust CLI under cli/, built on common crates; the Python bin/recall is retired  [implementation/implemented]  engrams/tooling/cli/
     └── bf700dbd  2026-12-04 13:38  human:wes-cravens  Input: review the implementation agent's work on the idiomatic Rust recall  [input]
-        ├── ❖  ab8da047  2026-12-04 13:42  ai:claude-fable-5-2  #d3b8ff  Review of the idiomatic Rust recall: sound and verified; clean-up items remain  [outcome/decided]  engrams/reviews/
+        ├── ❖  ab8da047  2026-12-04 13:42  ai:claude-fable-5-2  #d3b8ff  Review of the idiomatic Rust recall: sound and verified; clean-up items remain  [outcome/accepted]  engrams/reviews/
         │   └── 65db329e  2026-12-04 16:22  human:wes-cravens  Input: execute the review clean-up of the Rust recall (all findings except the typed model)  [input]
         │       └── ❖  f3885e07  2026-12-04 16:27  ai:claude-fable-5-2  #ae491a  Review clean-up of the Rust recall: bug fixes, binary-only crate, rustfmt, edition 2024  [implementation/implemented]  engrams/tooling/cli/
         └── 56168978  2026-12-04 15:19  human:wes-cravens  Input: fix review item 7 by decomposing commands.rs into multiple files  [input]
@@ -215,7 +216,7 @@ f2ea1c8e  2026-12-04 20:56  human:wes-cravens  #2b0366  Input: compare open-sour
 f169597b  2026-12-05 03:02  human:wes-cravens  #82fa89  Input: walk through open questions (batch 1: premise, thresholds, INDEX check, search)  [input]
 ├── ❖  a7f3b572  2026-12-05 03:02  ai:claude-opus-5-5  #82fa89  Project premise: the project is geniza; 'paradigms' was a placeholder name  [concept/superseded]  engrams/meta/
 │   └── ffb20713  2026-12-05 03:52  human:wes-cravens  #5e326c  Input: the repository rename from paradigms to geniza is done  [input]
-│       └── ❖  1f79dfae  2026-12-05 03:52  ai:claude-opus-5-5  #5e326c  Project premise: the project is geniza; 'paradigms' was a placeholder name  [concept/decided]  engrams/meta/
+│       └── ❖  1f79dfae  2026-12-05 03:52  ai:claude-opus-5-5  #5e326c  Project premise: the project is geniza; 'paradigms' was a placeholder name  [concept/accepted]  engrams/meta/
 ├── ✓  79bd38c8  2026-12-05 03:02  ai:claude-opus-5-5  #82fa89  Resolved 890b4a74#fa6704: What does "paradigm" mean in this project (programming parad  [resolution]
 ├── ✓  4d7a4817  2026-12-05 03:02  ai:claude-opus-5-5  #82fa89  Resolved fa42a153#24bd82: Is 3 the right emergence threshold, and is 12 the right spli  [resolution]
 ├── ✓  d4ad9d2e  2026-12-05 03:02  ai:claude-opus-5-5  #82fa89  Resolved fa42a153#c22206: Should a script check that `INDEX.md` paths and links still   [resolution/superseded]
@@ -242,9 +243,9 @@ f169597b  2026-12-05 03:02  human:wes-cravens  #82fa89  Input: walk through open
 │   └── 26cd4563  2026-12-05 03:26  human:wes-cravens  #82fa89  Input: one-time migration to TOML; drop YAML support  [input]
 │       ├── ❖  bbddd585  2026-12-05 03:26  ai:claude-opus-5-5  #82fa89  Front matter migrates from YAML to TOML in one audited pass; YAML support is dropped  [decision/superseded]  engrams/tooling/cli/
 │       └── a636a76f  2026-12-05 03:28  human:wes-cravens  #82fa89  Input: the TOML migration need not be reusable; this is the only geniza instance  [input]
-│           ├── ❖  dbb577f2  2026-12-05 03:28  ai:claude-opus-5-5  #82fa89  Front matter migrates from YAML to TOML in one audited pass; YAML support is dropped  [decision/decided]  engrams/tooling/cli/
+│           ├── ❖  dbb577f2  2026-12-05 03:28  ai:claude-opus-5-5  #82fa89  Front matter migrates from YAML to TOML in one audited pass; YAML support is dropped  [decision/implemented]  engrams/tooling/cli/
 │           └── c77d1b22  2026-12-05 03:29  human:wes-cravens  #82fa89  Input: how does the TOML migration affect the typed domain question? Type everything  [input]
-│               ├── ❖  77437a09  2026-12-05 03:29  ai:claude-opus-5-5  #82fa89  The domain model becomes fully typed as part of the TOML migration  [decision/decided]  engrams/tooling/cli/
+│               ├── ❖  77437a09  2026-12-05 03:29  ai:claude-opus-5-5  #82fa89  The domain model becomes fully typed as part of the TOML migration  [decision/implemented]  engrams/tooling/cli/
 │               └── ✓  cb945d35  2026-12-05 03:29  ai:claude-opus-5-5  #82fa89  Resolved ab8da047#f35f16: Should the domain model (finding 8) be made typed, or is the  [resolution]
 └── 22962792  2026-12-05 03:44  human:wes-cravens  #82fa89  Input: add the untracked work to _TODO.md; correct the fa42a153#c22206 resolution  [input]
     └── 5b8bfeca  2026-12-05 03:44  ai:claude-opus-5-5  #82fa89  Correction: fa42a153#c22206 is not moot; a stale INDEX.md can go undetected (B8)  [note]
@@ -281,6 +282,12 @@ b813b9d3  2026-12-05 05:10  human:wes-cravens  #fed1cc  Input: inspect the CI ru
 └── ❖  4ab6cd43  2026-12-05 08:30  ai:claude-fable-5-2  #bc91aa  Architecture review of cli/ (paad:agentic-architecture, 2026-12-05): 15 strengths and 24 flaws in the report  [outcome/decided]  engrams/reviews/
 4fb115c7  2026-12-05 08:38  human:wes-cravens  #5e891e  Input: plan the TOML migration, typed domain model, and tracking decisions to build as one batch  [input]
 └── ebbc7947  2026-12-05 08:49  human:wes-cravens  #5e891e  Input: execute the typed domain model plan on its working branch  [input]
+    ├── ●  14bba97c  2026-12-05 09:33  ai:claude-fable-5-2  #5e891e  Set 1f79dfae decided → accepted: Project premise: the project is geniza; 'paradigms  [status]
+    ├── ●  1ef0b920  2026-12-05 09:34  ai:claude-fable-5-2  #5e891e  Set ab8da047 decided → accepted: Review of the idiomatic Rust recall: sound and ver  [status]
+    ├── ●  58315ac7  2026-12-05 09:34  ai:claude-fable-5-2  #5e891e  Set 277d0712 decided → accepted: Project review: human browsing, derived state, and  [status]
+    ├── ●  a54445f2  2026-12-05 09:34  ai:claude-fable-5-2  #5e891e  Set dbb577f2 decided → implemented: Front matter migrates from YAML to TOML in one aud  [status]
+    ├── ●  43d2a76d  2026-12-05 09:34  ai:claude-fable-5-2  #5e891e  Set 77437a09 decided → implemented: The domain model becomes fully typed as part of th  [status]
+    └── ❖  2f682817  2026-12-05 09:34  ai:claude-fable-5-2  #5e891e  Front matter is TOML, the domain model is typed, and accepted marks settled engrams with nothing to build  [implementation/implemented]  engrams/tooling/cli/
 ```
 
 ## Timeline
@@ -459,6 +466,12 @@ b813b9d3  2026-12-05 05:10  human:wes-cravens  #fed1cc  Input: inspect the CI ru
 | `10679b72` | 2026-12-05T08:12:32-06:00 | input | human:wes-cravens | [Input: run paad:agentic-architecture on ./cli](2026/12-05/081232-10679b72-input-run-paad-agentic-architecture-on-cli.md) | — | — |
 | `4fb115c7` | 2026-12-05T08:38:41-06:00 | input | human:wes-cravens | [Input: plan the TOML migration, typed domain model, and tracking decisions to build as one batch](2026/12-05/083841-4fb115c7-input-plan-the-toml-migration-typed-domain-model-a.md) | — | — |
 | `ebbc7947` | 2026-12-05T08:49:44-06:00 | input | human:wes-cravens | [Input: execute the typed domain model plan on its working branch](2026/12-05/084944-ebbc7947-input-execute-the-typed-domain-model-plan-on-its-w.md) | `4fb115c7` | — |
+| `14bba97c` | 2026-12-05T09:33:50-06:00 | status | ai:claude-fable-5-2 | [Set 1f79dfae decided → accepted: Project premise: the project is geniza; 'paradigms](2026/12-05/093350-14bba97c-set-1f79dfae-decided-accepted-project-premise-the.md) | `ebbc7947` | — |
+| `1ef0b920` | 2026-12-05T09:34:07-06:00 | status | ai:claude-fable-5-2 | [Set ab8da047 decided → accepted: Review of the idiomatic Rust recall: sound and ver](2026/12-05/093407-1ef0b920-set-ab8da047-decided-accepted-review-of-the-idioma.md) | `ebbc7947` | — |
+| `58315ac7` | 2026-12-05T09:34:07-06:00 | status | ai:claude-fable-5-2 | [Set 277d0712 decided → accepted: Project review: human browsing, derived state, and](2026/12-05/093407-58315ac7-set-277d0712-decided-accepted-project-review-human.md) | `ebbc7947` | — |
+| `a54445f2` | 2026-12-05T09:34:07-06:00 | status | ai:claude-fable-5-2 | [Set dbb577f2 decided → implemented: Front matter migrates from YAML to TOML in one aud](2026/12-05/093407-a54445f2-set-dbb577f2-decided-implemented-front-matter-migr.md) | `ebbc7947` | — |
+| `43d2a76d` | 2026-12-05T09:34:07-06:00 | status | ai:claude-fable-5-2 | [Set 77437a09 decided → implemented: The domain model becomes fully typed as part of th](2026/12-05/093407-43d2a76d-set-77437a09-decided-implemented-the-domain-model.md) | `ebbc7947` | — |
+| `cff7b95b` | 2026-12-05T09:34:11-06:00 | summary | ai:claude-fable-5-2 | [Memory system design (engrams in meta/)](2026/12-05/093411-cff7b95b-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
 
 ## Summaries (materialized views)
 
@@ -477,7 +490,8 @@ b813b9d3  2026-12-05 05:10  human:wes-cravens  #fed1cc  Input: inspect the CI ru
 | `3a23251d` | [Memory system design (engrams in meta/)](2026/12-05/025021-3a23251d-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 25 | stale |
 | `6cf5d887` | [Memory system design (engrams in meta/)](2026/12-05/032401-6cf5d887-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 26 | stale |
 | `a4877e98` | [Memory system design (engrams in meta/)](2026/12-05/035225-a4877e98-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 27 | stale |
-| `cae36c61` | [Memory system design (engrams in meta/)](2026/12-05/041919-cae36c61-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 28 | fresh |
+| `cae36c61` | [Memory system design (engrams in meta/)](2026/12-05/041919-cae36c61-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 28 | stale |
+| `cff7b95b` | [Memory system design (engrams in meta/)](2026/12-05/093411-cff7b95b-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 28 | fresh |
 
 ## Open questions in thoughts
 

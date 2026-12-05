@@ -14,7 +14,7 @@ Engrams about the memory system itself: its purpose, conventions, provenance mod
 | `f01d333b` | — | [Naming: sequential memory (thoughts) and episodic memory (engrams)](naming-sequential-memory-thoughts-and-episodic-mem-f01d333b.md) | decision | implemented | meta | `adbda0f5` | refines `ce150f54` | memory, naming, conventions |
 | `fa221a6b` | — | [Agent instructions live in AGENTS.md; CLAUDE.md is dropped](agent-instructions-live-in-agents-md-claude-md-is-fa221a6b.md) | decision | implemented | meta | `247e6d9d` | — |  |
 | `a7f3b572` | — | [Project premise: the project is geniza; 'paradigms' was a placeholder name](project-premise-the-project-is-geniza-paradigms-wa-a7f3b572.md) | concept | superseded | meta | `f169597b` | relates-to `8375e982`, supersedes `890b4a74` | meta, origin, premise, naming |
-| `1f79dfae` | — | [Project premise: the project is geniza; 'paradigms' was a placeholder name](project-premise-the-project-is-geniza-paradigms-wa-1f79dfae.md) | concept | decided | meta | `ffb20713` | relates-to `8375e982`, supersedes `a7f3b572` | meta, origin, premise, naming |
+| `1f79dfae` | — | [Project premise: the project is geniza; 'paradigms' was a placeholder name](project-premise-the-project-is-geniza-paradigms-wa-1f79dfae.md) | concept | accepted | meta | `ffb20713` | relates-to `8375e982`, supersedes `a7f3b572` | meta, origin, premise, naming |
 
 ## Subtopics
 
