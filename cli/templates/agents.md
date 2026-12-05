@@ -36,6 +36,10 @@ What to do:
 - **When you reach a conclusion, decision, outcome, or artifact:** form an engram from the input:
   `geniza engram new --author ai:<model> --kind decision --topic <path> --from <input id> [--link rel:<id>] --body -`.
   Use `geniza new --kind note|question` only for intermediate working notes worth keeping.
+- **Decisions that still need building:** every one becomes a `decision` or `implementation` engram with status
+  `decided`, never only a resolution answer (resolve with `--engram <id>`). `orient` lists these under *To build*.
+  When it is built, run `geniza engram status <id> implemented --parent <input id>`. A settled engram with
+  nothing to build (a fact, a definition, a review) gets `accepted`, not `decided`.
 - **Memory is immutable: never edit or delete a thought or engram file.** To change an engram, create a new
   version: `geniza engram supersede <id> --author ai:<model> --from <input id> --body -`. To correct a thought:
   `geniza new … --supersedes <id>`. `geniza check` fails on any modified or deleted memory file (restore it with

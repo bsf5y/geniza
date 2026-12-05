@@ -71,7 +71,7 @@ pub(crate) fn run(p: &Paths) -> Result<()> {
     let mut out: Vec<String> = vec![
         "# Thoughts: sequential memory".into(), "".into(), INDEX_MARK.into(), "".into(),
         "The sequential stream of thinking: inputs, notes, questions, resolutions, links, topology changes, and summaries.".into(),
-        "Eachthought sits under the thought that started its thinker; `❖` engrams hang under the thought they were".into(),
+        "Each thought sits under the thought that started its thinker; `❖` engrams hang under the thought they were".into(),
         "formed from. `✓` marks resolutions, `⇄` links, `▸` topology changes, `Σ` summaries, `✎` legacy revisions,".into(),
         "and `↳` extra DAG edges. Conventions: [README](README.md).".into(), "".into(),
         "## Spawn tree".into(), "".into(), "```".into(),

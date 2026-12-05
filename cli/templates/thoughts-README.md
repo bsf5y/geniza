@@ -54,7 +54,7 @@ post-merge hook then rebuilds them; commit the result. `geniza setup` configures
 
 ## The spawn DAG
 
-- **An input to an agent is a thought** (`kind: input`), whether a human or an AI wrote it. It starts a
+- **An input to an agent is a thought** (kind `input`), whether a human or an AI wrote it. It starts a
   **thinker** (an agent process).
 - **A human reply is a child of what it answers.** That can be a thought, or an engram the reply recalls.
 - **An AI agent spawning a sub-agent** first records the prompt it sends as an input thought, then passes that
@@ -125,22 +125,24 @@ geniza setup                                     # once per clone: install the h
   lists in order. `<short>` is the short ID the tools print. `index` re-files any misplaced or misnamed thought.
 - **ID:** a UUIDv7. It needs no coordination between concurrent agents and contains its own timestamp, so sorting
   by ID gives chronological order. Tools show the last 8 hex characters.
-- **Front matter** (a restricted YAML subset):
+- **Front matter** is TOML between `+++` lines, one field per line in a fixed order. Reading is strict: an unknown
+  field or value, or a field the item's kind cannot carry, makes the file an error that `check` reports. An empty
+  list or absent value is left out, not written empty.
 
 | Field         | Meaning |
 |---------------|---------|
 | `id`, `aliases` | UUIDv7; other names (e.g. a legacy `T0001`) |
 | `title`       | Short summary |
 | `kind`        | `input` \| `note` \| `question` \| `resolution` \| `link` \| `status` \| `topology` \| `summary` (\| legacy `revision`) |
-| `status`      | `recorded`; *superseded* and *resolved* are derived, never written |
+| `status`      | `"recorded"`; *superseded* and *resolved* are derived, never written |
 | `author`      | The originator: `human:<name>` or `ai:<name>` |
 | `agent`       | The specific thinker instance or session |
 | `recorded_by` | Optional: who wrote the file, if not the author |
-| `created`     | ISO 8601 timestamp (items are immutable, so there is no `updated`) |
+| `created`     | A TOML date-time with a UTC offset, unquoted: `2026-12-04T10:52:45-06:00`. Items are immutable, so only items from before that carry an `updated` |
 | `parents`     | What started this thinker, or what this reply answers (thoughts or engrams) |
 | `supersedes`  | Older thought(s) this one replaces |
-| `resolves`, `answer` | Resolution thoughts: question keys resolved, and the engram holding the answer |
-| `subject`, `asserts`, `retracts` | Link thoughts: the engram and the relations added or removed |
+| `resolves`, `answer` | Resolution thoughts: the questions resolved, each `{ item = "<id>", question = "<hash>" }` (no `question` for a question thought), and the engram holding the answer |
+| `subject`, `asserts`, `retracts` | Link thoughts: the engram and the relations added or removed, each `{ rel = "<relation>", to = "<engram id>" }` |
 | `subject`, `sets` | Status thoughts: the engram and the status it now has (the latest status thought wins) |
 | `relocates`   | Topology thoughts that moved engrams |
 | `from`, `to`  | Topology thoughts: the topic path before and after (`tooling/cli/`; `/` is the engrams root). A created topic has only `to`, and an engram move has the destination in `to` |
@@ -150,7 +152,7 @@ geniza setup                                     # once per clone: install the h
 
 ## Summaries: materialized views, never lossy
 
-A **summary** (`kind: summary`) is a materialized view over thoughts and engrams.
+A **summary** (kind `summary`) is a materialized view over thoughts and engrams.
 
 - **What it stores:** a view definition (`view`, the same terms and filters as `search`), the sources it selected
   (`summarizes`), and a digest of their versions.
