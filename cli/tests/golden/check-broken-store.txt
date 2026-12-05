@@ -11,7 +11,7 @@ error: thoughts/2024/bad/thought-status.md: a thought's status is recorded, not 
 error: thoughts/2024/bad/unknown-field.md: unknown field `mood`
 error: thoughts/2024/bad/unknown-kind.md: 'musing' is not a thought kind (input, note, question, resolution, link, status, topology, summary, revision)
 error: thoughts/2024/bad/wrong-kind-field.md: only status thoughts may have `sets`
-error: thoughts/2024/bad/yaml.md: missing required field(s): created, author
+error: thoughts/2024/bad/yaml.md has no front matter `id`; every .md file in thoughts/ and engrams/ (other than INDEX.md, README.md, TEMPLATE.md) must be a memory item
 error: thoughts/<DATE>/<HMS>-<S31>-child.md duplicates the id of thoughts/2024/bad/duplicate.md
 error: engrams/bad-author.md: author: 'someone' does not look like human:<name> or ai:<name>
 error: engrams/bad-created.md: created: invalid type: string "yesterday", expected a TOML datetime
@@ -59,7 +59,7 @@ checked 11 thoughts, 4 engrams, 0 topics: 41 error(s), 0 warning(s), 0 suggestio
     "thoughts/2024/bad/unknown-field.md: unknown field `mood`",
     "thoughts/2024/bad/unknown-kind.md: 'musing' is not a thought kind (input, note, question, resolution, link, status, topology, summary, revision)",
     "thoughts/2024/bad/wrong-kind-field.md: only status thoughts may have `sets`",
-    "thoughts/2024/bad/yaml.md: missing required field(s): created, author",
+    "thoughts/2024/bad/yaml.md has no front matter `id`; every .md file in thoughts/ and engrams/ (other than INDEX.md, README.md, TEMPLATE.md) must be a memory item",
     "thoughts/<DATE>/<HMS>-<S31>-child.md duplicates the id of thoughts/2024/bad/duplicate.md",
     "engrams/bad-author.md: author: 'someone' does not look like human:<name> or ai:<name>",
     "engrams/bad-created.md: created: invalid type: string \"yesterday\", expected a TOML datetime",
@@ -134,7 +134,7 @@ geniza: cannot index invalid memory:
   thoughts/2024/bad/unknown-field.md: unknown field `mood`
   thoughts/2024/bad/unknown-kind.md: 'musing' is not a thought kind (input, note, question, resolution, link, status, topology, summary, revision)
   thoughts/2024/bad/wrong-kind-field.md: only status thoughts may have `sets`
-  thoughts/2024/bad/yaml.md: missing required field(s): created, author
+  thoughts/2024/bad/yaml.md has no front matter `id`; every .md file in thoughts/ and engrams/ (other than INDEX.md, README.md, TEMPLATE.md) must be a memory item
   thoughts/<DATE>/<HMS>-<S31>-child.md duplicates the id of thoughts/2024/bad/duplicate.md
   engrams/bad-author.md: author: 'someone' does not look like human:<name> or ai:<name>
   engrams/bad-created.md: created: invalid type: string "yesterday", expected a TOML datetime
@@ -179,7 +179,7 @@ geniza: refusing to write; memory would be invalid:
   thoughts/2024/bad/unknown-field.md: unknown field `mood`
   thoughts/2024/bad/unknown-kind.md: 'musing' is not a thought kind (input, note, question, resolution, link, status, topology, summary, revision)
   thoughts/2024/bad/wrong-kind-field.md: only status thoughts may have `sets`
-  thoughts/2024/bad/yaml.md: missing required field(s): created, author
+  thoughts/2024/bad/yaml.md has no front matter `id`; every .md file in thoughts/ and engrams/ (other than INDEX.md, README.md, TEMPLATE.md) must be a memory item
   thoughts/<DATE>/<HMS>-<S31>-child.md duplicates the id of thoughts/2024/bad/duplicate.md
   engrams/bad-author.md: author: 'someone' does not look like human:<name> or ai:<name>
   engrams/bad-created.md: created: invalid type: string "yesterday", expected a TOML datetime
@@ -224,7 +224,7 @@ geniza: refusing to write; memory would be invalid:
   thoughts/2024/bad/unknown-field.md: unknown field `mood`
   thoughts/2024/bad/unknown-kind.md: 'musing' is not a thought kind (input, note, question, resolution, link, status, topology, summary, revision)
   thoughts/2024/bad/wrong-kind-field.md: only status thoughts may have `sets`
-  thoughts/2024/bad/yaml.md: missing required field(s): created, author
+  thoughts/2024/bad/yaml.md has no front matter `id`; every .md file in thoughts/ and engrams/ (other than INDEX.md, README.md, TEMPLATE.md) must be a memory item
   thoughts/<DATE>/<HMS>-<S31>-child.md duplicates the id of thoughts/2024/bad/duplicate.md
   engrams/bad-author.md: author: 'someone' does not look like human:<name> or ai:<name>
   engrams/bad-created.md: created: invalid type: string "yesterday", expected a TOML datetime

@@ -66,6 +66,28 @@ struct Wire {
 }
 
 impl Wire {
+    /// Neutralize control characters in every free-text value, so metadata can't drive the terminal. IDs,
+    /// timestamps, authors and enums are parsed, so they cannot carry any.
+    fn neutralize(&mut self) {
+        let texts = [&mut self.title, &mut self.kind];
+        let options =
+            [&mut self.status, &mut self.agent, &mut self.from, &mut self.to, &mut self.view, &mut self.digest];
+        let in_tables = self
+            .resolves
+            .iter_mut()
+            .filter_map(|q| q.question.as_mut())
+            .chain(self.files.iter_mut().flat_map(|f| [&mut f.path, &mut f.sha256]));
+        let all = texts
+            .into_iter()
+            .chain(options.into_iter().flatten())
+            .chain(self.aliases.iter_mut())
+            .chain(self.tags.iter_mut())
+            .chain(in_tables);
+        for x in all {
+            *x = clean(x);
+        }
+    }
+
     /// The fields only some thought kinds may carry, and whether this file has each.
     fn kind_fields(&self) -> [(&'static str, &'static [ThoughtKind], bool); 14] {
         use ThoughtKind::{Link, Resolution, Revision, Status, Summary, Topology};
@@ -123,9 +145,11 @@ fn one_line(e: &toml::de::Error, front: &str) -> String {
 /// Parse a memory file's text into an item, or say why it is not one.
 pub(crate) fn parse_item(text: &str, realm: Realm, path: PathBuf) -> Result<Item, String> {
     let Some((front, body)) = split(text) else {
-        return crate::legacy_yaml::parse_item(text, realm, path);
+        return Err("has no front matter `id`".into());
     };
-    let wire: Wire = toml::from_str(front).map_err(|e| one_line(&e, front))?;
+    // an error may quote what the file holds, so it is neutralized like any other text from the file
+    let mut wire: Wire = toml::from_str(front).map_err(|e| clean(&one_line(&e, front)))?;
+    wire.neutralize();
     item_from_wire(wire, realm, path, body.to_string())
 }
 
@@ -135,10 +159,8 @@ pub(crate) fn peek_id(text: &str) -> Option<Id> {
     struct OnlyId {
         id: Id,
     }
-    match split(text) {
-        Some((front, _)) => toml::from_str::<OnlyId>(front).ok().map(|x| x.id),
-        None => crate::legacy_yaml::peek_id(text),
-    }
+    let (front, _) = split(text)?;
+    toml::from_str::<OnlyId>(front).ok().map(|x| x.id)
 }
 
 fn item_from_wire(w: Wire, realm: Realm, path: PathBuf, body: String) -> Result<Item, String> {
@@ -213,14 +235,14 @@ fn item_from_wire(w: Wire, realm: Realm, path: PathBuf, body: String) -> Result<
         path,
         body,
         id: w.id,
-        aliases: w.aliases.iter().map(|x| clean(x)).collect(),
-        title: clean(&w.title),
+        aliases: w.aliases,
+        title: w.title,
         author: w.author,
-        agent: w.agent.as_deref().map(clean),
+        agent: w.agent,
         recorded_by: w.recorded_by,
         created: w.created,
         updated: w.updated,
-        tags: w.tags.iter().map(|x| clean(x)).collect(),
+        tags: w.tags,
         data,
     })
 }
@@ -582,6 +604,49 @@ mod tests {
         assert!(text.contains("title = \"a\\u001B[31mb\\nc\"\n"), "{text}");
         let back = parse_item(&text, Realm::Thought, t.path.clone()).unwrap();
         assert_eq!((back.title.as_str(), back.tags[0].as_str()), ("a?[31mb?c", "x??y"));
+    }
+
+    #[test]
+    fn no_value_or_error_read_from_a_file_carries_a_control_character() {
+        let esc = "\\u001B[31m";
+        let other = "01a00000-0000-7000-8000-00000000000b";
+        let every_text =
+            format!("{BASE}kind = \"KIND\"\naliases = [\"a{esc}\"]\nagent = \"g{esc}\"\ntags = [\"t{esc}\"]\nEXTRA");
+        let cases = [
+            (Realm::Thought, "resolution", format!("resolves = [{{ item = \"{other}\", question = \"q{esc}\" }}]\n")),
+            (Realm::Thought, "topology", format!("from = \"f{esc}\"\nto = \"t{esc}\"\n")),
+            (Realm::Thought, "summary", format!("view = \"v{esc}\"\ndigest = \"d{esc}\"\n")),
+            (
+                Realm::Engram,
+                "note",
+                format!("status = \"decided\"\nfiles = [{{ path = \"p{esc}\", sha256 = \"s{esc}\" }}]\n"),
+            ),
+        ];
+        for (realm, kind, extra) in cases {
+            let front =
+                every_text.replace("KIND", kind).replace("EXTRA", &extra).replace("\"T\"", &format!("\"T{esc}\""));
+            let t = parse(&front, realm).unwrap();
+            let shown = format!("{t:?}\n{}", dump_item(&t));
+            assert!(!shown.contains('\u{1b}'), "{kind}: {shown:?}");
+            assert!(shown.matches("?[31m").count() >= 4, "{kind}: {shown}");
+        }
+        // values that fail to parse are quoted in the error
+        for bad in [
+            format!("{BASE}kind = \"k{esc}\"\n"),
+            format!("{BASE}kind = \"note\"\nstatus = \"s{esc}\"\n"),
+            format!("{BASE}kind = \"note\"\nparents = [\"p{esc}\"]\n"),
+            format!("{BASE}kind = \"status\"\nsubject = \"{other}\"\nsets = \"x{esc}\"\n"),
+            format!(
+                "{BASE}kind = \"link\"\nsubject = \"{other}\"\nasserts = [{{ rel = \"r{esc}\", to = \"{other}\" }}]\n"
+            ),
+            BASE.replace("ai:x", &format!("ai{esc}")) + "kind = \"note\"\n",
+            format!("{BASE}kind = \"note\"\n\"k{esc}\" = 1\n"),
+        ] {
+            for realm in [Realm::Thought, Realm::Engram] {
+                let err = parse(&bad, realm).unwrap_err();
+                assert!(!err.contains('\u{1b}'), "{err:?}");
+            }
+        }
     }
 
     #[test]

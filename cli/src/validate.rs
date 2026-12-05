@@ -215,21 +215,6 @@ fn blob_id(content: &[u8]) -> Option<Id> {
     peek_id(&String::from_utf8_lossy(content))
 }
 
-/// The one sanctioned edit (decision dbb577f2): a file whose new content is exactly the TOML conversion of its
-/// committed YAML. This allowance goes away with the migration command.
-fn sanctioned_edit(p: &Paths, path: &str, staged: bool) -> bool {
-    let Some(realm) = crate::commands::migrate::realm_of(path) else {
-        return false;
-    };
-    let old = git_out(p, &["show", &format!("HEAD:./{path}")]);
-    let new = if staged {
-        git_out(p, &["show", &format!(":./{path}")])
-    } else {
-        std::fs::read(p.mem.join(path)).unwrap_or_default()
-    };
-    crate::commands::migrate::convert(&String::from_utf8_lossy(&old), realm).is_some_and(|want| want.as_bytes() == new)
-}
-
 /// Compared with git HEAD, no memory file may be modified or deleted (working tree or index), except relocated
 /// byte-identical (matched by `id`).
 pub(crate) fn immutability_errors(store: &Store) -> Vec<String> {
@@ -272,9 +257,6 @@ pub(crate) fn immutability_errors(store: &Store) -> Vec<String> {
                 continue;
             }
             let c = st.chars().next().unwrap_or(' ');
-            if c == 'M' && sanctioned_edit(p, path, *where_ == "index") {
-                continue;
-            }
             if c == 'M' || c == 'T' {
                 errs.push(format!(
                     "{path} was edited ({where_}). Memory is immutable: restore it (`git restore --staged \
