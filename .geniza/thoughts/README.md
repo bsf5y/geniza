@@ -80,7 +80,7 @@ post-merge hook then rebuilds them; commit the result. `bin/geniza setup` config
 
 ```sh
 # query
-bin/geniza orient [--recent N] [--json]              # start here: bounded overview (counts, recent inputs, in flight)
+bin/geniza orient [--recent N] [--json]              # start here: bounded overview (counts, recent inputs, to build, in flight)
 bin/geniza search [TERMS…] [--thoughts|--engrams] [--kind K] [--status S] [--author human|ai|NAME] [--tag T]
                   [--topic PATH] [--rel REL[:ID]] [--under ID] [--since WHEN] [--until WHEN] [--limit N] [--json]
                   [--oldest-first]                   # no terms: newest first, unless --oldest-first

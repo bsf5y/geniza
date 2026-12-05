@@ -8,13 +8,13 @@ The directory tree is the core topology; `links` add further structure. Conventi
 ## Core topology
 
 ```
-▸  engrams/  0 here, 63 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are sequential memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
-├── ▸  meta/  7 here, 27 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
+▸  engrams/  0 here, 66 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are sequential memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
+├── ▸  meta/  7 here, 28 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
 │   ├── ❖  8375e982  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Thoughts directory as the project's memory store  [decision/implemented]  (T0001)
 │   ├── ❖  890b4a74  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Project premise  [concept/superseded]  (T0002)
 │   ├── ❖  ce150f54  2026-12-04 06:46  ai:claude-opus-5-5  #e3c091  Working memory (thoughts) and episodic memory (engrams)  [decision/implemented]
 │   ├── ❖  f01d333b  2026-12-04 10:46  ai:claude-fable-5-2  #e84ffb  Naming: sequential memory (thoughts) and episodic memory (engrams)  [decision/implemented]
-│   ├── ❖  fa221a6b  2026-12-04 19:38  ai:claude-opus-5-5  #ba32f5  Agent instructions live in AGENTS.md; CLAUDE.md is dropped  [decision/exploring]
+│   ├── ❖  fa221a6b  2026-12-04 19:38  ai:claude-opus-5-5  #ba32f5  Agent instructions live in AGENTS.md; CLAUDE.md is dropped  [decision/implemented]
 │   ├── ❖  a7f3b572  2026-12-05 03:02  ai:claude-opus-5-5  #82fa89  Project premise: the project is geniza; 'paradigms' was a placeholder name  [concept/superseded]
 │   ├── ❖  1f79dfae  2026-12-05 03:52  ai:claude-opus-5-5  #5e326c  Project premise: the project is geniza; 'paradigms' was a placeholder name  [concept/decided]
 │   ├── ▸  meta/immutability/  4 here, 4 total  Engrams about immutability: nothing is edited or deleted, how change is recorded instead (new versions, status acts), the one sanctioned migration, and immutable artifacts.
@@ -32,23 +32,25 @@ The directory tree is the core topology; `links` add further structure. Conventi
 │   │   ├── ❖  90bb7347  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Only thoughts resolve questions; answers may live in engrams; keys are content hashes  [decision/implemented]
 │   │   ├── ❖  30ec3528  2026-12-04 08:50  ai:claude-opus-5-5  #987f39  D4: a question's resolution carries across versions of the item  [decision/implemented]
 │   │   ├── ❖  0cb0e490  2026-12-04 08:53  ai:claude-opus-5-5  #987f39  Links resolve to the current version of their target  [decision/implemented]
-│   │   └── ❖  b4506412  2026-12-04 20:18  ai:claude-opus-5-5  #8717a8  A session is one Claude Code session_id, in segments; child threads are sub-thinkers of it  [decision/decided]
-│   ├── ▸  meta/summaries/  2 here, 2 total  Engrams about condensing memory without losing it: the compaction design and summaries as materialized views.
+│   │   └── ❖  b4506412  2026-12-04 20:18  ai:claude-opus-5-5  #8717a8  A session is one Claude Code session_id, in segments; child threads are sub-thinkers of it  [decision/implemented]
+│   ├── ▸  meta/summaries/  3 here, 3 total  Engrams about condensing memory without losing it: the compaction design and summaries as materialized views.
 │   │   ├── ❖  9ffeee5a  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Design for future compaction of working memory  [decision/implemented]
-│   │   └── ❖  35f89f1e  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  Summaries are materialized views; source material is never deleted  [decision/implemented]
+│   │   ├── ❖  35f89f1e  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  Summaries are materialized views; source material is never deleted  [decision/implemented]
+│   │   └── ❖  32793590  2026-12-05 04:18  ai:claude-opus-5-5  #d2308a  A stale summary is marked at display time by show, search, and tree  [decision/decided]
 │   └── ▸  meta/topology/  5 here, 5 total  Engrams about where memory lives: topic directories, nesting, and file naming.
 │       ├── ❖  fa42a153  2026-12-04 05:39  ai:claude-opus-5-5  #e3c091  Emergent topic directories for human navigation  [decision/implemented]  (T0003)
 │       ├── ❖  5c4f6cda  2026-12-04 06:30  ai:claude-opus-5-5  #e3c091  Organic topology: topics are thoughts; directories are their projection  [decision/superseded]
 │       ├── ❖  69500580  2026-12-04 07:29  ai:claude-opus-5-5  #e3c091  Engram topics nest wherever the structure is logical  [decision/superseded]
 │       ├── ❖  b23bb83d  2026-12-04 07:30  ai:claude-opus-5-5  #e3c091  Engram topics can nest; agents decide if and when  [decision/implemented]
 │       └── ❖  b2342a1b  2026-12-04 08:46  ai:claude-opus-5-5  #987f39  D2: thought files are named time-short-slug, engram files slug-short  [decision/implemented]
-├── ▸  reviews/  4 here, 4 total  Reviews of the project: findings about the memory model, the `bin/geniza` tool, and the documentation, with recommendations.
+├── ▸  reviews/  5 here, 5 total  Reviews of the project: findings about the memory model, the `bin/geniza` tool, and the documentation, with recommendations.
 │   ├── ❖  277d0712  2026-12-04 07:42  ai:claude-fable-5-2  #e84ffb  Project review: human browsing, derived state, and tool defects  [outcome/decided]
 │   ├── ❖  ef7beff0  2026-12-04 09:55  ai:claude-opus-5-5  #987f39  Review steps 2-4 complete; D3 (rendered pages) waits for confirmation  [outcome/implemented]
 │   ├── ❖  7cb3a60d  2026-12-04 10:40  ai:claude-fable-5-2  #e84ffb  Verification: review steps 1-4 are complete; D3 can start once two questions are answered  [outcome/implemented]
-│   └── ❖  ab8da047  2026-12-04 13:42  ai:claude-fable-5-2  #d3b8ff  Review of the idiomatic Rust recall: sound and verified; clean-up items remain  [outcome/decided]
-└── ▸  tooling/  0 here, 32 total  Engrams about the tools that record, query, render, and protect memory: the `bin/geniza` CLI (`cli/`) and git integration (`git/`).
-    ├── ▸  tooling/cli/  28 here, 28 total  Engrams about the command-line tools that record and query memory (`bin/geniza`, formerly `bin/thoughts`).
+│   ├── ❖  ab8da047  2026-12-04 13:42  ai:claude-fable-5-2  #d3b8ff  Review of the idiomatic Rust recall: sound and verified; clean-up items remain  [outcome/decided]
+│   └── ❖  624b6498  2026-12-05 04:18  ai:claude-opus-5-5  #d2308a  D3: derived state for humans goes in a rebuildable tree of rendered pages  [decision/decided]
+└── ▸  tooling/  0 here, 33 total  Engrams about the tools that record, query, render, and protect memory: the `bin/geniza` CLI (`cli/`) and git integration (`git/`).
+    ├── ▸  tooling/cli/  29 here, 29 total  Engrams about the command-line tools that record and query memory (`bin/geniza`, formerly `bin/thoughts`).
     │   ├── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/implemented]  (T0004)
     │   ├── ❖  2394f9ed  2026-12-04 06:07  ai:claude-opus-5-5  #e3c091  bin/thoughts phase 1 and the UUIDv7 migration  [implementation/implemented]
     │   ├── ❖  6b13ca41  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  recall: one CLI to record and query thoughts and engrams  [implementation/implemented]
@@ -58,8 +60,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
     │   ├── ❖  ed4d390e  2026-12-04 13:02  ai:claude-opus-5-5  #38bb15  recall is a Rust CLI under cli/, built on common crates; the Python bin/recall is retired  [implementation/implemented]
     │   ├── ❖  ac18d470  2026-12-04 15:23  ai:claude-fable-5-2  #d3b8ff  commands.rs split into one module per command group; cli depends on commands, not the reverse  [implementation/implemented]
     │   ├── ❖  f3885e07  2026-12-04 16:27  ai:claude-fable-5-2  #ae491a  Review clean-up of the Rust recall: bug fixes, binary-only crate, rustfmt, edition 2024  [implementation/implemented]
-    │   ├── ❖  9d24c6bc  2026-12-04 19:52  ai:claude-opus-5-5  #8717a8  Recording can be switched off per clone; refused writes and a canary keep the gap visible  [implementation/exploring]
-    │   ├── ❖  90cd7c44  2026-12-04 20:22  ai:claude-opus-5-5  #8717a8  Session ledger, recall sessions, and gap notes on memory on  [implementation/exploring]
+    │   ├── ❖  9d24c6bc  2026-12-04 19:52  ai:claude-opus-5-5  #8717a8  Recording can be switched off per clone; refused writes and a canary keep the gap visible  [implementation/implemented]
+    │   ├── ❖  90cd7c44  2026-12-04 20:22  ai:claude-opus-5-5  #8717a8  Session ledger, recall sessions, and gap notes on memory on  [implementation/implemented]
     │   ├── ❖  75ee0a86  2026-12-04 20:52  ai:claude-opus-5-5  #9e7fd0  recall is renamed geniza and embeds in other projects: cargo install, then geniza init creates .geniza/  [implementation/implemented]
     │   ├── ❖  179bdf16  2026-12-04 21:02  ai:claude-opus-5-5  #9e7fd0  This repository's memory moved into .geniza/; the top-level layout is no longer discovered  [implementation/implemented]
     │   ├── ❖  69d63121  2026-12-04 23:03  ai:claude-opus-5-5  #139ea5  The SessionStart hook puts the orient overview into the agent's context  [implementation/superseded]
@@ -76,10 +78,11 @@ The directory tree is the core topology; `links` add further structure. Conventi
     │   ├── ❖  77437a09  2026-12-05 03:29  ai:claude-opus-5-5  #82fa89  The domain model becomes fully typed as part of the TOML migration  [decision/decided]
     │   ├── ❖  6a134c2d  2026-12-05 04:04  ai:claude-opus-5-5  #b4125c  geniza sessions reports turn latency: median and max per session, each turn with --turns  [implementation/implemented]
     │   ├── ❖  0f6b9840  2026-12-05 04:11  ai:claude-opus-5-5  #eafe04  A superseded resolution is withdrawn: its question reopens and can be resolved again  [implementation/implemented]
-    │   └── ❖  8377e7bf  2026-12-05 04:12  ai:claude-opus-5-5  #eafe04  geniza check fails when an INDEX.md or topic README differs from a fresh geniza index  [decision/decided]
+    │   ├── ❖  8377e7bf  2026-12-05 04:12  ai:claude-opus-5-5  #eafe04  geniza check fails when an INDEX.md or topic README differs from a fresh geniza index  [decision/decided]
+    │   └── ❖  75d1ba07  2026-12-05 04:18  ai:claude-opus-5-5  #d2308a  decided means 'to build' for decisions and implementations; orient lists them under To build  [implementation/implemented]
     └── ▸  tooling/git/  2 here, 4 total  Engrams about how memory integrates with git: hooks, and immutability enforcement against `HEAD`.
         ├── ❖  3e4d08cc  2026-12-04 09:52  ai:claude-opus-5-5  #987f39  Generated indexes stay committed; a merge driver keeps them conflict-free  [decision/implemented]
-        ├── ❖  d1b1fff1  2026-12-04 19:31  ai:claude-opus-5-5  #64cbbf  recall setup installs a clone's hooks and merge driver; orient and check report what is missing  [implementation/exploring]
+        ├── ❖  d1b1fff1  2026-12-04 19:31  ai:claude-opus-5-5  #64cbbf  recall setup installs a clone's hooks and merge driver; orient and check report what is missing  [implementation/implemented]
         └── ▸  tooling/git/hooks/  2 here, 2 total  Engrams about git hooks that protect memory, such as the pre-commit hook that runs `bin/geniza check`.
             ├── ❖  0d756d45  2026-12-04 07:25  ai:claude-opus-5-5  #e3c091  Project pre-commit hook runs recall check  [implementation/implemented]
             └── ❖  fc5f7dea  2026-12-04 08:49  ai:claude-opus-5-5  #987f39  D5: immutability is audited over git history from a baseline commit  [decision/implemented]
@@ -126,11 +129,11 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `ab8da047` | — | [Review of the idiomatic Rust recall: sound and verified; clean-up items remain](reviews/review-of-the-idiomatic-rust-recall-sound-and-veri-ab8da047.md) | outcome | decided | reviews | `bf700dbd` | relates-to `ed4d390e` | review, rust, recall |
 | `ac18d470` | — | [commands.rs split into one module per command group; cli depends on commands, not the reverse](tooling/cli/commands-rs-split-into-one-module-per-command-grou-ac18d470.md) | implementation | implemented | tooling/cli | `56168978` | relates-to `ab8da047` | rust, recall |
 | `f3885e07` | — | [Review clean-up of the Rust recall: bug fixes, binary-only crate, rustfmt, edition 2024](tooling/cli/review-clean-up-of-the-rust-recall-bug-fixes-binar-f3885e07.md) | implementation | implemented | tooling/cli | `65db329e` | relates-to `ab8da047` | rust, recall |
-| `d1b1fff1` | — | [recall setup installs a clone's hooks and merge driver; orient and check report what is missing](tooling/git/recall-setup-installs-a-clone-s-hooks-and-merge-dr-d1b1fff1.md) | implementation | exploring | tooling/git | `7e2063ab` | refines `0d756d45`, refines `3e4d08cc` |  |
-| `fa221a6b` | — | [Agent instructions live in AGENTS.md; CLAUDE.md is dropped](meta/agent-instructions-live-in-agents-md-claude-md-is-fa221a6b.md) | decision | exploring | meta | `247e6d9d` | — |  |
-| `9d24c6bc` | — | [Recording can be switched off per clone; refused writes and a canary keep the gap visible](tooling/cli/recording-can-be-switched-off-per-clone-refused-wr-9d24c6bc.md) | implementation | exploring | tooling/cli | `6c66d40b` | — |  |
-| `b4506412` | — | [A session is one Claude Code session_id, in segments; child threads are sub-thinkers of it](meta/provenance/a-session-is-one-claude-code-session-id-in-segment-b4506412.md) | decision | decided | meta/provenance | `5e203f85` | refines `8650fc9e` | sessions, provenance |
-| `90cd7c44` | — | [Session ledger, recall sessions, and gap notes on memory on](tooling/cli/session-ledger-recall-sessions-and-gap-notes-on-me-90cd7c44.md) | implementation | exploring | tooling/cli | `5e203f85` | depends-on `b4506412`, refines `9d24c6bc` | sessions |
+| `d1b1fff1` | — | [recall setup installs a clone's hooks and merge driver; orient and check report what is missing](tooling/git/recall-setup-installs-a-clone-s-hooks-and-merge-dr-d1b1fff1.md) | implementation | implemented | tooling/git | `7e2063ab` | refines `0d756d45`, refines `3e4d08cc` |  |
+| `fa221a6b` | — | [Agent instructions live in AGENTS.md; CLAUDE.md is dropped](meta/agent-instructions-live-in-agents-md-claude-md-is-fa221a6b.md) | decision | implemented | meta | `247e6d9d` | — |  |
+| `9d24c6bc` | — | [Recording can be switched off per clone; refused writes and a canary keep the gap visible](tooling/cli/recording-can-be-switched-off-per-clone-refused-wr-9d24c6bc.md) | implementation | implemented | tooling/cli | `6c66d40b` | — |  |
+| `b4506412` | — | [A session is one Claude Code session_id, in segments; child threads are sub-thinkers of it](meta/provenance/a-session-is-one-claude-code-session-id-in-segment-b4506412.md) | decision | implemented | meta/provenance | `5e203f85` | refines `8650fc9e` | sessions, provenance |
+| `90cd7c44` | — | [Session ledger, recall sessions, and gap notes on memory on](tooling/cli/session-ledger-recall-sessions-and-gap-notes-on-me-90cd7c44.md) | implementation | implemented | tooling/cli | `5e203f85` | depends-on `b4506412`, refines `9d24c6bc` | sessions |
 | `75ee0a86` | — | [recall is renamed geniza and embeds in other projects: cargo install, then geniza init creates .geniza/](tooling/cli/recall-is-renamed-geniza-and-embeds-in-other-proje-75ee0a86.md) | implementation | implemented | tooling/cli | `6d998a4d`, `99b214c7` | refines `d1b1fff1`, relates-to `ed4d390e` | geniza, embedding, init |
 | `e34662ee` | — | [Open-source agent memory systems compared with geniza](meta/prior-art/open-source-agent-memory-systems-compared-with-gen-e34662ee.md) | concept | superseded | meta/prior-art | `f2ea1c8e` | — |  |
 | `4c4300ea` | — | [Open-source agent memory systems compared with geniza](meta/prior-art/open-source-agent-memory-systems-compared-with-gen-4c4300ea.md) | concept | exploring | meta/prior-art | `f2ea1c8e` | supersedes `e34662ee` |  |
@@ -152,6 +155,9 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `6a134c2d` | — | [geniza sessions reports turn latency: median and max per session, each turn with --turns](tooling/cli/geniza-sessions-reports-turn-latency-median-and-ma-6a134c2d.md) | implementation | implemented | tooling/cli | `c43c92cb` | refines `95970435` | sessions, latency |
 | `0f6b9840` | — | [A superseded resolution is withdrawn: its question reopens and can be resolved again](tooling/cli/a-superseded-resolution-is-withdrawn-its-question-0f6b9840.md) | implementation | implemented | tooling/cli | `19abaa0e` | — | questions, supersession |
 | `8377e7bf` | — | [geniza check fails when an INDEX.md or topic README differs from a fresh geniza index](tooling/cli/geniza-check-fails-when-an-index-md-or-topic-readm-8377e7bf.md) | decision | decided | tooling/cli | `19abaa0e`, `5b8bfeca` | relates-to `fa42a153` | index, check |
+| `32793590` | — | [A stale summary is marked at display time by show, search, and tree](meta/summaries/a-stale-summary-is-marked-at-display-time-by-show-32793590.md) | decision | decided | meta/summaries | `afcf8867`, `e6d0d804` | refines `35f89f1e` | summaries |
+| `624b6498` | — | [D3: derived state for humans goes in a rebuildable tree of rendered pages](reviews/d3-derived-state-for-humans-goes-in-a-rebuildable-624b6498.md) | decision | decided | reviews | `9dbf923a`, `e6d0d804` | refines `277d0712` | review, rendering |
+| `75d1ba07` | — | [decided means 'to build' for decisions and implementations; orient lists them under To build](tooling/cli/decided-means-to-build-for-decisions-and-implement-75d1ba07.md) | implementation | implemented | tooling/cli | `e6d0d804` | relates-to `dbb577f2` | status, orient |
 
 ## Relations
 
@@ -255,12 +261,15 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `1f79dfae` Project premise: the project is geniza; 'paradigms' was a placeholder name | supersedes | `a7f3b572` Project premise: the project is geniza; 'paradigms' was a placeholder name |
 | `6a134c2d` geniza sessions reports turn latency: median and max per session, each turn with --turns | refines | `95970435` Session ledger events carry milliseconds, and the Stop hook is logged, to measure turn latency |
 | `8377e7bf` geniza check fails when an INDEX.md or topic README differs from a fresh geniza index | relates-to | `fa42a153` Emergent topic directories for human navigation |
+| `32793590` A stale summary is marked at display time by show, search, and tree | refines | `35f89f1e` Summaries are materialized views; source material is never deleted |
+| `624b6498` D3: derived state for humans goes in a rebuildable tree of rendered pages | refines | `277d0712` Project review: human browsing, derived state, and tool defects |
+| `75d1ba07` decided means 'to build' for decisions and implementations; orient lists them under To build | relates-to | `dbb577f2` Front matter migrates from YAML to TOML in one audited pass; YAML support is dropped |
 
 ## By status
 
-- **exploring:** `d1b1fff1`, `fa221a6b`, `9d24c6bc`, `90cd7c44`, `4c4300ea`, `43327688`
-- **decided:** `277d0712`, `ab8da047`, `b4506412`, `dbb577f2`, `77437a09`, `1f79dfae`, `8377e7bf`
-- **implemented:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `9ffeee5a`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `f01d333b`, `ed4d390e`, `ac18d470`, `f3885e07`, `75ee0a86`, `179bdf16`, `b1563461`, `95970435`, `85175792`, `290a6fa6`, `5abbd025`, `6a134c2d`, `0f6b9840`
+- **exploring:** `4c4300ea`, `43327688`
+- **decided:** `277d0712`, `ab8da047`, `dbb577f2`, `77437a09`, `1f79dfae`, `8377e7bf`, `32793590`, `624b6498`
+- **implemented:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `9ffeee5a`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `f01d333b`, `ed4d390e`, `ac18d470`, `f3885e07`, `d1b1fff1`, `fa221a6b`, `9d24c6bc`, `b4506412`, `90cd7c44`, `75ee0a86`, `179bdf16`, `b1563461`, `95970435`, `85175792`, `290a6fa6`, `5abbd025`, `6a134c2d`, `0f6b9840`, `75d1ba07`
 - **superseded:** `890b4a74`, `5c4f6cda`, `a57af20f`, `69500580`, `89af13cc`, `e34662ee`, `69d63121`, `7cddce2d`, `a7f3b572`, `9e53eb1b`, `bbddd585`
 
 ## By tag
@@ -288,6 +297,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **meta:** `8375e982`, `890b4a74`, `fa42a153`, `a7f3b572`, `1f79dfae`
 - **migration:** `2394f9ed`, `de61cdd1`, `b2342a1b`
 - **naming:** `f01d333b`, `a7f3b572`, `1f79dfae`
+- **orient:** `75d1ba07`
 - **origin:** `890b4a74`, `a7f3b572`, `1f79dfae`
 - **premise:** `890b4a74`, `a7f3b572`, `1f79dfae`
 - **process:** `8375e982`
@@ -295,13 +305,15 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **questions:** `1641510c`, `a57af20f`, `90bb7347`, `30ec3528`, `0f6b9840`
 - **recall:** `6b13ca41`, `1641510c`, `89af13cc`, `ed4d390e`, `ab8da047`, `ac18d470`, `f3885e07`
 - **relations:** `0cb0e490`
+- **rendering:** `624b6498`
 - **retrieval:** `b2953f21`
-- **review:** `277d0712`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `ab8da047`
+- **review:** `277d0712`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `ab8da047`, `624b6498`
 - **rust:** `89af13cc`, `ed4d390e`, `ab8da047`, `ac18d470`, `f3885e07`, `9e53eb1b`, `bbddd585`, `dbb577f2`, `77437a09`
 - **schema:** `8650fc9e`, `9b96aedb`
 - **security:** `85175792`
 - **sessions:** `b4506412`, `90cd7c44`, `95970435`, `6a134c2d`
-- **summaries:** `35f89f1e`, `1641510c`
+- **status:** `75d1ba07`
+- **summaries:** `35f89f1e`, `1641510c`, `32793590`
 - **supersession:** `0f6b9840`
 - **tests:** `a28ccc56`
 - **toml:** `9e53eb1b`, `bbddd585`, `dbb577f2`

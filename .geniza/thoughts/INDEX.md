@@ -93,7 +93,8 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 │       │   │   │       ├── Σ  d6823ccb  2026-12-04 20:22  ai:claude-opus-5-5  #8717a8  Memory system design (engrams in meta/)  [summary/superseded]
 │       │   │   │       ├── Σ  3a23251d  2026-12-05 02:50  human:wes-cravens  Memory system design (engrams in meta/)  [summary/superseded]
 │       │   │   │       ├── Σ  6cf5d887  2026-12-05 03:24  human:wes-cravens  Memory system design (engrams in meta/)  [summary/superseded]
-│       │   │   │       └── Σ  a4877e98  2026-12-05 03:52  ai:claude-opus-5-5  #5e326c  Memory system design (engrams in meta/)  [summary]
+│       │   │   │       ├── Σ  a4877e98  2026-12-05 03:52  ai:claude-opus-5-5  #5e326c  Memory system design (engrams in meta/)  [summary/superseded]
+│       │   │   │       └── Σ  cae36c61  2026-12-05 04:19  ai:claude-opus-5-5  #d2308a  Memory system design (engrams in meta/)  [summary]
 │       │   │   ├── ❖  9ffeee5a  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Design for future compaction of working memory  [decision/implemented]  engrams/meta/summaries/
 │       │   │   │   └── ✎  revised 2×:  57f7508f bd0d49a2  (latest 2026-12-04 07:06)
 │       │   │   ├── ✎  371727bb  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Open questions answered: CLI renamed to recall; compaction deferred by design  → revises ce150f54
@@ -125,20 +126,21 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
     │   ├── ✓  bd476450  2026-12-04 08:14  ai:claude-fable-5-2  #e84ffb  Resolved 277d0712#87ec2c: Which file-name scheme: slug first with the short ID as suff  [resolution]
     │   ├── ✓  215d29c7  2026-12-04 08:14  ai:claude-fable-5-2  #e84ffb  Resolved 277d0712#c9ae68: Should immutability be audited over git history from a basel  [resolution]
     │   ├── ✓  3f932cea  2026-12-04 08:14  ai:claude-fable-5-2  #e84ffb  Resolved 277d0712#d34f50: Should a question's resolution carry over to later versions   [resolution]
-    │   └── 4e4c5e86  2026-12-04 08:33  human:wes-cravens  Input: execute the project review hand-off (REVIEW-2026-12-04.md)  [input]
-    │       ├── ❖  a28ccc56  2026-12-04 08:40  ai:claude-opus-5-5  #987f39  Review step 1: self-contained recall defects fixed, with a test suite  [outcome/implemented]  engrams/tooling/cli/
-    │       ├── 15bcb20b  2026-12-04 08:44  human:wes-cravens  Input: D1 migration covers all seven files with invalid YAML  [input]
-    │       │   └── ❖  de61cdd1  2026-12-04 08:46  ai:claude-opus-5-5  #987f39  D1: one sanctioned migration quotes seven invalid YAML titles  [decision/implemented]  engrams/meta/immutability/
-    │       ├── ❖  b2342a1b  2026-12-04 08:46  ai:claude-opus-5-5  #987f39  D2: thought files are named time-short-slug, engram files slug-short  [decision/implemented]  engrams/meta/topology/
-    │       ├── ❖  fc5f7dea  2026-12-04 08:49  ai:claude-opus-5-5  #987f39  D5: immutability is audited over git history from a baseline commit  [decision/implemented]  engrams/tooling/git/hooks/
-    │       ├── ❖  30ec3528  2026-12-04 08:50  ai:claude-opus-5-5  #987f39  D4: a question's resolution carries across versions of the item  [decision/implemented]  engrams/meta/provenance/
-    │       ├── ❖  c726f045  2026-12-04 08:52  ai:claude-opus-5-5  #987f39  D6: an engram's status changes by a status act, not a new version  [decision/implemented]  engrams/meta/immutability/
-    │       ├── ❖  0cb0e490  2026-12-04 08:53  ai:claude-opus-5-5  #987f39  Links resolve to the current version of their target  [decision/implemented]  engrams/meta/provenance/
-    │       ├── a6c6b179  2026-12-04 09:51  human:wes-cravens  Input: M4 keep generated files with merge=ours; M5 copy artifacts under artifacts/  [input]
-    │       │   ├── ❖  3e4d08cc  2026-12-04 09:52  ai:claude-opus-5-5  #987f39  Generated indexes stay committed; a merge driver keeps them conflict-free  [decision/implemented]  engrams/tooling/git/
-    │       │   └── ❖  8a08c3dc  2026-12-04 09:54  ai:claude-opus-5-5  #987f39  Artifacts are copied under artifacts/ and recorded by sha256  [decision/implemented]  engrams/meta/immutability/
-    │       ├── ❖  ef7beff0  2026-12-04 09:55  ai:claude-opus-5-5  #987f39  Review steps 2-4 complete; D3 (rendered pages) waits for confirmation  [outcome/implemented]  engrams/reviews/
-    │       └── ↳ de61cdd1 D1: one sanctioned migration quotes seven invalid YAML titles (also from here; drawn under its first source)
+    │   ├── 4e4c5e86  2026-12-04 08:33  human:wes-cravens  Input: execute the project review hand-off (REVIEW-2026-12-04.md)  [input]
+    │   │   ├── ❖  a28ccc56  2026-12-04 08:40  ai:claude-opus-5-5  #987f39  Review step 1: self-contained recall defects fixed, with a test suite  [outcome/implemented]  engrams/tooling/cli/
+    │   │   ├── 15bcb20b  2026-12-04 08:44  human:wes-cravens  Input: D1 migration covers all seven files with invalid YAML  [input]
+    │   │   │   └── ❖  de61cdd1  2026-12-04 08:46  ai:claude-opus-5-5  #987f39  D1: one sanctioned migration quotes seven invalid YAML titles  [decision/implemented]  engrams/meta/immutability/
+    │   │   ├── ❖  b2342a1b  2026-12-04 08:46  ai:claude-opus-5-5  #987f39  D2: thought files are named time-short-slug, engram files slug-short  [decision/implemented]  engrams/meta/topology/
+    │   │   ├── ❖  fc5f7dea  2026-12-04 08:49  ai:claude-opus-5-5  #987f39  D5: immutability is audited over git history from a baseline commit  [decision/implemented]  engrams/tooling/git/hooks/
+    │   │   ├── ❖  30ec3528  2026-12-04 08:50  ai:claude-opus-5-5  #987f39  D4: a question's resolution carries across versions of the item  [decision/implemented]  engrams/meta/provenance/
+    │   │   ├── ❖  c726f045  2026-12-04 08:52  ai:claude-opus-5-5  #987f39  D6: an engram's status changes by a status act, not a new version  [decision/implemented]  engrams/meta/immutability/
+    │   │   ├── ❖  0cb0e490  2026-12-04 08:53  ai:claude-opus-5-5  #987f39  Links resolve to the current version of their target  [decision/implemented]  engrams/meta/provenance/
+    │   │   ├── a6c6b179  2026-12-04 09:51  human:wes-cravens  Input: M4 keep generated files with merge=ours; M5 copy artifacts under artifacts/  [input]
+    │   │   │   ├── ❖  3e4d08cc  2026-12-04 09:52  ai:claude-opus-5-5  #987f39  Generated indexes stay committed; a merge driver keeps them conflict-free  [decision/implemented]  engrams/tooling/git/
+    │   │   │   └── ❖  8a08c3dc  2026-12-04 09:54  ai:claude-opus-5-5  #987f39  Artifacts are copied under artifacts/ and recorded by sha256  [decision/implemented]  engrams/meta/immutability/
+    │   │   ├── ❖  ef7beff0  2026-12-04 09:55  ai:claude-opus-5-5  #987f39  Review steps 2-4 complete; D3 (rendered pages) waits for confirmation  [outcome/implemented]  engrams/reviews/
+    │   │   └── ↳ de61cdd1 D1: one sanctioned migration quotes seven invalid YAML titles (also from here; drawn under its first source)
+    │   └── ❖  624b6498  2026-12-05 04:18  ai:claude-opus-5-5  #d2308a  D3: derived state for humans goes in a rebuildable tree of rendered pages  [decision/decided]  engrams/reviews/
     └── a7168297  2026-12-04 10:38  human:wes-cravens  Input: confirm every review item before D3 is satisfactorily complete  [input]
         └── ❖  7cb3a60d  2026-12-04 10:40  ai:claude-fable-5-2  #e84ffb  Verification: review steps 1-4 are complete; D3 can start once two questions are answered  [outcome/implemented]  engrams/reviews/
             └── adbda0f5  2026-12-04 10:45  human:wes-cravens  Input: mark the statuses, split meta/, and name the stores sequential and episodic memory  [input]
@@ -179,14 +181,14 @@ eef87b5e  2026-12-04 10:52  human:wes-cravens  Input: re-implement recall as a R
         ├── ✓  21201996  2026-12-04 21:02  ai:claude-opus-5-5  #9e7fd0  Resolved 75ee0a86#64a769: Should this repository move its own memory into `.geniza/`,   [resolution]
         └── ✓  b1332ddf  2026-12-04 21:02  ai:claude-opus-5-5  #9e7fd0  Resolved 75ee0a86#bba439: What is the canonical install URL for `cargo install --git`?  [resolution]
 7e2063ab  2026-12-04 19:27  human:wes-cravens  Input: make clone setup (hooks, merge driver) hard to miss: setup command, orient warnings, CLAUDE.md  [input]
-└── ❖  d1b1fff1  2026-12-04 19:31  ai:claude-opus-5-5  #64cbbf  recall setup installs a clone's hooks and merge driver; orient and check report what is missing  [implementation/exploring]  engrams/tooling/git/
+└── ❖  d1b1fff1  2026-12-04 19:31  ai:claude-opus-5-5  #64cbbf  recall setup installs a clone's hooks and merge driver; orient and check report what is missing  [implementation/implemented]  engrams/tooling/git/
 247e6d9d  2026-12-04 19:37  human:wes-cravens  Input: make AGENTS.md the agent instructions file and drop CLAUDE.md  [input]
-└── ❖  fa221a6b  2026-12-04 19:38  ai:claude-opus-5-5  #ba32f5  Agent instructions live in AGENTS.md; CLAUDE.md is dropped  [decision/exploring]  engrams/meta/
+└── ❖  fa221a6b  2026-12-04 19:38  ai:claude-opus-5-5  #ba32f5  Agent instructions live in AGENTS.md; CLAUDE.md is dropped  [decision/implemented]  engrams/meta/
 6c66d40b  2026-12-04 19:49  human:wes-cravens  Input: a memory toggle that switches recording on and off, with a canary  [input]
-└── ❖  9d24c6bc  2026-12-04 19:52  ai:claude-opus-5-5  #8717a8  Recording can be switched off per clone; refused writes and a canary keep the gap visible  [implementation/exploring]  engrams/tooling/cli/
+└── ❖  9d24c6bc  2026-12-04 19:52  ai:claude-opus-5-5  #8717a8  Recording can be switched off per clone; refused writes and a canary keep the gap visible  [implementation/implemented]  engrams/tooling/cli/
     └── 5e203f85  2026-12-04 20:18  human:wes-cravens  Input: define a session (start, child threads), then use sessions to track memory gaps  [input]
-        ├── ❖  b4506412  2026-12-04 20:18  ai:claude-opus-5-5  #8717a8  A session is one Claude Code session_id, in segments; child threads are sub-thinkers of it  [decision/decided]  engrams/meta/provenance/
-        └── ❖  90cd7c44  2026-12-04 20:22  ai:claude-opus-5-5  #8717a8  Session ledger, recall sessions, and gap notes on memory on  [implementation/exploring]  engrams/tooling/cli/
+        ├── ❖  b4506412  2026-12-04 20:18  ai:claude-opus-5-5  #8717a8  A session is one Claude Code session_id, in segments; child threads are sub-thinkers of it  [decision/implemented]  engrams/meta/provenance/
+        └── ❖  90cd7c44  2026-12-04 20:22  ai:claude-opus-5-5  #8717a8  Session ledger, recall sessions, and gap notes on memory on  [implementation/implemented]  engrams/tooling/cli/
 f2ea1c8e  2026-12-04 20:56  human:wes-cravens  #2b0366  Input: compare open-source agent memory systems with ours  [input]
 ├── ▸  9f089c83  2026-12-04 20:56  ai:claude-opus-5-5  #2b0366  Created topic meta/prior-art/  [topology]
 ├── ❖  e34662ee  2026-12-04 20:57  ai:claude-opus-5-5  #2b0366  Open-source agent memory systems compared with geniza  [concept/superseded]  engrams/meta/prior-art/
@@ -218,7 +220,8 @@ f169597b  2026-12-05 03:02  human:wes-cravens  #82fa89  Input: walk through open
 │   ├── ✓  932a1d58  2026-12-05 03:07  ai:claude-opus-5-5  #82fa89  Resolved 9ffeee5a#6f46f5: What triggers compaction: age, stream size, or an explicit r  [resolution]
 │   ├── ✓  06d9aa4e  2026-12-05 03:07  ai:claude-opus-5-5  #82fa89  Resolved 9ffeee5a#f2595b: At what granularity should thoughts be compacted: by day, by  [resolution]
 │   ├── ✓  59f90e4d  2026-12-05 03:07  ai:claude-opus-5-5  #82fa89  Resolved 9ffeee5a#a75494: Who compacts: a dedicated agent with its own thoughts record  [resolution]
-│   └── ✓  c4aeed03  2026-12-05 03:07  ai:claude-opus-5-5  #82fa89  Resolved 35f89f1e#373e20: Should a summary's synthesis be flagged in its body (not onl  [resolution]
+│   ├── ✓  c4aeed03  2026-12-05 03:07  ai:claude-opus-5-5  #82fa89  Resolved 35f89f1e#373e20: Should a summary's synthesis be flagged in its body (not onl  [resolution]
+│   └── ❖  32793590  2026-12-05 04:18  ai:claude-opus-5-5  #d2308a  A stale summary is marked at display time by show, search, and tree  [decision/decided]  engrams/meta/summaries/
 ├── d249512f  2026-12-05 03:14  human:wes-cravens  #82fa89  Input: open questions batch 3 (topic summary, YAML, self-build, unlockable filesystems)  [input]
 │   ├── ❖  290a6fa6  2026-12-05 03:14  ai:claude-opus-5-5  #82fa89  Writes proceed with a warning on a filesystem without file locks; other lock errors still refuse  [implementation/implemented]  engrams/tooling/cli/
 │   ├── ✓  50e32589  2026-12-05 03:14  ai:claude-opus-5-5  #82fa89  Resolved f3885e07#52da38: Should writes be allowed, with a warning, on a filesystem th  [resolution]
@@ -246,6 +249,15 @@ f169597b  2026-12-05 03:02  human:wes-cravens  #82fa89  Input: walk through open
 ├── ❖  0f6b9840  2026-12-05 04:11  ai:claude-opus-5-5  #eafe04  A superseded resolution is withdrawn: its question reopens and can be resolved again  [implementation/implemented]  engrams/tooling/cli/
 ├── ❖  8377e7bf  2026-12-05 04:12  ai:claude-opus-5-5  #eafe04  geniza check fails when an INDEX.md or topic README differs from a fresh geniza index  [decision/decided]  engrams/tooling/cli/
 └── ✓  a388526b  2026-12-05 04:12  ai:claude-opus-5-5  #eafe04  Resolved fa42a153#c22206: Should a script check that `INDEX.md` paths and links still   [resolution]
+e6d0d804  2026-12-05 04:15  human:wes-cravens  #d2308a  Input: work on the 'Track decisions that still need building' item in _TODO.md  [input]
+├── ●  bd1f4092  2026-12-05 04:18  ai:claude-opus-5-5  #d2308a  Set b4506412 decided → implemented: A session is one Claude Code session_id, in segmen  [status]
+├── ●  1c78c872  2026-12-05 04:18  ai:claude-opus-5-5  #d2308a  Set 90cd7c44 exploring → implemented: Session ledger, recall sessions, and gap notes on   [status]
+├── ●  16aa8497  2026-12-05 04:18  ai:claude-opus-5-5  #d2308a  Set 9d24c6bc exploring → implemented: Recording can be switched off per clone; refused w  [status]
+├── ●  37278d8f  2026-12-05 04:18  ai:claude-opus-5-5  #d2308a  Set fa221a6b exploring → implemented: Agent instructions live in AGENTS.md; CLAUDE.md is  [status]
+├── ●  5a53fc98  2026-12-05 04:18  ai:claude-opus-5-5  #d2308a  Set d1b1fff1 exploring → implemented: recall setup installs a clone's hooks and merge dr  [status]
+├── ❖  75d1ba07  2026-12-05 04:18  ai:claude-opus-5-5  #d2308a  decided means 'to build' for decisions and implementations; orient lists them under To build  [implementation/implemented]  engrams/tooling/cli/
+├── ↳ 32793590 A stale summary is marked at display time by show, search, and tree (also from here; drawn under its first source)
+└── ↳ 624b6498 D3: derived state for humans goes in a rebuildable tree of rendered pages (also from here; drawn under its first source)
 ```
 
 ## Timeline
@@ -404,6 +416,13 @@ f169597b  2026-12-05 03:02  human:wes-cravens  #82fa89  Input: walk through open
 | `54fe6be7` | 2026-12-05T04:04:39-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 95970435#2875a1: No command reports turn latency yet; it can only be read fro](2026/12-05/040439-54fe6be7-resolved-95970435-2875a1-no-command-reports-turn-l.md) | `c43c92cb` | — |
 | `19abaa0e` | 2026-12-05T04:11:56-06:00 | input | human:wes-cravens | [Input: work on the 'A corrected resolution can't take effect' item in _TODO.md](2026/12-05/041156-19abaa0e-input-work-on-the-a-corrected-resolution-can-t-tak.md) | — | — |
 | `a388526b` | 2026-12-05T04:12:04-06:00 | resolution | ai:claude-opus-5-5 | [Resolved fa42a153#c22206: Should a script check that `INDEX.md` paths and links still ](2026/12-05/041204-a388526b-resolved-fa42a153-c22206-should-a-script-check-tha.md) | `19abaa0e` | — |
+| `e6d0d804` | 2026-12-05T04:15:45-06:00 | input | human:wes-cravens | [Input: work on the 'Track decisions that still need building' item in _TODO.md](2026/12-05/041545-e6d0d804-input-work-on-the-track-decisions-that-still-need.md) | — | — |
+| `bd1f4092` | 2026-12-05T04:18:36-06:00 | status | ai:claude-opus-5-5 | [Set b4506412 decided → implemented: A session is one Claude Code session_id, in segmen](2026/12-05/041836-bd1f4092-set-b4506412-decided-implemented-a-session-is-one.md) | `e6d0d804` | — |
+| `1c78c872` | 2026-12-05T04:18:36-06:00 | status | ai:claude-opus-5-5 | [Set 90cd7c44 exploring → implemented: Session ledger, recall sessions, and gap notes on ](2026/12-05/041836-1c78c872-set-90cd7c44-exploring-implemented-session-ledger.md) | `e6d0d804` | — |
+| `16aa8497` | 2026-12-05T04:18:36-06:00 | status | ai:claude-opus-5-5 | [Set 9d24c6bc exploring → implemented: Recording can be switched off per clone; refused w](2026/12-05/041836-16aa8497-set-9d24c6bc-exploring-implemented-recording-can-b.md) | `e6d0d804` | — |
+| `37278d8f` | 2026-12-05T04:18:36-06:00 | status | ai:claude-opus-5-5 | [Set fa221a6b exploring → implemented: Agent instructions live in AGENTS.md; CLAUDE.md is](2026/12-05/041836-37278d8f-set-fa221a6b-exploring-implemented-agent-instructi.md) | `e6d0d804` | — |
+| `5a53fc98` | 2026-12-05T04:18:36-06:00 | status | ai:claude-opus-5-5 | [Set d1b1fff1 exploring → implemented: recall setup installs a clone's hooks and merge dr](2026/12-05/041836-5a53fc98-set-d1b1fff1-exploring-implemented-recall-setup-in.md) | `e6d0d804` | — |
+| `cae36c61` | 2026-12-05T04:19:19-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-05/041919-cae36c61-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
 
 ## Summaries (materialized views)
 
@@ -421,7 +440,8 @@ f169597b  2026-12-05 03:02  human:wes-cravens  #82fa89  Input: walk through open
 | `d6823ccb` | [Memory system design (engrams in meta/)](2026/12-04/202247-d6823ccb-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 23 | stale |
 | `3a23251d` | [Memory system design (engrams in meta/)](2026/12-05/025021-3a23251d-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 25 | stale |
 | `6cf5d887` | [Memory system design (engrams in meta/)](2026/12-05/032401-6cf5d887-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 26 | stale |
-| `a4877e98` | [Memory system design (engrams in meta/)](2026/12-05/035225-a4877e98-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 27 | fresh |
+| `a4877e98` | [Memory system design (engrams in meta/)](2026/12-05/035225-a4877e98-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 27 | stale |
+| `cae36c61` | [Memory system design (engrams in meta/)](2026/12-05/041919-cae36c61-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 28 | fresh |
 
 ## Open questions in thoughts
 

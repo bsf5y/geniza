@@ -67,7 +67,7 @@ ontological structures that cut across the directory tree. Relations come from a
 | `id`, `aliases` | UUIDv7; other names (e.g. a legacy `T0001`) |
 | `title`       | Short summary |
 | `kind`        | `concept` \| `decision` \| `outcome` \| `implementation` \| `artifact` \| `note` |
-| `status`      | `exploring` \| `proposed` \| `decided` \| `implemented` \| `abandoned` at creation; later changes are `status` thoughts (`bin/geniza engram status`), and *superseded* is derived |
+| `status`      | `exploring` \| `proposed` \| `decided` \| `implemented` \| `abandoned` at creation; later changes are `status` thoughts (`bin/geniza engram status`), and *superseded* is derived. For a `decision` or `implementation`, `decided` means settled but not yet built (`orient` lists these under *To build*); for other kinds it means settled with nothing to build |
 | `author`, `agent`, `recorded_by` | As for thoughts |
 | `created`     | ISO 8601 timestamp (engrams are immutable, so there is no `updated`) |
 | `formed_from` | The thought(s) this engram was formed from (thoughts only) |

@@ -14,6 +14,6 @@ Engrams about how items relate: the spawn tree and provenance DAG, questions and
 | `90bb7347` | — | [Only thoughts resolve questions; answers may live in engrams; keys are content hashes](only-thoughts-resolve-questions-answers-may-live-i-90bb7347.md) | decision | implemented | meta/provenance | `f72e3628` | depends-on `ce150f54`, depends-on `523ae848`, refines `1641510c`, supersedes `a57af20f` | questions, provenance |
 | `30ec3528` | — | [D4: a question's resolution carries across versions of the item](d4-a-question-s-resolution-carries-across-versions-30ec3528.md) | decision | implemented | meta/provenance | `4e4c5e86` | refines `90bb7347`, relates-to `277d0712` | memory, questions, review |
 | `0cb0e490` | — | [Links resolve to the current version of their target](links-resolve-to-the-current-version-of-their-targ-0cb0e490.md) | decision | implemented | meta/provenance | `4e4c5e86` | relates-to `277d0712` | memory, relations, review |
-| `b4506412` | — | [A session is one Claude Code session_id, in segments; child threads are sub-thinkers of it](a-session-is-one-claude-code-session-id-in-segment-b4506412.md) | decision | decided | meta/provenance | `5e203f85` | refines `8650fc9e` | sessions, provenance |
+| `b4506412` | — | [A session is one Claude Code session_id, in segments; child threads are sub-thinkers of it](a-session-is-one-claude-code-session-id-in-segment-b4506412.md) | decision | implemented | meta/provenance | `5e203f85` | refines `8650fc9e` | sessions, provenance |
 
 Up: [engrams index](../../INDEX.md).
