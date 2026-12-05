@@ -1688,4 +1688,72 @@ fn merge_driver_leaves_ours_untouched_when_git_cannot_run() {
     }
 }
 
+// ------------------------------------------------------------------ setup
+
+/// A store that ships the project's hooks and routes generated files to the merge driver, with none installed.
+fn unset_clone() -> Mem {
+    let m = Mem::new();
+    fs::create_dir_all(m.dir.join("bin/hooks")).unwrap();
+    for h in ["pre-commit", "post-merge", "pre-push"] {
+        fs::write(m.dir.join("bin/hooks").join(h), "#!/bin/sh\n").unwrap();
+    }
+    fs::write(m.dir.join(".gitattributes"), "thoughts/INDEX.md merge=recall\n").unwrap();
+    m
+}
+
+#[test]
+fn setup_installs_hooks_and_merge_driver_and_reruns_cleanly() {
+    let m = unset_clone();
+    let o = m.out(&["orient"]);
+    has(&o, "setup incomplete in this clone: pre-commit hook, merge driver, post-merge hook, pre-push hook missing");
+    has(&o, "→ bin/recall setup");
+    assert_eq!(m.json(&["orient", "--json"])["setup_missing"].as_array().unwrap().len(), 4);
+    let w = m.json(&["check", "--json"])["warnings"].to_string();
+    for x in ["the pre-commit hook is not installed", "the merge driver", "post-merge", "pre-push"] {
+        has(&w, x);
+    }
+    let first = m.out(&["setup"]);
+    for h in ["pre-commit", "post-merge", "pre-push"] {
+        has(&first, &format!("installed   {h} hook: .git/hooks/{h} -> ../../bin/hooks/{h}"));
+        assert_eq!(fs::read_link(m.dir.join(".git/hooks").join(h)).unwrap(), Path::new("../../bin/hooks").join(h));
+    }
+    has(&first, "configured  merge driver: merge.recall.driver = bin/recall merge-driver %O %A %B %P");
+    assert_eq!(m.git(&["config", "merge.recall.driver"]).trim(), "bin/recall merge-driver %O %A %B %P");
+    let again = m.out(&["setup"]);
+    lacks(&again, "installed");
+    lacks(&again, "configured");
+    has(&again, "ok          pre-push hook: .git/hooks/pre-push");
+    lacks(&m.out(&["orient"]), "setup incomplete");
+    assert_eq!(m.json(&["orient", "--json"])["setup_missing"], json!([]));
+    lacks(&m.json(&["check", "--json"])["warnings"].to_string(), "bin/recall setup");
+}
+
+#[test]
+fn setup_never_overwrites_someone_elses_hook_but_replaces_a_dangling_link() {
+    let m = unset_clone();
+    fs::create_dir_all(m.dir.join(".git/hooks")).unwrap();
+    fs::write(m.dir.join(".git/hooks/pre-commit"), "#!/bin/sh\necho mine\n").unwrap();
+    std::os::unix::fs::symlink("/nonexistent/pre-push", m.dir.join(".git/hooks/pre-push")).unwrap();
+    let r = code(&m, &["setup"], 1);
+    has(&r.stdout, "refused     pre-commit hook: .git/hooks/pre-commit exists and is not this project's");
+    has(&r.stdout, "installed   pre-push hook");
+    has(&r.stdout, "installed   post-merge hook");
+    assert_eq!(fs::read_to_string(m.dir.join(".git/hooks/pre-commit")).unwrap(), "#!/bin/sh\necho mine\n");
+    has(&m.out(&["orient"]), "setup incomplete in this clone: pre-commit hook missing");
+}
+
+#[test]
+fn setup_skips_what_the_project_does_not_ship_and_needs_git() {
+    let m = Mem::new();
+    let r = m.out(&["setup"]);
+    has(&r, "skipped     pre-commit hook: this project has no bin/hooks/pre-commit");
+    has(&r, "skipped     merge driver: .gitattributes does not use merge=recall");
+    assert!(!m.dir.join(".git/hooks/pre-commit").exists());
+    assert!(m.git_run(&["config", "merge.recall.driver"]).code != 0);
+    lacks(&m.out(&["orient"]), "setup incomplete");
+    fs::remove_dir_all(m.dir.join(".git")).unwrap();
+    let r = m.fails_with(&["setup"], None, &[("GIT_CEILING_DIRECTORIES", m.dir.parent().unwrap().to_str().unwrap())]);
+    has(&r.stderr, "is not in a git checkout");
+}
+
 // ------------------------------------------------------------------ the generated tests

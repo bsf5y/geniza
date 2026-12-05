@@ -13,6 +13,7 @@ pub(crate) mod new;
 pub(crate) mod orient;
 pub(crate) mod questions;
 pub(crate) mod search;
+pub(crate) mod setup;
 pub(crate) mod show;
 pub(crate) mod summaries;
 pub(crate) mod topic;

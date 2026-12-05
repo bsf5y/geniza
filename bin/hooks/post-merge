@@ -2,7 +2,7 @@
 # Project post-merge hook: rebuild the generated files after a merge. The merge driver (.gitattributes,
 # merge=recall) kept our side of INDEX.md and of topic README listings, so they may be out of date now.
 #
-# Install (this clone only):  ln -s ../../bin/hooks/post-merge .git/hooks/post-merge
+# Install (once per clone):  bin/recall setup   (or: ln -s ../../bin/hooks/post-merge .git/hooks/post-merge)
 root=$(git rev-parse --show-toplevel) || exit 0
 if [ ! -x "$root/bin/recall" ]; then
   echo "post-merge: bin/recall is not built; the memory indexes were not rebuilt. Build it once per clone:" >&2

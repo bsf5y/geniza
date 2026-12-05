@@ -37,21 +37,20 @@ moved file is matched by its `id`.
 content elsewhere, is an error. This catches what the `HEAD` comparison cannot see once it is committed: commits
 made with `--no-verify`, from clones without the hook, and edits inside merges (diffed against the first parent).
 
-**Hooks.** Install both in each clone; `check` warns if either is missing. Use `.git/hooks` symlinks rather than
-`core.hooksPath`, so that any global hooks dispatcher keeps working.
+**Hooks.** git never copies hooks into a clone, so run `bin/recall setup` once in each clone (it is safe to rerun).
+It links each hook from `.git/hooks` (never `core.hooksPath`, so that any global hooks dispatcher keeps working),
+never overwrites a hook that is not this project's, and configures the merge driver below. `check` warns about
+anything missing, and `orient` shows it.
 
-- `bin/hooks/pre-commit` runs `bin/recall check` on every commit:
-  `ln -s ../../bin/hooks/pre-commit .git/hooks/pre-commit`
-- `bin/hooks/pre-push` runs `bin/recall check --history` before every push (run the same in CI):
-  `ln -s ../../bin/hooks/pre-push .git/hooks/pre-push`
-- `bin/hooks/post-merge` runs `bin/recall index` after a merge:
-  `ln -s ../../bin/hooks/post-merge .git/hooks/post-merge`
+- `bin/hooks/pre-commit` runs `bin/recall check` on every commit.
+- `bin/hooks/pre-push` runs `bin/recall check --history` before every push (run the same in CI).
+- `bin/hooks/post-merge` runs `bin/recall index` after a merge.
 
 **Generated files in merges.** `INDEX.md` files and topic READMEs are committed, so a fresh clone shows them, but
 they never conflict: [`.gitattributes`](../.gitattributes) assigns them the `recall` merge driver, which keeps our
 side of `INDEX.md` and of a README's listing, and merges a README's hand-written description three ways. The
-post-merge hook then rebuilds them; commit the result. Configure the driver once per clone:
-`git config merge.recall.driver 'bin/recall merge-driver %O %A %B %P'`.
+post-merge hook then rebuilds them; commit the result. `bin/recall setup` configures the driver
+(`git config merge.recall.driver 'bin/recall merge-driver %O %A %B %P'`).
 
 ## The spawn DAG
 
@@ -108,6 +107,7 @@ bin/recall topic rename PATH NEW-NAME --parent INPUT
 bin/recall topic move PATH (--under PATH | --root) --parent INPUT
 bin/recall check [--history] [--json]                # validate; suggest topology changes; audit git history
 bin/recall index                                     # regenerate INDEX.md files and topic READMEs
+bin/recall setup                                     # once per clone: install the hooks and the merge driver
 ```
 
 - **Defaults:** `--parent` and `--from` default to `$THOUGHT_PARENT`, and `--author` defaults to

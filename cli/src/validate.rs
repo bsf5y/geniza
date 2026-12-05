@@ -42,7 +42,6 @@ pub(crate) const EMERGE_AT: usize = 3;
 pub(crate) const MAX_DEPTH: usize = 4;
 pub(crate) const GENERIC_TAGS: &[&str] = &["input", "summary"];
 pub(crate) const BASELINE_FILE: &str = ".memory-baseline";
-pub(crate) const MERGE_DRIVER: &str = "bin/recall merge-driver %O %A %B %P";
 
 pub(crate) fn sha256_of(p: &Path) -> String {
     let b = std::fs::read(p).unwrap_or_default();
@@ -469,32 +468,6 @@ pub(crate) fn history_errors(p: &Paths) -> Vec<String> {
     errs
 }
 
-fn git_capture(p: &Paths, args: &[&str]) -> Option<(i32, String)> {
-    let o = Command::new("git").arg("-C").arg(&p.mem).args(args).output().ok()?;
-    Some((o.status.code().unwrap_or(-1), String::from_utf8_lossy(&o.stdout).into_owned()))
-}
-
-pub(crate) fn merge_driver_configured(p: &Paths) -> Option<bool> {
-    let r = git_capture(p, &["config", "--get", "merge.recall.driver"]);
-    if git_capture(p, &["rev-parse", "--git-dir"]).map(|x| x.0) != Some(0) {
-        return None;
-    }
-    Some(matches!(r, Some((0, out)) if out.contains("merge-driver")))
-}
-
-/// Is this project's hook bin/hooks/<name> installed? None if not a git checkout.
-pub(crate) fn hook_installed(p: &Paths, name: &str) -> Option<bool> {
-    let (code, out) = git_capture(p, &["rev-parse", "--git-common-dir"])?;
-    if code != 0 {
-        return None;
-    }
-    let dir = out.trim().to_string();
-    let hook =
-        if Path::new(&dir).is_absolute() { PathBuf::from(&dir) } else { p.mem.join(&dir) }.join("hooks").join(name);
-    let target = p.mem.join("bin").join("hooks").join(name);
-    Some(hook.exists() && target.exists() && crate::paths::resolve(&hook) == crate::paths::resolve(&target))
-}
-
 /// When an item was created: its `created`, else the time its UUIDv7 carries (local time).
 /// The wall-clock time is the one recorded (in the stored offset), so a file's place never depends on where it is read.
 pub(crate) fn created_at_item(t: &Item) -> jiff::ZonedDateTime {
@@ -631,38 +604,7 @@ pub(crate) fn soft_findings(store: &Store) -> Result<(Vec<String>, Vec<String>)>
             }
         }
     }
-    let hooks = p.mem.join("bin").join("hooks");
-    if hooks.join("pre-commit").exists() && hook_installed(p, "pre-commit") == Some(false) {
-        warns.push(
-            "the pre-commit hook is not installed, so committed edits to memory would go undetected: \
-                    ln -s ../../bin/hooks/pre-commit .git/hooks/pre-commit"
-                .into(),
-        );
-    }
-    let ga = p.mem.join(".gitattributes");
-    if ga.exists()
-        && crate::paths::read_text(&ga).unwrap_or_default().contains("merge=recall")
-        && merge_driver_configured(p) == Some(false)
-    {
-        warns.push(format!(
-            "the merge driver for generated files is not configured, so INDEX.md and topic READMEs will \
-                            conflict in merges: git config merge.recall.driver '{MERGE_DRIVER}'"
-        ));
-    }
-    if hooks.join("post-merge").exists() && hook_installed(p, "post-merge") == Some(false) {
-        warns.push(
-            "the post-merge hook is not installed, so indexes are not rebuilt after a merge: \
-                    ln -s ../../bin/hooks/post-merge .git/hooks/post-merge"
-                .into(),
-        );
-    }
-    if hooks.join("pre-push").exists() && hook_installed(p, "pre-push") == Some(false) {
-        warns.push(
-            "the pre-push hook is not installed, so history is not audited before pushing: \
-                    ln -s ../../bin/hooks/pre-push .git/hooks/pre-push"
-                .into(),
-        );
-    }
+    warns.extend(crate::setup::gaps(p).into_iter().map(|g| g.warning));
     let referenced: std::collections::HashSet<String> =
         store.engrams().into_iter().flat_map(|e| file_entries(store, e).into_iter().map(|(path, _)| path)).collect();
     if p.artifacts.is_dir() {

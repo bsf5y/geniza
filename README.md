@@ -21,14 +21,17 @@ Memory is **immutable**: nothing is edited or deleted, only superseded by newer 
   cargo build --release --manifest-path cli/Cargo.toml
   ```
 
-- **Install the hooks and the merge driver** in each clone. `bin/recall check` warns about any that are missing.
+- **Install the hooks and the merge driver** in each clone (git never copies them). The command is safe to rerun,
+  and never overwrites a hook that is not this project's. `bin/recall orient` and `bin/recall check` report any
+  that are missing.
 
   ```sh
-  ln -s ../../bin/hooks/pre-commit .git/hooks/pre-commit   # check: memory unchanged, graphs valid
-  ln -s ../../bin/hooks/pre-push   .git/hooks/pre-push     # check --history: audit commits since the baseline
-  ln -s ../../bin/hooks/post-merge .git/hooks/post-merge   # rebuild the indexes after a merge
-  git config merge.recall.driver 'bin/recall merge-driver %O %A %B %P'   # generated files never conflict
+  bin/recall setup
   ```
+
+  It links `.git/hooks/pre-commit` (check: memory unchanged, graphs valid), `pre-push` (check --history: audit
+  commits since the baseline), and `post-merge` (rebuild the indexes after a merge) to `bin/hooks/`, and sets
+  `merge.recall.driver` so generated files never conflict.
 
 ## Quick start
 

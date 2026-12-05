@@ -3,7 +3,7 @@
 # Runs `bin/recall check`, which fails on edited or deleted memory files (in the index or the working
 # tree), provenance or relation cycles, and other structural errors. Warnings do not block commits.
 #
-# Install (this clone only):  ln -s ../../bin/hooks/pre-commit .git/hooks/pre-commit
+# Install (once per clone):  bin/recall setup   (or: ln -s ../../bin/hooks/pre-commit .git/hooks/pre-commit)
 # A global core.hooksPath dispatcher that chains to .git/hooks/<name> will run it too.
 root=$(git rev-parse --show-toplevel) || exit 1
 if [ ! -x "$root/bin/recall" ]; then

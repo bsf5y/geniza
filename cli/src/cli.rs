@@ -10,6 +10,7 @@ use crate::commands::new::{self, NewArgs};
 use crate::commands::orient::{self, OrientArgs};
 use crate::commands::questions::{self, QuestionsArgs, ResolveArgs};
 use crate::commands::search::{self, SearchArgs};
+use crate::commands::setup;
 use crate::commands::show::{self, ShowArgs};
 use crate::commands::summaries::{self, RefreshArgs, SummariesArgs, SummarizeArgs};
 use crate::commands::topic::{self, TopicCommand};
@@ -69,6 +70,8 @@ pub(crate) enum Command {
     Topic(TopicCommand),
     /// Validate graphs and layout; suggest topology changes
     Check(CheckArgs),
+    /// Install this clone's git hooks and merge driver (once per clone; safe to rerun)
+    Setup,
     /// Git merge driver for generated files (see .gitattributes)
     MergeDriver(MergeDriverArgs),
     /// Regenerate INDEX.md files and topic READMEs
@@ -97,6 +100,7 @@ impl Command {
             | Command::Ancestry(_)
             | Command::Engrams(_)
             | Command::Check(_)
+            | Command::Setup
             | Command::MergeDriver(_) => false,
         }
     }
@@ -135,6 +139,7 @@ fn dispatch(p: &Paths, cmd: Command) -> Result<ExitCode> {
             TopicCommand::Move(a) => topic::move_(p, &a),
         }),
         Command::Check(a) => check::run(p, &a),
+        Command::Setup => setup::run(p),
         Command::MergeDriver(a) => merge_driver::run(&a),
         Command::Index => ok(index::run(p)),
     }

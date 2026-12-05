@@ -15,6 +15,8 @@ What to do:
 
 - **Setup:** `bin/recall` is a symlink to the Rust build in `cli/`. If it fails to run (a fresh clone, or after
   changes to `cli/`), build it: `cargo build --release --manifest-path cli/Cargo.toml` (Rust 1.89 or later).
+  Then, once per clone, run `bin/recall setup`: it installs the git hooks and the merge driver, which git never
+  copies into a clone. If `orient` reports "setup incomplete", run it before doing anything else.
 
 - **Before starting work:** run `bin/recall orient`, a bounded overview (counts, recent inputs, in-flight engrams,
   topics). Drill down only as needed: `bin/recall tree <id> --depth 2`, `bin/recall engrams <topic> --links`.

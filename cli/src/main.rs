@@ -13,6 +13,7 @@ mod paths;
 mod questions;
 mod render;
 mod select;
+mod setup;
 mod store;
 mod summary;
 mod timeutil;

@@ -72,6 +72,7 @@ pub(crate) fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
     let mut item_ids: Vec<usize> = qs.iter().map(|q| q.item).collect();
     item_ids.sort();
     item_ids.dedup();
+    let setup_missing: Vec<String> = crate::setup::gaps(p).into_iter().map(|g| g.name).collect();
     let n_thoughts = store.thoughts().len();
     let n_engrams = store.engrams().len();
     let in_flight = &flight[..flight.len().min(8)];
@@ -83,6 +84,7 @@ pub(crate) fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
                 "topics": dirs.len(), "open_questions": qs.len(), "questions_in_items": item_ids.len(),
                 "stale_summaries": stale,
             },
+            "setup_missing": setup_missing,
             "inputs_total": inputs.len(),
             "in_flight_total": flight.len(),
             "recent_inputs": recent_inputs.iter().map(|(t, es, more)| {
@@ -107,6 +109,13 @@ pub(crate) fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
         n_engrams - live.len(),
         dirs.len()
     );
+    if !setup_missing.is_empty() {
+        outln!(
+            "  {}{}",
+            s.s(&format!("setup incomplete in this clone: {} missing", setup_missing.join(", ")), &["33"]),
+            s.s("  → bin/recall setup", &["2"])
+        );
+    }
     outln!("  {} open question(s) in {} item(s){}", qs.len(), item_ids.len(), s.s("  → bin/recall questions", &["2"]));
     if stale > 0 {
         outln!(

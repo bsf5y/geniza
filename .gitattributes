@@ -1,7 +1,7 @@
 # Generated files never conflict in merges (review decision M4): `bin/recall merge-driver` keeps our INDEX.md,
 # and for topic READMEs keeps our generated listing while merging the hand-written description three ways.
-# The post-merge hook then runs `bin/recall index` to rebuild them. Configure the driver once per clone:
-#   git config merge.recall.driver 'bin/recall merge-driver %O %A %B %P'
+# The post-merge hook then runs `bin/recall index` to rebuild them. Configure the driver once per clone with
+# `bin/recall setup`, which runs: git config merge.recall.driver 'bin/recall merge-driver %O %A %B %P'
 thoughts/INDEX.md       merge=recall
 engrams/INDEX.md        merge=recall
 engrams/*/**/README.md  merge=recall
