@@ -6,7 +6,7 @@
 
 use crate::paths::Paths;
 use crate::setup::git_layout;
-use crate::timeutil::{instant, now_iso};
+use crate::timeutil::{instant, now_iso_ms};
 use anyhow::{Context, Result};
 use jiff::Timestamp;
 use serde_json::{Map, Value, json};
@@ -22,6 +22,7 @@ pub(crate) fn path(p: &Paths) -> Option<PathBuf> {
 /// One ledger line.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Event {
+    /// RFC 3339 with milliseconds (older lines have whole seconds), so turn latency can be measured.
     pub(crate) ts: String,
     /// session-start, prompt, session-end, subagent-start, subagent-stop, memory-off, memory-on
     pub(crate) event: String,
@@ -37,7 +38,7 @@ pub(crate) struct Event {
 impl Event {
     pub(crate) fn now(event: &str, session: &str, recording: bool) -> Event {
         Event {
-            ts: now_iso(),
+            ts: now_iso_ms(),
             event: event.into(),
             session: session.into(),
             detail: String::new(),
@@ -103,12 +104,12 @@ pub(crate) fn read(p: &Paths) -> Vec<Event> {
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .filter_map(|j| Event::from_json(&j))
         .collect();
-    v.sort_by_key(Event::at); // stable: file order (append order) breaks ties within a second
+    v.sort_by_key(Event::at); // stable: file order (append order) breaks ties
     v
 }
 
 /// The events of the current off period: those after the last `memory-off` marker (append order is the truth;
-/// timestamps have one-second resolution), else those at or after `since`.
+/// timestamps are only to the millisecond, and older ones to the second), else those at or after `since`.
 pub(crate) fn current_off_period(events: &[Event], since: Option<Timestamp>) -> &[Event] {
     match events.iter().rposition(|e| e.event == "memory-off") {
         Some(k) => &events[k + 1..],

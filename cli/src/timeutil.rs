@@ -12,6 +12,11 @@ pub(crate) fn now_iso() -> String {
     ZonedDateTime::now().strftime("%Y-%m-%dT%H:%M:%S%:z").to_string()
 }
 
+/// Now with milliseconds, for session ledger events (turn latency): `2026-12-04T11:29:00.123-06:00`.
+pub(crate) fn now_iso_ms() -> String {
+    ZonedDateTime::now().strftime("%Y-%m-%dT%H:%M:%S%.3f%:z").to_string()
+}
+
 /// A stored timestamp with the offset it was recorded in, or None unless it is RFC 3339 with an offset.
 pub(crate) fn parse_stored(text: &str) -> Option<ZonedDateTime> {
     let ts: Timestamp = text.parse().ok()?;
@@ -120,6 +125,15 @@ mod tests {
     fn now_iso_is_a_stored_timestamp() {
         let s = now_iso();
         assert_eq!(s.len(), 25, "{s}");
+        let t = instant(&s).unwrap();
+        assert!(Timestamp::now().duration_since(t).as_secs().abs() < 5);
+    }
+
+    #[test]
+    fn now_iso_ms_is_a_stored_timestamp_with_milliseconds() {
+        let s = now_iso_ms();
+        assert_eq!(s.len(), 29, "{s}");
+        assert_eq!(&s[19..20], ".", "{s}");
         let t = instant(&s).unwrap();
         assert!(Timestamp::now().duration_since(t).as_secs().abs() < 5);
     }
