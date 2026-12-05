@@ -8,8 +8,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
 ## Core topology
 
 ```
-▸  engrams/  0 here, 40 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are sequential memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
-├── ▸  meta/  5 here, 22 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
+▸  engrams/  0 here, 42 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are sequential memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
+├── ▸  meta/  5 here, 23 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
 │   ├── ❖  8375e982  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Thoughts directory as the project's memory store  [decision/implemented]  (T0001)
 │   ├── ❖  890b4a74  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Project premise  [concept/exploring]  (T0002)
 │   ├── ❖  ce150f54  2026-12-04 06:46  ai:claude-opus-5-5  #e3c091  Working memory (thoughts) and episodic memory (engrams)  [decision/implemented]
@@ -20,13 +20,14 @@ The directory tree is the core topology; `links` add further structure. Conventi
 │   │   ├── ❖  de61cdd1  2026-12-04 08:46  ai:claude-opus-5-5  #987f39  D1: one sanctioned migration quotes seven invalid YAML titles  [decision/implemented]
 │   │   ├── ❖  c726f045  2026-12-04 08:52  ai:claude-opus-5-5  #987f39  D6: an engram's status changes by a status act, not a new version  [decision/implemented]
 │   │   └── ❖  8a08c3dc  2026-12-04 09:54  ai:claude-opus-5-5  #987f39  Artifacts are copied under artifacts/ and recorded by sha256  [decision/implemented]
-│   ├── ▸  meta/provenance/  6 here, 6 total  Engrams about how items relate: the spawn tree and provenance DAG, questions and their resolutions, and links between engrams.
+│   ├── ▸  meta/provenance/  7 here, 7 total  Engrams about how items relate: the spawn tree and provenance DAG, questions and their resolutions, and links between engrams.
 │   │   ├── ❖  8650fc9e  2026-12-04 05:47  ai:claude-opus-5-5  #e3c091  Spawn tree — thought provenance across agents  [decision/implemented]  (T0005)
 │   │   ├── ❖  9b96aedb  2026-12-04 06:30  ai:claude-opus-5-5  #e3c091  Two DAGs: thought chains and topology, enforced on every write  [decision/implemented]
 │   │   ├── ❖  a57af20f  2026-12-04 07:12  ai:claude-opus-5-5  #e3c091  Only thoughts resolve questions; durable answers live in engrams  [decision/superseded]
 │   │   ├── ❖  90bb7347  2026-12-04 07:20  ai:claude-opus-5-5  #e3c091  Only thoughts resolve questions; answers may live in engrams; keys are content hashes  [decision/implemented]
 │   │   ├── ❖  30ec3528  2026-12-04 08:50  ai:claude-opus-5-5  #987f39  D4: a question's resolution carries across versions of the item  [decision/implemented]
-│   │   └── ❖  0cb0e490  2026-12-04 08:53  ai:claude-opus-5-5  #987f39  Links resolve to the current version of their target  [decision/implemented]
+│   │   ├── ❖  0cb0e490  2026-12-04 08:53  ai:claude-opus-5-5  #987f39  Links resolve to the current version of their target  [decision/implemented]
+│   │   └── ❖  b4506412  2026-12-04 20:18  ai:claude-opus-5-5  #8717a8  A session is one Claude Code session_id, in segments; child threads are sub-thinkers of it  [decision/decided]
 │   ├── ▸  meta/summaries/  2 here, 2 total  Engrams about condensing memory without losing it: the compaction design and summaries as materialized views.
 │   │   ├── ❖  9ffeee5a  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Design for future compaction of working memory  [decision/implemented]
 │   │   └── ❖  35f89f1e  2026-12-04 07:07  ai:claude-opus-5-5  #e3c091  Summaries are materialized views; source material is never deleted  [decision/implemented]
@@ -41,8 +42,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
 │   ├── ❖  ef7beff0  2026-12-04 09:55  ai:claude-opus-5-5  #987f39  Review steps 2-4 complete; D3 (rendered pages) waits for confirmation  [outcome/implemented]
 │   ├── ❖  7cb3a60d  2026-12-04 10:40  ai:claude-fable-5-2  #e84ffb  Verification: review steps 1-4 are complete; D3 can start once two questions are answered  [outcome/implemented]
 │   └── ❖  ab8da047  2026-12-04 13:42  ai:claude-fable-5-2  #d3b8ff  Review of the idiomatic Rust recall: sound and verified; clean-up items remain  [outcome/decided]
-└── ▸  tooling/  0 here, 14 total  Engrams about the tools that record, query, render, and protect memory: the `bin/recall` CLI (`cli/`) and git integration (`git/`).
-    ├── ▸  tooling/cli/  10 here, 10 total  Engrams about the command-line tools that record and query memory (`bin/recall`, formerly `bin/thoughts`).
+└── ▸  tooling/  0 here, 15 total  Engrams about the tools that record, query, render, and protect memory: the `bin/recall` CLI (`cli/`) and git integration (`git/`).
+    ├── ▸  tooling/cli/  11 here, 11 total  Engrams about the command-line tools that record and query memory (`bin/recall`, formerly `bin/thoughts`).
     │   ├── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/implemented]  (T0004)
     │   ├── ❖  2394f9ed  2026-12-04 06:07  ai:claude-opus-5-5  #e3c091  bin/thoughts phase 1 and the UUIDv7 migration  [implementation/implemented]
     │   ├── ❖  6b13ca41  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  recall: one CLI to record and query thoughts and engrams  [implementation/implemented]
@@ -52,7 +53,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
     │   ├── ❖  ed4d390e  2026-12-04 13:02  ai:claude-opus-5-5  #38bb15  recall is a Rust CLI under cli/, built on common crates; the Python bin/recall is retired  [implementation/implemented]
     │   ├── ❖  ac18d470  2026-12-04 15:23  ai:claude-fable-5-2  #d3b8ff  commands.rs split into one module per command group; cli depends on commands, not the reverse  [implementation/implemented]
     │   ├── ❖  f3885e07  2026-12-04 16:27  ai:claude-fable-5-2  #ae491a  Review clean-up of the Rust recall: bug fixes, binary-only crate, rustfmt, edition 2024  [implementation/implemented]
-    │   └── ❖  9d24c6bc  2026-12-04 19:52  ai:claude-opus-5-5  #8717a8  Recording can be switched off per clone; refused writes and a canary keep the gap visible  [implementation/exploring]
+    │   ├── ❖  9d24c6bc  2026-12-04 19:52  ai:claude-opus-5-5  #8717a8  Recording can be switched off per clone; refused writes and a canary keep the gap visible  [implementation/exploring]
+    │   └── ❖  90cd7c44  2026-12-04 20:22  ai:claude-opus-5-5  #8717a8  Session ledger, recall sessions, and gap notes on memory on  [implementation/exploring]
     └── ▸  tooling/git/  2 here, 4 total  Engrams about how memory integrates with git: hooks, and immutability enforcement against `HEAD`.
         ├── ❖  3e4d08cc  2026-12-04 09:52  ai:claude-opus-5-5  #987f39  Generated indexes stay committed; a merge driver keeps them conflict-free  [decision/implemented]
         ├── ❖  d1b1fff1  2026-12-04 19:31  ai:claude-opus-5-5  #64cbbf  recall setup installs a clone's hooks and merge driver; orient and check report what is missing  [implementation/exploring]
@@ -105,6 +107,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `d1b1fff1` | — | [recall setup installs a clone's hooks and merge driver; orient and check report what is missing](tooling/git/recall-setup-installs-a-clone-s-hooks-and-merge-dr-d1b1fff1.md) | implementation | exploring | tooling/git | `7e2063ab` | refines `0d756d45`, refines `3e4d08cc` |  |
 | `fa221a6b` | — | [Agent instructions live in AGENTS.md; CLAUDE.md is dropped](meta/agent-instructions-live-in-agents-md-claude-md-is-fa221a6b.md) | decision | exploring | meta | `247e6d9d` | — |  |
 | `9d24c6bc` | — | [Recording can be switched off per clone; refused writes and a canary keep the gap visible](tooling/cli/recording-can-be-switched-off-per-clone-refused-wr-9d24c6bc.md) | implementation | exploring | tooling/cli | `6c66d40b` | — |  |
+| `b4506412` | — | [A session is one Claude Code session_id, in segments; child threads are sub-thinkers of it](meta/provenance/a-session-is-one-claude-code-session-id-in-segment-b4506412.md) | decision | decided | meta/provenance | `5e203f85` | refines `8650fc9e` | sessions, provenance |
+| `90cd7c44` | — | [Session ledger, recall sessions, and gap notes on memory on](tooling/cli/session-ledger-recall-sessions-and-gap-notes-on-me-90cd7c44.md) | implementation | exploring | tooling/cli | `5e203f85` | depends-on `b4506412`, refines `9d24c6bc` | sessions |
 
 ## Relations
 
@@ -178,11 +182,14 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `f3885e07` Review clean-up of the Rust recall: bug fixes, binary-only crate, rustfmt, edition 2024 | relates-to | `ab8da047` Review of the idiomatic Rust recall: sound and verified; clean-up items remain |
 | `d1b1fff1` recall setup installs a clone's hooks and merge driver; orient and check report what is missing | refines | `0d756d45` Project pre-commit hook runs recall check |
 | `d1b1fff1` recall setup installs a clone's hooks and merge driver; orient and check report what is missing | refines | `3e4d08cc` Generated indexes stay committed; a merge driver keeps them conflict-free |
+| `b4506412` A session is one Claude Code session_id, in segments; child threads are sub-thinkers of it | refines | `8650fc9e` Spawn tree — thought provenance across agents |
+| `90cd7c44` Session ledger, recall sessions, and gap notes on memory on | depends-on | `b4506412` A session is one Claude Code session_id, in segments; child threads are sub-thinkers of it |
+| `90cd7c44` Session ledger, recall sessions, and gap notes on memory on | refines | `9d24c6bc` Recording can be switched off per clone; refused writes and a canary keep the gap visible |
 
 ## By status
 
-- **exploring:** `890b4a74`, `d1b1fff1`, `fa221a6b`, `9d24c6bc`
-- **decided:** `277d0712`, `ab8da047`
+- **exploring:** `890b4a74`, `d1b1fff1`, `fa221a6b`, `9d24c6bc`, `90cd7c44`
+- **decided:** `277d0712`, `ab8da047`, `b4506412`
 - **implemented:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `9ffeee5a`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `f01d333b`, `ed4d390e`, `ac18d470`, `f3885e07`
 - **superseded:** `5c4f6cda`, `a57af20f`, `69500580`, `89af13cc`
 
@@ -207,7 +214,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **origin:** `890b4a74`
 - **premise:** `890b4a74`
 - **process:** `8375e982`
-- **provenance:** `8650fc9e`, `9b96aedb`, `a57af20f`, `90bb7347`
+- **provenance:** `8650fc9e`, `9b96aedb`, `a57af20f`, `90bb7347`, `b4506412`
 - **questions:** `1641510c`, `a57af20f`, `90bb7347`, `30ec3528`
 - **recall:** `6b13ca41`, `1641510c`, `89af13cc`, `ed4d390e`, `ab8da047`, `ac18d470`, `f3885e07`
 - **relations:** `0cb0e490`
@@ -215,6 +222,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **review:** `277d0712`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `ab8da047`
 - **rust:** `89af13cc`, `ed4d390e`, `ab8da047`, `ac18d470`, `f3885e07`
 - **schema:** `8650fc9e`, `9b96aedb`
+- **sessions:** `b4506412`, `90cd7c44`
 - **summaries:** `35f89f1e`, `1641510c`
 - **tests:** `a28ccc56`
 - **tooling:** `b2953f21`, `2394f9ed`, `6b13ca41`, `0d756d45`, `277d0712`, `a28ccc56`, `ef7beff0`

@@ -18,5 +18,6 @@ Engrams about the command-line tools that record and query memory (`bin/recall`,
 | `ac18d470` | — | [commands.rs split into one module per command group; cli depends on commands, not the reverse](commands-rs-split-into-one-module-per-command-grou-ac18d470.md) | implementation | implemented | tooling/cli | `56168978` | relates-to `ab8da047` | rust, recall |
 | `f3885e07` | — | [Review clean-up of the Rust recall: bug fixes, binary-only crate, rustfmt, edition 2024](review-clean-up-of-the-rust-recall-bug-fixes-binar-f3885e07.md) | implementation | implemented | tooling/cli | `65db329e` | relates-to `ab8da047` | rust, recall |
 | `9d24c6bc` | — | [Recording can be switched off per clone; refused writes and a canary keep the gap visible](recording-can-be-switched-off-per-clone-refused-wr-9d24c6bc.md) | implementation | exploring | tooling/cli | `6c66d40b` | — |  |
+| `90cd7c44` | — | [Session ledger, recall sessions, and gap notes on memory on](session-ledger-recall-sessions-and-gap-notes-on-me-90cd7c44.md) | implementation | exploring | tooling/cli | `5e203f85` | depends-on `b4506412`, refines `9d24c6bc` | sessions |
 
 Up: [engrams index](../../INDEX.md).

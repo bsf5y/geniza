@@ -89,7 +89,8 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 │       │   │   │       ├── Σ  f916a40a  2026-12-04 08:47  ai:claude-opus-5-5  #987f39  Memory system design (engrams in meta/)  [summary/superseded]
 │       │   │   │       ├── Σ  6a6287f5  2026-12-04 09:55  ai:claude-opus-5-5  #987f39  Memory system design (engrams in meta/)  [summary/superseded]
 │       │   │   │       ├── Σ  332a611e  2026-12-04 10:46  ai:claude-fable-5-2  #e84ffb  Memory system design (engrams in meta/)  [summary/superseded]
-│       │   │   │       └── Σ  d89be4ec  2026-12-04 19:38  ai:claude-opus-5-5  #ba32f5  Memory system design (engrams in meta/)  [summary]
+│       │   │   │       ├── Σ  d89be4ec  2026-12-04 19:38  ai:claude-opus-5-5  #ba32f5  Memory system design (engrams in meta/)  [summary/superseded]
+│       │   │   │       └── Σ  d6823ccb  2026-12-04 20:22  ai:claude-opus-5-5  #8717a8  Memory system design (engrams in meta/)  [summary]
 │       │   │   ├── ❖  9ffeee5a  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Design for future compaction of working memory  [decision/implemented]  engrams/meta/summaries/
 │       │   │   │   └── ✎  revised 2×:  57f7508f bd0d49a2  (latest 2026-12-04 07:06)
 │       │   │   ├── ✎  371727bb  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Open questions answered: CLI renamed to recall; compaction deferred by design  → revises ce150f54
@@ -173,6 +174,9 @@ eef87b5e  2026-12-04 10:52  human:wes-cravens  Input: re-implement recall as a R
 └── ❖  fa221a6b  2026-12-04 19:38  ai:claude-opus-5-5  #ba32f5  Agent instructions live in AGENTS.md; CLAUDE.md is dropped  [decision/exploring]  engrams/meta/
 6c66d40b  2026-12-04 19:49  human:wes-cravens  Input: a memory toggle that switches recording on and off, with a canary  [input]
 └── ❖  9d24c6bc  2026-12-04 19:52  ai:claude-opus-5-5  #8717a8  Recording can be switched off per clone; refused writes and a canary keep the gap visible  [implementation/exploring]  engrams/tooling/cli/
+    └── 5e203f85  2026-12-04 20:18  human:wes-cravens  Input: define a session (start, child threads), then use sessions to track memory gaps  [input]
+        ├── ❖  b4506412  2026-12-04 20:18  ai:claude-opus-5-5  #8717a8  A session is one Claude Code session_id, in segments; child threads are sub-thinkers of it  [decision/decided]  engrams/meta/provenance/
+        └── ❖  90cd7c44  2026-12-04 20:22  ai:claude-opus-5-5  #8717a8  Session ledger, recall sessions, and gap notes on memory on  [implementation/exploring]  engrams/tooling/cli/
 ```
 
 ## Timeline
@@ -283,6 +287,8 @@ eef87b5e  2026-12-04 10:52  human:wes-cravens  Input: re-implement recall as a R
 | `247e6d9d` | 2026-12-04T19:37:59-06:00 | input | human:wes-cravens | [Input: make AGENTS.md the agent instructions file and drop CLAUDE.md](2026/12-04/193759-247e6d9d-input-make-agents-md-the-agent-instructions-file-a.md) | — | — |
 | `d89be4ec` | 2026-12-04T19:38:17-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-04/193817-d89be4ec-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
 | `6c66d40b` | 2026-12-04T19:49:56-06:00 | input | human:wes-cravens | [Input: a memory toggle that switches recording on and off, with a canary](2026/12-04/194956-6c66d40b-input-a-memory-toggle-that-switches-recording-on-a.md) | — | — |
+| `5e203f85` | 2026-12-04T20:18:03-06:00 | input | human:wes-cravens | [Input: define a session (start, child threads), then use sessions to track memory gaps](2026/12-04/201803-5e203f85-input-define-a-session-start-child-threads-then-us.md) | `9d24c6bc` | — |
+| `d6823ccb` | 2026-12-04T20:22:47-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-04/202247-d6823ccb-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
 
 ## Summaries (materialized views)
 
@@ -296,7 +302,8 @@ eef87b5e  2026-12-04 10:52  human:wes-cravens  Input: re-implement recall as a R
 | `f916a40a` | [Memory system design (engrams in meta/)](2026/12-04/084729-f916a40a-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 16 | stale |
 | `6a6287f5` | [Memory system design (engrams in meta/)](2026/12-04/095551-6a6287f5-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 20 | stale |
 | `332a611e` | [Memory system design (engrams in meta/)](2026/12-04/104643-332a611e-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 21 | stale |
-| `d89be4ec` | [Memory system design (engrams in meta/)](2026/12-04/193817-d89be4ec-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 22 | fresh |
+| `d89be4ec` | [Memory system design (engrams in meta/)](2026/12-04/193817-d89be4ec-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 22 | stale |
+| `d6823ccb` | [Memory system design (engrams in meta/)](2026/12-04/202247-d6823ccb-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 23 | fresh |
 
 ## Open questions in thoughts
 
