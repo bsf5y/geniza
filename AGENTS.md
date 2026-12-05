@@ -26,7 +26,8 @@ What to do:
   each session's activity in a per-clone ledger. `bin/geniza sessions` lists sessions, and `bin/geniza search
   --agent <session>` lists what one recorded. A sub-agent is a sub-thinker of its session, not a new session.
 - **Before starting work:** run `bin/geniza orient`, a bounded overview (counts, recent inputs, in-flight engrams,
-  topics). Drill down only as needed: `bin/geniza tree <id> --depth 2`, `bin/geniza engrams <topic> --links`.
+  topics). In Claude Code the SessionStart hook already puts it in your context; run it again only to refresh it
+  or if it is missing. Drill down only as needed: `bin/geniza tree <id> --depth 2`, `bin/geniza engrams <topic> --links`.
   To find prior work, use `bin/geniza search <terms>` (`--json` for structured output), `bin/geniza show <id>`,
   and `bin/geniza ancestry <id>`. Check `bin/geniza questions` for open questions your work might answer, and
   resolve them with `bin/geniza resolve <key> --parent <input id> (--answer "…" | --engram <answer engram>)`.

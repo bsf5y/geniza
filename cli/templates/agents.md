@@ -19,7 +19,8 @@ What to do:
   `geniza` command, and a session hook say so, and commands that record refuse. Then don't record, and don't turn
   it back on yourself: tell the human, who decides.
 - **Before starting work:** run `geniza orient`, a bounded overview (counts, recent inputs, in-flight engrams,
-  topics). Drill down only as needed: `geniza tree <id> --depth 2`, `geniza engrams <topic> --links`. To find
+  topics). In Claude Code the SessionStart hook already puts it in your context; run it again only to refresh it
+  or if it is missing. Drill down only as needed: `geniza tree <id> --depth 2`, `geniza engrams <topic> --links`. To find
   prior work, use `geniza search <terms>` (`--json` for structured output), `geniza show <id>`, and
   `geniza ancestry <id>`. Check `geniza questions` for open questions your work might answer, and resolve them
   with `geniza resolve <key> --parent <input id> (--answer "…" | --engram <answer engram>)`.

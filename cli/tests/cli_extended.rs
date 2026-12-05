@@ -1810,8 +1810,24 @@ fn hooks_log_sessions_print_the_canary_and_export_the_session() {
     let env_file = m.dir.join("claude-env.sh");
     let ef = env_file.to_string_lossy().into_owned();
     let start = r#"{"session_id":"s-1","source":"startup"}"#;
-    assert_eq!(hook(&m, "session-start", start, &[("CLAUDE_ENV_FILE", &ef)]).stdout, "", "silent while on");
+    let out = hook(&m, "session-start", start, &[("CLAUDE_ENV_FILE", &ef)]).stdout;
+    has(&out, "geniza orient (run by the SessionStart hook");
+    has(&out, "Recent inputs");
+    lacks(&out, "memory recording is OFF");
+    lacks(&out, "\x1b[");
     assert_eq!(fs::read_to_string(&env_file).unwrap(), "export GENIZA_SESSION=s-1\n");
+    for source in ["clear", "compact"] {
+        let r = hook(&m, "session-start", &format!(r#"{{"session_id":"s-1","source":"{source}"}}"#), &[]);
+        has(&r.stdout, "Recent inputs");
+    }
+    for source in ["resume", "fork"] {
+        let r = hook(&m, "session-start", &format!(r#"{{"session_id":"s-1","source":"{source}"}}"#), &[]);
+        assert_eq!(r.stdout, "", "a {source}d transcript already has the overview");
+        let soon = format!(r#"{{"session_id":"s-1","source":"{source}","seconds_since_last_response":59.5}}"#);
+        assert_eq!(hook(&m, "session-start", &soon, &[]).stdout, "", "a short pause keeps it");
+        let late = format!(r#"{{"session_id":"s-1","source":"{source}","seconds_since_last_response":3600}}"#);
+        has(&hook(&m, "session-start", &late, &[]).stdout, "Recent inputs");
+    }
     hook(&m, "prompt", r#"{"session_id":"s-1","prompt":"secret text"}"#, &[]);
     hook(&m, "subagent-start", r#"{"session_id":"s-1","agent_id":"agent-9","agent_type":"Explore"}"#, &[]);
     hook(&m, "prompt", "not json", &[]); // ignored, still exit 0

@@ -43,8 +43,9 @@ what is missing, reporting each step:
   commit.
 - **Agent instructions:** a memory section (between `<!-- geniza: begin … -->` and `<!-- geniza: end -->`) appended
   to `AGENTS.md`, else to `CLAUDE.md`, else to a new `AGENTS.md`. Never added twice (`--no-agents` skips it).
-- **Claude Code hooks:** `geniza hook <event>` entries in `.claude/settings.json` for the session ledger and the
-  recording canary, added beside whatever is there (`--no-claude-hooks` skips them).
+- **Claude Code hooks:** `geniza hook <event>` entries in `.claude/settings.json` for the session ledger, the
+  recording canary, and the `orient` overview at session start, added beside whatever is there
+  (`--no-claude-hooks` skips them).
 - **This clone:** what `geniza setup` does (links the hooks from `.git/hooks`, configures
   `merge.geniza.driver = geniza merge-driver %O %A %B %P`), then `geniza index`.
 
@@ -82,6 +83,10 @@ A session is one Claude Code `session_id`. Each SessionStart opens a *segment* o
 - **Session ID:** the SessionStart hook also exports `RECALL_SESSION` (the hook's authoritative `session_id`)
   through `CLAUDE_ENV_FILE`. Items are stamped from it, or from `$CLAUDE_CODE_SESSION_ID`, which can be stale after
   `--continue`. Inputs that an AI records for a human are stamped too.
+- **Overview:** the SessionStart hook prints the `orient` overview (without colors) into the agent's context on
+  `startup`, `clear`, and `compact`, so the agent need not run it. It skips `resume` and `fork`, whose transcripts
+  already carry it, unless Claude Code reports the session idle for an hour or more (`seconds_since_last_response`):
+  other sessions may have recorded memory since.
 - **Queries:** `geniza sessions [--gaps] [--since …] [--json]` lists sessions with their segments, prompts,
   subagents, items, and gap. `search --agent <fragment>` finds what a session and its sub-agents recorded.
 - **Gaps:** a gap is prompts submitted while recording was off (idle time doesn't count). When recording is

@@ -1,8 +1,10 @@
 //! `geniza hook <event>`: run by Claude Code hooks (`.claude/settings.json`). Logs the event in the session ledger,
-//! prints the recording canary into the agent's context on session start and on each prompt, and exports
-//! `GENIZA_SESSION` (the authoritative session id) for later Bash commands. Never fails: a hook must not get in
-//! the way of the session.
+//! prints the recording canary into the agent's context on session start and on each prompt, prints the `orient`
+//! overview into it on session start (on resume or fork only after an hour idle), and exports `GENIZA_SESSION` (the authoritative session
+//! id) for later Bash commands. Never fails: a hook must not get in the way of the session.
 
+use crate::commands::args::Output;
+use crate::commands::orient::{self, OrientArgs};
 use crate::ledger::{self, Event};
 use crate::output::outln;
 use crate::paths::Paths;
@@ -72,4 +74,22 @@ pub(crate) fn run(p: &Paths, a: &HookArgs) {
     {
         outln!("{}", o.warning());
     }
+    let idle = input.get("seconds_since_last_response").and_then(Value::as_f64);
+    if a.event == HookEvent::SessionStart && orients(&s("source"), idle) {
+        outln!("geniza orient (run by the SessionStart hook, so there is no need to run it again):");
+        outln!();
+        let args = OrientArgs { recent: 5, out: Output { json: false, no_color: true } };
+        let _ = orient::run(p, &args);
+    }
+}
+
+/// How long a resumed or forked session must have been idle before its overview counts as stale.
+const STALE_AFTER_SECS: f64 = 3600.0;
+
+/// Whether a session start puts the `orient` overview into the agent's context. A resumed or forked session
+/// already has it in the transcript it carries over, unless it has been idle long enough (`idle`, Claude Code's
+/// `seconds_since_last_response`) that other sessions may have recorded memory since. A new, cleared, or compacted
+/// session (or an unknown source) always gets it.
+fn orients(source: &str, idle: Option<f64>) -> bool {
+    !matches!(source, "resume" | "fork") || idle.is_some_and(|s| s >= STALE_AFTER_SECS)
 }
