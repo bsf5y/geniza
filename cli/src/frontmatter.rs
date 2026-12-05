@@ -460,7 +460,7 @@ mod tests {
                 d[4..d.len() - 4].to_string()
             })
             .collect();
-        let script = "require 'yaml'; require 'json'; out = JSON.parse(STDIN.read).map { |d| \
+        let script = "require 'yaml'; require 'date'; require 'json'; out = JSON.parse(STDIN.read).map { |d| \
                       begin; YAML.safe_load(d, permitted_classes: [Date, Time]); rescue => e; {'error' => e.message}; \
                       end }; puts JSON.generate(out, allow_nan: true)";
         let input = crate_json_array(&docs);
