@@ -61,6 +61,10 @@
           {
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/bin/geniza hook stop 2>/dev/null || true"
+          },
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/bin/geniza commit >/dev/null 2>&1 || true"
           }
         ]
       }
