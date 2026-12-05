@@ -277,6 +277,7 @@ b813b9d3  2026-12-05 05:10  human:wes-cravens  #fed1cc  Input: inspect the CI ru
 27fdb6a6  2026-12-05 06:07  human:wes-cravens  #32b66d  Input: auto commit memory items as mem commits  [input]
 ├── ❖  ad441031  2026-12-05 06:11  ai:claude-opus-5-5  #32b66d  geniza commit commits new memory alone as mem: record …; the Stop hook runs it every turn  [implementation/superseded]  engrams/tooling/git/
 └── ❖  79ee5154  2026-12-05 06:13  ai:claude-opus-5-5  #32b66d  geniza commit commits new memory alone as mem: record …; the Stop hook runs it every turn  [implementation/implemented]  engrams/tooling/git/
+10679b72  2026-12-05 08:12  human:wes-cravens  #bc91aa  Input: run paad:agentic-architecture on ./cli  [input]
 ```
 
 ## Timeline
@@ -452,6 +453,7 @@ b813b9d3  2026-12-05 05:10  human:wes-cravens  #fed1cc  Input: inspect the CI ru
 | `27fdb6a6` | 2026-12-05T06:07:27-06:00 | input | human:wes-cravens | [Input: auto commit memory items as mem commits](2026/12-05/060727-27fdb6a6-input-auto-commit-memory-items-as-mem-commits.md) | — | — |
 | `4171c2c2` | 2026-12-05T06:30:26-06:00 | input | human:wes-cravens | [Input: work on Automatic capture from _TODO.md](2026/12-05/063026-4171c2c2-input-work-on-automatic-capture-from-todo-md.md) | `43327688` | — |
 | `86124398` | 2026-12-05T06:39:46-06:00 | status | ai:claude-opus-5-5 | [Set 43327688 exploring → implemented: Capture logs prompts in the ledger, detects durabl](2026/12-05/063946-86124398-set-43327688-exploring-implemented-capture-logs-pr.md) | `4171c2c2` | — |
+| `10679b72` | 2026-12-05T08:12:32-06:00 | input | human:wes-cravens | [Input: run paad:agentic-architecture on ./cli](2026/12-05/081232-10679b72-input-run-paad-agentic-architecture-on-cli.md) | — | — |
 
 ## Summaries (materialized views)
 
