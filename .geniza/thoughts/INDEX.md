@@ -241,6 +241,11 @@ f169597b  2026-12-05 03:02  human:wes-cravens  #82fa89  Input: walk through open
 │               └── ✓  cb945d35  2026-12-05 03:29  ai:claude-opus-5-5  #82fa89  Resolved ab8da047#f35f16: Should the domain model (finding 8) be made typed, or is the  [resolution]
 └── 22962792  2026-12-05 03:44  human:wes-cravens  #82fa89  Input: add the untracked work to _TODO.md; correct the fa42a153#c22206 resolution  [input]
     └── 5b8bfeca  2026-12-05 03:44  ai:claude-opus-5-5  #82fa89  Correction: fa42a153#c22206 is not moot; a stale INDEX.md can go undetected (B8)  [note]
+        └── ↳ 8377e7bf geniza check fails when an INDEX.md or topic README differs from a fresh geniza index (also from here; drawn under its first source)
+19abaa0e  2026-12-05 04:11  human:wes-cravens  #eafe04  Input: work on the 'A corrected resolution can't take effect' item in _TODO.md  [input]
+├── ❖  0f6b9840  2026-12-05 04:11  ai:claude-opus-5-5  #eafe04  A superseded resolution is withdrawn: its question reopens and can be resolved again  [implementation/implemented]  engrams/tooling/cli/
+├── ❖  8377e7bf  2026-12-05 04:12  ai:claude-opus-5-5  #eafe04  geniza check fails when an INDEX.md or topic README differs from a fresh geniza index  [decision/decided]  engrams/tooling/cli/
+└── ✓  a388526b  2026-12-05 04:12  ai:claude-opus-5-5  #eafe04  Resolved fa42a153#c22206: Should a script check that `INDEX.md` paths and links still   [resolution]
 ```
 
 ## Timeline
@@ -397,6 +402,8 @@ f169597b  2026-12-05 03:02  human:wes-cravens  #82fa89  Input: walk through open
 | `a4877e98` | 2026-12-05T03:52:25-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-05/035225-a4877e98-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
 | `c43c92cb` | 2026-12-05T04:01:45-06:00 | input | human:wes-cravens | [Input: work on the 'Turn latency' item in _TODO.md](2026/12-05/040145-c43c92cb-input-work-on-the-turn-latency-item-in-todo-md.md) | `95970435` | — |
 | `54fe6be7` | 2026-12-05T04:04:39-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 95970435#2875a1: No command reports turn latency yet; it can only be read fro](2026/12-05/040439-54fe6be7-resolved-95970435-2875a1-no-command-reports-turn-l.md) | `c43c92cb` | — |
+| `19abaa0e` | 2026-12-05T04:11:56-06:00 | input | human:wes-cravens | [Input: work on the 'A corrected resolution can't take effect' item in _TODO.md](2026/12-05/041156-19abaa0e-input-work-on-the-a-corrected-resolution-can-t-tak.md) | — | — |
+| `a388526b` | 2026-12-05T04:12:04-06:00 | resolution | ai:claude-opus-5-5 | [Resolved fa42a153#c22206: Should a script check that `INDEX.md` paths and links still ](2026/12-05/041204-a388526b-resolved-fa42a153-c22206-should-a-script-check-tha.md) | `19abaa0e` | — |
 
 ## Summaries (materialized views)
 

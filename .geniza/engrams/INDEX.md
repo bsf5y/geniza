@@ -8,7 +8,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 ## Core topology
 
 ```
-▸  engrams/  0 here, 61 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are sequential memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
+▸  engrams/  0 here, 63 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are sequential memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
 ├── ▸  meta/  7 here, 27 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
 │   ├── ❖  8375e982  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Thoughts directory as the project's memory store  [decision/implemented]  (T0001)
 │   ├── ❖  890b4a74  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Project premise  [concept/superseded]  (T0002)
@@ -47,8 +47,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
 │   ├── ❖  ef7beff0  2026-12-04 09:55  ai:claude-opus-5-5  #987f39  Review steps 2-4 complete; D3 (rendered pages) waits for confirmation  [outcome/implemented]
 │   ├── ❖  7cb3a60d  2026-12-04 10:40  ai:claude-fable-5-2  #e84ffb  Verification: review steps 1-4 are complete; D3 can start once two questions are answered  [outcome/implemented]
 │   └── ❖  ab8da047  2026-12-04 13:42  ai:claude-fable-5-2  #d3b8ff  Review of the idiomatic Rust recall: sound and verified; clean-up items remain  [outcome/decided]
-└── ▸  tooling/  0 here, 30 total  Engrams about the tools that record, query, render, and protect memory: the `bin/geniza` CLI (`cli/`) and git integration (`git/`).
-    ├── ▸  tooling/cli/  26 here, 26 total  Engrams about the command-line tools that record and query memory (`bin/geniza`, formerly `bin/thoughts`).
+└── ▸  tooling/  0 here, 32 total  Engrams about the tools that record, query, render, and protect memory: the `bin/geniza` CLI (`cli/`) and git integration (`git/`).
+    ├── ▸  tooling/cli/  28 here, 28 total  Engrams about the command-line tools that record and query memory (`bin/geniza`, formerly `bin/thoughts`).
     │   ├── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/implemented]  (T0004)
     │   ├── ❖  2394f9ed  2026-12-04 06:07  ai:claude-opus-5-5  #e3c091  bin/thoughts phase 1 and the UUIDv7 migration  [implementation/implemented]
     │   ├── ❖  6b13ca41  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  recall: one CLI to record and query thoughts and engrams  [implementation/implemented]
@@ -74,7 +74,9 @@ The directory tree is the core topology; `links` add further structure. Conventi
     │   ├── ❖  bbddd585  2026-12-05 03:26  ai:claude-opus-5-5  #82fa89  Front matter migrates from YAML to TOML in one audited pass; YAML support is dropped  [decision/superseded]
     │   ├── ❖  dbb577f2  2026-12-05 03:28  ai:claude-opus-5-5  #82fa89  Front matter migrates from YAML to TOML in one audited pass; YAML support is dropped  [decision/decided]
     │   ├── ❖  77437a09  2026-12-05 03:29  ai:claude-opus-5-5  #82fa89  The domain model becomes fully typed as part of the TOML migration  [decision/decided]
-    │   └── ❖  6a134c2d  2026-12-05 04:04  ai:claude-opus-5-5  #b4125c  geniza sessions reports turn latency: median and max per session, each turn with --turns  [implementation/implemented]
+    │   ├── ❖  6a134c2d  2026-12-05 04:04  ai:claude-opus-5-5  #b4125c  geniza sessions reports turn latency: median and max per session, each turn with --turns  [implementation/implemented]
+    │   ├── ❖  0f6b9840  2026-12-05 04:11  ai:claude-opus-5-5  #eafe04  A superseded resolution is withdrawn: its question reopens and can be resolved again  [implementation/implemented]
+    │   └── ❖  8377e7bf  2026-12-05 04:12  ai:claude-opus-5-5  #eafe04  geniza check fails when an INDEX.md or topic README differs from a fresh geniza index  [decision/decided]
     └── ▸  tooling/git/  2 here, 4 total  Engrams about how memory integrates with git: hooks, and immutability enforcement against `HEAD`.
         ├── ❖  3e4d08cc  2026-12-04 09:52  ai:claude-opus-5-5  #987f39  Generated indexes stay committed; a merge driver keeps them conflict-free  [decision/implemented]
         ├── ❖  d1b1fff1  2026-12-04 19:31  ai:claude-opus-5-5  #64cbbf  recall setup installs a clone's hooks and merge driver; orient and check report what is missing  [implementation/exploring]
@@ -148,6 +150,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `77437a09` | — | [The domain model becomes fully typed as part of the TOML migration](tooling/cli/the-domain-model-becomes-fully-typed-as-part-of-th-77437a09.md) | decision | decided | tooling/cli | `c77d1b22` | refines `ab8da047`, relates-to `dbb577f2` | rust, types, front-matter |
 | `1f79dfae` | — | [Project premise: the project is geniza; 'paradigms' was a placeholder name](meta/project-premise-the-project-is-geniza-paradigms-wa-1f79dfae.md) | concept | decided | meta | `ffb20713` | relates-to `8375e982`, supersedes `a7f3b572` | meta, origin, premise, naming |
 | `6a134c2d` | — | [geniza sessions reports turn latency: median and max per session, each turn with --turns](tooling/cli/geniza-sessions-reports-turn-latency-median-and-ma-6a134c2d.md) | implementation | implemented | tooling/cli | `c43c92cb` | refines `95970435` | sessions, latency |
+| `0f6b9840` | — | [A superseded resolution is withdrawn: its question reopens and can be resolved again](tooling/cli/a-superseded-resolution-is-withdrawn-its-question-0f6b9840.md) | implementation | implemented | tooling/cli | `19abaa0e` | — | questions, supersession |
+| `8377e7bf` | — | [geniza check fails when an INDEX.md or topic README differs from a fresh geniza index](tooling/cli/geniza-check-fails-when-an-index-md-or-topic-readm-8377e7bf.md) | decision | decided | tooling/cli | `19abaa0e`, `5b8bfeca` | relates-to `fa42a153` | index, check |
 
 ## Relations
 
@@ -250,18 +254,20 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `1f79dfae` Project premise: the project is geniza; 'paradigms' was a placeholder name | relates-to | `8375e982` Thoughts directory as the project's memory store |
 | `1f79dfae` Project premise: the project is geniza; 'paradigms' was a placeholder name | supersedes | `a7f3b572` Project premise: the project is geniza; 'paradigms' was a placeholder name |
 | `6a134c2d` geniza sessions reports turn latency: median and max per session, each turn with --turns | refines | `95970435` Session ledger events carry milliseconds, and the Stop hook is logged, to measure turn latency |
+| `8377e7bf` geniza check fails when an INDEX.md or topic README differs from a fresh geniza index | relates-to | `fa42a153` Emergent topic directories for human navigation |
 
 ## By status
 
 - **exploring:** `d1b1fff1`, `fa221a6b`, `9d24c6bc`, `90cd7c44`, `4c4300ea`, `43327688`
-- **decided:** `277d0712`, `ab8da047`, `b4506412`, `dbb577f2`, `77437a09`, `1f79dfae`
-- **implemented:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `9ffeee5a`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `f01d333b`, `ed4d390e`, `ac18d470`, `f3885e07`, `75ee0a86`, `179bdf16`, `b1563461`, `95970435`, `85175792`, `290a6fa6`, `5abbd025`, `6a134c2d`
+- **decided:** `277d0712`, `ab8da047`, `b4506412`, `dbb577f2`, `77437a09`, `1f79dfae`, `8377e7bf`
+- **implemented:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `9ffeee5a`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `f01d333b`, `ed4d390e`, `ac18d470`, `f3885e07`, `75ee0a86`, `179bdf16`, `b1563461`, `95970435`, `85175792`, `290a6fa6`, `5abbd025`, `6a134c2d`, `0f6b9840`
 - **superseded:** `890b4a74`, `5c4f6cda`, `a57af20f`, `69500580`, `89af13cc`, `e34662ee`, `69d63121`, `7cddce2d`, `a7f3b572`, `9e53eb1b`, `bbddd585`
 
 ## By tag
 
 - **agents:** `8650fc9e`
 - **artifacts:** `8a08c3dc`
+- **check:** `8377e7bf`
 - **cli:** `b2953f21`, `2394f9ed`, `6b13ca41`
 - **compaction:** `9ffeee5a`, `35f89f1e`
 - **conventions:** `8375e982`, `fa42a153`, `5c4f6cda`, `b2342a1b`, `f01d333b`
@@ -273,6 +279,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **git:** `0d756d45`, `fc5f7dea`, `3e4d08cc`
 - **hooks:** `fc5f7dea`, `69d63121`, `b1563461`
 - **immutability:** `523ae848`, `0d756d45`, `de61cdd1`, `fc5f7dea`, `c726f045`, `8a08c3dc`
+- **index:** `8377e7bf`
 - **indexes:** `3e4d08cc`
 - **init:** `75ee0a86`, `85175792`
 - **latency:** `95970435`, `6a134c2d`
@@ -285,7 +292,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **premise:** `890b4a74`, `a7f3b572`, `1f79dfae`
 - **process:** `8375e982`
 - **provenance:** `8650fc9e`, `9b96aedb`, `a57af20f`, `90bb7347`, `b4506412`
-- **questions:** `1641510c`, `a57af20f`, `90bb7347`, `30ec3528`
+- **questions:** `1641510c`, `a57af20f`, `90bb7347`, `30ec3528`, `0f6b9840`
 - **recall:** `6b13ca41`, `1641510c`, `89af13cc`, `ed4d390e`, `ab8da047`, `ac18d470`, `f3885e07`
 - **relations:** `0cb0e490`
 - **retrieval:** `b2953f21`
@@ -295,6 +302,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **security:** `85175792`
 - **sessions:** `b4506412`, `90cd7c44`, `95970435`, `6a134c2d`
 - **summaries:** `35f89f1e`, `1641510c`
+- **supersession:** `0f6b9840`
 - **tests:** `a28ccc56`
 - **toml:** `9e53eb1b`, `bbddd585`, `dbb577f2`
 - **tooling:** `b2953f21`, `2394f9ed`, `6b13ca41`, `0d756d45`, `277d0712`, `a28ccc56`, `ef7beff0`
@@ -311,7 +319,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - `890b4a74#fa6704` What does "paradigm" mean in this project (programming paradigms, conceptual frameworks, something else)? — ✓ resolved by `79bd38c8` · answer `a7f3b572` Project premise: the project is geniza; 'paradigms' was a placeholder name
 - `890b4a74#be53b4` What is the project meant to produce? — ✓ resolved by `70fe1a71`
 - `fa42a153#24bd82` Is 3 the right emergence threshold, and is 12 the right split threshold? — ✓ resolved by `4d7a4817`
-- `fa42a153#c22206` Should a script check that `INDEX.md` paths and links still resolve after a move? — ✓ resolved by `d4ad9d2e`
+- `fa42a153#c22206` Should a script check that `INDEX.md` paths and links still resolve after a move? — ✓ resolved by `a388526b` · answer `8377e7bf` geniza check fails when an INDEX.md or topic README differs from a fresh geniza index
 - `9b96aedb#2554ad` Should a git pre-commit hook run `bin/thoughts check`, so that hand edits can't be committed as cycles? — ✓ resolved by `8d902c81` · answer `0d756d45` Project pre-commit hook runs recall check
 - `6b13ca41#367999` Should search support ranking by recency, or regular expressions? — ✓ resolved by `e52ac6e9`
 - `9ffeee5a#6f46f5` What triggers compaction: age, stream size, or an explicit request? — ✓ resolved by `932a1d58`
