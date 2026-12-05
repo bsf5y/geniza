@@ -188,6 +188,15 @@ f2ea1c8e  2026-12-04 20:56  human:wes-cravens  #2b0366  Input: compare open-sour
 ├── ▸  9f089c83  2026-12-04 20:56  ai:claude-opus-5-5  #2b0366  Created topic meta/prior-art/  [topology]
 ├── ❖  e34662ee  2026-12-04 20:57  ai:claude-opus-5-5  #2b0366  Open-source agent memory systems compared with geniza  [concept/superseded]  engrams/meta/prior-art/
 └── ❖  4c4300ea  2026-12-04 20:57  ai:claude-opus-5-5  #2b0366  Open-source agent memory systems compared with geniza  [concept/exploring]  engrams/meta/prior-art/
+6d242b0a  2026-12-04 23:03  human:wes-cravens  #139ea5  Input: add the orient output to geniza hook session-start  [input]
+├── ❖  69d63121  2026-12-04 23:03  ai:claude-opus-5-5  #139ea5  The SessionStart hook puts the orient overview into the agent's context  [implementation/superseded]  engrams/tooling/cli/
+└── ade1b5cc  2026-12-04 23:13  human:wes-cravens  #139ea5  Input: refresh the overview on resume or fork after a long gap  [input]
+    └── ❖  b1563461  2026-12-04 23:13  ai:claude-opus-5-5  #139ea5  The SessionStart hook puts the orient overview into the agent's context  [implementation/implemented]  engrams/tooling/cli/
+53402892  2026-12-04 23:26  human:wes-cravens  #5861b4  Input: start on the Automatic capture proposal  [input]
+└── 94892764  2026-12-04 23:57  human:wes-cravens  #fc2723  Input: why assume a session's recorded inputs should produce an engram? Update _TODO.md  [input]
+    ├── ❖  7cddce2d  2026-12-04 23:57  ai:claude-opus-5-5  #fc2723  The capture gap check flags unrecorded durable changes per input, not inputs without an engram  [decision/superseded]  engrams/tooling/cli/
+    └── 792fae1e  2026-12-05 02:38  human:wes-cravens  #4d6f1c  Input: consider the Automatic capture item; what is the working-tree hash; does it scale; update _TODO.md  [input]
+        └── ❖  43327688  2026-12-05 02:38  ai:claude-opus-5-5  #4d6f1c  Capture logs prompts in the ledger, detects durable changes per turn, and nudges at Stop  [decision/exploring]  engrams/tooling/cli/
 ```
 
 ## Timeline
@@ -306,6 +315,11 @@ f2ea1c8e  2026-12-04 20:56  human:wes-cravens  #2b0366  Input: compare open-sour
 | `3eb30722` | 2026-12-04T20:59:02-06:00 | input | human:wes-cravens | [Input: move this repository's memory into .geniza/; skip the install URL; commit with /commit](2026/12-04/205902-3eb30722-input-move-this-repository-s-memory-into-geniza-sk.md) | `75ee0a86` | — |
 | `21201996` | 2026-12-04T21:02:17-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 75ee0a86#64a769: Should this repository move its own memory into `.geniza/`, ](2026/12-04/210217-21201996-resolved-75ee0a86-64a769-should-this-repository-mo.md) | `3eb30722` | — |
 | `b1332ddf` | 2026-12-04T21:02:18-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 75ee0a86#bba439: What is the canonical install URL for `cargo install --git`?](2026/12-04/210218-b1332ddf-resolved-75ee0a86-bba439-what-is-the-canonical-ins.md) | `3eb30722` | — |
+| `6d242b0a` | 2026-12-04T23:03:57-06:00 | input | human:wes-cravens | [Input: add the orient output to geniza hook session-start](2026/12-04/230357-6d242b0a-input-add-the-orient-output-to-geniza-hook-session.md) | — | — |
+| `ade1b5cc` | 2026-12-04T23:13:35-06:00 | input | human:wes-cravens | [Input: refresh the overview on resume or fork after a long gap](2026/12-04/231335-ade1b5cc-input-refresh-the-overview-on-resume-or-fork-after.md) | `6d242b0a` | — |
+| `53402892` | 2026-12-04T23:26:55-06:00 | input | human:wes-cravens | [Input: start on the Automatic capture proposal](2026/12-04/232655-53402892-input-start-on-the-automatic-capture-proposal.md) | — | — |
+| `94892764` | 2026-12-04T23:57:29-06:00 | input | human:wes-cravens | [Input: why assume a session's recorded inputs should produce an engram? Update _TODO.md](2026/12-04/235729-94892764-input-why-assume-a-session-s-recorded-inputs-shoul.md) | `53402892` | — |
+| `792fae1e` | 2026-12-05T02:38:05-06:00 | input | human:wes-cravens | [Input: consider the Automatic capture item; what is the working-tree hash; does it scale; update _TODO.md](2026/12-05/023805-792fae1e-input-consider-the-automatic-capture-item-what-is.md) | `94892764` | — |
 
 ## Summaries (materialized views)
 

@@ -8,7 +8,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 ## Core topology
 
 ```
-▸  engrams/  0 here, 46 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are sequential memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
+▸  engrams/  0 here, 50 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are sequential memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
 ├── ▸  meta/  5 here, 25 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
 │   ├── ❖  8375e982  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Thoughts directory as the project's memory store  [decision/implemented]  (T0001)
 │   ├── ❖  890b4a74  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Project premise  [concept/exploring]  (T0002)
@@ -45,8 +45,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
 │   ├── ❖  ef7beff0  2026-12-04 09:55  ai:claude-opus-5-5  #987f39  Review steps 2-4 complete; D3 (rendered pages) waits for confirmation  [outcome/implemented]
 │   ├── ❖  7cb3a60d  2026-12-04 10:40  ai:claude-fable-5-2  #e84ffb  Verification: review steps 1-4 are complete; D3 can start once two questions are answered  [outcome/implemented]
 │   └── ❖  ab8da047  2026-12-04 13:42  ai:claude-fable-5-2  #d3b8ff  Review of the idiomatic Rust recall: sound and verified; clean-up items remain  [outcome/decided]
-└── ▸  tooling/  0 here, 17 total  Engrams about the tools that record, query, render, and protect memory: the `bin/geniza` CLI (`cli/`) and git integration (`git/`).
-    ├── ▸  tooling/cli/  13 here, 13 total  Engrams about the command-line tools that record and query memory (`bin/geniza`, formerly `bin/thoughts`).
+└── ▸  tooling/  0 here, 21 total  Engrams about the tools that record, query, render, and protect memory: the `bin/geniza` CLI (`cli/`) and git integration (`git/`).
+    ├── ▸  tooling/cli/  17 here, 17 total  Engrams about the command-line tools that record and query memory (`bin/geniza`, formerly `bin/thoughts`).
     │   ├── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/implemented]  (T0004)
     │   ├── ❖  2394f9ed  2026-12-04 06:07  ai:claude-opus-5-5  #e3c091  bin/thoughts phase 1 and the UUIDv7 migration  [implementation/implemented]
     │   ├── ❖  6b13ca41  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  recall: one CLI to record and query thoughts and engrams  [implementation/implemented]
@@ -59,7 +59,11 @@ The directory tree is the core topology; `links` add further structure. Conventi
     │   ├── ❖  9d24c6bc  2026-12-04 19:52  ai:claude-opus-5-5  #8717a8  Recording can be switched off per clone; refused writes and a canary keep the gap visible  [implementation/exploring]
     │   ├── ❖  90cd7c44  2026-12-04 20:22  ai:claude-opus-5-5  #8717a8  Session ledger, recall sessions, and gap notes on memory on  [implementation/exploring]
     │   ├── ❖  75ee0a86  2026-12-04 20:52  ai:claude-opus-5-5  #9e7fd0  recall is renamed geniza and embeds in other projects: cargo install, then geniza init creates .geniza/  [implementation/implemented]
-    │   └── ❖  179bdf16  2026-12-04 21:02  ai:claude-opus-5-5  #9e7fd0  This repository's memory moved into .geniza/; the top-level layout is no longer discovered  [implementation/implemented]
+    │   ├── ❖  179bdf16  2026-12-04 21:02  ai:claude-opus-5-5  #9e7fd0  This repository's memory moved into .geniza/; the top-level layout is no longer discovered  [implementation/implemented]
+    │   ├── ❖  69d63121  2026-12-04 23:03  ai:claude-opus-5-5  #139ea5  The SessionStart hook puts the orient overview into the agent's context  [implementation/superseded]
+    │   ├── ❖  b1563461  2026-12-04 23:13  ai:claude-opus-5-5  #139ea5  The SessionStart hook puts the orient overview into the agent's context  [implementation/implemented]
+    │   ├── ❖  7cddce2d  2026-12-04 23:57  ai:claude-opus-5-5  #fc2723  The capture gap check flags unrecorded durable changes per input, not inputs without an engram  [decision/superseded]
+    │   └── ❖  43327688  2026-12-05 02:38  ai:claude-opus-5-5  #4d6f1c  Capture logs prompts in the ledger, detects durable changes per turn, and nudges at Stop  [decision/exploring]
     └── ▸  tooling/git/  2 here, 4 total  Engrams about how memory integrates with git: hooks, and immutability enforcement against `HEAD`.
         ├── ❖  3e4d08cc  2026-12-04 09:52  ai:claude-opus-5-5  #987f39  Generated indexes stay committed; a merge driver keeps them conflict-free  [decision/implemented]
         ├── ❖  d1b1fff1  2026-12-04 19:31  ai:claude-opus-5-5  #64cbbf  recall setup installs a clone's hooks and merge driver; orient and check report what is missing  [implementation/exploring]
@@ -118,6 +122,10 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `e34662ee` | — | [Open-source agent memory systems compared with geniza](meta/prior-art/open-source-agent-memory-systems-compared-with-gen-e34662ee.md) | concept | superseded | meta/prior-art | `f2ea1c8e` | — |  |
 | `4c4300ea` | — | [Open-source agent memory systems compared with geniza](meta/prior-art/open-source-agent-memory-systems-compared-with-gen-4c4300ea.md) | concept | exploring | meta/prior-art | `f2ea1c8e` | supersedes `e34662ee` |  |
 | `179bdf16` | — | [This repository's memory moved into .geniza/; the top-level layout is no longer discovered](tooling/cli/this-repository-s-memory-moved-into-geniza-the-top-179bdf16.md) | implementation | implemented | tooling/cli | `3eb30722` | refines `75ee0a86` | geniza, embedding, layout |
+| `69d63121` | — | [The SessionStart hook puts the orient overview into the agent's context](tooling/cli/the-sessionstart-hook-puts-the-orient-overview-int-69d63121.md) | implementation | superseded | tooling/cli | `6d242b0a` | refines `4c4300ea` | hooks |
+| `b1563461` | — | [The SessionStart hook puts the orient overview into the agent's context](tooling/cli/the-sessionstart-hook-puts-the-orient-overview-int-b1563461.md) | implementation | implemented | tooling/cli | `ade1b5cc` | refines `4c4300ea`, supersedes `69d63121` | hooks |
+| `7cddce2d` | — | [The capture gap check flags unrecorded durable changes per input, not inputs without an engram](tooling/cli/the-capture-gap-check-flags-unrecorded-durable-cha-7cddce2d.md) | decision | superseded | tooling/cli | `94892764` | refines `4c4300ea` |  |
+| `43327688` | — | [Capture logs prompts in the ledger, detects durable changes per turn, and nudges at Stop](tooling/cli/capture-logs-prompts-in-the-ledger-detects-durable-43327688.md) | decision | exploring | tooling/cli | `792fae1e` | refines `4c4300ea`, supersedes `7cddce2d` |  |
 
 ## Relations
 
@@ -198,13 +206,19 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `75ee0a86` recall is renamed geniza and embeds in other projects: cargo install, then geniza init creates .geniza/ | relates-to | `ed4d390e` recall is a Rust CLI under cli/, built on common crates; the Python bin/recall is retired |
 | `4c4300ea` Open-source agent memory systems compared with geniza | supersedes | `e34662ee` Open-source agent memory systems compared with geniza |
 | `179bdf16` This repository's memory moved into .geniza/; the top-level layout is no longer discovered | refines | `75ee0a86` recall is renamed geniza and embeds in other projects: cargo install, then geniza init creates .geniza/ |
+| `69d63121` The SessionStart hook puts the orient overview into the agent's context | refines | `4c4300ea` Open-source agent memory systems compared with geniza |
+| `b1563461` The SessionStart hook puts the orient overview into the agent's context | refines | `4c4300ea` Open-source agent memory systems compared with geniza |
+| `b1563461` The SessionStart hook puts the orient overview into the agent's context | supersedes | `69d63121` The SessionStart hook puts the orient overview into the agent's context |
+| `7cddce2d` The capture gap check flags unrecorded durable changes per input, not inputs without an engram | refines | `4c4300ea` Open-source agent memory systems compared with geniza |
+| `43327688` Capture logs prompts in the ledger, detects durable changes per turn, and nudges at Stop | refines | `4c4300ea` Open-source agent memory systems compared with geniza |
+| `43327688` Capture logs prompts in the ledger, detects durable changes per turn, and nudges at Stop | supersedes | `7cddce2d` The capture gap check flags unrecorded durable changes per input, not inputs without an engram |
 
 ## By status
 
-- **exploring:** `890b4a74`, `d1b1fff1`, `fa221a6b`, `9d24c6bc`, `90cd7c44`, `4c4300ea`
+- **exploring:** `890b4a74`, `d1b1fff1`, `fa221a6b`, `9d24c6bc`, `90cd7c44`, `4c4300ea`, `43327688`
 - **decided:** `277d0712`, `ab8da047`, `b4506412`
-- **implemented:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `9ffeee5a`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `f01d333b`, `ed4d390e`, `ac18d470`, `f3885e07`, `75ee0a86`, `179bdf16`
-- **superseded:** `5c4f6cda`, `a57af20f`, `69500580`, `89af13cc`, `e34662ee`
+- **implemented:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `9ffeee5a`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `f01d333b`, `ed4d390e`, `ac18d470`, `f3885e07`, `75ee0a86`, `179bdf16`, `b1563461`
+- **superseded:** `5c4f6cda`, `a57af20f`, `69500580`, `89af13cc`, `e34662ee`, `69d63121`, `7cddce2d`
 
 ## By tag
 
@@ -218,7 +232,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **engrams:** `ce150f54`
 - **geniza:** `75ee0a86`, `179bdf16`
 - **git:** `0d756d45`, `fc5f7dea`, `3e4d08cc`
-- **hooks:** `fc5f7dea`
+- **hooks:** `fc5f7dea`, `69d63121`, `b1563461`
 - **immutability:** `523ae848`, `0d756d45`, `de61cdd1`, `fc5f7dea`, `c726f045`, `8a08c3dc`
 - **indexes:** `3e4d08cc`
 - **init:** `75ee0a86`
