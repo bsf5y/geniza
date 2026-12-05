@@ -101,11 +101,12 @@ instead of recording every prompt. It does nothing while recording is off.
   stay in the store forever.
 - **Durable changes:** the `PostToolUse` hook (matcher `Edit|MultiEdit|Write|NotebookEdit|Bash`) logs the paths
   the file tools wrote, leaving out memory and paths outside the working tree, and whether Bash ran. In a turn where
-  Bash ran, the prompt and Stop hooks also take a content hash of the working tree: the git tree ID of the
-  tracked files' current contents, computed in a scratch copy of the index with memory removed, plus the untracked
-  paths with their sizes and modification times (their contents never enter `.git`). A commit doesn't change it,
-  so `/commit` turns count as no change. Past 300 ms (`GENIZA_HASH_BUDGET_MS`) the hash is `unknown`, and the tool
-  log alone decides.
+  Bash ran, the prompt and Stop hooks also take a content hash of the working tree: a digest of every path and its
+  git blob ID, with memory left out. Tracked files' IDs come from `git add -u` in a scratch copy of the index;
+  untracked files' from `git hash-object` without `-w`, so their contents never enter `.git` (over 8 MiB, and
+  symlinks, by size and modification time). A path hashes the same tracked or not, so a commit, even one adding
+  new files, doesn't change it, and `/commit` turns count as no change. Past 300 ms (`GENIZA_HASH_BUDGET_MS`) the
+  hash is `unknown`, and the tool log alone decides.
 - **The Stop check:** a prompt is *open* when its turn changed something durable and it was neither recorded with
   `--from-prompt`, nor followed by any item the session (or its sub-agents) recorded during the turn, nor skipped.
   The Stop hook then returns `{"decision":"block","reason":…}` naming the prompt and the two ways out: record it,

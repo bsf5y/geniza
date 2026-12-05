@@ -1990,10 +1990,12 @@ fn capture_nudges_once_when_a_turn_changed_files_with_nothing_recorded() {
     has(&m.ok_with(&["skip", &k3, "--reason", "typo fix"], None, &env).stdout, &format!("skipped {k3}: typo fix"));
     assert!(unrecorded(&m).is_empty(), "a skip settles it");
 
-    // committing changes no content: a /commit turn is not a change
+    // committing changes no content: a /commit turn is not a change, even when it adds new files
+    fs::write(m.dir.join("new.rs"), "fn main() {}\n").unwrap();
     prompt_key(&m, "c-1", "/commit");
     tool(&m, "c-1", "Bash", None);
-    m.git(&["commit", "-q", "--no-verify", "-am", "readme"]);
+    m.git(&["add", "README.md", "new.rs"]);
+    m.git(&["commit", "-q", "--no-verify", "-m", "readme"]);
     assert_eq!(stop(&m, "c-1", false), "");
 
     // an item the session records during the turn settles it too, and so does an untracked file counting as change

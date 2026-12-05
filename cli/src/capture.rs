@@ -143,16 +143,22 @@ fn git_until(dir: &Path, args: &[&str], env: &[(&str, &Path)], deadline: Instant
     }
 }
 
-/// The working tree's content hash: the git tree ID of the tracked files' current contents, computed in a scratch
-/// copy of the index (so git's stat cache is kept and nothing is committed or staged), with memory left out, plus
-/// the untracked paths with their sizes and modification times. A commit does not change it, so a `/commit` turn
-/// counts as no change; a second edit to an already modified file does. Untracked contents are never hashed:
-/// `git add` would copy them into `.git/objects`. `unknown` when it takes longer than the budget or fails.
+/// Untracked files larger than this are identified by size and modification time instead of their contents.
+const HASH_UNTRACKED_MAX: u64 = 8 << 20;
+
+/// The working tree's content hash: a digest of every path with its git blob ID, memory left out. Tracked files'
+/// IDs come from `git add -u` in a scratch copy of the index (so git's stat cache is kept and nothing is committed
+/// or staged); untracked files' from `git hash-object` without `-w`, which writes nothing into `.git`. A path hashes
+/// the same whether it is tracked or not, so a commit, even one adding new files, does not change it: a `/commit`
+/// turn counts as no change, and a second edit to an already modified file does. Untracked files over 8 MiB and
+/// symlinks are identified by size and modification time, so reading a large dataset never eats the budget.
+/// `unknown` when it takes longer than the budget or fails.
 pub(crate) fn content_hash(p: &Paths) -> String {
     content_hash_by(p, Instant::now() + budget()).unwrap_or_else(|| UNKNOWN.to_string())
 }
 
 fn content_hash_by(p: &Paths, deadline: Instant) -> Option<String> {
+    use std::os::unix::fs::MetadataExt;
     let pr = project(p)?;
     let index = PathBuf::from(git_out(&pr.top, &["rev-parse", "--path-format=absolute", "--git-path", "index"])?);
     let scratch = tempfile::tempdir().ok()?;
@@ -167,31 +173,49 @@ fn content_hash_by(p: &Paths, deadline: Instant) -> Option<String> {
         git_until(&pr.top, &rm, &env, deadline)?;
     }
     git_until(&pr.top, &["add", "-u"], &env, deadline)?;
-    let tree = String::from_utf8(git_until(&pr.top, &["write-tree"], &env, deadline)?).ok()?.trim().to_string();
+    // path → identity
+    let mut entries: Vec<(String, String)> = vec![];
+    let staged = git_until(&pr.top, &["ls-files", "-s", "-z"], &env, deadline)?;
+    for rec in staged.split(|&b| b == 0).filter(|r| !r.is_empty()) {
+        let rec = String::from_utf8_lossy(rec);
+        let (meta, path) = rec.split_once('\t')?;
+        entries.push((path.to_string(), meta.split(' ').nth(1)?.to_string()));
+    }
     let others = git_until(&pr.top, &["ls-files", "-z", "--others", "--exclude-standard"], &env, deadline)?;
-    let mut h = Sha256::new();
-    let mut any = false;
+    let mut small: Vec<String> = vec![];
     for rel in others.split(|&b| b == 0).filter(|r| !r.is_empty()) {
-        let rel = String::from_utf8_lossy(rel);
+        let rel = String::from_utf8_lossy(rel).into_owned();
         if pr.is_memory(&rel) {
             continue;
         }
-        let (size, mtime) = std::fs::symlink_metadata(pr.top.join(&*rel)).map_or((0, 0), |m| {
-            use std::os::unix::fs::MetadataExt;
-            (m.size(), m.mtime() as i128 * 1_000_000_000 + m.mtime_nsec() as i128)
-        });
-        h.update(format!("{rel}\0{size}\0{mtime}\n"));
-        any = true;
+        match std::fs::symlink_metadata(pr.top.join(&rel)) {
+            Ok(m) if m.is_file() && m.size() <= HASH_UNTRACKED_MAX => small.push(rel),
+            Ok(m) => {
+                let mtime = m.mtime() as i128 * 1_000_000_000 + m.mtime_nsec() as i128;
+                entries.push((rel, format!("stat:{}:{mtime}", m.size())));
+            }
+            Err(_) => entries.push((rel, "gone".into())),
+        }
+    }
+    for chunk in small.chunks(500) {
+        let mut args = vec!["hash-object", "--"];
+        args.extend(chunk.iter().map(String::as_str));
+        let out = String::from_utf8(git_until(&pr.top, &args, &[], deadline)?).ok()?;
+        let ids: Vec<&str> = out.lines().collect();
+        if ids.len() != chunk.len() {
+            return None;
+        }
+        entries.extend(chunk.iter().cloned().zip(ids.into_iter().map(str::to_string)));
     }
     if Instant::now() > deadline {
         return None;
     }
-    Some(if any {
-        let d = h.finalize();
-        format!("{tree}+{}", d.iter().take(8).map(|b| format!("{b:02x}")).collect::<String>())
-    } else {
-        tree
-    })
+    entries.sort();
+    let mut h = Sha256::new();
+    for (path, id) in &entries {
+        h.update(format!("{path}\0{id}\n"));
+    }
+    Some(h.finalize().iter().take(20).map(|b| format!("{b:02x}")).collect())
 }
 
 // ------------------------------------------------------------------ open prompts
