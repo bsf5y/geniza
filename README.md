@@ -72,3 +72,4 @@ live example. In a clone, `bin/geniza` stands in for an installed `geniza`.
 
   Each test runs `geniza` against a fresh temporary store (`MEMORY_DIR`), so the repository's own memory is never
   touched; see [`cli/README.md`](cli/README.md). One test uses Ruby, if installed, as an independent YAML parser.
+  CI (`.github/workflows/ci.yml`) runs the tests, clippy, rustfmt, an MSRV build, and `geniza check --history`.

@@ -118,6 +118,11 @@ cargo clippy --all-targets -- -D warnings    # lints are configured in Cargo.tom
 cargo fmt --check                            # formatting is rustfmt's, configured in rustfmt.toml
 ```
 
+CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)) runs all three on every push to `main`/`dev` and
+every pull request: tests on Linux and macOS, plus `cargo check` on the minimum Rust version (`rust-version`;
+keep the workflow's toolchain in step with it). It also builds the binary from the same commit and runs
+`geniza check --history` on this repository's own memory, so the audit never uses a stale build.
+
 - `tests/cli.rs` holds the CLI-level tests originally ported from the Python tool; `tests/cli_extended.rs` covers
   every other command and flag; `tests/sanitize.rs` covers terminal-escape injection via file names.
 - `tests/golden.rs` compares the files `index` writes (on a rich store and on a legacy layout) and `check`'s
