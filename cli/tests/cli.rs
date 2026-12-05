@@ -487,7 +487,7 @@ fn check_setup() -> Mem {
 #[test]
 fn check_tests_file_without_id() {
     let m = check_setup();
-    fs::write(m.dir.join("engrams/meta/stray.md"), "---\ntitle: Stray\n---\n\nhello\n").unwrap();
+    fs::write(m.dir.join("engrams/meta/stray.md"), "+++\ntitle = \"Stray\"\n+++\n\nhello\n").unwrap();
     has(&m.fails(&["check"]).stdout, "stray.md has no front matter `id`");
 }
 
@@ -502,12 +502,12 @@ fn check_tests_duplicate_id() {
 #[test]
 fn check_tests_missing_fields_and_bad_id() {
     let m = check_setup();
-    fs::write(m.dir.join("engrams/meta/bad.md"), "---\nid: not-a-uuid\nkind: note\n---\n\nx\n").unwrap();
+    fs::write(m.dir.join("engrams/meta/bad.md"), "+++\nid = \"not-a-uuid\"\nkind = \"note\"\n+++\n\nx\n").unwrap();
     let id = "018fd2a0-0001-7000-8000-000000000001";
-    fs::write(m.dir.join("engrams/meta/bare.md"), format!("---\nid: {id}\nkind: note\n---\n\nx\n")).unwrap();
+    fs::write(m.dir.join("engrams/meta/bare.md"), format!("+++\nid = \"{id}\"\nkind = \"note\"\n+++\n\nx\n")).unwrap();
     let r = m.fails(&["check"]);
-    has(&r.stdout, "bad.md: id 'not-a-uuid' is not a lowercase UUIDv7");
-    has(&r.stdout, "bare.md: missing required field(s): title, status, created, author");
+    has(&r.stdout, "bad.md: id: 'not-a-uuid' is not a lowercase UUIDv7");
+    has(&r.stdout, "bare.md: missing field `title`");
 }
 
 // ------------------------------------------------------------------ IndexTests

@@ -176,10 +176,10 @@ pub(crate) fn collect_ids(dir: &Path) -> Vec<String> {
             continue;
         }
         let text = String::from_utf8_lossy(&bytes);
-        if let Some(fm) = text.strip_prefix("---\n").and_then(|t| t.split("\n---\n").next())
-            && let Some(line) = fm.lines().find(|l| l.starts_with("id:"))
+        if let Some(fm) = text.strip_prefix("+++\n").and_then(|t| t.split("\n+++\n").next())
+            && let Some(id) = fm.lines().find_map(|l| l.strip_prefix("id = "))
         {
-            ids.push(line[3..].trim().trim_matches('"').to_string());
+            ids.push(id.trim().trim_matches('"').to_string());
         }
     }
     ids.sort();
@@ -216,8 +216,7 @@ impl Normalizer {
             (Regex::new(r"\b\d{4}/\d\d-\d\d\b").unwrap(), "<DATE>"),
             // refusals name the short ID of the item that was NOT written
             (Regex::new(r"(?m)^  [0-9a-f]{8} \((thought|engram)\)").unwrap(), "  <UNWRITTEN> ($1)"),
-            // a digest of only digits is written quoted, so that it stays a string
-            (Regex::new(r#"digest: "?[0-9a-f]{12}"?"#).unwrap(), "digest: <DIGEST>"),
+            (Regex::new(r#"digest = "[0-9a-f]{12}""#).unwrap(), "digest = <DIGEST>"),
             (Regex::new(r"digest `[0-9a-f]{12}`").unwrap(), "digest `<DIGEST>`"),
             (
                 Regex::new(r"[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}").unwrap(),
@@ -859,62 +858,105 @@ pub(crate) fn write_file(dir: &Path, rel: &str, text: &str) {
     std::fs::write(p, text).unwrap();
 }
 
-/// Legacy and unusual items no current writer produces: a revision thought, an orphan, aliases, a quoted title,
-/// a `Z` timestamp, an engram without formed_from, a misplaced thought, a link to a missing engram.
+/// Legacy and unusual items no current writer produces: a revision thought, an orphan, aliases, a comment, a
+/// multi-line list, a literal string, a `Z` timestamp, an engram without formed_from, a misplaced thought, a link to a missing engram.
 pub(crate) fn add_handcrafted(dir: &Path, n: &Names) {
+    // front matter: the common fields, then whatever else the item has
+    let fm = |id: &str, title: &str, kind: &str, status: &str, author: &str, created: &str, rest: &str, body: &str| {
+        format!(
+            "+++\nid = \"{id}\"\ntitle = \"{title}\"\nkind = \"{kind}\"\nstatus = \"{status}\"\n\
+             author = \"{author}\"\ncreated = {created}\n{rest}+++\n\n{body}"
+        )
+    };
     write_file(
         dir,
         "thoughts/2024/06-01/100000-11111111-legacy-revision-of-the-two-parents-note.md",
-        &format!(
-            "---\nid: {H_REV}\ntitle: Legacy revision of the two-parents note\nkind: revision\nstatus: recorded\n\
-         author: ai:legacy\ncreated: 2024-06-01T10:00:00+02:00\nparents: [{}]\nrevises: [{}]\ntags: []\n---\n\n\
-         # Legacy revision\n\nRevised the note.\n",
-            n["i1"], n["n3"]
+        &fm(
+            H_REV,
+            "Legacy revision of the two-parents note",
+            "revision",
+            "recorded",
+            "ai:legacy",
+            "2024-06-01T10:00:00+02:00",
+            &format!("parents = [\"{}\"]\nrevises = [\"{}\"]\n", n["i1"], n["n3"]),
+            "# Legacy revision\n\nRevised the note.\n",
         ),
     );
     write_file(
         dir,
         "thoughts/2024/06-01/110000-22222222-orphaned-note.md",
-        &format!(
-            "---\nid: {H_ORPHAN}\ntitle: Orphaned note\nkind: note\nstatus: recorded\nauthor: ai:legacy\n\
-         agent: abcdef-123456-7890\ncreated: 2024-06-01T11:00:00+02:00\nparents: [018fd2a0-9999-7999-8999-999999999999]\n\
-         tags: [legacy]  # a comment\n---\n\n# Orphaned note\n\nIts parent is gone. rust\n"
+        &fm(
+            H_ORPHAN,
+            "Orphaned note",
+            "note",
+            "recorded",
+            "ai:legacy",
+            "2024-06-01T11:00:00+02:00",
+            "agent = \"abcdef-123456-7890\"\nparents = [\"018fd2a0-9999-7999-8999-999999999999\"]\n\
+             tags = [\"legacy\"]  # a comment\n",
+            "# Orphaned note\n\nIts parent is gone. rust\n",
         ),
     );
     write_file(
         dir,
         "engrams/design/legacy-aliased-engram-33333333.md",
-        &format!(
-            "---\nid: {H_ALIASED}\naliases: [old-alias, \"Legacy: name\"]\ntitle: Legacy aliased engram\nkind: concept\n\
-         status: decided\nauthor: human:wes-cravens\ncreated: 2024-06-01T12:00:00+02:00\nformed_from: [{}]\n\
-         links: [part-of:{}, relates-to:018fd2a0-8888-7888-8888-888888888888]\ntags: [legacy, 'quoted tag']\n---\n\n\
-         # Legacy aliased engram\n\n## Open questions\n\n- Legacy open question?\n- ~~struck~~\n",
-            n["i1"], n["e1v3"]
+        &fm(
+            H_ALIASED,
+            "Legacy aliased engram",
+            "concept",
+            "decided",
+            "human:wes-cravens",
+            "2024-06-01T12:00:00+02:00",
+            &format!(
+                "aliases = [\"old-alias\", \"Legacy: name\"]\nformed_from = [\"{}\"]\n\
+                 links = [\n  {{ rel = \"part-of\", to = \"{}\" }},\n  \
+                 {{ rel = \"relates-to\", to = \"018fd2a0-8888-7888-8888-888888888888\" }},\n]\n\
+                 tags = [\"legacy\", 'quoted tag']\n",
+                n["i1"], n["e1v3"]
+            ),
+            "# Legacy aliased engram\n\n## Open questions\n\n- Legacy open question?\n- ~~struck~~\n",
         ),
     );
     write_file(
         dir,
         "thoughts/2024/06-02/083000-44444444-a-musing.md",
-        &format!(
-            "---\nid: {H_MUSING}\ntitle: \"A musing: with a colon\"\nkind: note\nstatus: recorded\nauthor: human:someone\n\
-         created: 2024-06-02T08:30:00Z\nparents: []\ntags: []\n---\n\n# A musing\n\n## Summary\n\nA gist paragraph.\n"
+        &fm(
+            H_MUSING,
+            "A musing: with a colon",
+            "note",
+            "recorded",
+            "human:someone",
+            "2024-06-02T08:30:00Z",
+            "",
+            "# A musing\n\n## Summary\n\nA gist paragraph.\n",
         ),
     );
     write_file(
         dir,
         "engrams/untethered-theory-55555555.md",
-        &format!(
-            "---\nid: {H_THEORY}\ntitle: Untethered theory\nkind: concept\nstatus: exploring\nauthor: ai:legacy\n\
-         created: 2024-06-03T09:00:00-05:00\ntags: [deploy]\n---\n\n# Untethered theory\n\nNo source.\n"
+        &fm(
+            H_THEORY,
+            "Untethered theory",
+            "concept",
+            "exploring",
+            "ai:legacy",
+            "2024-06-03T09:00:00-05:00",
+            "tags = [\"deploy\"]\n",
+            "# Untethered theory\n\nNo source.\n",
         ),
     );
     write_file(
         dir,
         "thoughts/2020/01-01/120000-66666666-misplaced-note.md",
-        &format!(
-            "---\nid: {H_MISPLACED}\ntitle: Misplaced note\nkind: note\nstatus: recorded\nauthor: ai:legacy\n\
-         created: 2024-06-04T12:00:00+00:00\nparents: [{}]\ntags: []\n---\n\n# Misplaced\n",
-            n["e7"]
+        &fm(
+            H_MISPLACED,
+            "Misplaced note",
+            "note",
+            "recorded",
+            "ai:legacy",
+            "2024-06-04T12:00:00+00:00",
+            &format!("parents = [\"{}\"]\n", n["e7"]),
+            "# Misplaced\n",
         ),
     );
 }
@@ -978,7 +1020,7 @@ pub(crate) fn legacy_layout_store(side: &Side) -> Mem {
     // legacy names, a misplaced date dir, an engram in a hand-made topic without README, an empty date dir
     for p in m.files("") {
         let text = std::fs::read_to_string(&p).unwrap();
-        let id = text.lines().find(|l| l.starts_with("id:")).unwrap()[3..].trim().to_string();
+        let id = text.lines().find_map(|l| l.strip_prefix("id = ")).unwrap().trim_matches('"').to_string();
         let dest = p.parent().unwrap().join(format!("{id}-legacy.md"));
         git(&m.dir, &["mv", p.to_str().unwrap(), dest.to_str().unwrap()]);
     }
@@ -1024,50 +1066,90 @@ pub(crate) fn broken_store(side: &Side) -> (Mem, String) {
     ]);
     commit(&m.dir, "store");
     // A thought's front matter; `efm` is an engram's. Each bad file below has one fault.
+    let id_of = |n: u32| format!("018fd2a0-{n:04x}-7000-8000-{n:012x}");
     let fm = |n: u32, kind: &str, extra: &str| {
-        let id = format!("018fd2a0-{n:04x}-7000-8000-{n:012x}");
+        let id = id_of(n);
         format!(
-            "---\nid: {id}\ntitle: T {id}\nkind: {kind}\nstatus: recorded\nauthor: ai:x\ncreated: 2024-01-01T00:00:00+00:00\n{extra}---\n\nbody\n"
+            "+++\nid = \"{id}\"\ntitle = \"T {id}\"\nkind = \"{kind}\"\nstatus = \"recorded\"\nauthor = \"ai:x\"\n\
+             created = 2024-01-01T00:00:00+00:00\n{extra}+++\n\nbody\n"
         )
     };
-    let efm = |n: u32, extra: &str| fm(n, "note", extra).replace("status: recorded", "status: exploring");
-    let id_of = |n: u32| format!("018fd2a0-{n:04x}-7000-8000-{n:012x}");
+    let efm = |n: u32, extra: &str| fm(n, "note", extra).replace("\"recorded\"", "\"exploring\"");
+    let q = |id: &str| format!("\"{id}\"");
+    let link = |rel: &str, to: &str| format!("{{ rel = \"{rel}\", to = \"{to}\" }}");
     let bad = |name: &str, text: &str| write_file(&m.dir, &format!("thoughts/2024/bad/{name}.md"), text);
     let bad_engram = |name: &str, text: &str| write_file(&m.dir, &format!("engrams/{name}.md"), text);
     // files that are not memory items at all
     bad("no-id", "no front matter\n");
+    bad("yaml", &format!("---\nid: {}\ntitle: Old format\nkind: note\n---\n\nbody\n", id_of(0x30)));
     let child = m.files("thoughts").into_iter().find(|p| p.to_string_lossy().contains(&short(&n1))).unwrap();
     std::fs::copy(&child, m.dir.join("thoughts/2024/bad/duplicate.md")).unwrap();
     // files a strict parse rejects
-    bad_engram("bad-uuid", "---\nid: NOT-A-UUID\ntitle: Bad\nkind: note\n---\n");
-    bad_engram("bad-missing", &format!("---\nid: {}\nkind: note\n---\n", id_of(0x10)));
-    bad_engram("bad-created", &efm(0x11, "").replace("2024-01-01T00:00:00+00:00", "yesterday"));
-    bad_engram("bad-kind", &efm(0x12, "").replace("kind: note", "kind: theory"));
-    bad_engram("bad-status", &efm(0x13, "").replace("status: exploring", "status: finished"));
-    bad_engram("bad-author", &efm(0x14, "").replace("author: ai:x", "author: someone"));
-    bad_engram("bad-parents", &efm(0x15, &format!("formed_from: [{i1}]\nparents: [{i1}]\n")));
-    bad_engram("bad-relation", &efm(0x16, &format!("formed_from: [{i1}]\nlinks: [bogus:{e1}]\n")));
-    bad_engram("bad-ref", &efm(0x17, "formed_from: [T0001]\n"));
+    bad_engram("bad-uuid", "+++\nid = \"NOT-A-UUID\"\ntitle = \"Bad\"\nkind = \"note\"\n+++\n");
+    bad_engram("bad-missing", &format!("+++\nid = {}\nkind = \"note\"\n+++\n", q(&id_of(0x10))));
+    bad_engram("bad-created", &efm(0x11, "").replace("2024-01-01T00:00:00+00:00", "\"yesterday\""));
+    bad_engram("bad-kind", &efm(0x12, "").replace("\"note\"", "\"theory\""));
+    bad_engram("bad-status", &efm(0x13, "").replace("\"exploring\"", "\"finished\""));
+    bad_engram("bad-author", &efm(0x14, "").replace("ai:x", "someone"));
+    bad_engram("bad-parents", &efm(0x15, &format!("formed_from = [{}]\nparents = [{}]\n", q(&i1), q(&i1))));
+    bad_engram("bad-relation", &efm(0x16, &format!("formed_from = [{}]\nlinks = [{}]\n", q(&i1), link("bogus", &e1))));
+    bad_engram("bad-ref", &efm(0x17, "formed_from = [\"T0001\"]\n"));
+    bad_engram("bad-date", &efm(0x18, "").replace("T00:00:00+00:00", ""));
+    bad_engram("bad-syntax", &efm(0x19, "tags = [\"open\n"));
     bad("unknown-kind", &fm(0x20, "musing", ""));
-    bad("unknown-field", &fm(0x21, "note", "mood: fine\n"));
-    bad("links", &fm(0x22, "note", &format!("links: [relates-to:{e1}]\n")));
-    bad("wrong-kind-field", &fm(0x23, "note", "sets: decided\n"));
-    bad("status-superseded", &fm(0x24, "status", &format!("subject: {e1}\nsets: superseded\n")));
-    bad("status-no-subject", &fm(0x25, "status", "sets: decided\n"));
-    bad("link-bogus", &fm(0x26, "link", &format!("subject: {e1}\nasserts: [bogus:{e2}]\n")));
-    bad("thought-status", &fm(0x27, "note", "").replace("status: recorded", "status: decided"));
+    bad("unknown-field", &fm(0x21, "note", "mood = \"fine\"\n"));
+    bad("links", &fm(0x22, "note", &format!("links = [{}]\n", link("relates-to", &e1))));
+    bad("wrong-kind-field", &fm(0x23, "note", "sets = \"decided\"\n"));
+    bad("status-superseded", &fm(0x24, "status", &format!("subject = {}\nsets = \"superseded\"\n", q(&e1))));
+    bad("status-no-subject", &fm(0x25, "status", "sets = \"decided\"\n"));
+    bad("link-bogus", &fm(0x26, "link", &format!("subject = {}\nasserts = [{}]\n", q(&e1), link("bogus", &e2))));
+    bad("thought-status", &fm(0x27, "note", "").replace("\"recorded\"", "\"decided\""));
+    bad("old-link-form", &fm(0x28, "link", &format!("subject = {}\nasserts = [\"refines:{e2}\"]\n", q(&e1))));
     // files that parse, in a store that is invalid as a whole
-    bad("cyc-a", &fm(2, "note", &format!("parents: [{}]\n", id_of(3))));
-    bad("cyc-b", &fm(3, "note", &format!("parents: [{}]\n", id_of(2))));
-    bad_engram("part-a", &efm(4, &format!("formed_from: [{i1}]\nlinks: [part-of:{}]\n", id_of(5))));
-    bad_engram("part-b", &efm(5, &format!("formed_from: [{i1}]\nlinks: [part-of:{}, relates-to:{i1}]\n", id_of(4))));
-    bad_engram("self-link", &efm(6, &format!("formed_from: [{e1}]\nlinks: [refines:{}]\n", id_of(6))));
-    bad("status", &fm(7, "status", &format!("subject: {i1}\nsets: decided\n")));
-    bad("link", &fm(8, "link", &format!("subject: {e1}\nasserts: [refines:{e1}, relates-to:{n1}]\n")));
-    bad("summary", &fm(9, "summary", &format!("summarizes: [{}]\nview: --thoughts\n", id_of(0x99))));
-    bad("sup", &fm(10, "resolution", &format!("supersedes: [{e1}]\nresolves: [{i1}#abcdef]\nanswer: {n1}\n")));
-    bad("rev-a", &fm(11, "revision", &format!("parents: [{i1}]\nrevises: [{n1}]\n")));
-    bad("rev-b", &fm(12, "revision", &format!("parents: [{i1}]\nrevises: [{}]\n", id_of(11))));
+    bad("cyc-a", &fm(2, "note", &format!("parents = [{}]\n", q(&id_of(3)))));
+    bad("cyc-b", &fm(3, "note", &format!("parents = [{}]\n", q(&id_of(2)))));
+    bad_engram("part-a", &efm(4, &format!("formed_from = [{}]\nlinks = [{}]\n", q(&i1), link("part-of", &id_of(5)))));
+    bad_engram(
+        "part-b",
+        &efm(
+            5,
+            &format!(
+                "formed_from = [{}]\nlinks = [{}, {}]\n",
+                q(&i1),
+                link("part-of", &id_of(4)),
+                link("relates-to", &i1)
+            ),
+        ),
+    );
+    bad_engram(
+        "self-link",
+        &efm(6, &format!("formed_from = [{}]\nlinks = [{}]\n", q(&e1), link("refines", &id_of(6)))),
+    );
+    bad("status", &fm(7, "status", &format!("subject = {}\nsets = \"decided\"\n", q(&i1))));
+    bad(
+        "link",
+        &fm(
+            8,
+            "link",
+            &format!("subject = {}\nasserts = [{}, {}]\n", q(&e1), link("refines", &e1), link("relates-to", &n1)),
+        ),
+    );
+    bad("summary", &fm(9, "summary", &format!("summarizes = [{}]\nview = \"--thoughts\"\n", q(&id_of(0x99)))));
+    bad(
+        "sup",
+        &fm(
+            10,
+            "resolution",
+            &format!(
+                "supersedes = [{}]\nresolves = [{{ item = {}, question = \"abcdef\" }}]\nanswer = {}\n",
+                q(&e1),
+                q(&i1),
+                q(&n1)
+            ),
+        ),
+    );
+    bad("rev-a", &fm(11, "revision", &format!("parents = [{}]\nrevises = [{}]\n", q(&i1), q(&n1))));
+    bad("rev-b", &fm(12, "revision", &format!("parents = [{}]\nrevises = [{}]\n", q(&i1), q(&id_of(11)))));
     std::fs::create_dir_all(m.dir.join("thoughts/2024/bad/dir.md")).unwrap();
     // edit (unstaged), edit (staged), delete
     let e1p = m.files("engrams").into_iter().find(|p| p.to_string_lossy().contains(&short(&e1))).unwrap();

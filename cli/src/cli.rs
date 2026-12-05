@@ -100,6 +100,9 @@ pub(crate) enum Command {
     Index,
     /// Commit new memory on its own, with a `mem:` message (run by a Claude Code Stop hook)
     Commit(CommitArgs),
+    /// One-time: convert every memory file's front matter from YAML to TOML
+    #[command(hide = true)]
+    MigrateToml(crate::commands::migrate::MigrateArgs),
 }
 
 // ------------------------------------------------------------------ dispatch
@@ -126,6 +129,7 @@ impl Command {
             | Command::Refresh(_)
             | Command::Topic(_)
             | Command::Index
+            | Command::MigrateToml(_)
             | Command::Commit(_) => true,
             Command::Engram(e) => !matches!(e, EngramCommand::Show(_)),
             Command::Tree(_)
@@ -195,6 +199,7 @@ fn dispatch(p: &Paths, cmd: Command) -> Result<ExitCode> {
         Command::MergeDriver(a) => merge_driver::run(&a),
         Command::Index => ok(index::run(p)),
         Command::Commit(a) => ok(commit::run(p, &a)),
+        Command::MigrateToml(a) => ok(crate::commands::migrate::run(p, &a)),
     }
 }
 

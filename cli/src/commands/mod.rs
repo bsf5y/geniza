@@ -13,6 +13,7 @@ pub(crate) mod index;
 pub(crate) mod init;
 pub(crate) mod memory;
 pub(crate) mod merge_driver;
+pub(crate) mod migrate;
 pub(crate) mod new;
 pub(crate) mod orient;
 pub(crate) mod questions;

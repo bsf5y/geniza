@@ -9,6 +9,7 @@ mod cli;
 mod commands;
 mod frontmatter;
 mod ledger;
+mod legacy_yaml;
 mod model;
 mod output;
 mod paths;

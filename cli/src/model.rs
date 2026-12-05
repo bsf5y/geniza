@@ -11,6 +11,18 @@ use std::path::PathBuf;
 /// Characters of an ID shown as its short form (the last ones: the random part of a UUIDv7).
 pub(crate) const SHORT: usize = 8;
 
+/// Read a value from front matter as a string, through its own parser.
+macro_rules! read_as_text {
+    ($t:ty, $parse:expr) => {
+        impl<'de> serde::Deserialize<'de> for $t {
+            fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+                let s = <String as serde::Deserialize>::deserialize(d)?;
+                $parse(&s).map_err(serde::de::Error::custom)
+            }
+        }
+    };
+}
+
 // ------------------------------------------------------------------ identifiers
 
 /// A memory item's ID: a UUIDv7, so IDs sort in creation order.
@@ -58,6 +70,8 @@ impl fmt::Display for Id {
         write!(f, "{}", self.0.hyphenated())
     }
 }
+
+read_as_text!(Id, Id::parse);
 
 // ------------------------------------------------------------------ timestamps
 
@@ -107,6 +121,14 @@ impl fmt::Display for Stamp {
     }
 }
 
+/// In front matter a timestamp is a TOML offset date-time, not a string.
+impl<'de> serde::Deserialize<'de> for Stamp {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let at = <toml::value::Datetime as serde::Deserialize>::deserialize(d)?;
+        Stamp::parse(&at.to_string()).map_err(serde::de::Error::custom)
+    }
+}
+
 // ------------------------------------------------------------------ string enums
 
 /// A value written as one of a fixed set of words.
@@ -145,6 +167,11 @@ macro_rules! word_enum {
                 self.name()
             }
         }
+
+        read_as_text!($name, |s: &str| {
+            <$name as Word>::parse(s)
+                .ok_or_else(|| format!("'{s}' is not one of {}", <$name as Word>::list(<$name>::ALL)))
+        });
 
         impl std::fmt::Display for $name {
             fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -375,13 +402,23 @@ impl fmt::Display for Author {
     }
 }
 
+read_as_text!(Author, Author::parse);
+
 // ------------------------------------------------------------------ references
 
 /// A relation from one engram to another.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct Link {
+    #[serde(deserialize_with = "relation")]
     pub(crate) rel: Relation,
     pub(crate) to: Id,
+}
+
+/// A relation, with the allowed names in the error.
+fn relation<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Relation, D::Error> {
+    let s = <String as serde::Deserialize>::deserialize(d)?;
+    Relation::need(&s).map_err(serde::de::Error::custom)
 }
 
 impl fmt::Display for Link {
@@ -392,7 +429,8 @@ impl fmt::Display for Link {
 
 /// A question: a bullet under `## Open questions` in an item's body (by the hash of its text), or the item
 /// itself when it is a question thought.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct QuestionRef {
     pub(crate) item: Id,
     pub(crate) question: Option<String>,
@@ -408,7 +446,8 @@ impl fmt::Display for QuestionRef {
 }
 
 /// An artifact file an engram carries: its path under the memory root and its sha256.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct FileRef {
     pub(crate) path: String,
     pub(crate) sha256: String,

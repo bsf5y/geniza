@@ -143,7 +143,7 @@ pub(crate) fn make(p: &Paths, who: &Who, tags: &[String], m: Make) -> Result<Ite
         recorded_by,
         created: Stamp::now(),
         updated: None,
-        tags: tags.to_vec(),
+        tags: tags.iter().map(|t| clean(t)).collect(),
         data: m.data,
     })
 }

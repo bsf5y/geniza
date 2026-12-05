@@ -71,19 +71,15 @@ The directory tree is the core topology; `links` add further structure. Conventi
 
 Up: [engrams index](../INDEX.md).
 === engrams/handmade/root-eng-<S4>.md
----
-id: <ID4>
-aliases: []
-title: Root eng
-kind: note
-status: exploring
-author: ai:test
-agent:
-created: <TS>
-formed_from: [<ID1>]
-links: []
-tags: []
----
++++
+id = "<ID4>"
+title = "Root eng"
+kind = "note"
+status = "exploring"
+author = "ai:test"
+created = <TS>
+formed_from = ["<ID1>"]
++++
 
 # Root eng
 
@@ -107,19 +103,15 @@ over two lines.
 
 Up: [engrams index](../INDEX.md).
 === engrams/t/eng-pipe-<S3>.md
----
-id: <ID3>
-aliases: []
-title: "Eng | pipe"
-kind: decision
-status: exploring
-author: ai:test
-agent:
-created: <TS>
-formed_from: [<ID0>]
-links: []
-tags: []
----
++++
+id = "<ID3>"
+title = "Eng | pipe"
+kind = "decision"
+status = "exploring"
+author = "ai:test"
+created = <TS>
+formed_from = ["<ID0>"]
++++
 
 # Eng | pipe
 
@@ -134,18 +126,14 @@ Body.
 === thoughts/2026/
 === thoughts/<DATE>/
 === thoughts/<DATE>/<HMS>-<S0>-hello-legacy.md
----
-id: <ID0>
-aliases: []
-title: "Hello: legacy"
-kind: input
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: []
-tags: []
----
++++
+id = "<ID0>"
+title = "Hello: legacy"
+kind = "input"
+status = "recorded"
+author = "ai:test"
+created = <TS>
++++
 
 # Hello: legacy
 
@@ -153,18 +141,15 @@ tags: []
 
 
 === thoughts/<DATE>/<HMS>-<S1>-child-note.md
----
-id: <ID1>
-aliases: []
-title: Child note
-kind: note
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID0>]
-tags: []
----
++++
+id = "<ID1>"
+title = "Child note"
+kind = "note"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID0>"]
++++
 
 # Child note
 
@@ -172,19 +157,16 @@ tags: []
 
 
 === thoughts/<DATE>/<HMS>-<S2>-created-topic-t.md
----
-id: <ID2>
-aliases: []
-title: Created topic t/
-kind: topology
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID0>]
-to: t/
-tags: []
----
++++
+id = "<ID2>"
+title = "Created topic t/"
+kind = "topology"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID0>"]
+to = "t/"
++++
 
 # Created topic t/
 
@@ -192,22 +174,20 @@ tags: []
 
 Topic t.
 === thoughts/<DATE>/<HMS>-<S5>-all.md
----
-id: <ID5>
-aliases: []
-title: All
-kind: summary
-status: recorded
-author: ai:test
-agent:
-created: <TS>
-parents: [<ID0>]
-summarizes: [<ID3>, <ID4>]
-view: "--engrams"
-materialized: <TS>
-digest: <DIGEST>
-tags: [summary]
----
++++
+id = "<ID5>"
+title = "All"
+kind = "summary"
+status = "recorded"
+author = "ai:test"
+created = <TS>
+parents = ["<ID0>"]
+summarizes = ["<ID3>", "<ID4>"]
+view = "--engrams"
+materialized = <TS>
+digest = <DIGEST>
+tags = ["summary"]
++++
 
 # All
 
