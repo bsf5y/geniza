@@ -20,6 +20,7 @@ pub(crate) mod search;
 pub(crate) mod sessions;
 pub(crate) mod setup;
 pub(crate) mod show;
+pub(crate) mod skip;
 pub(crate) mod summaries;
 pub(crate) mod topic;
 pub(crate) mod tree;

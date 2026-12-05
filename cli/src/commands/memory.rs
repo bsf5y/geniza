@@ -1,8 +1,8 @@
 //! `geniza memory on|off|status`: the per-clone switch for recording memory (see `crate::recording`).
 
+use crate::capture::items_of;
 use crate::commands::args::{Output, Who};
 use crate::commands::common::{Make, current_session, make, print_json};
-use crate::commands::sessions::items_of;
 use crate::ledger::{self, Event, Session};
 use crate::output::outln;
 use crate::paths::Paths;

@@ -4,6 +4,7 @@
 //! and `engrams/` (episodic memory). Memory is immutable: every change is a new record, and state such as
 //! supersession, status, and resolution is derived from the records.
 
+mod capture;
 mod cli;
 mod commands;
 mod frontmatter;

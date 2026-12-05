@@ -17,6 +17,7 @@ use crate::commands::search::{self, SearchArgs};
 use crate::commands::sessions::{self, SessionsArgs};
 use crate::commands::setup;
 use crate::commands::show::{self, ShowArgs};
+use crate::commands::skip::{self, SkipArgs};
 use crate::commands::summaries::{self, RefreshArgs, SummariesArgs, SummarizeArgs};
 use crate::commands::topic::{self, TopicCommand};
 use crate::commands::tree::{self, TreeArgs};
@@ -81,6 +82,8 @@ pub(crate) enum Command {
     Memory(MemoryCommand),
     /// Claude Code sessions in this clone (from the session ledger): spans, prompts, items, gaps
     Sessions(SessionsArgs),
+    /// Mark logged prompts as having nothing to record, so the Stop hook's gap check stays quiet about them
+    Skip(SkipArgs),
     /// The current thinker's `agent` path (and, with --child, the one to give a sub-agent)
     Whoami(WhoamiArgs),
     /// Run by Claude Code hooks: log a session event, print the recording canary (never fails)
@@ -136,6 +139,7 @@ impl Command {
             | Command::Check(_)
             | Command::Memory(_)
             | Command::Sessions(_)
+            | Command::Skip(_)
             | Command::Whoami(_)
             | Command::Hook(_)
             | Command::Init(_)
@@ -180,6 +184,7 @@ fn dispatch(p: &Paths, cmd: Command) -> Result<ExitCode> {
         Command::Check(a) => check::run(p, &a),
         Command::Memory(m) => ok(memory::run(p, &m)),
         Command::Sessions(a) => ok(sessions::run(p, &a)),
+        Command::Skip(a) => ok(skip::run(p, &a)),
         Command::Whoami(a) => ok(whoami::run(p, &a)),
         Command::Hook(a) => {
             hook::run(p, &a);

@@ -2,7 +2,10 @@
 //! never committed (`<git common dir>/geniza/sessions.jsonl`, shared by worktrees), append-only, one JSON event per
 //! line, written by `geniza hook` and `geniza memory`. See the session definition engram (b4506412): a session is
 //! one Claude Code `session_id`; each SessionStart opens a segment of it; a gap is work (prompts) while recording
-//! was off.
+//! was off. Since the capture decision (43327688) it also holds each prompt's text under a short key, the paths the
+//! agent's tools changed, and a content hash of the working tree per turn, so the Stop hook can find turns that
+//! changed something durable while nothing was recorded (see `capture`). Being per clone and never committed, it is
+//! where prompt text can live without entering the immutable store; it is created readable by its owner only.
 
 use crate::paths::Paths;
 use crate::setup::git_layout;
@@ -24,15 +27,31 @@ pub(crate) fn path(p: &Paths) -> Option<PathBuf> {
 pub(crate) struct Event {
     /// RFC 3339 with milliseconds (older lines have whole seconds), so turn latency can be measured.
     pub(crate) ts: String,
-    /// session-start, prompt, stop, session-end, subagent-start, subagent-stop, memory-off, memory-on
+    /// session-start, prompt, stop, session-end, subagent-start, subagent-stop, memory-off, memory-on, tool (a
+    /// tool that may change files ran), input (`new --from-prompt` recorded a prompt), skip (`geniza skip`)
     pub(crate) event: String,
     pub(crate) session: String,
-    /// SessionStart `source` or SessionEnd `reason`
+    /// SessionStart `source`, SessionEnd `reason`, the tool's name, a skip's reason, or `nudge` on a Stop the gap
+    /// check held back
     pub(crate) detail: String,
     pub(crate) agent_id: String,
     pub(crate) agent_type: String,
     /// Whether memory was being recorded when the event happened.
     pub(crate) recording: bool,
+    /// The prompt key (`p-3f2a9c`) on prompt, input, and skip events.
+    pub(crate) key: String,
+    /// The prompt's text, word for word (prompt events while recording is on).
+    pub(crate) text: String,
+    /// The working tree's content hash, or `unknown` (prompt and Stop events; see `capture::content_hash`).
+    pub(crate) tree: String,
+    /// Files a tool wrote (tool events).
+    pub(crate) paths: Vec<String>,
+    /// Whether the turn changed something durable (Stop events; None: not checked).
+    pub(crate) changed: Option<bool>,
+    /// The input thought a prompt became (input events).
+    pub(crate) item: String,
+    /// Prompt keys still unrecorded when the session ended (session-end events).
+    pub(crate) keys: Vec<String>,
 }
 
 impl Event {
@@ -45,6 +64,13 @@ impl Event {
             agent_id: String::new(),
             agent_type: String::new(),
             recording,
+            key: String::new(),
+            text: String::new(),
+            tree: String::new(),
+            paths: vec![],
+            changed: None,
+            item: String::new(),
+            keys: vec![],
         }
     }
 
@@ -53,17 +79,42 @@ impl Event {
         m.insert("ts".into(), json!(self.ts));
         m.insert("event".into(), json!(self.event));
         m.insert("session".into(), json!(self.session));
-        for (k, v) in [("detail", &self.detail), ("agent_id", &self.agent_id), ("agent_type", &self.agent_type)] {
+        for (k, v) in [
+            ("detail", &self.detail),
+            ("agent_id", &self.agent_id),
+            ("agent_type", &self.agent_type),
+            ("key", &self.key),
+            ("item", &self.item),
+            ("tree", &self.tree),
+        ] {
             if !v.is_empty() {
                 m.insert(k.into(), json!(v));
             }
         }
+        for (k, v) in [("paths", &self.paths), ("keys", &self.keys)] {
+            if !v.is_empty() {
+                m.insert(k.into(), json!(v));
+            }
+        }
+        if let Some(c) = self.changed {
+            m.insert("changed".into(), json!(c));
+        }
         m.insert("recording".into(), json!(self.recording));
+        // last, so a line can be read at a glance before the (possibly long) prompt
+        if !self.text.is_empty() {
+            m.insert("text".into(), json!(self.text));
+        }
         Value::Object(m)
     }
 
     fn from_json(v: &Value) -> Option<Event> {
         let s = |k: &str| v.get(k).and_then(Value::as_str).unwrap_or_default().to_string();
+        let list = |k: &str| -> Vec<String> {
+            v.get(k)
+                .and_then(Value::as_array)
+                .map(|a| a.iter().filter_map(Value::as_str).map(str::to_string).collect())
+                .unwrap_or_default()
+        };
         let e = Event {
             ts: s("ts"),
             event: s("event"),
@@ -72,17 +123,26 @@ impl Event {
             agent_id: s("agent_id"),
             agent_type: s("agent_type"),
             recording: v.get("recording").and_then(Value::as_bool).unwrap_or(true),
+            key: s("key"),
+            text: s("text"),
+            tree: s("tree"),
+            paths: list("paths"),
+            changed: v.get("changed").and_then(Value::as_bool),
+            item: s("item"),
+            keys: list("keys"),
         };
         (instant(&e.ts).is_some() && !e.event.is_empty()).then_some(e)
     }
 
-    fn at(&self) -> Timestamp {
+    pub(crate) fn at(&self) -> Timestamp {
         instant(&self.ts).unwrap_or_default()
     }
 }
 
-/// Append an event: one write of one line, so concurrent sessions can share the file without a lock.
+/// Append an event: one write of one line, so concurrent sessions can share the file without a lock. The file
+/// holds prompt text, so it is made (and kept) readable by its owner only.
 pub(crate) fn append(p: &Paths, e: &Event) -> Result<()> {
+    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
     let Some(path) = path(p) else { return Ok(()) };
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).with_context(|| format!("cannot create {}", dir.display()))?;
@@ -90,8 +150,14 @@ pub(crate) fn append(p: &Paths, e: &Event) -> Result<()> {
     let mut f = std::fs::OpenOptions::new()
         .append(true)
         .create(true)
+        .mode(0o600)
         .open(&path)
         .with_context(|| format!("cannot open {}", path.display()))?;
+    if let Ok(m) = f.metadata()
+        && m.permissions().mode() & 0o077 != 0
+    {
+        let _ = f.set_permissions(std::fs::Permissions::from_mode(0o600));
+    }
     f.write_all(format!("{}\n", e.to_json()).as_bytes()).with_context(|| format!("cannot write {}", path.display()))
 }
 
@@ -136,6 +202,10 @@ pub(crate) struct Segment {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Turn {
     pub(crate) prompt: String,
+    /// The prompt's key; empty for prompts logged before keys existed, or while recording was off.
+    pub(crate) key: String,
+    /// From the Stop that ended the turn: whether it changed something durable (None: not checked).
+    pub(crate) changed: Option<bool>,
     /// None if the turn never reached a Stop: interrupted, cut off by the session's end, a new segment, or the
     /// next prompt, or still running.
     pub(crate) stop: Option<String>,
@@ -194,13 +264,20 @@ impl Session {
     }
 }
 
+/// Events that belong to a session's own timeline (not `memory-*` switches, nor the `input`/`skip` acts that
+/// commands log about a prompt).
+fn in_timeline(e: &Event) -> bool {
+    !e.session.is_empty() && !e.event.starts_with("memory-") && !matches!(e.event.as_str(), "input" | "skip")
+}
+
 /// Group events into sessions (ordered by first event) and their segments. A turn runs from a prompt to the
-/// session's first Stop after it; a session start or end, or the next prompt, before that Stop leaves it
-/// unfinished. Stops with no prompt waiting (such as a reply to a background task) are not turns.
+/// session's first Stop after it that let the agent stop (a Stop the gap check held back with a nudge continues
+/// the turn); a session start or end, or the next prompt, before that Stop leaves it unfinished. Stops with no
+/// prompt waiting (such as a reply to a background task) are not turns.
 pub(crate) fn sessions(events: &[Event]) -> Vec<Session> {
     let mut out: Vec<Session> = vec![];
     let mut waiting: Vec<bool> = vec![]; // per session: its last turn still awaits a Stop
-    for e in events.iter().filter(|e| !e.session.is_empty() && !e.event.starts_with("memory-")) {
+    for e in events.iter().filter(|e| in_timeline(e)) {
         let k = match out.iter().position(|s| s.id == e.session) {
             Some(k) => k,
             None => {
@@ -228,7 +305,7 @@ pub(crate) fn sessions(events: &[Event]) -> Vec<Session> {
             "prompt" => {
                 g.prompts += 1;
                 s.prompts += 1;
-                s.turns.push(Turn { prompt: e.ts.clone(), stop: None });
+                s.turns.push(Turn { prompt: e.ts.clone(), key: e.key.clone(), changed: None, stop: None });
                 waiting[k] = true;
                 if !e.recording {
                     s.off_prompts.push(e.ts.clone());
@@ -236,9 +313,12 @@ pub(crate) fn sessions(events: &[Event]) -> Vec<Session> {
             }
             "stop" if waiting[k] => {
                 if let Some(t) = s.turns.last_mut() {
-                    t.stop = Some(e.ts.clone());
+                    t.changed = t.changed.or(e.changed);
+                    if e.detail != "nudge" {
+                        t.stop = Some(e.ts.clone());
+                    }
                 }
-                waiting[k] = false;
+                waiting[k] = e.detail == "nudge";
             }
             "session-start" => waiting[k] = false,
             "session-end" => {
@@ -268,12 +348,8 @@ mod tests {
     fn ev(ts: &str, event: &str, session: &str, detail: &str, recording: bool) -> Event {
         Event {
             ts: format!("2026-12-04T{ts}:00-06:00"),
-            event: event.into(),
-            session: session.into(),
             detail: detail.into(),
-            agent_id: String::new(),
-            agent_type: String::new(),
-            recording,
+            ..Event::now(event, session, recording)
         }
     }
 

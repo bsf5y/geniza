@@ -26,8 +26,8 @@ what is missing, reporting each step:
 - **Agent instructions:** a memory section (between `<!-- geniza: begin … -->` and `<!-- geniza: end -->`) appended
   to `AGENTS.md`, else to `CLAUDE.md`, else to a new `AGENTS.md`. Never added twice (`--no-agents` skips it).
 - **Claude Code hooks:** `geniza hook <event>` entries in `.claude/settings.json` for the session ledger, the
-  recording canary, and the `orient` overview at session start, added beside whatever is there
-  (`--no-claude-hooks` skips them).
+  recording canary, the `orient` overview at session start, and capture (see below), added beside whatever is
+  there (`--no-claude-hooks` skips them).
 - **The clone:** what `geniza setup` does (links the hooks from `.git/hooks`, configures
   `merge.geniza.driver = geniza merge-driver %O %A %B %P`), then `geniza index`.
 
@@ -64,9 +64,9 @@ A session is one Claude Code `session_id`. Each SessionStart opens a *segment* o
 
 - **Ledger:** the Claude Code hooks in `.claude/settings.json` run `geniza hook <event>` (hidden from help; it
   never fails). It appends one JSON line per event to `<git common dir>/geniza/sessions.jsonl`, which is per clone
-  and never committed: session start and end, each prompt (its time only, never its text), each Stop (the agent
-  finished its turn), subagent start and stop, and whether recording was on. Times are to the millisecond.
-  `memory off` and `memory on` add markers.
+  and never committed, and readable by its owner only: session start and end, each prompt, each Stop (the agent
+  finished its turn), subagent start and stop, the files the agent's tools wrote, and whether recording was on.
+  Times are to the millisecond. `memory off` and `memory on` add markers.
 - **Session ID:** the SessionStart hook also exports `GENIZA_SESSION` (the hook's authoritative `session_id`)
   through `CLAUDE_ENV_FILE`. Items are stamped from it, or from `$CLAUDE_CODE_SESSION_ID`, which can be stale after
   `--continue`. Inputs that an AI records for a human are stamped too.
@@ -74,10 +74,11 @@ A session is one Claude Code `session_id`. Each SessionStart opens a *segment* o
   `startup`, `clear`, and `compact`, so the agent need not run it. It skips `resume` and `fork`, whose transcripts
   already carry it, unless Claude Code reports the session idle for an hour or more (`seconds_since_last_response`):
   other sessions may have recorded memory since.
-- **Queries:** `geniza sessions [--gaps] [--turns] [--since …] [--json]` lists sessions with their segments,
-  prompts, subagents, items, turn latency, and gap. `search --agent <fragment>` finds what a session and its
+- **Queries:** `geniza sessions [--gaps] [--turns] [--unrecorded] [--since …] [--json]` lists sessions with their
+  segments, prompts, subagents, items, turn latency, gap, and unrecorded prompts. `search --agent <fragment>` finds what a session and its
   sub-agents recorded.
-- **Turn latency:** a turn runs from a prompt to the session's first Stop after it: how long the human waited.
+- **Turn latency:** a turn runs from a prompt to the session's first Stop after it that let the agent stop (a Stop
+  the capture check held back continues the turn): how long the human waited.
   `sessions` shows the median and maximum over finished turns, and `--turns` lists each one. A turn with no Stop
   before the next prompt or the session's end or next segment (an interrupt, an exit, or still running) is
   *unfinished* and left out of the figures. A Stop with no prompt waiting (a reply to a background task) is not a
@@ -85,6 +86,33 @@ A session is one Claude Code `session_id`. Each SessionStart opens a *segment* o
 - **Gaps:** a gap is prompts submitted while recording was off (idle time doesn't count). When recording is
   turned back on, `memory on` records the gap since the last `memory off` as one `note` thought, tagged `gap`. The
   note lists each session and its subagent IDs, so their transcripts can be found. `--no-note` skips it.
+
+## Capture
+
+Memory is still written only when the agent decides to; capture (decision `43327688`) makes forgetting visible
+instead of recording every prompt. It does nothing while recording is off.
+
+- **Prompts:** while recording is on, the prompt hook logs each prompt word for word in the ledger under a short
+  key, and prints the key into the agent's context:
+  `geniza: this prompt is p-3f2a9c. If it starts real work, record it: geniza new --kind input --from-prompt …`.
+  `geniza new --from-prompt <key>` records an input whose body is the logged text, so it is word for word by
+  construction (the kind defaults to `input`; `--body` is not allowed). Prompts are never recorded
+  automatically: thoughts are committed and immutable, so every "yes" and `/commit`, and any pasted secret, would
+  stay in the store forever.
+- **Durable changes:** the `PostToolUse` hook (matcher `Edit|MultiEdit|Write|NotebookEdit|Bash`) logs the paths
+  the file tools wrote, leaving out memory and paths outside the working tree, and whether Bash ran. In a turn where
+  Bash ran, the prompt and Stop hooks also take a content hash of the working tree: the git tree ID of the
+  tracked files' current contents, computed in a scratch copy of the index with memory removed, plus the untracked
+  paths with their sizes and modification times (their contents never enter `.git`). A commit doesn't change it,
+  so `/commit` turns count as no change. Past 300 ms (`GENIZA_HASH_BUDGET_MS`) the hash is `unknown`, and the tool
+  log alone decides.
+- **The Stop check:** a prompt is *open* when its turn changed something durable and it was neither recorded with
+  `--from-prompt`, nor followed by any item the session (or its sub-agents) recorded during the turn, nor skipped.
+  The Stop hook then returns `{"decision":"block","reason":…}` naming the prompt and the two ways out: record it,
+  or `geniza skip <key> --reason "…"`. It holds the agent back at most once per turn, and never when the hook input
+  has `stop_hook_active`. A skip is a ledger event, not a thought.
+- **Later:** SessionEnd logs the session's open prompts. `orient` counts open prompts in the clone, and
+  `sessions --unrecorded` lists them; recording or skipping one later settles it.
 
 ## Developing geniza
 

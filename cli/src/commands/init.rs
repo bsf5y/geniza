@@ -43,14 +43,18 @@ const STORE_FILES: &[(&str, &str, bool)] = &[
 const AGENTS_SECTION: &str = include_str!("../../templates/agents.md");
 const AGENTS_BEGIN: &str = "<!-- geniza: begin";
 
-/// The Claude Code hooks geniza uses: (event, `geniza hook` argument).
-const CLAUDE_HOOKS: [(&str, &str); 6] = [
-    ("SessionStart", "session-start"),
-    ("UserPromptSubmit", "prompt"),
-    ("SessionEnd", "session-end"),
-    ("SubagentStart", "subagent-start"),
-    ("SubagentStop", "subagent-stop"),
-    ("Stop", "stop"),
+/// The tools whose runs the capture tool log needs (PostToolUse matcher).
+const TOOL_MATCHER: &str = "Edit|MultiEdit|Write|NotebookEdit|Bash";
+
+/// The Claude Code hooks geniza uses: (event, `geniza hook` argument, matcher).
+const CLAUDE_HOOKS: [(&str, &str, Option<&str>); 7] = [
+    ("SessionStart", "session-start", None),
+    ("UserPromptSubmit", "prompt", None),
+    ("SessionEnd", "session-end", None),
+    ("SubagentStart", "subagent-start", None),
+    ("SubagentStop", "subagent-stop", None),
+    ("Stop", "stop", None),
+    ("PostToolUse", "tool", Some(TOOL_MATCHER)),
 ];
 
 /// One reported step: a fixed-width label (`created`, `ok`, …) and what it was about.
@@ -255,7 +259,7 @@ fn claude_hooks(project: &Path, show: &dyn Fn(&Path) -> String) -> Result<()> {
         return Ok(());
     };
     let mut added: Vec<&str> = vec![];
-    for (event, arg) in CLAUDE_HOOKS {
+    for (event, arg, matcher) in CLAUDE_HOOKS {
         let wanted = format!("geniza hook {arg}");
         let groups = hooks.entry(event).or_insert_with(|| Value::Array(vec![]));
         let Some(groups) = groups.as_array_mut() else {
@@ -268,8 +272,11 @@ fn claude_hooks(project: &Path, show: &dyn Fn(&Path) -> String) -> Result<()> {
                 .is_some_and(|hs| hs.iter().any(|h| h["command"].as_str().is_some_and(|c| c.contains(&wanted))))
         });
         if !present {
-            groups
-                .push(json!({ "hooks": [{ "type": "command", "command": format!("{wanted} 2>/dev/null || true") }] }));
+            let mut g = json!({ "hooks": [{ "type": "command", "command": format!("{wanted} 2>/dev/null || true") }] });
+            if let Some(m) = matcher {
+                g["matcher"] = json!(m);
+            }
+            groups.push(g);
             added.push(event);
         }
     }

@@ -1,8 +1,15 @@
 //! `geniza hook <event>`: run by Claude Code hooks (`.claude/settings.json`). Logs the event in the session ledger,
 //! prints the recording canary into the agent's context on session start and on each prompt, prints the `orient`
-//! overview into it on session start (on resume or fork only after an hour idle), and exports `GENIZA_SESSION` (the authoritative session
-//! id) for later Bash commands. Never fails: a hook must not get in the way of the session.
+//! overview into it on session start (on resume or fork only after an hour idle), and exports `GENIZA_SESSION` (the
+//! authoritative session id) for later Bash commands. Never fails: a hook must not get in the way of the session.
+//!
+//! Capture (decision 43327688, `crate::capture`), while recording is on: each prompt is logged word for word under a
+//! key that is printed into the agent's context, with the working tree's content hash; PostToolUse logs the files
+//! the agent's tools wrote and whether Bash ran; Stop checks the turn and, if it changed something durable with
+//! nothing recorded, holds the agent back once with a nudge naming the prompt; SessionEnd logs the prompts left
+//! open.
 
+use crate::capture;
 use crate::commands::args::Output;
 use crate::commands::orient::{self, OrientArgs};
 use crate::ledger::{self, Event};
@@ -24,8 +31,10 @@ pub(crate) enum HookEvent {
     SubagentStart,
     /// SubagentStop
     SubagentStop,
-    /// Stop: the main agent finished its turn (with `prompt`, gives turn latency)
+    /// Stop: the main agent finished its turn (with `prompt`, gives turn latency; checks the turn for gaps)
     Stop,
+    /// PostToolUse: a tool ran (file writes and Bash are logged)
+    Tool,
 }
 
 #[derive(Args, Debug)]
@@ -50,6 +59,7 @@ pub(crate) fn run(p: &Paths, a: &HookArgs) {
     let session = s("session_id");
     let name = a.event.to_possible_value().map(|v| v.get_name().to_string()).unwrap_or_default();
     let mut e = Event::now(&name, &session, off.is_none());
+    let mut say: Option<String> = None; // printed into the agent's context (UserPromptSubmit) or the Stop decision
     match a.event {
         HookEvent::SessionStart => e.detail = s("source"),
         HookEvent::SessionEnd => e.detail = s("reason"),
@@ -57,7 +67,43 @@ pub(crate) fn run(p: &Paths, a: &HookArgs) {
             e.agent_id = s("agent_id");
             e.agent_type = s("agent_type");
         }
+        HookEvent::Prompt if off.is_none() && !session.is_empty() => {
+            e.key = capture::new_key();
+            e.text = s("prompt");
+            e.tree = capture::content_hash(p);
+            say = Some(format!(
+                "geniza: this prompt is {key}. If it starts real work, record it: geniza new --kind input \
+                 --from-prompt {key} --author {} --recorded-by ai:<model> --title \"Input: …\"",
+                capture::human_author(p),
+                key = e.key,
+            ));
+        }
+        HookEvent::Tool => {
+            if off.is_some() || session.is_empty() {
+                return;
+            }
+            e.agent_id = s("agent_id");
+            match capture::tool_event(p, &input, e) {
+                Some(t) => e = t,
+                None => return,
+            }
+        }
+        HookEvent::Stop if off.is_none() && !session.is_empty() => {
+            let active = input.get("stop_hook_active").and_then(Value::as_bool).unwrap_or(false);
+            let c = capture::check_stop(p, &ledger::read(p), &session, active);
+            e.changed = c.changed;
+            e.tree = c.tree;
+            if let Some(o) = c.nudge {
+                e.detail = "nudge".into();
+                let reason = capture::nudge_reason(&o, &capture::human_author(p));
+                say = Some(serde_json::json!({ "decision": "block", "reason": reason }).to_string());
+            }
+        }
         HookEvent::Prompt | HookEvent::Stop => {}
+    }
+    if a.event == HookEvent::SessionEnd && off.is_none() && !session.is_empty() {
+        let store = crate::store::Store::load(p);
+        e.keys = capture::open_prompts(&ledger::read(p), &store, Some(&session)).into_iter().map(|o| o.key).collect();
     }
     if !session.is_empty() {
         let _ = ledger::append(p, &e);
@@ -73,6 +119,9 @@ pub(crate) fn run(p: &Paths, a: &HookArgs) {
         && let Some(o) = off
     {
         outln!("{}", o.warning());
+    }
+    if let Some(t) = say {
+        outln!("{t}");
     }
     let idle = input.get("seconds_since_last_response").and_then(Value::as_f64);
     if a.event == HookEvent::SessionStart && orients(&s("source"), idle) {

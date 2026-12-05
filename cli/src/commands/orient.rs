@@ -81,6 +81,7 @@ pub(crate) fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
     item_ids.dedup();
     let setup_missing: Vec<String> = crate::setup::gaps(p).into_iter().map(|g| g.name).collect();
     let off = crate::recording::off(p);
+    let unrecorded = crate::capture::open_prompts(&crate::ledger::read(p), &store, None);
     let n_thoughts = store.thoughts().len();
     let n_engrams = store.engrams().len();
     let in_flight = &flight[..flight.len().min(8)];
@@ -94,6 +95,10 @@ pub(crate) fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
                 "stale_summaries": stale,
             },
             "setup_missing": setup_missing,
+            "unrecorded_prompts": unrecorded.iter().map(|o| json!({
+                "key": o.key, "session": o.session, "prompt": o.ts,
+                "text": crate::capture::snippet(&o.text, 90),
+            })).collect::<Vec<_>>(),
             "recording": {"on": off.is_none(), "since": off.as_ref().and_then(|o| o.since.clone())},
             "inputs_total": inputs.len(),
             "to_build_total": build.len(),
@@ -136,6 +141,16 @@ pub(crate) fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
             "  {}{}",
             s.s(&format!("setup incomplete in this clone: {} missing", setup_missing.join(", ")), &["33"]),
             s.s("  → geniza setup", &["2"])
+        );
+    }
+    if !unrecorded.is_empty() {
+        outln!(
+            "  {}{}",
+            s.s(
+                &format!("{} unrecorded prompt(s): turns that changed files with nothing recorded", unrecorded.len()),
+                &["33"]
+            ),
+            s.s("  → geniza sessions --unrecorded", &["2"])
         );
     }
     outln!("  {} open question(s) in {} item(s){}", qs.len(), item_ids.len(), s.s("  → geniza questions", &["2"]));

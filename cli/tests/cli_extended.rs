@@ -4,6 +4,7 @@ mod common;
 mod support;
 
 use std::fs;
+use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
 use common::{Mem, Run, Value, ids, short};
@@ -1849,8 +1850,10 @@ fn hooks_log_sessions_print_the_canary_and_export_the_session() {
     hook(&m, "prompt", "not json", &[]); // ignored, still exit 0
     hook(&m, "session-start", r#"{"session_id":"x; rm -rf /","source":"startup"}"#, &[("CLAUDE_ENV_FILE", &ef)]);
     assert_eq!(fs::read_to_string(&env_file).unwrap().lines().count(), 1, "unsafe ids are never exported");
-    let ledger = fs::read_to_string(m.dir.join(".git/geniza/sessions.jsonl")).unwrap();
-    lacks(&ledger, "secret text");
+    let ledger_path = m.dir.join(".git/geniza/sessions.jsonl");
+    let ledger = fs::read_to_string(&ledger_path).unwrap();
+    has(&ledger, "secret text"); // per clone, never committed: where prompt text may live (decision 43327688)
+    assert_eq!(fs::metadata(&ledger_path).unwrap().permissions().mode() & 0o777, 0o600, "readable by its owner only");
 
     // items recorded by the session and its sub-agents are joined to it
     let src = m
@@ -1905,6 +1908,142 @@ fn hooks_log_sessions_print_the_canary_and_export_the_session() {
         "recorded the gap",
     );
     assert_eq!(search_ids(&m, &["--tag", "gap"]).len(), 1);
+}
+
+// ------------------------------------------------------------------ capture (prompt keys, tool log, Stop check)
+
+/// The prompt key the prompt hook printed into the agent's context.
+fn prompt_key(m: &Mem, session: &str, text: &str) -> String {
+    let input = json!({"session_id": session, "prompt": text}).to_string();
+    let out = hook(m, "prompt", &input, &[]).stdout;
+    let at = out.find("this prompt is p-").expect("the prompt hook prints a key") + "this prompt is ".len();
+    let key = out[at..at + 8].to_string();
+    has(&out, &format!("--from-prompt {key} --author human:test-user"));
+    key
+}
+
+fn tool(m: &Mem, session: &str, name: &str, file: Option<&Path>) {
+    let mut input = json!({"session_id": session, "tool_name": name, "cwd": m.dir, "tool_input": {}});
+    if let Some(f) = file {
+        input["tool_input"]["file_path"] = json!(f);
+    }
+    hook(m, "tool", &input.to_string(), &[]);
+}
+
+fn stop(m: &Mem, session: &str, active: bool) -> String {
+    hook(m, "stop", &json!({"session_id": session, "stop_hook_active": active}).to_string(), &[]).stdout
+}
+
+fn unrecorded(m: &Mem) -> Vec<String> {
+    let v = m.json(&["sessions", "--unrecorded", "--json"]);
+    v.as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|s| s["unrecorded"].as_array().unwrap().clone())
+        .map(|o| s(&o["key"]))
+        .collect()
+}
+
+#[test]
+fn capture_nudges_once_when_a_turn_changed_files_with_nothing_recorded() {
+    let m = committed_store();
+    let env = [("GENIZA_SESSION", "c-1")];
+    hook(&m, "session-start", r#"{"session_id":"c-1","source":"startup"}"#, &[]);
+
+    // a question answered in chat changes nothing: Stop lets the agent go
+    prompt_key(&m, "c-1", "What does this do?");
+    assert_eq!(stop(&m, "c-1", false), "");
+
+    // a turn that writes a file with nothing recorded is held back once, naming the prompt
+    let k2 = prompt_key(&m, "c-1", "Make the widget faster.\nThanks.");
+    tool(&m, "c-1", "Write", Some(&m.dir.join("code.txt")));
+    tool(&m, "c-1", "Write", Some(&m.dir.join("thoughts/x.md"))); // memory: not a change to record
+    tool(&m, "c-1", "Read", Some(&m.dir.join("code.txt"))); // cannot change files: not logged
+    let out = stop(&m, "c-1", false);
+    let d: Value = serde_json::from_str(&out).expect("a Stop decision");
+    assert_eq!(d["decision"], json!("block"));
+    has(&s(&d["reason"]), &format!("prompt {k2} (\"Make the widget faster.…\")"));
+    has(&s(&d["reason"]), &format!("geniza skip {k2}"));
+    assert_eq!(stop(&m, "c-1", true), "", "stop_hook_active: the agent is always let go");
+    assert_eq!(unrecorded(&m), [k2.as_str()]);
+    has(&m.out(&["orient"]), "1 unrecorded prompt(s)");
+    let ledger = fs::read_to_string(m.dir.join(".git/geniza/sessions.jsonl")).unwrap();
+    assert_eq!(ledger.matches(r#""event":"tool""#).count(), 1, "only the durable write is logged");
+    let turns = m.json(&["sessions", "--json"])[0]["turns"].clone();
+    assert_eq!(turns[1]["changed"], json!(true));
+    assert!(turns[1]["stop"].is_string(), "the turn ends at the Stop that let the agent go");
+
+    // recording it by reference copies the text word for word, and settles it
+    let args =
+        ["new", "--from-prompt", &k2, "--author", "human:h", "--recorded-by", "ai:t", "--title", "Input: faster"];
+    let id = m.ok_with(&args, None, &env).stdout.trim().to_string();
+    let shown = m.show(&id);
+    assert_eq!(shown["kind"], json!("input"));
+    has(&s(&shown["body"]), "Make the widget faster.\nThanks.");
+    assert!(unrecorded(&m).is_empty());
+
+    // a Bash-only turn is judged by the content hash: an edit to a tracked file is a change
+    let k3 = prompt_key(&m, "c-1", "Tweak the readme");
+    tool(&m, "c-1", "Bash", None);
+    fs::write(m.dir.join("README.md"), "changed\n").unwrap();
+    has(&stop(&m, "c-1", false), r#""decision":"block""#);
+    has(&m.ok_with(&["skip", &k3, "--reason", "typo fix"], None, &env).stdout, &format!("skipped {k3}: typo fix"));
+    assert!(unrecorded(&m).is_empty(), "a skip settles it");
+
+    // committing changes no content: a /commit turn is not a change
+    prompt_key(&m, "c-1", "/commit");
+    tool(&m, "c-1", "Bash", None);
+    m.git(&["commit", "-q", "--no-verify", "-am", "readme"]);
+    assert_eq!(stop(&m, "c-1", false), "");
+
+    // an item the session records during the turn settles it too, and so does an untracked file counting as change
+    let k5 = prompt_key(&m, "c-1", "Add notes");
+    tool(&m, "c-1", "Bash", None);
+    fs::write(m.dir.join("notes.txt"), "n\n").unwrap();
+    let note = ["new", "--author", "ai:t", "--kind", "note", "--title", "N", "--body", "b", "--parent", &id];
+    m.ok_with(&note, None, &env);
+    assert_eq!(stop(&m, "c-1", false), "");
+    let last = m.json(&["sessions", "--json"])[0]["turns"].as_array().unwrap().last().unwrap().clone();
+    assert_eq!((s(&last["key"]), &last["changed"]), (k5, &json!(true)));
+
+    // left open at the session's end: logged for later
+    let k6 = prompt_key(&m, "c-1", "One more edit");
+    tool(&m, "c-1", "Edit", Some(&m.dir.join("code.txt")));
+    hook(&m, "session-end", r#"{"session_id":"c-1","reason":"clear"}"#, &[]);
+    has(&fs::read_to_string(m.dir.join(".git/geniza/sessions.jsonl")).unwrap(), &format!(r#""keys":["{k6}"]"#));
+    has(&m.out(&["sessions", "--unrecorded"]), &format!("{k6}  "));
+
+    // refusals
+    has(&m.fails_with(&["skip", &k6], None, &env).stderr, "--reason");
+    has(&m.fails_with(&["skip", "p-zzzzzz", "--reason", "r"], None, &env).stderr, "not a prompt key");
+    has(&m.fails_with(&["skip", "p-000000", "--reason", "r"], None, &env).stderr, "no prompt p-000000");
+    let wrong = ["new", "--from-prompt", &k6, "--kind", "note", "--author", "ai:t", "--title", "T"];
+    has(&m.fails_with(&wrong, None, &env).stderr, "--from-prompt records an input");
+    let both = ["new", "--from-prompt", &k6, "--body", "b", "--author", "ai:t", "--title", "T"];
+    has(&m.fails_with(&both, None, &env).stderr, "cannot be used with");
+}
+
+#[test]
+fn capture_is_silent_while_recording_is_off_and_gives_up_a_slow_hash() {
+    let m = committed_store();
+    m.ok(&["memory", "off"]);
+    let out = hook(&m, "prompt", r#"{"session_id":"o-1","prompt":"private"}"#, &[]).stdout;
+    lacks(&out, "this prompt is");
+    tool(&m, "o-1", "Write", Some(&m.dir.join("code.txt")));
+    assert_eq!(stop(&m, "o-1", false), "");
+    let ledger = fs::read_to_string(m.dir.join(".git/geniza/sessions.jsonl")).unwrap();
+    lacks(&ledger, "private");
+    lacks(&ledger, r#""event":"tool""#);
+    m.ok_with(&["memory", "on", "--no-note"], None, &[("THOUGHT_AUTHOR", "human:h")]);
+
+    // past the time budget the hash is unknown, and a Bash-only turn is not judged
+    let slow = [("GENIZA_HASH_BUDGET_MS", "0")];
+    hook(&m, "prompt", r#"{"session_id":"o-1","prompt":"go"}"#, &slow);
+    tool(&m, "o-1", "Bash", None);
+    fs::write(m.dir.join("README.md"), "changed\n").unwrap();
+    let r = hook(&m, "stop", r#"{"session_id":"o-1"}"#, &slow);
+    assert_eq!(r.stdout, "");
+    has(&fs::read_to_string(m.dir.join(".git/geniza/sessions.jsonl")).unwrap(), r#""tree":"unknown""#);
 }
 
 // ------------------------------------------------------------------ commit
