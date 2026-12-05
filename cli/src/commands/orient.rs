@@ -73,6 +73,7 @@ pub(crate) fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
     item_ids.sort();
     item_ids.dedup();
     let setup_missing: Vec<String> = crate::setup::gaps(p).into_iter().map(|g| g.name).collect();
+    let off = crate::recording::off(p);
     let n_thoughts = store.thoughts().len();
     let n_engrams = store.engrams().len();
     let in_flight = &flight[..flight.len().min(8)];
@@ -85,6 +86,7 @@ pub(crate) fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
                 "stale_summaries": stale,
             },
             "setup_missing": setup_missing,
+            "recording": {"on": off.is_none(), "since": off.as_ref().and_then(|o| o.since.clone())},
             "inputs_total": inputs.len(),
             "in_flight_total": flight.len(),
             "recent_inputs": recent_inputs.iter().map(|(t, es, more)| {
@@ -109,6 +111,16 @@ pub(crate) fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
         n_engrams - live.len(),
         dirs.len()
     );
+    if let Some(o) = &off {
+        outln!(
+            "  {}{}",
+            s.s(
+                &format!("recording is OFF in this clone ({}): do not record; tell the human", o.since_text()),
+                &["1", "31"]
+            ),
+            s.s("  → bin/recall memory on", &["2"])
+        );
+    }
     if !setup_missing.is_empty() {
         outln!(
             "  {}{}",

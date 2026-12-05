@@ -1,7 +1,8 @@
 #!/bin/sh
 # Project pre-commit hook: memory (thoughts/, engrams/) is immutable and its graphs must stay valid.
 # Runs `bin/recall check`, which fails on edited or deleted memory files (in the index or the working
-# tree), provenance or relation cycles, and other structural errors. Warnings do not block commits.
+# tree), provenance or relation cycles, and other structural errors. Warnings do not block commits; one of them
+# is the canary that memory recording is off in this clone (bin/recall memory on).
 #
 # Install (once per clone):  bin/recall setup   (or: ln -s ../../bin/hooks/pre-commit .git/hooks/pre-commit)
 # A global core.hooksPath dispatcher that chains to .git/hooks/<name> will run it too.

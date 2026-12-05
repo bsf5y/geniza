@@ -5,6 +5,7 @@ use crate::commands::check::{self, CheckArgs};
 use crate::commands::engram::{self, EngramCommand};
 use crate::commands::engrams::{self, EngramsArgs};
 use crate::commands::index;
+use crate::commands::memory::{self, MemoryCommand};
 use crate::commands::merge_driver::{self, MergeDriverArgs};
 use crate::commands::new::{self, NewArgs};
 use crate::commands::orient::{self, OrientArgs};
@@ -70,6 +71,9 @@ pub(crate) enum Command {
     Topic(TopicCommand),
     /// Validate graphs and layout; suggest topology changes
     Check(CheckArgs),
+    /// Turn recording memory on or off in this clone, or show whether it is on
+    #[command(subcommand)]
+    Memory(MemoryCommand),
     /// Install this clone's git hooks and merge driver (once per clone; safe to rerun)
     Setup,
     /// Git merge driver for generated files (see .gitattributes)
@@ -81,6 +85,18 @@ pub(crate) enum Command {
 // ------------------------------------------------------------------ dispatch
 
 impl Command {
+    /// Whether the command records memory (thoughts or engrams), and so is refused while recording is off.
+    /// `index` writes only generated files, so it is not.
+    fn records(&self) -> bool {
+        self.writes() && !matches!(self, Command::Index)
+    }
+
+    /// Whether the command warns on stderr while recording is off: all but the switch itself and the merge
+    /// driver (git runs it, mid-merge).
+    fn warns_when_off(&self) -> bool {
+        !matches!(self, Command::Memory(_) | Command::MergeDriver(_))
+    }
+
     /// Whether the command writes to memory, and so must hold the write lock.
     fn writes(&self) -> bool {
         match self {
@@ -100,6 +116,7 @@ impl Command {
             | Command::Ancestry(_)
             | Command::Engrams(_)
             | Command::Check(_)
+            | Command::Memory(_)
             | Command::Setup
             | Command::MergeDriver(_) => false,
         }
@@ -139,6 +156,7 @@ fn dispatch(p: &Paths, cmd: Command) -> Result<ExitCode> {
             TopicCommand::Move(a) => topic::move_(p, &a),
         }),
         Command::Check(a) => check::run(p, &a),
+        Command::Memory(m) => ok(memory::run(p, &m)),
         Command::Setup => setup::run(p),
         Command::MergeDriver(a) => merge_driver::run(&a),
         Command::Index => ok(index::run(p)),
@@ -164,6 +182,18 @@ fn run(cli: Cli) -> Result<ExitCode> {
             Command::Tree(cli.tree)
         }
     };
+    if cmd.warns_when_off()
+        && let Some(off) = crate::recording::off(&paths)
+    {
+        if cmd.records() {
+            bail!(
+                "memory recording is off in this clone ({}); nothing was recorded. Turn it on with: bin/recall \
+                 memory on",
+                off.since_text()
+            );
+        }
+        crate::output::errln!("recall: warning: {}", off.warning());
+    }
     let _lock = if cmd.writes() { Some(crate::write::lock_memory(&paths)?) } else { None };
     dispatch(&paths, cmd)
 }

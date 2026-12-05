@@ -3,5 +3,27 @@
     "context7@anthropic-plugin-directory": true,
     "beautiful-rust@beautiful-rust": true,
     "rust-analyzer-lsp@claude-plugins-official": true
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/bin/recall memory status --canary 2>/dev/null || true"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/bin/recall memory status --canary 2>/dev/null || true"
+          }
+        ]
+      }
+    ]
   }
 }

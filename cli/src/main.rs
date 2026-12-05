@@ -11,6 +11,7 @@ mod ids;
 mod output;
 mod paths;
 mod questions;
+mod recording;
 mod render;
 mod select;
 mod setup;

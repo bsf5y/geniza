@@ -20,6 +20,19 @@ Stored timestamps (`created`, `materialized`) are RFC 3339 with an offset; `chec
 `--since`/`--until` also accept a date or partial date (`2026`, `2026-12`, `2026-12-04`) or a datetime without an
 offset, read in the system time zone (`TZ` is honored).
 
+## Recording on and off
+
+`bin/recall memory off` pauses recording in this clone; `bin/recall memory on` resumes it; `bin/recall memory
+status [--json]` shows which. The state is per clone, in git config (`recall.recording`, `recall.recordingOffSince`):
+never committed, shared by worktrees, on by default and outside a git checkout. While it is off:
+
+- Commands that record memory (`new`, `resolve`, `summarize`, `refresh`, `topic …`, `engram …` except `show`)
+  refuse and exit 1. Everything else, including `index` and `check`, still works.
+- A canary keeps the gap visible: every other `recall` command warns on stderr (the pre-commit hook's `check`
+  included), `orient` shows it first (and `"recording"` in `--json`), and the Claude Code `SessionStart` and
+  `UserPromptSubmit` hooks in `.claude/settings.json` run `bin/recall memory status --canary`, which prints the
+  warning into the agent's context only while recording is off.
+
 ## Tests
 
 ```sh

@@ -8,6 +8,7 @@ pub(crate) mod common;
 pub(crate) mod engram;
 pub(crate) mod engrams;
 pub(crate) mod index;
+pub(crate) mod memory;
 pub(crate) mod merge_driver;
 pub(crate) mod new;
 pub(crate) mod orient;

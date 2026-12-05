@@ -1757,3 +1757,43 @@ fn setup_skips_what_the_project_does_not_ship_and_needs_git() {
 }
 
 // ------------------------------------------------------------------ the generated tests
+
+// ------------------------------------------------------------------ memory (the recording switch)
+
+#[test]
+fn memory_off_refuses_recording_and_keeps_warning() {
+    let m = Mem::new();
+    let src = m.input("Input: before");
+    assert_eq!(m.out(&["memory", "status"]).trim(), "recording: on");
+    assert_eq!(m.ok(&["memory", "status", "--canary"]).stdout, "", "the canary is silent while recording is on");
+    lacks(&m.ok(&["orient"]).stderr, "OFF");
+
+    has(&m.ok(&["memory", "off"]).stdout, "recording: off (since ");
+    assert_eq!(m.git(&["config", "--get", "recall.recording"]).trim(), "off");
+    let before = m.files("");
+    let refused = "memory recording is off in this clone";
+    dies(&m, &["new", "--author", "ai:test", "--kind", "note", "--title", "N", "--body", "b"], refused);
+    let engram = ["engram", "new", "--author", "ai:test", "--kind", "decision", "--title", "E", "--from", &src];
+    dies(&m, &with(&engram, &["--body", "b"]), refused);
+    dies(&m, &["topic", "new", "t", "--description", "T.", "--parent", &src, "--author", "ai:test"], refused);
+    assert_eq!(m.files(""), before, "nothing was recorded");
+
+    // everything else still works, and warns on stderr (stdout stays clean for --json)
+    for args in [&["orient"][..], &["search", "before"], &["index"], &["check"], &["show", &src]] {
+        has(&m.ok(args).stderr, "memory recording is OFF in this clone");
+    }
+    has(&m.ok(&["orient"]).stdout, "recording is OFF in this clone");
+    let o = m.json(&["orient", "--json"]);
+    assert_eq!(o["recording"]["on"], json!(false));
+    assert!(o["recording"]["since"].is_string());
+    has(&m.ok(&["memory", "status", "--canary"]).stdout, "bin/recall memory on");
+    let st = m.json(&["memory", "status", "--json"]);
+    assert_eq!(st["on"], json!(false));
+    lacks(&m.ok(&["memory", "status"]).stderr, "warning");
+
+    has(&m.ok(&["memory", "on"]).stdout, "recording: on (it was off since ");
+    assert_eq!(m.ok(&["memory", "status", "--canary"]).stdout, "");
+    assert_eq!(m.json(&["orient", "--json"])["recording"]["on"], json!(true));
+    m.thought("N", "note", Some(&src), &[]);
+    has(&m.ok(&["memory", "on"]).stdout, "it already was");
+}

@@ -18,6 +18,9 @@ What to do:
   Then, once per clone, run `bin/recall setup`: it installs the git hooks and the merge driver, which git never
   copies into a clone. If `orient` reports "setup incomplete", run it before doing anything else.
 
+- **Recording can be switched off** per clone (`bin/recall memory off|on|status`). While it is off, `orient`, every
+  `recall` command, and a session hook say so, and commands that record refuse. Then don't record, and don't
+  turn it back on yourself: tell the human, who decides.
 - **Before starting work:** run `bin/recall orient`, a bounded overview (counts, recent inputs, in-flight engrams,
   topics). Drill down only as needed: `bin/recall tree <id> --depth 2`, `bin/recall engrams <topic> --links`.
   To find prior work, use `bin/recall search <terms>` (`--json` for structured output), `bin/recall show <id>`,
