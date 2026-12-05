@@ -171,6 +171,8 @@ eef87b5e  2026-12-04 10:52  human:wes-cravens  Input: re-implement recall as a R
 └── ❖  d1b1fff1  2026-12-04 19:31  ai:claude-opus-5-5  #64cbbf  recall setup installs a clone's hooks and merge driver; orient and check report what is missing  [implementation/exploring]  engrams/tooling/git/
 247e6d9d  2026-12-04 19:37  human:wes-cravens  Input: make AGENTS.md the agent instructions file and drop CLAUDE.md  [input]
 └── ❖  fa221a6b  2026-12-04 19:38  ai:claude-opus-5-5  #ba32f5  Agent instructions live in AGENTS.md; CLAUDE.md is dropped  [decision/exploring]  engrams/meta/
+6c66d40b  2026-12-04 19:49  human:wes-cravens  Input: a memory toggle that switches recording on and off, with a canary  [input]
+└── ❖  9d24c6bc  2026-12-04 19:52  ai:claude-opus-5-5  #8717a8  Recording can be switched off per clone; refused writes and a canary keep the gap visible  [implementation/exploring]  engrams/tooling/cli/
 ```
 
 ## Timeline
@@ -280,6 +282,7 @@ eef87b5e  2026-12-04 10:52  human:wes-cravens  Input: re-implement recall as a R
 | `7e2063ab` | 2026-12-04T19:27:22-06:00 | input | human:wes-cravens | [Input: make clone setup (hooks, merge driver) hard to miss: setup command, orient warnings, CLAUDE.md](2026/12-04/192722-7e2063ab-input-make-clone-setup-hooks-merge-driver-hard-to.md) | — | — |
 | `247e6d9d` | 2026-12-04T19:37:59-06:00 | input | human:wes-cravens | [Input: make AGENTS.md the agent instructions file and drop CLAUDE.md](2026/12-04/193759-247e6d9d-input-make-agents-md-the-agent-instructions-file-a.md) | — | — |
 | `d89be4ec` | 2026-12-04T19:38:17-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-04/193817-d89be4ec-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
+| `6c66d40b` | 2026-12-04T19:49:56-06:00 | input | human:wes-cravens | [Input: a memory toggle that switches recording on and off, with a canary](2026/12-04/194956-6c66d40b-input-a-memory-toggle-that-switches-recording-on-a.md) | — | — |
 
 ## Summaries (materialized views)
 

@@ -8,7 +8,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 ## Core topology
 
 ```
-▸  engrams/  0 here, 39 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are sequential memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
+▸  engrams/  0 here, 40 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are sequential memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
 ├── ▸  meta/  5 here, 22 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
 │   ├── ❖  8375e982  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Thoughts directory as the project's memory store  [decision/implemented]  (T0001)
 │   ├── ❖  890b4a74  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Project premise  [concept/exploring]  (T0002)
@@ -41,8 +41,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
 │   ├── ❖  ef7beff0  2026-12-04 09:55  ai:claude-opus-5-5  #987f39  Review steps 2-4 complete; D3 (rendered pages) waits for confirmation  [outcome/implemented]
 │   ├── ❖  7cb3a60d  2026-12-04 10:40  ai:claude-fable-5-2  #e84ffb  Verification: review steps 1-4 are complete; D3 can start once two questions are answered  [outcome/implemented]
 │   └── ❖  ab8da047  2026-12-04 13:42  ai:claude-fable-5-2  #d3b8ff  Review of the idiomatic Rust recall: sound and verified; clean-up items remain  [outcome/decided]
-└── ▸  tooling/  0 here, 13 total  Engrams about the tools that record, query, render, and protect memory: the `bin/recall` CLI (`cli/`) and git integration (`git/`).
-    ├── ▸  tooling/cli/  9 here, 9 total  Engrams about the command-line tools that record and query memory (`bin/recall`, formerly `bin/thoughts`).
+└── ▸  tooling/  0 here, 14 total  Engrams about the tools that record, query, render, and protect memory: the `bin/recall` CLI (`cli/`) and git integration (`git/`).
+    ├── ▸  tooling/cli/  10 here, 10 total  Engrams about the command-line tools that record and query memory (`bin/recall`, formerly `bin/thoughts`).
     │   ├── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/implemented]  (T0004)
     │   ├── ❖  2394f9ed  2026-12-04 06:07  ai:claude-opus-5-5  #e3c091  bin/thoughts phase 1 and the UUIDv7 migration  [implementation/implemented]
     │   ├── ❖  6b13ca41  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  recall: one CLI to record and query thoughts and engrams  [implementation/implemented]
@@ -51,7 +51,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
     │   ├── ❖  89af13cc  2026-12-04 11:29  ai:claude-opus-5-5  #c0a1f0  recall re-implemented in Rust under cli/, verified by differential parity tests  [implementation/superseded]
     │   ├── ❖  ed4d390e  2026-12-04 13:02  ai:claude-opus-5-5  #38bb15  recall is a Rust CLI under cli/, built on common crates; the Python bin/recall is retired  [implementation/implemented]
     │   ├── ❖  ac18d470  2026-12-04 15:23  ai:claude-fable-5-2  #d3b8ff  commands.rs split into one module per command group; cli depends on commands, not the reverse  [implementation/implemented]
-    │   └── ❖  f3885e07  2026-12-04 16:27  ai:claude-fable-5-2  #ae491a  Review clean-up of the Rust recall: bug fixes, binary-only crate, rustfmt, edition 2024  [implementation/implemented]
+    │   ├── ❖  f3885e07  2026-12-04 16:27  ai:claude-fable-5-2  #ae491a  Review clean-up of the Rust recall: bug fixes, binary-only crate, rustfmt, edition 2024  [implementation/implemented]
+    │   └── ❖  9d24c6bc  2026-12-04 19:52  ai:claude-opus-5-5  #8717a8  Recording can be switched off per clone; refused writes and a canary keep the gap visible  [implementation/exploring]
     └── ▸  tooling/git/  2 here, 4 total  Engrams about how memory integrates with git: hooks, and immutability enforcement against `HEAD`.
         ├── ❖  3e4d08cc  2026-12-04 09:52  ai:claude-opus-5-5  #987f39  Generated indexes stay committed; a merge driver keeps them conflict-free  [decision/implemented]
         ├── ❖  d1b1fff1  2026-12-04 19:31  ai:claude-opus-5-5  #64cbbf  recall setup installs a clone's hooks and merge driver; orient and check report what is missing  [implementation/exploring]
@@ -103,6 +104,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `f3885e07` | — | [Review clean-up of the Rust recall: bug fixes, binary-only crate, rustfmt, edition 2024](tooling/cli/review-clean-up-of-the-rust-recall-bug-fixes-binar-f3885e07.md) | implementation | implemented | tooling/cli | `65db329e` | relates-to `ab8da047` | rust, recall |
 | `d1b1fff1` | — | [recall setup installs a clone's hooks and merge driver; orient and check report what is missing](tooling/git/recall-setup-installs-a-clone-s-hooks-and-merge-dr-d1b1fff1.md) | implementation | exploring | tooling/git | `7e2063ab` | refines `0d756d45`, refines `3e4d08cc` |  |
 | `fa221a6b` | — | [Agent instructions live in AGENTS.md; CLAUDE.md is dropped](meta/agent-instructions-live-in-agents-md-claude-md-is-fa221a6b.md) | decision | exploring | meta | `247e6d9d` | — |  |
+| `9d24c6bc` | — | [Recording can be switched off per clone; refused writes and a canary keep the gap visible](tooling/cli/recording-can-be-switched-off-per-clone-refused-wr-9d24c6bc.md) | implementation | exploring | tooling/cli | `6c66d40b` | — |  |
 
 ## Relations
 
@@ -179,7 +181,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 
 ## By status
 
-- **exploring:** `890b4a74`, `d1b1fff1`, `fa221a6b`
+- **exploring:** `890b4a74`, `d1b1fff1`, `fa221a6b`, `9d24c6bc`
 - **decided:** `277d0712`, `ab8da047`
 - **implemented:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `9ffeee5a`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `f01d333b`, `ed4d390e`, `ac18d470`, `f3885e07`
 - **superseded:** `5c4f6cda`, `a57af20f`, `69500580`, `89af13cc`
