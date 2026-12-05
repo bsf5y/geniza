@@ -149,8 +149,28 @@ pub(crate) fn run(a: &InitArgs) -> Result<ExitCode> {
     }
     outln!();
     outln!("Next: commit {}/ and the other files listed above, then run `geniza orient`.", STORE_DIR);
+    outln!();
+    outln!("{CI_SNIPPET}");
     Ok(code)
 }
+
+/// Printed, never written: an opt-in CI job that audits history, catching memory edits that skipped the pre-commit
+/// hook (`--no-verify`) or were made in another clone without it.
+const CI_SNIPPET: &str = "\
+Optional: audit memory in CI (catches edits that bypassed the pre-commit hook). For GitHub Actions, e.g.
+.github/workflows/geniza.yml:
+
+  name: geniza
+  on: [push, pull_request]
+  jobs:
+    check:
+      runs-on: ubuntu-latest
+      steps:
+        - uses: actions/checkout@v4
+          with: { fetch-depth: 0 }   # check --history needs the full history
+        - uses: dtolnay/rust-toolchain@stable
+        - run: cargo install --locked --git <this repository> geniza
+        - run: geniza check --history";
 
 /// `.memory-baseline`: the commit `check --history` audits from. HEAD when memory is embedded, so every commit
 /// that adds or changes memory is audited.
