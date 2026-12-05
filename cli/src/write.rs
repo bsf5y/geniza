@@ -192,8 +192,9 @@ pub(crate) const LOCK_FILE: &str = ".geniza.lock";
 ///
 /// # Errors
 ///
-/// Fails if the lock file cannot be opened or locked. A writer never proceeds unlocked: two concurrent writers
-/// could each validate against a store that lacks the other's items.
+/// Fails if the lock file cannot be opened or locked. A writer proceeds unlocked only, with a warning, on a
+/// filesystem that does not support locks at all: otherwise two concurrent writers could each validate against
+/// a store that lacks the other's items.
 pub(crate) fn lock_memory(p: &Paths) -> Result<std::fs::File> {
     let path = p.mem.join(LOCK_FILE);
     let locking = || format!("cannot lock memory for writing ({})", path.display());
@@ -203,6 +204,14 @@ pub(crate) fn lock_memory(p: &Paths) -> Result<std::fs::File> {
         Err(std::fs::TryLockError::WouldBlock) => {
             errln!("geniza: waiting for another geniza process to finish writing…");
             f.lock().with_context(locking)?;
+        }
+        // A filesystem without file locks (some network or FUSE mounts): writing unlocked is the lesser harm,
+        // since such stores are almost always single-writer. Any other lock error still refuses to write.
+        Err(std::fs::TryLockError::Error(e)) if e.kind() == std::io::ErrorKind::Unsupported => {
+            errln!(
+                "geniza: warning: this filesystem does not support file locks; writing without one ({})",
+                path.display()
+            );
         }
         Err(std::fs::TryLockError::Error(e)) => return Err(e).with_context(locking),
     }
