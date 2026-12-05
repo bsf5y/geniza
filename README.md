@@ -38,6 +38,7 @@ geniza check && geniza index        # after recording anything
 - **Full CLI reference and conventions:** [`.geniza/thoughts/README.md`](.geniza/thoughts/README.md).
 - **Topics and relations:** [`.geniza/engrams/README.md`](.geniza/engrams/README.md).
 - **Instructions for AI agents:** [`AGENTS.md`](AGENTS.md) (Claude Code reads it directly, v2.1.277+).
+- **Contributing, including commit message conventions:** [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Developing geniza
 

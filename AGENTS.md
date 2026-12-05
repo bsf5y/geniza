@@ -65,5 +65,7 @@ What to do:
 - **Don't record reflex activity:** simple commands such as `/commit` are tracked by git and other infrastructure.
 - **Everything is provisional, nothing is mutable.** Never present a thought or engram as final. Replace one
   by superseding it; the old version stays.
+- **Commit messages** follow Conventional Commits, with a custom `mem` type for memory-only commits; see
+  [`CONTRIBUTING.md`](CONTRIBUTING.md#commit-messages). CI lints them.
 - **After changes,** run `bin/geniza check` (the provenance DAG and acyclic relations must hold) and
   `bin/geniza index`. Never hand-edit `INDEX.md` files or the generated part of topic READMEs.
