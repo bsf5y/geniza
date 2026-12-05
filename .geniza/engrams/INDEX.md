@@ -361,7 +361,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 
 ## Open questions
 
-- `2f682817#d61abc` Should review `4ab6cd43` (an outcome at `decided`, recorded by another session during this work) move to `accepted` too?
+- —
 
 ## Resolved questions
 
@@ -398,3 +398,4 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - `75ee0a86#e3f1fe` Should `geniza init` also offer a CI snippet that runs `geniza check --history`? — ✓ resolved by `a02b6b30` · answer `5abbd025` geniza init prints an optional CI job that runs check --history
 - `4c4300ea#a02d97` Which of the gaps, if any, should geniza adopt without weakening immutability or the model-free core? — ✓ resolved by `0dc12288`
 - `95970435#2875a1` No command reports turn latency yet; it can only be read from the ledger. Should `geniza sessions` show it? — ✓ resolved by `54fe6be7` · answer `6a134c2d` geniza sessions reports turn latency: median and max per session, each turn with --turns
+- `2f682817#d61abc` Should review `4ab6cd43` (an outcome at `decided`, recorded by another session during this work) move to `accepted` too? — ✓ resolved by `bd9412ae` · answer `4ab6cd43` Architecture review of cli/ (paad:agentic-architecture, 2026-12-05): 15 strengths and 24 flaws in the report

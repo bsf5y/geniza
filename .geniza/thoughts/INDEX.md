@@ -288,8 +288,10 @@ b813b9d3  2026-12-05 05:10  human:wes-cravens  #fed1cc  Input: inspect the CI ru
     ├── ●  a54445f2  2026-12-05 09:34  ai:claude-fable-5-2  #5e891e  Set dbb577f2 decided → implemented: Front matter migrates from YAML to TOML in one aud  [status]
     ├── ●  43d2a76d  2026-12-05 09:34  ai:claude-fable-5-2  #5e891e  Set 77437a09 decided → implemented: The domain model becomes fully typed as part of th  [status]
     ├── ❖  2f682817  2026-12-05 09:34  ai:claude-fable-5-2  #5e891e  Front matter is TOML, the domain model is typed, and accepted marks settled engrams with nothing to build  [implementation/implemented]  engrams/tooling/cli/
-    └── a3c61629  2026-12-05 09:43  human:wes-cravens  #5e891e  Input: mark 4ab6cd43 accepted  [input]
-        └── ●  01f445e9  2026-12-05 09:43  ai:claude-fable-5-2  #5e891e  Set 4ab6cd43 decided → accepted: Architecture review of cli/ (paad:agentic-architec  [status]
+    ├── a3c61629  2026-12-05 09:43  human:wes-cravens  #5e891e  Input: mark 4ab6cd43 accepted  [input]
+    │   └── ●  01f445e9  2026-12-05 09:43  ai:claude-fable-5-2  #5e891e  Set 4ab6cd43 decided → accepted: Architecture review of cli/ (paad:agentic-architec  [status]
+    └── 7f01535d  2026-12-05 09:49  human:wes-cravens  #5e891e  Input: resolve the open question on 2f682817 about 4ab6cd43  [input]
+        └── ✓  bd9412ae  2026-12-05 09:49  ai:claude-fable-5-2  #5e891e  Resolved 2f682817#d61abc: Should review `4ab6cd43` (an outcome at `decided`, recorded   [resolution]
 ```
 
 ## Timeline
@@ -476,6 +478,8 @@ b813b9d3  2026-12-05 05:10  human:wes-cravens  #fed1cc  Input: inspect the CI ru
 | `cff7b95b` | 2026-12-05T09:34:11-06:00 | summary | ai:claude-fable-5-2 | [Memory system design (engrams in meta/)](2026/12-05/093411-cff7b95b-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
 | `a3c61629` | 2026-12-05T09:43:15-06:00 | input | human:wes-cravens | [Input: mark 4ab6cd43 accepted](2026/12-05/094315-a3c61629-input-mark-4ab6cd43-accepted.md) | `ebbc7947` | — |
 | `01f445e9` | 2026-12-05T09:43:15-06:00 | status | ai:claude-fable-5-2 | [Set 4ab6cd43 decided → accepted: Architecture review of cli/ (paad:agentic-architec](2026/12-05/094315-01f445e9-set-4ab6cd43-decided-accepted-architecture-review.md) | `a3c61629` | — |
+| `7f01535d` | 2026-12-05T09:49:54-06:00 | input | human:wes-cravens | [Input: resolve the open question on 2f682817 about 4ab6cd43](2026/12-05/094954-7f01535d-input-resolve-the-open-question-on-2f682817-about.md) | `ebbc7947` | — |
+| `bd9412ae` | 2026-12-05T09:49:54-06:00 | resolution | ai:claude-fable-5-2 | [Resolved 2f682817#d61abc: Should review `4ab6cd43` (an outcome at `decided`, recorded ](2026/12-05/094954-bd9412ae-resolved-2f682817-d61abc-should-review-4ab6cd43-an.md) | `7f01535d` | — |
 
 ## Summaries (materialized views)
 
