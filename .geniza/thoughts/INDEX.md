@@ -270,6 +270,9 @@ b813b9d3  2026-12-05 05:10  human:wes-cravens  #fed1cc  Input: inspect the CI ru
     ├── ❖  d22271db  2026-12-05 05:25  ai:claude-opus-5-5  #90b8e8  Commit messages follow Conventional Commits with a custom mem type, linted by committed  [decision/superseded]  engrams/tooling/git/
     └── 539f1093  2026-12-05 05:37  human:wes-cravens  #90b8e8  Input: stop rejecting merge commits in the commit lint  [input]
         └── ❖  9f56793d  2026-12-05 05:37  ai:claude-opus-5-5  #90b8e8  Commit messages follow Conventional Commits with a custom mem type, linted by committed; merges are not linted  [decision/implemented]  engrams/tooling/git/
+27fdb6a6  2026-12-05 06:07  human:wes-cravens  #32b66d  Input: auto commit memory items as mem commits  [input]
+├── ❖  ad441031  2026-12-05 06:11  ai:claude-opus-5-5  #32b66d  geniza commit commits new memory alone as mem: record …; the Stop hook runs it every turn  [implementation/superseded]  engrams/tooling/git/
+└── ❖  79ee5154  2026-12-05 06:13  ai:claude-opus-5-5  #32b66d  geniza commit commits new memory alone as mem: record …; the Stop hook runs it every turn  [implementation/implemented]  engrams/tooling/git/
 ```
 
 ## Timeline
@@ -442,6 +445,7 @@ b813b9d3  2026-12-05 05:10  human:wes-cravens  #fed1cc  Input: inspect the CI ru
 | `1d77a246` | 2026-12-05T05:20:56-06:00 | status | ai:claude-opus-5-5 | [Set 6dd71325 exploring → implemented: Commit messages follow Conventional Commits; memor](2026/12-05/052056-1d77a246-set-6dd71325-exploring-implemented-commit-messages.md) | `145cf1ee` | — |
 | `a17bf22b` | 2026-12-05T05:25:21-06:00 | input | human:wes-cravens | [Input: move commit conventions to CONTRIBUTING.md, mem type, add a linter](2026/12-05/052521-a17bf22b-input-move-commit-conventions-to-contributing-md-m.md) | `145cf1ee` | — |
 | `539f1093` | 2026-12-05T05:37:46-06:00 | input | human:wes-cravens | [Input: stop rejecting merge commits in the commit lint](2026/12-05/053746-539f1093-input-stop-rejecting-merge-commits-in-the-commit-l.md) | `a17bf22b` | — |
+| `27fdb6a6` | 2026-12-05T06:07:27-06:00 | input | human:wes-cravens | [Input: auto commit memory items as mem commits](2026/12-05/060727-27fdb6a6-input-auto-commit-memory-items-as-mem-commits.md) | — | — |
 
 ## Summaries (materialized views)
 

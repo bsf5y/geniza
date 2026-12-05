@@ -13,6 +13,8 @@ Engrams about how memory integrates with git: hooks, and immutability enforcemen
 | `6dd71325` | — | [Commit messages follow Conventional Commits; memory-only commits are chore(memory)](commit-messages-follow-conventional-commits-memory-6dd71325.md) | decision | superseded | tooling/git | `145cf1ee` | — |  |
 | `d22271db` | — | [Commit messages follow Conventional Commits with a custom mem type, linted by committed](commit-messages-follow-conventional-commits-with-a-d22271db.md) | decision | superseded | tooling/git | `a17bf22b` | supersedes `6dd71325` |  |
 | `9f56793d` | — | [Commit messages follow Conventional Commits with a custom mem type, linted by committed; merges are not linted](commit-messages-follow-conventional-commits-with-a-9f56793d.md) | decision | implemented | tooling/git | `539f1093` | supersedes `d22271db` |  |
+| `ad441031` | — | [geniza commit commits new memory alone as mem: record …; the Stop hook runs it every turn](geniza-commit-commits-new-memory-alone-as-mem-reco-ad441031.md) | implementation | superseded | tooling/git | `27fdb6a6` | refines `9f56793d` |  |
+| `79ee5154` | — | [geniza commit commits new memory alone as mem: record …; the Stop hook runs it every turn](geniza-commit-commits-new-memory-alone-as-mem-reco-79ee5154.md) | implementation | implemented | tooling/git | `27fdb6a6` | refines `9f56793d`, supersedes `ad441031` |  |
 
 ## Subtopics
 

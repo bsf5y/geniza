@@ -8,7 +8,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 ## Core topology
 
 ```
-▸  engrams/  0 here, 71 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are sequential memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
+▸  engrams/  0 here, 73 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are sequential memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
 ├── ▸  meta/  7 here, 28 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
 │   ├── ❖  8375e982  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Thoughts directory as the project's memory store  [decision/implemented]  (T0001)
 │   ├── ❖  890b4a74  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Project premise  [concept/superseded]  (T0002)
@@ -49,7 +49,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 │   ├── ❖  7cb3a60d  2026-12-04 10:40  ai:claude-fable-5-2  #e84ffb  Verification: review steps 1-4 are complete; D3 can start once two questions are answered  [outcome/implemented]
 │   ├── ❖  ab8da047  2026-12-04 13:42  ai:claude-fable-5-2  #d3b8ff  Review of the idiomatic Rust recall: sound and verified; clean-up items remain  [outcome/decided]
 │   └── ❖  624b6498  2026-12-05 04:18  ai:claude-opus-5-5  #d2308a  D3: derived state for humans goes in a rebuildable tree of rendered pages  [decision/decided]
-└── ▸  tooling/  0 here, 38 total  Engrams about the tools that record, query, render, and protect memory: the `bin/geniza` CLI (`cli/`) and git integration (`git/`).
+└── ▸  tooling/  0 here, 40 total  Engrams about the tools that record, query, render, and protect memory: the `bin/geniza` CLI (`cli/`) and git integration (`git/`).
     ├── ▸  tooling/cli/  31 here, 31 total  Engrams about the command-line tools that record and query memory (`bin/geniza`, formerly `bin/thoughts`).
     │   ├── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/implemented]  (T0004)
     │   ├── ❖  2394f9ed  2026-12-04 06:07  ai:claude-opus-5-5  #e3c091  bin/thoughts phase 1 and the UUIDv7 migration  [implementation/implemented]
@@ -82,12 +82,14 @@ The directory tree is the core topology; `links` add further structure. Conventi
     │   ├── ❖  75d1ba07  2026-12-05 04:18  ai:claude-opus-5-5  #d2308a  decided means 'to build' for decisions and implementations; orient lists them under To build  [implementation/implemented]
     │   ├── ❖  53e2c22f  2026-12-05 04:34  ai:claude-opus-5-5  #07e0b8  CI runs fmt, clippy, tests (Linux, macOS), an MSRV check, and check --history with a fresh build  [implementation/implemented]
     │   └── ❖  575073ea  2026-12-05 05:10  ai:claude-opus-5-5  #fed1cc  First CI run: Linux YAML test needed require 'date'; checkout bumped to v7 for Node 24  [implementation/implemented]
-    └── ▸  tooling/git/  5 here, 7 total  Engrams about how memory integrates with git: hooks, and immutability enforcement against `HEAD`.
+    └── ▸  tooling/git/  7 here, 9 total  Engrams about how memory integrates with git: hooks, and immutability enforcement against `HEAD`.
         ├── ❖  3e4d08cc  2026-12-04 09:52  ai:claude-opus-5-5  #987f39  Generated indexes stay committed; a merge driver keeps them conflict-free  [decision/implemented]
         ├── ❖  d1b1fff1  2026-12-04 19:31  ai:claude-opus-5-5  #64cbbf  recall setup installs a clone's hooks and merge driver; orient and check report what is missing  [implementation/implemented]
         ├── ❖  6dd71325  2026-12-05 05:20  ai:claude-opus-5-5  #90b8e8  Commit messages follow Conventional Commits; memory-only commits are chore(memory)  [decision/superseded]
         ├── ❖  d22271db  2026-12-05 05:25  ai:claude-opus-5-5  #90b8e8  Commit messages follow Conventional Commits with a custom mem type, linted by committed  [decision/superseded]
         ├── ❖  9f56793d  2026-12-05 05:37  ai:claude-opus-5-5  #90b8e8  Commit messages follow Conventional Commits with a custom mem type, linted by committed; merges are not linted  [decision/implemented]
+        ├── ❖  ad441031  2026-12-05 06:11  ai:claude-opus-5-5  #32b66d  geniza commit commits new memory alone as mem: record …; the Stop hook runs it every turn  [implementation/superseded]
+        ├── ❖  79ee5154  2026-12-05 06:13  ai:claude-opus-5-5  #32b66d  geniza commit commits new memory alone as mem: record …; the Stop hook runs it every turn  [implementation/implemented]
         └── ▸  tooling/git/hooks/  2 here, 2 total  Engrams about git hooks that protect memory, such as the pre-commit hook that runs `bin/geniza check`.
             ├── ❖  0d756d45  2026-12-04 07:25  ai:claude-opus-5-5  #e3c091  Project pre-commit hook runs recall check  [implementation/implemented]
             └── ❖  fc5f7dea  2026-12-04 08:49  ai:claude-opus-5-5  #987f39  D5: immutability is audited over git history from a baseline commit  [decision/implemented]
@@ -168,6 +170,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `6dd71325` | — | [Commit messages follow Conventional Commits; memory-only commits are chore(memory)](tooling/git/commit-messages-follow-conventional-commits-memory-6dd71325.md) | decision | superseded | tooling/git | `145cf1ee` | — |  |
 | `d22271db` | — | [Commit messages follow Conventional Commits with a custom mem type, linted by committed](tooling/git/commit-messages-follow-conventional-commits-with-a-d22271db.md) | decision | superseded | tooling/git | `a17bf22b` | supersedes `6dd71325` |  |
 | `9f56793d` | — | [Commit messages follow Conventional Commits with a custom mem type, linted by committed; merges are not linted](tooling/git/commit-messages-follow-conventional-commits-with-a-9f56793d.md) | decision | implemented | tooling/git | `539f1093` | supersedes `d22271db` |  |
+| `ad441031` | — | [geniza commit commits new memory alone as mem: record …; the Stop hook runs it every turn](tooling/git/geniza-commit-commits-new-memory-alone-as-mem-reco-ad441031.md) | implementation | superseded | tooling/git | `27fdb6a6` | refines `9f56793d` |  |
+| `79ee5154` | — | [geniza commit commits new memory alone as mem: record …; the Stop hook runs it every turn](tooling/git/geniza-commit-commits-new-memory-alone-as-mem-reco-79ee5154.md) | implementation | implemented | tooling/git | `27fdb6a6` | refines `9f56793d`, supersedes `ad441031` |  |
 
 ## Relations
 
@@ -279,13 +283,16 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `575073ea` First CI run: Linux YAML test needed require 'date'; checkout bumped to v7 for Node 24 | refines | `53e2c22f` CI runs fmt, clippy, tests (Linux, macOS), an MSRV check, and check --history with a fresh build |
 | `d22271db` Commit messages follow Conventional Commits with a custom mem type, linted by committed | supersedes | `6dd71325` Commit messages follow Conventional Commits; memory-only commits are chore(memory) |
 | `9f56793d` Commit messages follow Conventional Commits with a custom mem type, linted by committed; merges are not linted | supersedes | `d22271db` Commit messages follow Conventional Commits with a custom mem type, linted by committed |
+| `ad441031` geniza commit commits new memory alone as mem: record …; the Stop hook runs it every turn | refines | `9f56793d` Commit messages follow Conventional Commits with a custom mem type, linted by committed; merges are not linted |
+| `79ee5154` geniza commit commits new memory alone as mem: record …; the Stop hook runs it every turn | refines | `9f56793d` Commit messages follow Conventional Commits with a custom mem type, linted by committed; merges are not linted |
+| `79ee5154` geniza commit commits new memory alone as mem: record …; the Stop hook runs it every turn | supersedes | `ad441031` geniza commit commits new memory alone as mem: record …; the Stop hook runs it every turn |
 
 ## By status
 
 - **exploring:** `4c4300ea`, `43327688`
 - **decided:** `277d0712`, `ab8da047`, `dbb577f2`, `77437a09`, `1f79dfae`, `8377e7bf`, `32793590`, `624b6498`
-- **implemented:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `9ffeee5a`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `f01d333b`, `ed4d390e`, `ac18d470`, `f3885e07`, `d1b1fff1`, `fa221a6b`, `9d24c6bc`, `b4506412`, `90cd7c44`, `75ee0a86`, `179bdf16`, `b1563461`, `95970435`, `85175792`, `290a6fa6`, `5abbd025`, `6a134c2d`, `0f6b9840`, `75d1ba07`, `53e2c22f`, `575073ea`, `9f56793d`
-- **superseded:** `890b4a74`, `5c4f6cda`, `a57af20f`, `69500580`, `89af13cc`, `e34662ee`, `69d63121`, `7cddce2d`, `a7f3b572`, `9e53eb1b`, `bbddd585`, `6dd71325`, `d22271db`
+- **implemented:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `9ffeee5a`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `f01d333b`, `ed4d390e`, `ac18d470`, `f3885e07`, `d1b1fff1`, `fa221a6b`, `9d24c6bc`, `b4506412`, `90cd7c44`, `75ee0a86`, `179bdf16`, `b1563461`, `95970435`, `85175792`, `290a6fa6`, `5abbd025`, `6a134c2d`, `0f6b9840`, `75d1ba07`, `53e2c22f`, `575073ea`, `9f56793d`, `79ee5154`
+- **superseded:** `890b4a74`, `5c4f6cda`, `a57af20f`, `69500580`, `89af13cc`, `e34662ee`, `69d63121`, `7cddce2d`, `a7f3b572`, `9e53eb1b`, `bbddd585`, `6dd71325`, `d22271db`, `ad441031`
 
 ## By tag
 
