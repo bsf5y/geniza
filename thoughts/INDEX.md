@@ -88,7 +88,8 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 │       │   │   │       ├── Σ  d7f89d63  2026-12-04 08:35  ai:claude-opus-5-5  #987f39  Memory system design (engrams in meta/)  [summary/superseded]
 │       │   │   │       ├── Σ  f916a40a  2026-12-04 08:47  ai:claude-opus-5-5  #987f39  Memory system design (engrams in meta/)  [summary/superseded]
 │       │   │   │       ├── Σ  6a6287f5  2026-12-04 09:55  ai:claude-opus-5-5  #987f39  Memory system design (engrams in meta/)  [summary/superseded]
-│       │   │   │       └── Σ  332a611e  2026-12-04 10:46  ai:claude-fable-5-2  #e84ffb  Memory system design (engrams in meta/)  [summary]
+│       │   │   │       ├── Σ  332a611e  2026-12-04 10:46  ai:claude-fable-5-2  #e84ffb  Memory system design (engrams in meta/)  [summary/superseded]
+│       │   │   │       └── Σ  d89be4ec  2026-12-04 19:38  ai:claude-opus-5-5  #ba32f5  Memory system design (engrams in meta/)  [summary]
 │       │   │   ├── ❖  9ffeee5a  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Design for future compaction of working memory  [decision/implemented]  engrams/meta/summaries/
 │       │   │   │   └── ✎  revised 2×:  57f7508f bd0d49a2  (latest 2026-12-04 07:06)
 │       │   │   ├── ✎  371727bb  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Open questions answered: CLI renamed to recall; compaction deferred by design  → revises ce150f54
@@ -168,6 +169,8 @@ eef87b5e  2026-12-04 10:52  human:wes-cravens  Input: re-implement recall as a R
 6d998a4d  2026-12-04 18:11  human:wes-cravens  Input: prepare recall to be embedded in other projects as their memory store  [input]
 7e2063ab  2026-12-04 19:27  human:wes-cravens  Input: make clone setup (hooks, merge driver) hard to miss: setup command, orient warnings, CLAUDE.md  [input]
 └── ❖  d1b1fff1  2026-12-04 19:31  ai:claude-opus-5-5  #64cbbf  recall setup installs a clone's hooks and merge driver; orient and check report what is missing  [implementation/exploring]  engrams/tooling/git/
+247e6d9d  2026-12-04 19:37  human:wes-cravens  Input: make AGENTS.md the agent instructions file and drop CLAUDE.md  [input]
+└── ❖  fa221a6b  2026-12-04 19:38  ai:claude-opus-5-5  #ba32f5  Agent instructions live in AGENTS.md; CLAUDE.md is dropped  [decision/exploring]  engrams/meta/
 ```
 
 ## Timeline
@@ -275,6 +278,8 @@ eef87b5e  2026-12-04 10:52  human:wes-cravens  Input: re-implement recall as a R
 | `65db329e` | 2026-12-04T16:22:13-06:00 | input | human:wes-cravens | [Input: execute the review clean-up of the Rust recall (all findings except the typed model)](2026/12-04/162213-65db329e-input-execute-the-review-clean-up-of-the-rust-reca.md) | `ab8da047` | — |
 | `6d998a4d` | 2026-12-04T18:11:02-06:00 | input | human:wes-cravens | [Input: prepare recall to be embedded in other projects as their memory store](2026/12-04/181102-6d998a4d-input-prepare-recall-to-be-embedded-in-other-proje.md) | — | — |
 | `7e2063ab` | 2026-12-04T19:27:22-06:00 | input | human:wes-cravens | [Input: make clone setup (hooks, merge driver) hard to miss: setup command, orient warnings, CLAUDE.md](2026/12-04/192722-7e2063ab-input-make-clone-setup-hooks-merge-driver-hard-to.md) | — | — |
+| `247e6d9d` | 2026-12-04T19:37:59-06:00 | input | human:wes-cravens | [Input: make AGENTS.md the agent instructions file and drop CLAUDE.md](2026/12-04/193759-247e6d9d-input-make-agents-md-the-agent-instructions-file-a.md) | — | — |
+| `d89be4ec` | 2026-12-04T19:38:17-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-04/193817-d89be4ec-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
 
 ## Summaries (materialized views)
 
@@ -287,7 +292,8 @@ eef87b5e  2026-12-04 10:52  human:wes-cravens  Input: re-implement recall as a R
 | `d7f89d63` | [Memory system design (engrams in meta/)](2026/12-04/083540-d7f89d63-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 14 | stale |
 | `f916a40a` | [Memory system design (engrams in meta/)](2026/12-04/084729-f916a40a-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 16 | stale |
 | `6a6287f5` | [Memory system design (engrams in meta/)](2026/12-04/095551-6a6287f5-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 20 | stale |
-| `332a611e` | [Memory system design (engrams in meta/)](2026/12-04/104643-332a611e-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 21 | fresh |
+| `332a611e` | [Memory system design (engrams in meta/)](2026/12-04/104643-332a611e-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 21 | stale |
+| `d89be4ec` | [Memory system design (engrams in meta/)](2026/12-04/193817-d89be4ec-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 22 | fresh |
 
 ## Open questions in thoughts
 
