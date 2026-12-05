@@ -202,6 +202,9 @@ f2ea1c8e  2026-12-04 20:56  human:wes-cravens  #2b0366  Input: compare open-sour
         └── ❖  43327688  2026-12-05 02:38  ai:claude-opus-5-5  #4d6f1c  Capture logs prompts in the ledger, detects durable changes per turn, and nudges at Stop  [decision/exploring]  engrams/tooling/cli/
 1d71fdc1  2026-12-05 03:01  human:wes-cravens  #4d6f1c  Input: does the memory match the repo's activity? Add the missing records  [input]
 ├── ❖  95970435  2026-12-05 03:01  ai:claude-opus-5-5  #4d6f1c  Session ledger events carry milliseconds, and the Stop hook is logged, to measure turn latency  [implementation/implemented]  engrams/tooling/cli/
+│   └── c43c92cb  2026-12-05 04:01  human:wes-cravens  #b4125c  Input: work on the 'Turn latency' item in _TODO.md  [input]
+│       ├── ❖  6a134c2d  2026-12-05 04:04  ai:claude-opus-5-5  #b4125c  geniza sessions reports turn latency: median and max per session, each turn with --turns  [implementation/implemented]  engrams/tooling/cli/
+│       └── ✓  54fe6be7  2026-12-05 04:04  ai:claude-opus-5-5  #b4125c  Resolved 95970435#2875a1: No command reports turn latency yet; it can only be read fro  [resolution]
 └── ❖  85175792  2026-12-05 03:01  ai:claude-opus-5-5  #4d6f1c  geniza init never writes through a symbolic link planted in the project  [decision/implemented]  engrams/tooling/cli/
 f169597b  2026-12-05 03:02  human:wes-cravens  #82fa89  Input: walk through open questions (batch 1: premise, thresholds, INDEX check, search)  [input]
 ├── ❖  a7f3b572  2026-12-05 03:02  ai:claude-opus-5-5  #82fa89  Project premise: the project is geniza; 'paradigms' was a placeholder name  [concept/superseded]  engrams/meta/
@@ -392,6 +395,8 @@ f169597b  2026-12-05 03:02  human:wes-cravens  #82fa89  Input: walk through open
 | `5b8bfeca` | 2026-12-05T03:44:50-06:00 | note | ai:claude-opus-5-5 | [Correction: fa42a153#c22206 is not moot; a stale INDEX.md can go undetected (B8)](2026/12-05/034450-5b8bfeca-correction-fa42a153-c22206-is-not-moot-a-stale-ind.md) | `22962792` | — |
 | `ffb20713` | 2026-12-05T03:52:18-06:00 | input | human:wes-cravens | [Input: the repository rename from paradigms to geniza is done](2026/12-05/035218-ffb20713-input-the-repository-rename-from-paradigms-to-geni.md) | `a7f3b572` | — |
 | `a4877e98` | 2026-12-05T03:52:25-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-05/035225-a4877e98-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
+| `c43c92cb` | 2026-12-05T04:01:45-06:00 | input | human:wes-cravens | [Input: work on the 'Turn latency' item in _TODO.md](2026/12-05/040145-c43c92cb-input-work-on-the-turn-latency-item-in-todo-md.md) | `95970435` | — |
+| `54fe6be7` | 2026-12-05T04:04:39-06:00 | resolution | ai:claude-opus-5-5 | [Resolved 95970435#2875a1: No command reports turn latency yet; it can only be read fro](2026/12-05/040439-54fe6be7-resolved-95970435-2875a1-no-command-reports-turn-l.md) | `c43c92cb` | — |
 
 ## Summaries (materialized views)
 

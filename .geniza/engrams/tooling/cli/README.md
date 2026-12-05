@@ -33,5 +33,6 @@ Engrams about the command-line tools that record and query memory (`bin/geniza`,
 | `bbddd585` | — | [Front matter migrates from YAML to TOML in one audited pass; YAML support is dropped](front-matter-migrates-from-yaml-to-toml-in-one-aud-bbddd585.md) | decision | superseded | tooling/cli | `26cd4563` | refines `ed4d390e`, supersedes `9e53eb1b` | front-matter, toml, rust |
 | `dbb577f2` | — | [Front matter migrates from YAML to TOML in one audited pass; YAML support is dropped](front-matter-migrates-from-yaml-to-toml-in-one-aud-dbb577f2.md) | decision | decided | tooling/cli | `a636a76f` | refines `ed4d390e`, supersedes `bbddd585` | front-matter, toml, rust |
 | `77437a09` | — | [The domain model becomes fully typed as part of the TOML migration](the-domain-model-becomes-fully-typed-as-part-of-th-77437a09.md) | decision | decided | tooling/cli | `c77d1b22` | refines `ab8da047`, relates-to `dbb577f2` | rust, types, front-matter |
+| `6a134c2d` | — | [geniza sessions reports turn latency: median and max per session, each turn with --turns](geniza-sessions-reports-turn-latency-median-and-ma-6a134c2d.md) | implementation | implemented | tooling/cli | `c43c92cb` | refines `95970435` | sessions, latency |
 
 Up: [engrams index](../../INDEX.md).
