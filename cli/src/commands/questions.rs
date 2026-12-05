@@ -5,7 +5,7 @@ use crate::commands::common::{print_json, record_change, s_list, style};
 use crate::frontmatter::Val;
 use crate::output::{errln, outln};
 use crate::paths::Paths;
-use crate::questions::{Question, all_questions, question_items, resolution_marker};
+use crate::questions::{Question, all_questions, question_items, reopened_marker, resolution_marker};
 use crate::render::{ids, item_record, line_for};
 use crate::select::{Sel, select};
 use crate::store::{Realm, Store, partition};
@@ -57,6 +57,7 @@ pub(crate) fn run(p: &Paths, a: &QuestionsArgs) -> Result<()> {
                 json!({
                     "key": q.key, "full_key": q.full_key, "question": q.question, "open": q.is_open(),
                     "resolved_by": ids(&store, &q.resolved_by),
+                    "withdrawn": ids(&store, &q.withdrawn),
                     "answers": q.resolved_by.iter().filter(|&&r| store.items[r].meta.truthy("answer"))
                         .map(|&r| store.items[r].meta.str("answer")).collect::<Vec<_>>(),
                     "item": item_record(&store, q.item),
@@ -81,6 +82,8 @@ pub(crate) fn run(p: &Paths, a: &QuestionsArgs) -> Result<()> {
         );
         if !open {
             outln!("      {}", s.s(&resolution_marker(&store, q), &["32"]));
+        } else if let Some(m) = reopened_marker(&store, q) {
+            outln!("      {}", s.s(&m, &["2"]));
         }
     }
     let n_open = qs.iter().filter(|q| q.is_open()).count();

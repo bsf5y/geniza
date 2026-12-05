@@ -4,7 +4,7 @@ use crate::commands::args::Output;
 use crate::commands::common::{print_json, style};
 use crate::output::outln;
 use crate::paths::Paths;
-use crate::questions::{all_questions, resolution_marker};
+use crate::questions::{all_questions, reopened_marker, resolution_marker};
 use crate::render::{ids, item_record, line_for};
 use crate::store::{Store, inverse};
 use crate::summary::freshness;
@@ -56,6 +56,7 @@ pub(crate) fn run(p: &Paths, a: &ShowArgs) -> Result<()> {
         rec["acted_on_by"] = json!(ids(&store, &acts));
         rec["questions"] = qs.iter().map(|q| json!({
             "key": q.key, "question": q.question, "open": q.is_open(), "resolved_by": ids(&store, &q.resolved_by),
+            "withdrawn": ids(&store, &q.withdrawn),
         })).collect();
         if it.is_engram() {
             rec["backlinks"] = store
@@ -156,7 +157,15 @@ pub(crate) fn run(p: &Paths, a: &ShowArgs) -> Result<()> {
         outln!("{}{}", label(store.items[x].kind()), line(x));
     }
     for q in &qs {
-        let mark = if q.is_open() { s.s("open", &["33"]) } else { s.s(&resolution_marker(&store, q), &["32"]) };
+        let mark = if q.is_open() {
+            let open = s.s("open", &["33"]);
+            match reopened_marker(&store, q) {
+                Some(m) => format!("{open}  {}", s.s(&m, &["2"])),
+                None => open,
+            }
+        } else {
+            s.s(&resolution_marker(&store, q), &["32"])
+        };
         outln!("{}{}  {}  {mark}", label("question"), q.key, q.question);
     }
     if it.meta.truthy("tags") {

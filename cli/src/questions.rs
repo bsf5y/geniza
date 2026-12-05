@@ -76,6 +76,8 @@ pub(crate) struct Question {
     pub(crate) full_key: String,
     pub(crate) question: String,
     pub(crate) resolved_by: Vec<usize>,
+    /// superseded resolutions: they no longer count, but explain why a question is open again
+    pub(crate) withdrawn: Vec<usize>,
     pub(crate) legacy: bool,
 }
 
@@ -97,6 +99,7 @@ pub(crate) fn all_questions(store: &Store, items: &[usize]) -> Vec<Question> {
                 full_key: t.id().to_string(),
                 question: clean(&t.title()),
                 resolved_by: store.resolutions.get(t.id()).cloned().unwrap_or_default(),
+                withdrawn: store.withdrawn.get(t.id()).cloned().unwrap_or_default(),
                 legacy: false,
             });
         }
@@ -109,6 +112,7 @@ pub(crate) fn all_questions(store: &Store, items: &[usize]) -> Vec<Question> {
                 question: clean(&it.text),
                 legacy: it.struck && res.is_empty(),
                 resolved_by: res,
+                withdrawn: store.withdrawn_for(i, &it.hash),
             });
         }
     }
@@ -117,6 +121,28 @@ pub(crate) fn all_questions(store: &Store, items: &[usize]) -> Vec<Question> {
 
 pub(crate) fn open_questions(store: &Store, i: usize) -> Vec<String> {
     all_questions(store, &[i]).into_iter().filter(|q| q.is_open()).map(|q| q.question).collect()
+}
+
+/// "reopened: resolution `x` superseded by `y`", for an open question whose earlier resolution was withdrawn.
+pub(crate) fn reopened_marker(store: &Store, q: &Question) -> Option<String> {
+    if q.withdrawn.is_empty() || !q.resolved_by.is_empty() {
+        return None;
+    }
+    let parts: Vec<String> = q
+        .withdrawn
+        .iter()
+        .map(|&r| {
+            let by: Vec<String> = store
+                .superseders
+                .get(store.items[r].id())
+                .into_iter()
+                .flatten()
+                .map(|&x| format!("`{}`", store.items[x].short()))
+                .collect();
+            format!("resolution `{}` superseded by {}", store.items[r].short(), by.join(", "))
+        })
+        .collect();
+    Some(format!("↺ reopened: {}", parts.join("; ")))
 }
 
 pub(crate) fn resolution_marker(store: &Store, q: &Question) -> String {

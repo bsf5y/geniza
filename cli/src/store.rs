@@ -116,6 +116,8 @@ pub(crate) struct Store {
     /// engram ID → status thoughts, oldest first (the last wins)
     pub(crate) status_acts: HashMap<String, Vec<usize>>,
     pub(crate) resolutions: HashMap<String, Vec<usize>>,
+    /// question key -> superseded resolution thoughts: withdrawn, so they no longer resolve it
+    pub(crate) withdrawn: HashMap<String, Vec<usize>>,
 }
 
 /// Recursive listing like `Path.rglob`: does not descend into symlinked directories.
@@ -149,6 +151,7 @@ impl Store {
             supersedes: HashMap::new(),
             status_acts: HashMap::new(),
             resolutions: HashMap::new(),
+            withdrawn: HashMap::new(),
         };
         s.reindex();
         s
@@ -283,17 +286,21 @@ impl Store {
             }
         }
         self.status_acts = acts;
+        // A superseded resolution is withdrawn: the question it answered is open again until a new resolution.
         let mut res: HashMap<String, Vec<usize>> = HashMap::new();
+        let mut withdrawn: HashMap<String, Vec<usize>> = HashMap::new();
         for (i, t) in self.items.iter().enumerate() {
             if t.is_thought() && t.kind() == "resolution" {
+                let target = if self.superseders.contains_key(t.id()) { &mut withdrawn } else { &mut res };
                 for key in t.meta.list("resolves") {
                     let (r, sep, h) = partition(&key, '#');
                     let k = format!("{}{}{}", self.canon(r), if sep { "#" } else { "" }, h);
-                    res.entry(k).or_default().push(i);
+                    target.entry(k).or_default().push(i);
                 }
             }
         }
         self.resolutions = res;
+        self.withdrawn = withdrawn;
     }
 
     /// Stored status, unless a newer record supersedes or resolves this item or a status act changes it.
@@ -348,9 +355,18 @@ impl Store {
 
     /// Resolutions of the question with hash h in item i, or of the same text in any earlier version (D4).
     pub(crate) fn resolutions_for(&self, i: usize, h: &str) -> Vec<usize> {
+        self.question_versions(i, h).iter().flat_map(|k| self.resolutions.get(k).cloned().unwrap_or_default()).collect()
+    }
+
+    /// Superseded (withdrawn) resolutions of the same question, matched like `resolutions_for`.
+    pub(crate) fn withdrawn_for(&self, i: usize, h: &str) -> Vec<usize> {
+        self.question_versions(i, h).iter().flat_map(|k| self.withdrawn.get(k).cloned().unwrap_or_default()).collect()
+    }
+
+    fn question_versions(&self, i: usize, h: &str) -> Vec<String> {
         let mut versions = vec![self.items[i].id().to_string()];
         versions.extend(self.earlier_versions(i));
-        versions.iter().flat_map(|v| self.resolutions.get(&format!("{v}#{h}")).cloned().unwrap_or_default()).collect()
+        versions.into_iter().map(|v| format!("{v}#{h}")).collect()
     }
 
     pub(crate) fn add(&mut self, t: Item) {
@@ -604,6 +620,9 @@ mod tests {
         let st2 = "01a00000-0000-7000-8000-0000000000d2";
         let q = "01a00000-0000-7000-8000-0000000000e1";
         let res = "01a00000-0000-7000-8000-0000000000e2";
+        let q2 = "01a00000-0000-7000-8000-0000000000f1";
+        let res2 = "01a00000-0000-7000-8000-0000000000f2";
+        let fix = "01a00000-0000-7000-8000-0000000000f3";
         let t = store(vec![
             item(b, "B", Realm::Engram, &[("status", s("decided"))]),
             item(a, "A", Realm::Engram, &[("links", l(&[&format!("relates-to:{b}"), &format!("refines:{b}")]))]),
@@ -629,6 +648,9 @@ mod tests {
             item(st2, "s2", Realm::Thought, &[("kind", s("status")), ("subject", s(a)), ("sets", s("abandoned"))]),
             item(q, "Is it?", Realm::Thought, &[("kind", s("question"))]),
             item(res, "r", Realm::Thought, &[("kind", s("resolution")), ("resolves", l(&[q]))]),
+            item(q2, "Is it too?", Realm::Thought, &[("kind", s("question"))]),
+            item(res2, "r2", Realm::Thought, &[("kind", s("resolution")), ("resolves", l(&[q2]))]),
+            item(fix, "correction", Realm::Thought, &[("kind", s("note")), ("supersedes", l(&[res2]))]),
         ]);
         let ia = t.by_id(a).unwrap();
         let ib = t.by_id(b).unwrap();
@@ -641,6 +663,10 @@ mod tests {
         assert_eq!(t.status(ib), "superseded");
         assert_eq!(t.status(ia), "abandoned");
         assert_eq!(t.status(t.by_id(q).unwrap()), "resolved");
+        // a superseded resolution is withdrawn: its question is open again
+        assert_eq!(t.status(t.by_id(q2).unwrap()), "");
+        assert!(!t.resolutions.contains_key(q2));
+        assert_eq!(t.withdrawn.get(q2), Some(&vec![t.by_id(res2).unwrap()]));
         assert_eq!(t.latest(ib), ib2);
         assert_eq!(t.link_target("refines", b), (Some(ib), Some(ib2)));
         assert_eq!(t.link_target("supersedes", b), (Some(ib), Some(ib)));
