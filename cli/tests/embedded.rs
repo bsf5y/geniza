@@ -249,3 +249,29 @@ fn the_installed_hooks_guard_commits() {
     assert!(!o.status.success());
     has(&String::from_utf8_lossy(&o.stderr), "pre-commit: rejected by `geniza check`");
 }
+
+#[test]
+fn init_never_writes_through_a_planted_symbolic_link() {
+    let outside = tempfile::tempdir().unwrap();
+    let victim = outside.path().join("victim");
+    fs::write(&victim, "precious\n").unwrap();
+    // plant a link at `at` (relative to the project) pointing at `to`, then init must refuse and touch nothing
+    let check = |at: &str, to: &Path| {
+        let h = Host::new();
+        if let Some(d) = h.dir.join(at).parent() {
+            fs::create_dir_all(d).unwrap();
+        }
+        std::os::unix::fs::symlink(to, h.dir.join(at)).unwrap();
+        let r = h.run_in(".", &["init"]);
+        assert_ne!(r.code, 0, "{at}: {}", r.stdout);
+        has(&r.stderr, "is a symbolic link");
+        assert_eq!(fs::read_to_string(&victim).unwrap(), "precious\n");
+    };
+    check("AGENTS.md", &victim);
+    check("CLAUDE.md", &victim);
+    check(".claude/settings.json", &victim);
+    check(".claude", outside.path());
+    check(".geniza", outside.path());
+    check(".geniza/hooks", outside.path());
+    assert_eq!(fs::read_dir(outside.path()).unwrap().count(), 1, "nothing was created outside the project");
+}

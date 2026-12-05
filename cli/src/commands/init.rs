@@ -57,13 +57,38 @@ fn report(label: &str, what: &str) {
     outln!("{label:<11} {what}");
 }
 
-/// Create `path` with `text` unless it exists. True if it was created.
-fn create(path: &Path, text: &str, executable: bool) -> Result<bool> {
-    if path.exists() || crate::paths::is_symlink(path) {
+/// Refuse a symbolic link where init writes: a cloned project could plant one (say, `AGENTS.md` -> `~/.bashrc`)
+/// to make `geniza init` write outside the project.
+fn refuse_symlink(path: &Path) -> Result<()> {
+    if crate::paths::is_symlink(path) {
+        bail!("refusing to write through {}: it is a symbolic link", path.display());
+    }
+    Ok(())
+}
+
+/// Create a directory (and its parents) below `project`, none of them a symbolic link.
+fn create_dir_in(project: &Path, dir: &Path) -> Result<()> {
+    let rel = dir.strip_prefix(project).with_context(|| format!("{} is outside the project", dir.display()))?;
+    let mut cur = project.to_path_buf();
+    for c in rel.components() {
+        cur.push(c);
+        refuse_symlink(&cur)?;
+        if !cur.is_dir() {
+            std::fs::create_dir(&cur).with_context(|| format!("cannot create {}", cur.display()))?;
+        }
+    }
+    Ok(())
+}
+
+/// Create `path` with `text` unless it exists. True if it was created. Its directory must already be safe
+/// (`create_dir_in`); the file itself is created exclusively, so a link planted at its path is never followed.
+fn create(project: &Path, path: &Path, text: &str, executable: bool) -> Result<bool> {
+    refuse_symlink(path)?;
+    if path.exists() {
         return Ok(false);
     }
     if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir).with_context(|| format!("cannot create {}", dir.display()))?;
+        create_dir_in(project, dir)?;
     }
     let mode = if executable { 0o755 } else { 0o644 };
     let mut f = std::fs::OpenOptions::new()
@@ -95,11 +120,11 @@ pub(crate) fn run(a: &InitArgs) -> Result<ExitCode> {
 
     // the store
     for d in [&p.thoughts, &p.engrams] {
-        std::fs::create_dir_all(d).with_context(|| format!("cannot create {}", d.display()))?;
+        create_dir_in(&project, d)?;
     }
     for (rel, text, exe) in STORE_FILES {
         let path = p.mem.join(rel);
-        report(if create(&path, text, *exe)? { "created" } else { "ok" }, &show(&path));
+        report(if create(&project, &path, text, *exe)? { "created" } else { "ok" }, &show(&path));
     }
     baseline(&p, &show)?;
     if !a.no_agents {
@@ -146,7 +171,7 @@ fn baseline(p: &Paths, show: &dyn Fn(&Path) -> String) -> Result<()> {
         "# Baseline for `geniza check --history`: every commit after this one is audited for edited or deleted\n\
          # memory files. Written by `geniza init`: HEAD when memory was embedded in this project.\n{head}\n"
     );
-    create(&path, &text, false)?;
+    create(p.mem.parent().unwrap_or(&p.mem), &path, &text, false)?;
     report("created", &format!("{} ({})", show(&path), &head[..12.min(head.len())]));
     Ok(())
 }
@@ -155,6 +180,9 @@ fn baseline(p: &Paths, show: &dyn Fn(&Path) -> String) -> Result<()> {
 /// exists, else a new AGENTS.md. Never added twice; never changed once there.
 fn agent_instructions(project: &Path, show: &dyn Fn(&Path) -> String) -> Result<()> {
     let candidates = [project.join("AGENTS.md"), project.join("CLAUDE.md")];
+    for c in &candidates {
+        refuse_symlink(c)?;
+    }
     for c in &candidates {
         if crate::paths::read_text(c).is_ok_and(|t| t.contains(AGENTS_BEGIN)) {
             report("ok", &format!("{}: memory section", show(c)));
@@ -166,6 +194,7 @@ fn agent_instructions(project: &Path, show: &dyn Fn(&Path) -> String) -> Result<
     let mut f = std::fs::OpenOptions::new()
         .append(true)
         .create(true)
+        .custom_flags(libc::O_NOFOLLOW)
         .open(target)
         .with_context(|| format!("cannot open {}", target.display()))?;
     let text = match &existing {
@@ -182,7 +211,10 @@ fn agent_instructions(project: &Path, show: &dyn Fn(&Path) -> String) -> Result<
 /// Add geniza's Claude Code hooks to `.claude/settings.json`, keeping everything already there. A hook is present
 /// if any command of its event runs `geniza hook <argument>` (or another build of it, such as `bin/geniza`).
 fn claude_hooks(project: &Path, show: &dyn Fn(&Path) -> String) -> Result<()> {
-    let path = project.join(".claude").join("settings.json");
+    let dir = project.join(".claude");
+    let path = dir.join("settings.json");
+    refuse_symlink(&dir)?;
+    refuse_symlink(&path)?;
     let mut settings: Value = match std::fs::read_to_string(&path) {
         Ok(t) if t.trim().is_empty() => json!({}),
         Ok(t) => match serde_json::from_str(&t) {
@@ -224,14 +256,16 @@ fn claude_hooks(project: &Path, show: &dyn Fn(&Path) -> String) -> Result<()> {
         report("ok", &format!("{}: Claude Code hooks", show(&path)));
         return Ok(());
     }
-    if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir).with_context(|| format!("cannot create {}", dir.display()))?;
-    }
+    create_dir_in(project, &dir)?;
     let text = serde_json::to_string_pretty(&settings)? + "\n";
-    // write beside it, then rename: a half-written settings file would break every Claude Code session
-    let tmp = path.with_extension("json.geniza-tmp");
-    std::fs::write(&tmp, text).with_context(|| format!("cannot write {}", tmp.display()))?;
-    std::fs::rename(&tmp, &path).with_context(|| format!("cannot replace {}", path.display()))?;
+    // write a new, randomly named file beside it, then rename it over: a half-written settings file would break
+    // every Claude Code session, and a predictable temporary name could be a planted link
+    let mut tmp =
+        tempfile::NamedTempFile::new_in(&dir).with_context(|| format!("cannot write in {}", dir.display()))?;
+    tmp.write_all(text.as_bytes()).with_context(|| format!("cannot write in {}", dir.display()))?;
+    let mode = std::fs::metadata(&path).map_or(0o644, |m| m.permissions().mode() & 0o777);
+    std::fs::set_permissions(tmp.path(), std::fs::Permissions::from_mode(mode))?;
+    tmp.persist(&path).with_context(|| format!("cannot replace {}", path.display()))?;
     report("added", &format!("{}: Claude Code hooks for {}", show(&path), added.join(", ")));
     Ok(())
 }
