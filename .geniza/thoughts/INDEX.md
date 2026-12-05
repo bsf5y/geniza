@@ -258,6 +258,9 @@ e6d0d804  2026-12-05 04:15  human:wes-cravens  #d2308a  Input: work on the 'Trac
 ├── ❖  75d1ba07  2026-12-05 04:18  ai:claude-opus-5-5  #d2308a  decided means 'to build' for decisions and implementations; orient lists them under To build  [implementation/implemented]  engrams/tooling/cli/
 ├── ↳ 32793590 A stale summary is marked at display time by show, search, and tree (also from here; drawn under its first source)
 └── ↳ 624b6498 D3: derived state for humans goes in a rebuildable tree of rendered pages (also from here; drawn under its first source)
+f5735724  2026-12-05 04:34  human:wes-cravens  #07e0b8  Input: work on the 'CI for cli/' item in _TODO.md  [input]
+├── ❖  53e2c22f  2026-12-05 04:34  ai:claude-opus-5-5  #07e0b8  CI runs fmt, clippy, tests (Linux, macOS), an MSRV check, and check --history with a fresh build  [implementation/implemented]  engrams/tooling/cli/
+└── ●  64bdfddf  2026-12-05 04:34  ai:claude-opus-5-5  #07e0b8  Set 53e2c22f exploring → implemented: CI runs fmt, clippy, tests (Linux, macOS), an MSRV  [status]
 ```
 
 ## Timeline
@@ -423,6 +426,8 @@ e6d0d804  2026-12-05 04:15  human:wes-cravens  #d2308a  Input: work on the 'Trac
 | `37278d8f` | 2026-12-05T04:18:36-06:00 | status | ai:claude-opus-5-5 | [Set fa221a6b exploring → implemented: Agent instructions live in AGENTS.md; CLAUDE.md is](2026/12-05/041836-37278d8f-set-fa221a6b-exploring-implemented-agent-instructi.md) | `e6d0d804` | — |
 | `5a53fc98` | 2026-12-05T04:18:36-06:00 | status | ai:claude-opus-5-5 | [Set d1b1fff1 exploring → implemented: recall setup installs a clone's hooks and merge dr](2026/12-05/041836-5a53fc98-set-d1b1fff1-exploring-implemented-recall-setup-in.md) | `e6d0d804` | — |
 | `cae36c61` | 2026-12-05T04:19:19-06:00 | summary | ai:claude-opus-5-5 | [Memory system design (engrams in meta/)](2026/12-05/041919-cae36c61-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
+| `f5735724` | 2026-12-05T04:34:14-06:00 | input | human:wes-cravens | [Input: work on the 'CI for cli/' item in _TODO.md](2026/12-05/043414-f5735724-input-work-on-the-ci-for-cli-item-in-todo-md.md) | — | — |
+| `64bdfddf` | 2026-12-05T04:34:23-06:00 | status | ai:claude-opus-5-5 | [Set 53e2c22f exploring → implemented: CI runs fmt, clippy, tests (Linux, macOS), an MSRV](2026/12-05/043423-64bdfddf-set-53e2c22f-exploring-implemented-ci-runs-fmt-cli.md) | `f5735724` | — |
 
 ## Summaries (materialized views)
 
