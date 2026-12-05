@@ -8,7 +8,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 ## Core topology
 
 ```
-▸  engrams/  0 here, 37 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are sequential memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
+▸  engrams/  0 here, 38 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are sequential memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
 ├── ▸  meta/  4 here, 21 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
 │   ├── ❖  8375e982  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Thoughts directory as the project's memory store  [decision/implemented]  (T0001)
 │   ├── ❖  890b4a74  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Project premise  [concept/exploring]  (T0002)
@@ -40,7 +40,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 │   ├── ❖  ef7beff0  2026-12-04 09:55  ai:claude-opus-5-5  #987f39  Review steps 2-4 complete; D3 (rendered pages) waits for confirmation  [outcome/implemented]
 │   ├── ❖  7cb3a60d  2026-12-04 10:40  ai:claude-fable-5-2  #e84ffb  Verification: review steps 1-4 are complete; D3 can start once two questions are answered  [outcome/implemented]
 │   └── ❖  ab8da047  2026-12-04 13:42  ai:claude-fable-5-2  #d3b8ff  Review of the idiomatic Rust recall: sound and verified; clean-up items remain  [outcome/decided]
-└── ▸  tooling/  0 here, 12 total  Engrams about the tools that record, query, render, and protect memory: the `bin/recall` CLI (`cli/`) and git integration (`git/`).
+└── ▸  tooling/  0 here, 13 total  Engrams about the tools that record, query, render, and protect memory: the `bin/recall` CLI (`cli/`) and git integration (`git/`).
     ├── ▸  tooling/cli/  9 here, 9 total  Engrams about the command-line tools that record and query memory (`bin/recall`, formerly `bin/thoughts`).
     │   ├── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/implemented]  (T0004)
     │   ├── ❖  2394f9ed  2026-12-04 06:07  ai:claude-opus-5-5  #e3c091  bin/thoughts phase 1 and the UUIDv7 migration  [implementation/implemented]
@@ -51,8 +51,9 @@ The directory tree is the core topology; `links` add further structure. Conventi
     │   ├── ❖  ed4d390e  2026-12-04 13:02  ai:claude-opus-5-5  #38bb15  recall is a Rust CLI under cli/, built on common crates; the Python bin/recall is retired  [implementation/implemented]
     │   ├── ❖  ac18d470  2026-12-04 15:23  ai:claude-fable-5-2  #d3b8ff  commands.rs split into one module per command group; cli depends on commands, not the reverse  [implementation/implemented]
     │   └── ❖  f3885e07  2026-12-04 16:27  ai:claude-fable-5-2  #ae491a  Review clean-up of the Rust recall: bug fixes, binary-only crate, rustfmt, edition 2024  [implementation/implemented]
-    └── ▸  tooling/git/  1 here, 3 total  Engrams about how memory integrates with git: hooks, and immutability enforcement against `HEAD`.
+    └── ▸  tooling/git/  2 here, 4 total  Engrams about how memory integrates with git: hooks, and immutability enforcement against `HEAD`.
         ├── ❖  3e4d08cc  2026-12-04 09:52  ai:claude-opus-5-5  #987f39  Generated indexes stay committed; a merge driver keeps them conflict-free  [decision/implemented]
+        ├── ❖  d1b1fff1  2026-12-04 19:31  ai:claude-opus-5-5  #64cbbf  recall setup installs a clone's hooks and merge driver; orient and check report what is missing  [implementation/exploring]
         └── ▸  tooling/git/hooks/  2 here, 2 total  Engrams about git hooks that protect memory, such as the pre-commit hook that runs `bin/recall check`.
             ├── ❖  0d756d45  2026-12-04 07:25  ai:claude-opus-5-5  #e3c091  Project pre-commit hook runs recall check  [implementation/implemented]
             └── ❖  fc5f7dea  2026-12-04 08:49  ai:claude-opus-5-5  #987f39  D5: immutability is audited over git history from a baseline commit  [decision/implemented]
@@ -99,6 +100,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `ab8da047` | — | [Review of the idiomatic Rust recall: sound and verified; clean-up items remain](reviews/review-of-the-idiomatic-rust-recall-sound-and-veri-ab8da047.md) | outcome | decided | reviews | `bf700dbd` | relates-to `ed4d390e` | review, rust, recall |
 | `ac18d470` | — | [commands.rs split into one module per command group; cli depends on commands, not the reverse](tooling/cli/commands-rs-split-into-one-module-per-command-grou-ac18d470.md) | implementation | implemented | tooling/cli | `56168978` | relates-to `ab8da047` | rust, recall |
 | `f3885e07` | — | [Review clean-up of the Rust recall: bug fixes, binary-only crate, rustfmt, edition 2024](tooling/cli/review-clean-up-of-the-rust-recall-bug-fixes-binar-f3885e07.md) | implementation | implemented | tooling/cli | `65db329e` | relates-to `ab8da047` | rust, recall |
+| `d1b1fff1` | — | [recall setup installs a clone's hooks and merge driver; orient and check report what is missing](tooling/git/recall-setup-installs-a-clone-s-hooks-and-merge-dr-d1b1fff1.md) | implementation | exploring | tooling/git | `7e2063ab` | refines `0d756d45`, refines `3e4d08cc` |  |
 
 ## Relations
 
@@ -170,10 +172,12 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `ab8da047` Review of the idiomatic Rust recall: sound and verified; clean-up items remain | relates-to | `ed4d390e` recall is a Rust CLI under cli/, built on common crates; the Python bin/recall is retired |
 | `ac18d470` commands.rs split into one module per command group; cli depends on commands, not the reverse | relates-to | `ab8da047` Review of the idiomatic Rust recall: sound and verified; clean-up items remain |
 | `f3885e07` Review clean-up of the Rust recall: bug fixes, binary-only crate, rustfmt, edition 2024 | relates-to | `ab8da047` Review of the idiomatic Rust recall: sound and verified; clean-up items remain |
+| `d1b1fff1` recall setup installs a clone's hooks and merge driver; orient and check report what is missing | refines | `0d756d45` Project pre-commit hook runs recall check |
+| `d1b1fff1` recall setup installs a clone's hooks and merge driver; orient and check report what is missing | refines | `3e4d08cc` Generated indexes stay committed; a merge driver keeps them conflict-free |
 
 ## By status
 
-- **exploring:** `890b4a74`
+- **exploring:** `890b4a74`, `d1b1fff1`
 - **decided:** `277d0712`, `ab8da047`
 - **implemented:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `9ffeee5a`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `f01d333b`, `ed4d390e`, `ac18d470`, `f3885e07`
 - **superseded:** `5c4f6cda`, `a57af20f`, `69500580`, `89af13cc`
@@ -228,6 +232,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - `ed4d390e#2d0317` Should `bin/recall` rebuild itself when `cli/` is newer than the binary, or is the documented build step enough?
 - `ab8da047#f35f16` Should the domain model (finding 8) be made typed, or is the stringly-typed model acceptable for this tool?
 - `f3885e07#52da38` Should writes be allowed, with a warning, on a filesystem that does not support file locks?
+- `d1b1fff1#b805dd` Should `setup` also build `bin/recall` when the binary is missing or older than `cli/`, so a fresh clone is one command?
 
 ## Resolved questions
 

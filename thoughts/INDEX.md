@@ -165,6 +165,9 @@ eef87b5e  2026-12-04 10:52  human:wes-cravens  Input: re-implement recall as a R
         │       └── ❖  f3885e07  2026-12-04 16:27  ai:claude-fable-5-2  #ae491a  Review clean-up of the Rust recall: bug fixes, binary-only crate, rustfmt, edition 2024  [implementation/implemented]  engrams/tooling/cli/
         └── 56168978  2026-12-04 15:19  human:wes-cravens  Input: fix review item 7 by decomposing commands.rs into multiple files  [input]
             └── ❖  ac18d470  2026-12-04 15:23  ai:claude-fable-5-2  #d3b8ff  commands.rs split into one module per command group; cli depends on commands, not the reverse  [implementation/implemented]  engrams/tooling/cli/
+6d998a4d  2026-12-04 18:11  human:wes-cravens  Input: prepare recall to be embedded in other projects as their memory store  [input]
+7e2063ab  2026-12-04 19:27  human:wes-cravens  Input: make clone setup (hooks, merge driver) hard to miss: setup command, orient warnings, CLAUDE.md  [input]
+└── ❖  d1b1fff1  2026-12-04 19:31  ai:claude-opus-5-5  #64cbbf  recall setup installs a clone's hooks and merge driver; orient and check report what is missing  [implementation/exploring]  engrams/tooling/git/
 ```
 
 ## Timeline
@@ -270,6 +273,8 @@ eef87b5e  2026-12-04 10:52  human:wes-cravens  Input: re-implement recall as a R
 | `bf700dbd` | 2026-12-04T13:38:55-06:00 | input | human:wes-cravens | [Input: review the implementation agent's work on the idiomatic Rust recall](2026/12-04/133855-bf700dbd-input-review-the-implementation-agent-s-work-on-th.md) | `703d8e1a` | — |
 | `56168978` | 2026-12-04T15:19:50-06:00 | input | human:wes-cravens | [Input: fix review item 7 by decomposing commands.rs into multiple files](2026/12-04/151950-56168978-input-fix-review-item-7-by-decomposing-commands-rs.md) | `bf700dbd` | — |
 | `65db329e` | 2026-12-04T16:22:13-06:00 | input | human:wes-cravens | [Input: execute the review clean-up of the Rust recall (all findings except the typed model)](2026/12-04/162213-65db329e-input-execute-the-review-clean-up-of-the-rust-reca.md) | `ab8da047` | — |
+| `6d998a4d` | 2026-12-04T18:11:02-06:00 | input | human:wes-cravens | [Input: prepare recall to be embedded in other projects as their memory store](2026/12-04/181102-6d998a4d-input-prepare-recall-to-be-embedded-in-other-proje.md) | — | — |
+| `7e2063ab` | 2026-12-04T19:27:22-06:00 | input | human:wes-cravens | [Input: make clone setup (hooks, merge driver) hard to miss: setup command, orient warnings, CLAUDE.md](2026/12-04/192722-7e2063ab-input-make-clone-setup-hooks-merge-driver-hard-to.md) | — | — |
 
 ## Summaries (materialized views)
 
