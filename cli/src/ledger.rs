@@ -24,7 +24,7 @@ pub(crate) fn path(p: &Paths) -> Option<PathBuf> {
 pub(crate) struct Event {
     /// RFC 3339 with milliseconds (older lines have whole seconds), so turn latency can be measured.
     pub(crate) ts: String,
-    /// session-start, prompt, session-end, subagent-start, subagent-stop, memory-off, memory-on
+    /// session-start, prompt, stop, session-end, subagent-start, subagent-stop, memory-off, memory-on
     pub(crate) event: String,
     pub(crate) session: String,
     /// SessionStart `source` or SessionEnd `reason`

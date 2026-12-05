@@ -44,12 +44,13 @@ const AGENTS_SECTION: &str = include_str!("../../templates/agents.md");
 const AGENTS_BEGIN: &str = "<!-- geniza: begin";
 
 /// The Claude Code hooks geniza uses: (event, `geniza hook` argument).
-const CLAUDE_HOOKS: [(&str, &str); 5] = [
+const CLAUDE_HOOKS: [(&str, &str); 6] = [
     ("SessionStart", "session-start"),
     ("UserPromptSubmit", "prompt"),
     ("SessionEnd", "session-end"),
     ("SubagentStart", "subagent-start"),
     ("SubagentStop", "subagent-stop"),
+    ("Stop", "stop"),
 ];
 
 /// One reported step: a fixed-width label (`created`, `ok`, …) and what it was about.

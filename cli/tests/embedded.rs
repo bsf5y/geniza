@@ -131,6 +131,7 @@ fn init_embeds_a_store_and_sets_up_the_clone() {
         settings["hooks"]["SessionStart"][0]["hooks"][0]["command"],
         "geniza hook session-start 2>/dev/null || true"
     );
+    assert_eq!(settings["hooks"]["Stop"][0]["hooks"][0]["command"], "geniza hook stop 2>/dev/null || true");
     // the store checks clean, and the hooks run it
     h.ok(&["check"]);
     // rerunning changes nothing

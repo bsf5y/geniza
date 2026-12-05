@@ -22,6 +22,8 @@ pub(crate) enum HookEvent {
     SubagentStart,
     /// SubagentStop
     SubagentStop,
+    /// Stop: the main agent finished its turn (with `prompt`, gives turn latency)
+    Stop,
 }
 
 #[derive(Args, Debug)]
@@ -53,7 +55,7 @@ pub(crate) fn run(p: &Paths, a: &HookArgs) {
             e.agent_id = s("agent_id");
             e.agent_type = s("agent_type");
         }
-        HookEvent::Prompt => {}
+        HookEvent::Prompt | HookEvent::Stop => {}
     }
     if !session.is_empty() {
         let _ = ledger::append(p, &e);
