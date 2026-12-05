@@ -1,7 +1,8 @@
 //! Open questions: bullets under `## Open questions` in a body, and `question` thoughts. A bullet's key is
 //! `<item>#<hash>`, where the hash covers the question text, so keys never shift.
 
-use crate::store::Store;
+use crate::model::{Act, QuestionRef};
+use crate::store::{Handle, Store};
 use crate::util::clean;
 use regex::Regex;
 use sha1::{Digest, Sha1};
@@ -71,13 +72,13 @@ pub(crate) fn question_items(body: &str) -> Vec<QItem> {
 
 #[derive(Debug, Clone)]
 pub(crate) struct Question {
-    pub(crate) item: usize,
+    pub(crate) item: Handle,
     pub(crate) key: String,
-    pub(crate) full_key: String,
+    pub(crate) full_key: QuestionRef,
     pub(crate) question: String,
-    pub(crate) resolved_by: Vec<usize>,
+    pub(crate) resolved_by: Vec<Handle>,
     /// superseded resolutions: they no longer count, but explain why a question is open again
-    pub(crate) withdrawn: Vec<usize>,
+    pub(crate) withdrawn: Vec<Handle>,
     pub(crate) legacy: bool,
 }
 
@@ -88,18 +89,19 @@ impl Question {
 }
 
 /// Every question in the given items, with its key and how (and by what) it was resolved, if at all.
-pub(crate) fn all_questions(store: &Store, items: &[usize]) -> Vec<Question> {
+pub(crate) fn all_questions(store: &Store, items: &[Handle]) -> Vec<Question> {
     let mut out = vec![];
     for &i in items {
-        let t = &store.items[i];
-        if t.is_thought() && t.kind() == "question" {
+        let t = &store[i];
+        if matches!(t.act(), Some(Act::Question)) {
+            let full_key = QuestionRef { item: t.id(), question: None };
             out.push(Question {
                 item: i,
                 key: t.short(),
-                full_key: t.id().to_string(),
-                question: clean(&t.title()),
-                resolved_by: store.resolutions.get(t.id()).cloned().unwrap_or_default(),
-                withdrawn: store.withdrawn.get(t.id()).cloned().unwrap_or_default(),
+                question: clean(&t.title),
+                resolved_by: store.resolutions.get(&full_key).cloned().unwrap_or_default(),
+                withdrawn: store.withdrawn.get(&full_key).cloned().unwrap_or_default(),
+                full_key,
                 legacy: false,
             });
         }
@@ -108,7 +110,7 @@ pub(crate) fn all_questions(store: &Store, items: &[usize]) -> Vec<Question> {
             out.push(Question {
                 item: i,
                 key: format!("{}#{}", t.short(), it.hash),
-                full_key: format!("{}#{}", t.id(), it.hash),
+                full_key: QuestionRef { item: t.id(), question: Some(it.hash.clone()) },
                 question: clean(&it.text),
                 legacy: it.struck && res.is_empty(),
                 resolved_by: res,
@@ -119,7 +121,7 @@ pub(crate) fn all_questions(store: &Store, items: &[usize]) -> Vec<Question> {
     out
 }
 
-pub(crate) fn open_questions(store: &Store, i: usize) -> Vec<String> {
+pub(crate) fn open_questions(store: &Store, i: Handle) -> Vec<String> {
     all_questions(store, &[i]).into_iter().filter(|q| q.is_open()).map(|q| q.question).collect()
 }
 
@@ -134,12 +136,12 @@ pub(crate) fn reopened_marker(store: &Store, q: &Question) -> Option<String> {
         .map(|&r| {
             let by: Vec<String> = store
                 .superseders
-                .get(store.items[r].id())
+                .get(&store[r].id())
                 .into_iter()
                 .flatten()
-                .map(|&x| format!("`{}`", store.items[x].short()))
+                .map(|&x| format!("`{}`", store[x].short()))
                 .collect();
-            format!("resolution `{}` superseded by {}", store.items[r].short(), by.join(", "))
+            format!("resolution `{}` superseded by {}", store[r].short(), by.join(", "))
         })
         .collect();
     Some(format!("↺ reopened: {}", parts.join("; ")))
@@ -151,11 +153,11 @@ pub(crate) fn resolution_marker(store: &Store, q: &Question) -> String {
     }
     let mut parts = vec![];
     for &r in &q.resolved_by {
-        let rt = &store.items[r];
-        let ans = if rt.meta.truthy("answer") { store.get(rt.meta.str("answer")) } else { None };
+        let rt = &store[r];
+        let ans = rt.answer().and_then(|a| store.get(a));
         let mut s = format!("✓ resolved by `{}`", rt.short());
         if let Some(a) = ans {
-            s.push_str(&format!(" · answer `{}` {}", store.items[a].short(), store.items[a].title()));
+            s.push_str(&format!(" · answer `{}` {}", store[a].short(), store[a].title()));
         }
         parts.push(s);
     }

@@ -10,6 +10,7 @@
 //! nothing.
 
 use crate::commands::index;
+use crate::model::ThoughtKind;
 use crate::output::{errln, outln};
 use crate::paths::{MEMORY_DIRS, Paths, is_memory_path};
 use crate::render::readme_head;
@@ -142,7 +143,7 @@ fn plural(n: usize, one: &str) -> Option<String> {
 /// The commit message for these new items (in recording order): `mem: record <input title>` for a single input,
 /// else `mem: record <n> thoughts and <m> engrams`, and a body listing each item.
 pub(crate) fn message(items: &[&Item], artifacts: usize) -> String {
-    let inputs: Vec<&&Item> = items.iter().filter(|t| t.is_thought() && t.kind() == "input").collect();
+    let inputs: Vec<&&Item> = items.iter().filter(|t| t.is_thought() && t.kind() == ThoughtKind::Input).collect();
     let what = match inputs.as_slice() {
         [one] => {
             let title = clean(&one.title());
@@ -205,8 +206,8 @@ pub(crate) fn run(p: &Paths, a: &CommitArgs) -> Result<()> {
         return Ok(());
     }
     new.sort_unstable();
-    let mut items: Vec<&Item> = store.items.iter().filter(|t| new.contains(&p.rel(&t.path).as_str())).collect();
-    items.sort_by(|x, y| (x.is_engram(), x.id()).cmp(&(y.is_engram(), y.id())));
+    let mut items: Vec<&Item> = store.items().filter(|t| new.contains(&p.rel(&t.path).as_str())).collect();
+    items.sort_by_key(|x| (x.is_engram(), x.id()));
     let artifacts = new.iter().filter(|n| n.starts_with("artifacts/")).count();
     let msg = message(&items, artifacts);
     if a.dry_run {

@@ -291,7 +291,11 @@ fn engram_link_errors() {
     dies(&m, &["engram", "link", &a, "refines", &a, "--parent", &inp, "--author", "ai:test"], "must be another engram");
     dies(&m, &["engram", "link", &a, "refines", &inp, "--parent", &inp, "--author", "ai:test"], "no engram matches");
     dies(&m, &["engram", "link", &inp, "refines", &b, "--parent", &inp, "--author", "ai:test"], "no engram matches");
-    dies(&m, &["engram", "link", &a, "likes", &b, "--parent", &inp, "--author", "ai:test"], "unknown relation 'likes'");
+    usage(
+        &m,
+        &["engram", "link", &a, "likes", &b, "--parent", &inp, "--author", "ai:test"],
+        "unknown relation 'likes'",
+    );
     dies(&m, &["engram", "link", &a, "refines", &b, "--author", "ai:test"], "needs --parent");
     dies(&m, &["engram", "link", &a, "refines", &b, "--parent", &a, "--author", "ai:test"], "no thought matches");
     usage(&m, &["engram", "link", &a, "refines"], "<TARGET>");

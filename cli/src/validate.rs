@@ -1,42 +1,20 @@
 //! Validation: hard errors (block any write), immutability against git HEAD and in history, and soft findings
-//! (warnings and topology suggestions).
+//! (warnings and topology suggestions). What a single file may contain is checked when it is parsed into an
+//! `Item`; this module checks what only the whole store can tell.
 
-use crate::frontmatter::parse_front_matter;
+use crate::frontmatter::peek_id;
+use crate::model::{Act, EngramKind, FileRef, Id, Relation, Status};
 use crate::paths::{Paths, is_memory_path};
 use crate::questions::question_items;
-use crate::store::{Item, RELATIONS, Store, is_relation, partition, relation_names};
-use crate::summary::freshness;
+use crate::store::{Handle, Item, Store, partition};
+use crate::summary::{Freshness, freshness};
 use crate::util::slugify;
 use anyhow::Result;
-use regex::Regex;
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::LazyLock;
 
-pub(crate) const THOUGHT_KINDS: &[&str] =
-    &["input", "note", "question", "resolution", "link", "status", "topology", "summary", "revision"];
-pub(crate) const NEW_THOUGHT_KINDS: &[&str] = &["input", "note", "question"];
-pub(crate) const ENGRAM_KINDS: &[&str] = &["concept", "decision", "outcome", "implementation", "artifact", "note"];
-pub(crate) const ENGRAM_STATUSES: &[&str] = &["exploring", "proposed", "decided", "implemented", "abandoned"];
-pub(crate) const STATUSES: &[&str] =
-    &["recorded", "resolved", "exploring", "proposed", "decided", "implemented", "superseded", "abandoned"];
-/// fields that only one thought kind may carry
-pub(crate) const KIND_FIELDS: &[(&str, &[&str])] = &[
-    ("resolves", &["resolution"]),
-    ("answer", &["resolution"]),
-    ("subject", &["link", "status"]),
-    ("asserts", &["link"]),
-    ("retracts", &["link"]),
-    ("sets", &["status"]),
-    ("relocates", &["topology"]),
-    ("from", &["topology"]),
-    ("to", &["topology"]),
-    ("summarizes", &["summary"]),
-    ("revises", &["revision"]),
-];
-pub(crate) const REQUIRED_FIELDS: &[&str] = &["title", "kind", "created", "author"];
 pub(crate) const SPLIT_AT: usize = 12;
 pub(crate) const EMERGE_AT: usize = 3;
 pub(crate) const MAX_DEPTH: usize = 4;
@@ -48,30 +26,17 @@ pub(crate) fn sha256_of(p: &Path) -> String {
     Sha256::digest(&b).iter().map(|x| format!("{x:02x}")).collect()
 }
 
-/// An engram's `files`: (path relative to the memory root, sha256), split at the last ':'.
-pub(crate) fn file_entries(store: &Store, i: usize) -> Vec<(String, String)> {
-    store.items[i]
-        .meta
-        .list("files")
-        .iter()
-        .map(|x| match x.rfind(':') {
-            Some(k) => (x[..k].to_string(), x[k + 1..].to_string()),
-            None => (String::new(), x.clone()),
-        })
-        .collect()
-}
-
 /// Iterative DFS; returns one cycle as a list of node IDs if the graph has any.
-pub(crate) fn find_cycle(nodes: &[(String, Vec<String>)]) -> Option<Vec<String>> {
-    let idx: HashMap<&str, usize> = nodes.iter().enumerate().map(|(i, (k, _))| (k.as_str(), i)).collect();
-    let mut state: HashMap<String, u8> = HashMap::new();
+pub(crate) fn find_cycle(nodes: &[(Id, Vec<Id>)]) -> Option<Vec<Id>> {
+    let idx: HashMap<Id, usize> = nodes.iter().enumerate().map(|(i, (k, _))| (*k, i)).collect();
+    let mut state: HashMap<Id, u8> = HashMap::new();
     for (start, adj) in nodes {
         if state.get(start).copied().unwrap_or(0) != 0 {
             continue;
         }
-        state.insert(start.clone(), 1);
-        let mut path = vec![start.clone()];
-        let mut stack: Vec<(&Vec<String>, usize)> = vec![(adj, 0)];
+        state.insert(*start, 1);
+        let mut path = vec![*start];
+        let mut stack: Vec<(&Vec<Id>, usize)> = vec![(adj, 0)];
         while let Some((list, pos)) = stack.last_mut() {
             if *pos >= list.len() {
                 let done = path.pop().unwrap();
@@ -79,7 +44,7 @@ pub(crate) fn find_cycle(nodes: &[(String, Vec<String>)]) -> Option<Vec<String>>
                 stack.pop();
                 continue;
             }
-            let nxt = list[*pos].clone();
+            let nxt = list[*pos];
             *pos += 1;
             let st = state.get(&nxt).copied().unwrap_or(0);
             if st == 1 {
@@ -88,9 +53,9 @@ pub(crate) fn find_cycle(nodes: &[(String, Vec<String>)]) -> Option<Vec<String>>
                 cyc.push(nxt);
                 return Some(cyc);
             } else if st == 0
-                && let Some(&j) = idx.get(nxt.as_str())
+                && let Some(&j) = idx.get(&nxt)
             {
-                state.insert(nxt.clone(), 1);
+                state.insert(nxt, 1);
                 path.push(nxt);
                 stack.push((&nodes[j].1, 0));
             }
@@ -99,190 +64,129 @@ pub(crate) fn find_cycle(nodes: &[(String, Vec<String>)]) -> Option<Vec<String>>
     None
 }
 
-fn describe_cycle(store: &Store, ids: &[String]) -> String {
+fn describe_cycle(store: &Store, ids: &[Id]) -> String {
     ids.iter()
-        .map(|i| {
-            let x = &store.items[store.get(i).unwrap()];
-            format!("{} ({})", x.short(), x.title())
+        .map(|&i| {
+            let x = &store[store.get(i).unwrap()];
+            format!("{} ({})", x.short(), x.title)
         })
         .collect::<Vec<_>>()
         .join(" → ")
 }
 
-static UUID7: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$").unwrap());
-static CREATED: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\d{4}-\d\d-\d\dT[\d:.]+([+-]\d\d:\d\d|Z)$").unwrap());
-
 /// Violations that block any write.
 pub(crate) fn hard_errors(store: &Store) -> Vec<String> {
     let p = &store.paths;
     let mut errs = store.problems.clone();
-    for t in &store.items {
-        if !UUID7.is_match(t.id()) {
-            errs.push(format!("{}: id '{}' is not a lowercase UUIDv7", p.rel(&t.path), t.id()));
-        }
-        let missing: Vec<&str> = REQUIRED_FIELDS.iter().copied().filter(|f| !t.meta.truthy(f)).collect();
-        if !missing.is_empty() {
-            errs.push(format!("{}: missing required field(s): {}", p.rel(&t.path), missing.join(", ")));
-        } else if !CREATED.is_match(t.meta.str("created"))
-            || crate::timeutil::parse_stored(t.meta.str("created")).is_none()
-        {
-            errs.push(format!(
-                "{}: created '{}' is not an ISO 8601 timestamp with offset",
-                p.rel(&t.path),
-                t.meta.str("created")
-            ));
-        }
-    }
-    let prov: Vec<(String, Vec<String>)> = (0..store.items.len())
-        .map(|i| {
-            (
-                store.items[i].id().to_string(),
-                store.provenance(i).iter().map(|&x| store.items[x].id().to_string()).collect(),
-            )
-        })
-        .collect();
+    let ids = |v: Vec<Handle>| -> Vec<Id> { v.into_iter().map(|h| h.id()).collect() };
+    let prov: Vec<(Id, Vec<Id>)> = store.handles().into_iter().map(|h| (h.id(), ids(store.provenance(h)))).collect();
     if let Some(c) = find_cycle(&prov) {
         errs.push(format!("provenance cycle: {}", describe_cycle(store, &c)));
     }
-    for (relname, _, acyclic) in RELATIONS {
-        if *acyclic {
-            let g: Vec<(String, Vec<String>)> = store
-                .engrams()
-                .into_iter()
-                .map(|e| {
-                    (
-                        store.items[e].id().to_string(),
-                        store
-                            .links_of(e)
-                            .into_iter()
-                            .filter(|(r, _)| r == relname)
-                            .filter_map(|(_, tid)| store.get(&tid).map(|x| store.items[x].id().to_string()))
-                            .collect(),
-                    )
-                })
-                .collect();
-            if let Some(c) = find_cycle(&g) {
-                errs.push(format!("'{relname}' cycle: {}", describe_cycle(store, &c)));
-            }
+    for rel in Relation::ALL.iter().filter(|r| r.acyclic()) {
+        let g: Vec<(Id, Vec<Id>)> = store
+            .engrams()
+            .into_iter()
+            .map(|e| {
+                let targets = store.links_of(e).into_iter().filter(|l| l.rel == *rel).map(|l| l.to);
+                (e.id(), targets.filter(|&to| store.get(to).is_some()).collect())
+            })
+            .collect();
+        if let Some(c) = find_cycle(&g) {
+            errs.push(format!("'{rel}' cycle: {}", describe_cycle(store, &c)));
         }
     }
-    for i in 0..store.items.len() {
-        let t = &store.items[i];
-        let where_ = format!("{} ({})", t.short(), t.realm.name());
-        if t.is_thought() {
-            for f in ["formed_from", "links", "files"] {
-                if t.meta.truthy(f) {
-                    errs.push(format!("{where_}: thoughts cannot have `{f}`"));
-                }
-            }
-            for (f, ks) in KIND_FIELDS {
-                if t.meta.truthy(f) && !ks.contains(&t.kind()) {
-                    errs.push(format!("{where_}: only {} thoughts may have `{f}`", ks.join(" or ")));
-                }
-            }
-            for x in store.refs(i, "supersedes") {
-                if !store.items[x].is_thought() {
-                    errs.push(format!(
-                        "{where_}: a thought can only supersede thoughts (engrams use `engram supersede`)"
-                    ));
-                }
-            }
-            if t.meta.truthy("answer")
-                && let Some(x) = store.get(t.meta.str("answer"))
-                && !store.items[x].is_engram()
-            {
-                errs.push(format!("{where_}: answer {} is not an engram", store.items[x].short()));
-            }
-            if t.kind() == "status" {
-                let subj = store.get(t.meta.str("subject"));
-                if subj.map(|s| !store.items[s].is_engram()).unwrap_or(true) {
-                    errs.push(format!("{where_}: status subject must be an existing engram"));
-                }
-                let sets = t.meta.get("sets");
-                let ok = matches!(sets, Some(crate::frontmatter::Val::S(s)) if ENGRAM_STATUSES.contains(&s.as_str()));
-                if !ok {
-                    errs.push(format!(
-                        "{where_}: sets '{}', not one of {}",
-                        t.meta.str("sets"),
-                        ENGRAM_STATUSES.join(", ")
-                    ));
-                }
-            }
-            if t.kind() == "link" {
-                let subj = store.get(t.meta.str("subject"));
-                if subj.map(|s| !store.items[s].is_engram()).unwrap_or(true) {
-                    errs.push(format!("{where_}: link subject must be an existing engram"));
-                }
-                let mut specs = t.meta.list("asserts");
-                specs.extend(t.meta.list("retracts"));
-                for spec in specs {
-                    let (r, _, tid) = partition(&spec, ':');
-                    let x = store.get(tid);
-                    if !is_relation(r) {
-                        errs.push(format!("{where_}: unknown relation '{r}'"));
-                    }
-                    if let Some(x) = x
-                        && (!store.items[x].is_engram() || Some(x) == subj)
-                    {
-                        errs.push(format!("{where_}: {r} → {} must be another engram", store.items[x].short()));
-                    }
-                }
-            }
-            if t.kind() == "summary" {
-                for r in t.meta.list("summarizes") {
-                    let x = store.get(&r);
-                    if x.is_none() || x == Some(i) {
+    for h in store.handles() {
+        let t = &store[h];
+        let where_ = format!("{} ({})", t.short(), t.realm());
+        let engram = |id: Id| store.get(id).filter(|&x| store[x].is_engram());
+        match t.act() {
+            Some(act) => {
+                for x in store.refs(t.supersedes()) {
+                    if !store[x].is_thought() {
                         errs.push(format!(
-                            "{where_}: summary source {r} is missing. Source material must never be \
-                                           deleted; restore it (e.g. from git)"
+                            "{where_}: a thought can only supersede thoughts (engrams use `engram supersede`)"
                         ));
                     }
                 }
-            }
-            for x in store.refs(i, "revises") {
-                if store.items[x].is_revision() {
-                    errs.push(format!("{where_}: revises {}, which is itself a revision", store.items[x].short()));
+                if let Some(x) = t.answer().and_then(|a| store.get(a))
+                    && !store[x].is_engram()
+                {
+                    errs.push(format!("{where_}: answer {} is not an engram", store[x].short()));
                 }
-            }
-        } else {
-            for f in ["parents", "revises", "summarizes"] {
-                if t.meta.truthy(f) {
-                    errs.push(format!("{where_}: engrams cannot have `{f}` (use formed_from)"));
-                }
-            }
-            for x in store.refs(i, "formed_from") {
-                if !store.items[x].is_thought() {
-                    errs.push(format!("{where_}: formed_from {} is not a thought", store.items[x].short()));
-                }
-            }
-            for (path, digest) in file_entries(store, i) {
-                let f = crate::paths::norm(&p.mem.join(&path));
-                if !path.starts_with("artifacts/") || !p.inside_store(&f) {
-                    errs.push(format!("{where_}: file {path} is not under artifacts/"));
-                } else if !f.is_file() {
-                    errs.push(format!(
-                        "{where_}: file {path} is missing. Artifacts are memory and are never deleted; \
-                                       restore it (e.g. from git)"
-                    ));
-                } else if sha256_of(&f) != digest {
-                    errs.push(format!(
-                        "{where_}: file {path} does not match its recorded sha256. Artifacts are immutable"
-                    ));
-                }
-            }
-            for spec in t.meta.list("links") {
-                let (r, _, tid) = partition(&spec, ':');
-                let x = store.get(tid);
-                if !is_relation(r) {
-                    errs.push(format!("{where_}: unknown relation '{r}' (allowed: {})", relation_names().join(", ")));
-                }
-                if let Some(x) = x {
-                    if !store.items[x].is_engram() {
-                        errs.push(format!("{where_}: {r} → {}, which is not an engram", store.items[x].short()));
+                match act {
+                    Act::Status { subject, .. } if engram(*subject).is_none() => {
+                        errs.push(format!("{where_}: status subject must be an existing engram"));
                     }
-                    if x == i {
-                        errs.push(format!("{where_}: links to itself"));
+                    Act::Link { subject, asserts, retracts } => {
+                        let subj = engram(*subject);
+                        if subj.is_none() {
+                            errs.push(format!("{where_}: link subject must be an existing engram"));
+                        }
+                        for link in asserts.iter().chain(retracts) {
+                            if let Some(x) = store.get(link.to)
+                                && (!store[x].is_engram() || Some(x) == subj)
+                            {
+                                errs.push(format!(
+                                    "{where_}: {} → {} must be another engram",
+                                    link.rel,
+                                    store[x].short()
+                                ));
+                            }
+                        }
+                    }
+                    Act::Summary { summarizes, .. } => {
+                        for r in summarizes {
+                            if store.get(*r).is_none_or(|x| x == h) {
+                                errs.push(format!(
+                                    "{where_}: summary source {r} is missing. Source material must never be \
+                                     deleted; restore it (e.g. from git)"
+                                ));
+                            }
+                        }
+                    }
+                    Act::Revision { revises } => {
+                        for x in store.refs(revises) {
+                            if store[x].is_revision() {
+                                errs.push(format!(
+                                    "{where_}: revises {}, which is itself a revision",
+                                    store[x].short()
+                                ));
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            None => {
+                for x in store.refs(t.formed_from()) {
+                    if !store[x].is_thought() {
+                        errs.push(format!("{where_}: formed_from {} is not a thought", store[x].short()));
+                    }
+                }
+                for FileRef { path, sha256 } in t.files() {
+                    let f = crate::paths::norm(&p.mem.join(path));
+                    if !path.starts_with("artifacts/") || !p.inside_store(&f) {
+                        errs.push(format!("{where_}: file {path} is not under artifacts/"));
+                    } else if !f.is_file() {
+                        errs.push(format!(
+                            "{where_}: file {path} is missing. Artifacts are memory and are never deleted; \
+                             restore it (e.g. from git)"
+                        ));
+                    } else if sha256_of(&f) != *sha256 {
+                        errs.push(format!(
+                            "{where_}: file {path} does not match its recorded sha256. Artifacts are immutable"
+                        ));
+                    }
+                }
+                for link in &t.engram().unwrap().links {
+                    if let Some(x) = store.get(link.to) {
+                        if !store[x].is_engram() {
+                            errs.push(format!("{where_}: {} → {}, which is not an engram", link.rel, store[x].short()));
+                        }
+                        if x == h {
+                            errs.push(format!("{where_}: links to itself"));
+                        }
                     }
                 }
             }
@@ -306,9 +210,9 @@ fn git_out(p: &Paths, args: &[&str]) -> Vec<u8> {
     git_run(p, args).map(|g| g.stdout).unwrap_or_default()
 }
 
-/// The `id` in a memory file's front matter ('' if none): files are matched by identity, not by name.
-fn blob_id(content: &[u8]) -> String {
-    parse_front_matter(&String::from_utf8_lossy(content)).0.str("id").to_string()
+/// The `id` in a memory file's front matter: files are matched by identity, not by name.
+fn blob_id(content: &[u8]) -> Option<Id> {
+    peek_id(&String::from_utf8_lossy(content))
 }
 
 /// Compared with git HEAD, no memory file may be modified or deleted (working tree or index), except relocated
@@ -327,7 +231,7 @@ pub(crate) fn immutability_errors(store: &Store) -> Vec<String> {
         ("working tree", String::from_utf8_lossy(&git_out(p, &args_wt)).into_owned()),
         ("index", String::from_utf8_lossy(&git_out(p, &args_ix)).into_owned()),
     ];
-    let current: HashMap<String, PathBuf> = store.items.iter().map(|t| (t.id().to_string(), t.path.clone())).collect();
+    let current: HashMap<Id, PathBuf> = store.items().map(|t| (t.id, t.path.clone())).collect();
     let mut errs: Vec<String> = vec![];
     for (where_, out) in &diffs {
         let entries: Vec<(String, String)> = out
@@ -337,11 +241,13 @@ pub(crate) fn immutability_errors(store: &Store) -> Vec<String> {
                 (a.to_string(), b.to_string())
             })
             .collect();
-        let mut added: HashMap<String, String> = HashMap::new();
+        let mut added: HashMap<Id, String> = HashMap::new();
         if *where_ == "index" {
             for (st, path) in &entries {
-                if st.starts_with('A') && path.ends_with(".md") {
-                    let id = blob_id(&git_out(p, &["show", &format!(":./{path}")]));
+                if st.starts_with('A')
+                    && path.ends_with(".md")
+                    && let Some(id) = blob_id(&git_out(p, &["show", &format!(":./{path}")]))
+                {
                     added.entry(id).or_insert(path.clone());
                 }
             }
@@ -361,7 +267,7 @@ pub(crate) fn immutability_errors(store: &Store) -> Vec<String> {
                 let old = git_out(p, &["show", &format!("HEAD:./{path}")]);
                 let ident = blob_id(&old);
                 if *where_ == "index" {
-                    let new = if ident.is_empty() { None } else { added.get(&ident) };
+                    let new = ident.and_then(|id| added.get(&id));
                     match new {
                         None => errs.push(format!(
                             "{path} is staged for deletion. Memory is never deleted: \
@@ -376,7 +282,7 @@ pub(crate) fn immutability_errors(store: &Store) -> Vec<String> {
                         }
                     }
                 } else {
-                    let moved = if ident.is_empty() { None } else { current.get(&ident) };
+                    let moved = ident.and_then(|id| current.get(&id));
                     match moved {
                         None => errs.push(format!(
                             "{path} was deleted. Memory is never deleted: restore it \
@@ -476,56 +382,27 @@ pub(crate) fn history_errors(p: &Paths) -> Vec<String> {
     errs
 }
 
-/// When an item was created: its `created`, else the time its UUIDv7 carries (local time).
-/// The wall-clock time is the one recorded (in the stored offset), so a file's place never depends on where it is read.
-pub(crate) fn created_at_item(t: &Item) -> jiff::ZonedDateTime {
-    if let Some(z) = crate::timeutil::parse_stored(t.meta.str("created")) {
-        return z;
-    }
-    let hex: String = t.id().replace('-', "").chars().take(12).collect();
-    let ms = i64::from_str_radix(&hex, 16).unwrap_or(0);
-    jiff::Timestamp::from_millisecond(ms).unwrap_or_default().to_zoned_datetime(jiff::tz::TimeZone::system())
-}
-
-/// A thought's date directory: thoughts/YYYY/MM-DD.
+/// A thought's date directory: thoughts/YYYY/MM-DD. The wall-clock time is the one recorded (in the stored
+/// offset), so a file's place never depends on where it is read.
 pub(crate) fn thought_dir_item(p: &Paths, t: &Item) -> PathBuf {
-    let d = created_at_item(t);
+    let d = t.created.zoned();
     p.thoughts.join(d.strftime("%Y").to_string()).join(d.strftime("%m-%d").to_string())
 }
 
 /// Thoughts: `<HHMMSS>-<short>-<slug>.md`; engrams: `<slug>-<short>.md`.
 pub(crate) fn file_name_item(t: &Item) -> String {
     if t.is_thought() {
-        let d = created_at_item(t);
-        format!("{}-{}-{}.md", d.strftime("%H%M%S"), t.short(), slugify(&t.title()))
+        format!("{}-{}-{}.md", t.created.zoned().strftime("%H%M%S"), t.short(), slugify(&t.title))
     } else {
-        format!("{}-{}.md", slugify(&t.title()), t.short())
+        format!("{}-{}.md", slugify(&t.title), t.short())
     }
 }
 
-pub(crate) fn thought_dir(store: &Store, i: usize) -> PathBuf {
-    thought_dir_item(&store.paths, &store.items[i])
-}
-
-pub(crate) fn file_name(store: &Store, i: usize) -> String {
-    file_name_item(&store.items[i])
-}
-
-pub(crate) fn expected_path(store: &Store, i: usize) -> PathBuf {
-    let dir = if store.items[i].is_thought() { thought_dir(store, i) } else { store.parent_dir(i) };
-    dir.join(file_name(store, i))
-}
-
-/// An item's `files`: (path relative to the memory root, sha256), split at the last ':'.
-pub(crate) fn item_file_entries(t: &Item) -> Vec<(String, String)> {
-    t.meta
-        .list("files")
-        .iter()
-        .map(|x| match x.rfind(':') {
-            Some(k) => (x[..k].to_string(), x[k + 1..].to_string()),
-            None => (String::new(), x.clone()),
-        })
-        .collect()
+/// Where an item belongs: a thought in its date directory, an engram in the topic it is already in.
+pub(crate) fn expected_path(p: &Paths, t: &Item) -> PathBuf {
+    let dir =
+        if t.is_thought() { thought_dir_item(p, t) } else { t.path.parent().unwrap_or(Path::new("")).to_path_buf() };
+    dir.join(file_name_item(t))
 }
 
 /// Warnings and topology suggestions.
@@ -533,34 +410,31 @@ pub(crate) fn soft_findings(store: &Store) -> Result<(Vec<String>, Vec<String>)>
     let p = &store.paths;
     let mut warns: Vec<String> = vec![];
     let mut hints: Vec<String> = vec![];
-    for i in 0..store.items.len() {
-        let t = &store.items[i];
-        let fname = file_name(store, i);
+    for i in store.handles() {
+        let t = &store[i];
+        let fname = file_name_item(t);
         if t.path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default() != fname {
             warns.push(format!("{}: {} is not named {fname}; `index` renames it", t.short(), p.rel(&t.path)));
         }
-        for f in ["parents", "revises", "summarizes", "formed_from"] {
-            for r in t.meta.list(f) {
-                if store.get(&r).is_none() {
+        for (f, refs) in [
+            ("parents", t.parents()),
+            ("revises", t.revises()),
+            ("summarizes", t.summarizes()),
+            ("formed_from", t.formed_from()),
+        ] {
+            for r in refs {
+                if store.get(*r).is_none() {
                     warns.push(format!("{}: {f} → {r} does not exist", t.short()));
                 }
             }
         }
-        for (r, tid) in store.links_of(i) {
-            if store.get(&tid).is_none() {
-                warns.push(format!("{}: {r} → {tid} does not exist", t.short()));
+        for link in store.links_of(i) {
+            if store.get(link.to).is_none() {
+                warns.push(format!("{}: {} → {} does not exist", t.short(), link.rel, link.to));
             }
         }
         if t.is_thought() {
-            if !THOUGHT_KINDS.contains(&t.kind()) {
-                warns.push(format!(
-                    "{}: '{}' is not a thought kind ({})",
-                    t.short(),
-                    t.kind(),
-                    THOUGHT_KINDS.join(", ")
-                ));
-            }
-            let td = thought_dir(store, i);
+            let td = thought_dir_item(p, t);
             if crate::paths::norm(&store.parent_dir(i)) != crate::paths::norm(&td) {
                 warns.push(format!(
                     "{}: misplaced at {}; `index` moves it to {}/",
@@ -569,38 +443,41 @@ pub(crate) fn soft_findings(store: &Store) -> Result<(Vec<String>, Vec<String>)>
                     p.rel(&td)
                 ));
             }
-            if t.is_revision() && !t.meta.truthy("parents") {
+            if t.is_revision() && t.parents().is_empty() {
                 warns.push(format!("{}: revision has no parent (the input that caused it)", t.short()));
             }
-            if t.kind() == "summary" && store.status(i) != "superseded" && freshness(store, i)?.0 == "stale" {
-                warns.push(format!("{}: summary '{}' is stale; run `geniza refresh`", t.short(), t.title()));
+            if matches!(t.act(), Some(Act::Summary { .. }))
+                && store.status(i) != Status::Superseded
+                && freshness(store, i)?.0 == Freshness::Stale
+            {
+                warns.push(format!("{}: summary '{}' is stale; run `geniza refresh`", t.short(), t.title));
             }
-            for key in t.meta.list("resolves") {
-                let (r, sep, h) = partition(&key, '#');
-                match store.get(r) {
-                    None => warns.push(format!("{}: resolves {key}, which does not exist", t.short())),
-                    Some(x) => {
-                        if sep && !question_items(&store.items[x].body).iter().any(|q| q.hash == h) {
-                            warns.push(format!(
-                                "{}: resolves {key}, but {} has no question with hash {h}",
-                                t.short(),
-                                store.items[x].short()
-                            ));
-                        }
+            for key in t.resolves() {
+                match (store.get(key.item), &key.question) {
+                    (None, _) => warns.push(format!("{}: resolves {key}, which does not exist", t.short())),
+                    (Some(x), Some(h)) if !question_items(&store[x].body).iter().any(|q| q.hash == *h) => {
+                        warns.push(format!(
+                            "{}: resolves {key}, but {} has no question with hash {h}",
+                            t.short(),
+                            store[x].short()
+                        ));
                     }
+                    _ => {}
                 }
             }
         } else {
-            if !ENGRAM_KINDS.contains(&t.kind()) {
-                warns.push(format!(
-                    "{}: '{}' is not an engram kind ({})",
+            if t.formed_from().is_empty() {
+                warns.push(format!("{}: engram has no formed_from (which thought produced it?)", t.short()));
+            }
+            if store.status(i) == Status::Decided
+                && matches!(t.kind(), k if k == EngramKind::Concept || k == EngramKind::Outcome)
+            {
+                hints.push(format!(
+                    "{}: a {} at `decided` has nothing to build; `geniza engram status {} accepted` says so",
                     t.short(),
                     t.kind(),
-                    ENGRAM_KINDS.join(", ")
+                    t.short()
                 ));
-            }
-            if !t.meta.truthy("formed_from") {
-                warns.push(format!("{}: engram has no formed_from (which thought produced it?)", t.short()));
             }
             let d = store.parent_dir(i);
             if crate::paths::norm(&d) != crate::paths::norm(&p.engrams) && !d.join("README.md").exists() {
@@ -614,7 +491,7 @@ pub(crate) fn soft_findings(store: &Store) -> Result<(Vec<String>, Vec<String>)>
     }
     warns.extend(crate::setup::gaps(p).into_iter().map(|g| g.warning));
     let referenced: std::collections::HashSet<String> =
-        store.engrams().into_iter().flat_map(|e| file_entries(store, e).into_iter().map(|(path, _)| path)).collect();
+        store.items().flat_map(|t| t.files().iter().map(|f| f.path.clone())).collect();
     if p.artifacts.is_dir() {
         let mut all = vec![];
         crate::store::rglob(&p.artifacts, &mut all);
@@ -634,15 +511,8 @@ pub(crate) fn soft_findings(store: &Store) -> Result<(Vec<String>, Vec<String>)>
     all_dirs.extend(dirs.iter().cloned());
     for d in &all_dirs {
         let is_root = crate::paths::norm(d) == crate::paths::norm(&p.engrams);
-        let in_d: Vec<usize> = crate::render::engrams_in(store, d);
-        let here: Vec<usize> = in_d
-            .iter()
-            .copied()
-            .filter(|&e| {
-                let s = store.status(e);
-                s != "superseded" && s != "abandoned"
-            })
-            .collect();
+        let in_d: Vec<Handle> = crate::render::engrams_in(store, d);
+        let here: Vec<Handle> = in_d.iter().copied().filter(|&e| !store.status(e).retired()).collect();
         let subs: Vec<&PathBuf> = dirs.iter().filter(|x| x.parent() == Some(d.as_path())).collect();
         let label = if is_root {
             "the engrams/ root".to_string()
@@ -670,7 +540,7 @@ pub(crate) fn soft_findings(store: &Store) -> Result<(Vec<String>, Vec<String>)>
         // Counter(tag for e in here for tag in set(tags)).most_common(): by count, ties in first-seen order
         let mut counts: Vec<(String, usize)> = vec![];
         for &e in &here {
-            let mut tags = store.items[e].meta.list("tags");
+            let mut tags = store[e].tags.clone();
             let mut seen = vec![];
             tags.retain(|x| {
                 if seen.contains(x) {

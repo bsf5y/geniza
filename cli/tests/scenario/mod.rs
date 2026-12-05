@@ -859,7 +859,7 @@ pub(crate) fn write_file(dir: &Path, rel: &str, text: &str) {
     std::fs::write(p, text).unwrap();
 }
 
-/// Legacy and unusual items no current writer produces: a revision thought, an orphan, aliases, an unknown kind,
+/// Legacy and unusual items no current writer produces: a revision thought, an orphan, aliases, a quoted title,
 /// a `Z` timestamp, an engram without formed_from, a misplaced thought, a link to a missing engram.
 pub(crate) fn add_handcrafted(dir: &Path, n: &Names) {
     write_file(
@@ -896,7 +896,7 @@ pub(crate) fn add_handcrafted(dir: &Path, n: &Names) {
         dir,
         "thoughts/2024/06-02/083000-44444444-a-musing.md",
         &format!(
-            "---\nid: {H_MUSING}\ntitle: \"A musing: with a colon\"\nkind: musing\nstatus: recorded\nauthor: human:someone\n\
+            "---\nid: {H_MUSING}\ntitle: \"A musing: with a colon\"\nkind: note\nstatus: recorded\nauthor: human:someone\n\
          created: 2024-06-02T08:30:00Z\nparents: []\ntags: []\n---\n\n# A musing\n\n## Summary\n\nA gist paragraph.\n"
         ),
     );
@@ -904,7 +904,7 @@ pub(crate) fn add_handcrafted(dir: &Path, n: &Names) {
         dir,
         "engrams/untethered-theory-55555555.md",
         &format!(
-            "---\nid: {H_THEORY}\ntitle: Untethered theory\nkind: theory\nstatus: exploring\nauthor: ai:legacy\n\
+            "---\nid: {H_THEORY}\ntitle: Untethered theory\nkind: concept\nstatus: exploring\nauthor: ai:legacy\n\
          created: 2024-06-03T09:00:00-05:00\ntags: [deploy]\n---\n\n# Untethered theory\n\nNo source.\n"
         ),
     );
@@ -1023,86 +1023,51 @@ pub(crate) fn broken_store(side: &Side) -> (Mem, String) {
         "b",
     ]);
     commit(&m.dir, "store");
-    let fm = |id: &str, extra: &str| {
+    // A thought's front matter; `efm` is an engram's. Each bad file below has one fault.
+    let fm = |n: u32, kind: &str, extra: &str| {
+        let id = format!("018fd2a0-{n:04x}-7000-8000-{n:012x}");
         format!(
-            "---\nid: {id}\ntitle: T {id}\nkind: note\nstatus: recorded\nauthor: ai:x\ncreated: 2024-01-01T00:00:00+00:00\n{extra}---\n\nbody\n"
+            "---\nid: {id}\ntitle: T {id}\nkind: {kind}\nstatus: recorded\nauthor: ai:x\ncreated: 2024-01-01T00:00:00+00:00\n{extra}---\n\nbody\n"
         )
     };
-    write_file(&m.dir, "thoughts/2024/bad/no-id.md", "no front matter\n");
+    let efm = |n: u32, extra: &str| fm(n, "note", extra).replace("status: recorded", "status: exploring");
+    let id_of = |n: u32| format!("018fd2a0-{n:04x}-7000-8000-{n:012x}");
+    let bad = |name: &str, text: &str| write_file(&m.dir, &format!("thoughts/2024/bad/{name}.md"), text);
+    let bad_engram = |name: &str, text: &str| write_file(&m.dir, &format!("engrams/{name}.md"), text);
+    // files that are not memory items at all
+    bad("no-id", "no front matter\n");
     let child = m.files("thoughts").into_iter().find(|p| p.to_string_lossy().contains(&short(&n1))).unwrap();
     std::fs::copy(&child, m.dir.join("thoughts/2024/bad/duplicate.md")).unwrap();
-    write_file(&m.dir, "engrams/bad-uuid.md", "---\nid: NOT-A-UUID\ntitle: Bad\nkind: note\n---\n");
-    write_file(
-        &m.dir,
-        "engrams/bad-created.md",
-        &fm("018fd2a0-0001-7000-8000-000000000001", "").replace("2024-01-01T00:00:00+00:00", "yesterday"),
-    );
-    write_file(
-        &m.dir,
-        "thoughts/2024/bad/cyc-a.md",
-        &fm("018fd2a0-0002-7000-8000-000000000002", "parents: [018fd2a0-0003-7000-8000-000000000003]\n"),
-    );
-    write_file(
-        &m.dir,
-        "thoughts/2024/bad/cyc-b.md",
-        &fm("018fd2a0-0003-7000-8000-000000000003", "parents: [018fd2a0-0002-7000-8000-000000000002]\n"),
-    );
-    write_file(
-        &m.dir,
-        "engrams/part-a.md",
-        &fm(
-            "018fd2a0-0004-7000-8000-000000000004",
-            &format!("formed_from: [{i1}]\nlinks: [part-of:018fd2a0-0005-7000-8000-000000000005]\nparents: [{i1}]\n"),
-        ),
-    );
-    write_file(
-        &m.dir,
-        "engrams/part-b.md",
-        &fm(
-            "018fd2a0-0005-7000-8000-000000000005",
-            &format!(
-                "formed_from: [{i1}]\nlinks: [part-of:018fd2a0-0004-7000-8000-000000000004, bogus:{e1}, relates-to:{i1}]\n"
-            ),
-        ),
-    );
-    write_file(
-        &m.dir,
-        "thoughts/2024/bad/links.md",
-        &fm(
-            "018fd2a0-0006-7000-8000-000000000006",
-            &format!("links: [relates-to:{e1}]\nsets: decided\nanswer: {n1}\n"),
-        ),
-    );
-    write_file(
-        &m.dir,
-        "thoughts/2024/bad/status.md",
-        &fm("018fd2a0-0007-7000-8000-000000000007", &format!("subject: {i1}\nsets: superseded\n"))
-            .replace("kind: note", "kind: status"),
-    );
-    write_file(
-        &m.dir,
-        "thoughts/2024/bad/link.md",
-        &fm(
-            "018fd2a0-0008-7000-8000-000000000008",
-            &format!("subject: {e1}\nasserts: [bogus:{e1}, relates-to:{n1}]\n"),
-        )
-        .replace("kind: note", "kind: link"),
-    );
-    write_file(
-        &m.dir,
-        "thoughts/2024/bad/summary.md",
-        &fm(
-            "018fd2a0-0009-7000-8000-000000000009",
-            "summarizes: [018fd2a0-0099-7000-8000-000000000099]\nview: --thoughts\n",
-        )
-        .replace("kind: note", "kind: summary"),
-    );
-    write_file(
-        &m.dir,
-        "thoughts/2024/bad/sup.md",
-        &fm("018fd2a0-000a-7000-8000-00000000000a", &format!("supersedes: [{e1}]\nresolves: [{i1}#abcdef]\n"))
-            .replace("kind: note", "kind: resolution"),
-    );
+    // files a strict parse rejects
+    bad_engram("bad-uuid", "---\nid: NOT-A-UUID\ntitle: Bad\nkind: note\n---\n");
+    bad_engram("bad-missing", &format!("---\nid: {}\nkind: note\n---\n", id_of(0x10)));
+    bad_engram("bad-created", &efm(0x11, "").replace("2024-01-01T00:00:00+00:00", "yesterday"));
+    bad_engram("bad-kind", &efm(0x12, "").replace("kind: note", "kind: theory"));
+    bad_engram("bad-status", &efm(0x13, "").replace("status: exploring", "status: finished"));
+    bad_engram("bad-author", &efm(0x14, "").replace("author: ai:x", "author: someone"));
+    bad_engram("bad-parents", &efm(0x15, &format!("formed_from: [{i1}]\nparents: [{i1}]\n")));
+    bad_engram("bad-relation", &efm(0x16, &format!("formed_from: [{i1}]\nlinks: [bogus:{e1}]\n")));
+    bad_engram("bad-ref", &efm(0x17, "formed_from: [T0001]\n"));
+    bad("unknown-kind", &fm(0x20, "musing", ""));
+    bad("unknown-field", &fm(0x21, "note", "mood: fine\n"));
+    bad("links", &fm(0x22, "note", &format!("links: [relates-to:{e1}]\n")));
+    bad("wrong-kind-field", &fm(0x23, "note", "sets: decided\n"));
+    bad("status-superseded", &fm(0x24, "status", &format!("subject: {e1}\nsets: superseded\n")));
+    bad("status-no-subject", &fm(0x25, "status", "sets: decided\n"));
+    bad("link-bogus", &fm(0x26, "link", &format!("subject: {e1}\nasserts: [bogus:{e2}]\n")));
+    bad("thought-status", &fm(0x27, "note", "").replace("status: recorded", "status: decided"));
+    // files that parse, in a store that is invalid as a whole
+    bad("cyc-a", &fm(2, "note", &format!("parents: [{}]\n", id_of(3))));
+    bad("cyc-b", &fm(3, "note", &format!("parents: [{}]\n", id_of(2))));
+    bad_engram("part-a", &efm(4, &format!("formed_from: [{i1}]\nlinks: [part-of:{}]\n", id_of(5))));
+    bad_engram("part-b", &efm(5, &format!("formed_from: [{i1}]\nlinks: [part-of:{}, relates-to:{i1}]\n", id_of(4))));
+    bad_engram("self-link", &efm(6, &format!("formed_from: [{e1}]\nlinks: [refines:{}]\n", id_of(6))));
+    bad("status", &fm(7, "status", &format!("subject: {i1}\nsets: decided\n")));
+    bad("link", &fm(8, "link", &format!("subject: {e1}\nasserts: [refines:{e1}, relates-to:{n1}]\n")));
+    bad("summary", &fm(9, "summary", &format!("summarizes: [{}]\nview: --thoughts\n", id_of(0x99))));
+    bad("sup", &fm(10, "resolution", &format!("supersedes: [{e1}]\nresolves: [{i1}#abcdef]\nanswer: {n1}\n")));
+    bad("rev-a", &fm(11, "revision", &format!("parents: [{i1}]\nrevises: [{n1}]\n")));
+    bad("rev-b", &fm(12, "revision", &format!("parents: [{i1}]\nrevises: [{}]\n", id_of(11))));
     std::fs::create_dir_all(m.dir.join("thoughts/2024/bad/dir.md")).unwrap();
     // edit (unstaged), edit (staged), delete
     let e1p = m.files("engrams").into_iter().find(|p| p.to_string_lossy().contains(&short(&e1))).unwrap();

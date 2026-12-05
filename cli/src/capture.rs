@@ -9,8 +9,7 @@
 use crate::ledger::Event;
 use crate::paths::{Paths, rel_parts, resolve};
 use crate::setup::git_out;
-use crate::store::Store;
-use crate::timeutil::instant;
+use crate::store::{Handle, Store};
 use jiff::Timestamp;
 use sha2::{Digest, Sha256};
 use std::io::Read;
@@ -42,11 +41,13 @@ pub(crate) fn is_key(key: &str) -> bool {
 }
 
 /// IDs of the items a session recorded: its own and its sub-agents' (`agent` is `claude-code:<session>[/…]`).
-pub(crate) fn items_of(store: &Store, session: &str) -> Vec<usize> {
+pub(crate) fn items_of(store: &Store, session: &str) -> Vec<Handle> {
     let me = format!("claude-code:{session}");
-    (0..store.items.len())
+    store
+        .handles()
+        .into_iter()
         .filter(|&i| {
-            let a = store.items[i].meta.str("agent");
+            let a = store[i].agent.as_deref().unwrap_or_default();
             a == me || a.strip_prefix(&me).is_some_and(|r| r.starts_with('/'))
         })
         .collect()
@@ -258,16 +259,12 @@ fn settled(events: &[Event], key: &str) -> bool {
 
 /// When an item was made, to the millisecond: from its UUIDv7 ID (its `created` is only to the second), else
 /// `created`.
-fn made_at(store: &Store, i: usize) -> Option<Timestamp> {
-    let hex: String = store.items[i].id().chars().filter(|c| *c != '-').take(12).collect();
-    u64::from_str_radix(&hex, 16)
-        .ok()
-        .and_then(|ms| Timestamp::from_millisecond(ms as i64).ok())
-        .or_else(|| instant(store.items[i].meta.str("created")))
+fn made_at(store: &Store, i: Handle) -> Option<Timestamp> {
+    Timestamp::from_millisecond(i.id().millis()).ok().or_else(|| Some(store[i].created.instant()))
 }
 
 /// Whether the session recorded any item during the turn (its own or its sub-agents').
-fn recorded_during(store: &Store, mine: &[usize], from: Timestamp, until: Option<Timestamp>) -> bool {
+fn recorded_during(store: &Store, mine: &[Handle], from: Timestamp, until: Option<Timestamp>) -> bool {
     mine.iter().any(|&i| made_at(store, i).is_some_and(|c| c >= from && until.is_none_or(|u| c < u)))
 }
 

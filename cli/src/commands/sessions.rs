@@ -61,7 +61,7 @@ pub(crate) fn run(p: &Paths, a: &SessionsArgs) -> Result<()> {
     }
     if a.out.json {
         print_json(&json!(v.iter().map(|s| {
-            let items: Vec<String> = items_of(&store, &s.id).iter().map(|&i| store.items[i].id().to_string()).collect();
+            let items: Vec<String> = items_of(&store, &s.id).iter().map(|i| i.id().to_string()).collect();
             json!({
                 "session": s.id, "first": s.first(), "last": s.last(), "prompts": s.prompts,
                 "segments": s.segments.iter().map(|g| json!({

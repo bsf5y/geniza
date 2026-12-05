@@ -503,9 +503,11 @@ fn check_tests_duplicate_id() {
 fn check_tests_missing_fields_and_bad_id() {
     let m = check_setup();
     fs::write(m.dir.join("engrams/meta/bad.md"), "---\nid: not-a-uuid\nkind: note\n---\n\nx\n").unwrap();
+    let id = "018fd2a0-0001-7000-8000-000000000001";
+    fs::write(m.dir.join("engrams/meta/bare.md"), format!("---\nid: {id}\nkind: note\n---\n\nx\n")).unwrap();
     let r = m.fails(&["check"]);
-    has(&r.stdout, "is not a lowercase UUIDv7");
-    has(&r.stdout, "missing required field(s): title, created, author");
+    has(&r.stdout, "bad.md: id 'not-a-uuid' is not a lowercase UUIDv7");
+    has(&r.stdout, "bare.md: missing required field(s): title, status, created, author");
 }
 
 // ------------------------------------------------------------------ IndexTests

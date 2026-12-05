@@ -7,16 +7,15 @@ indexed 44 thoughts, 13 engrams, 10 topics
 --- stdout
 warning: <S1>: parents → <UNKNOWN-ID> does not exist
 warning: <S2>: relates-to → <UNKNOWN-ID> does not exist
-warning: <S3>: 'musing' is not a thought kind (input, note, question, resolution, link, status, topology, summary, revision)
-warning: <S4>: 'theory' is not an engram kind (concept, decision, outcome, implementation, artifact, note)
 warning: <S4>: engram has no formed_from (which thought produced it?)
 warning: <S40>: summary 'Questions view' is stale; run `geniza refresh`
+suggestion: <S2>: a concept at `decided` has nothing to build; `geniza engram status <S2> accepted` says so
 suggestion: topic deep/l2/l3/l4/l5/ is 5 levels deep (> 4): consider a flatter structure, or relations instead of nesting
 suggestion: topic deep/l2/l3/l4/l5/ is empty: file engrams under it, or move them elsewhere
 suggestion: 3 of 4 engrams in design/ops/ are tagged 'deploy': consider nesting them in `design/ops/deploy/` (geniza topic new … then engram move)
 suggestion: topic empty/ is empty: file engrams under it, or move them elsewhere
 --- stderr
-checked 44 thoughts, 13 engrams, 10 topics: 0 error(s), 6 warning(s), 4 suggestion(s)
+checked 44 thoughts, 13 engrams, 10 topics: 0 error(s), 4 warning(s), 5 suggestion(s)
 === .memory-baseline (73 bytes)
 === artifacts/
 === artifacts/<S19>/
@@ -40,7 +39,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 
 ```
 ▸  engrams/  2 here, 13 total  
-├── ❖  <S4>  <WHEN>  ai:legacy  Untethered theory  [theory/exploring]
+├── ❖  <S4>  <WHEN>  ai:legacy  Untethered theory  [concept/exploring]
 ├── ❖  <S22>  <WHEN>  ai:test  To be abandoned  [implementation/abandoned]
 ├── ▸  deep/  0 here, 0 total  Groups the subtopics under `deep/` (created for `deep/l2/l3/l4/l5/`; describe it here).
 │   └── ▸  deep/l2/  0 here, 0 total  Groups the subtopics under `deep/l2/` (created for `deep/l2/l3/l4/l5/`; describe it here).
@@ -70,7 +69,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | ID | Alias | Engram | Kind | Status | Topic | Formed from | Links | Tags |
 |----|-------|--------|------|--------|-------|-------------|-------|------|
 | `<S2>` | old-alias, Legacy: name | [Legacy aliased engram](design/legacy-aliased-engram-<S2>.md) | concept | decided | design | `<S6>` | part-of `<S29>` | legacy, quoted tag |
-| `<S4>` | — | [Untethered theory](untethered-theory-<S4>.md) | theory | exploring | — | — | — | deploy |
+| `<S4>` | — | [Untethered theory](untethered-theory-<S4>.md) | concept | exploring | — | — | — | deploy |
 | `<S15>` | — | [Use Rust for the CLI](design/use-rust-for-the-cli-<S15>.md) | decision | superseded | design | `<S6>` | — | rust, cli |
 | `<S16>` | — | [Spawn tree: 'nested' view #1](design/cli/spawn-tree-nested-view-1-<S16>.md) | concept | exploring | design/cli | `<S6>`, `<S7>` | refines `<S15>`, depends-on `<S15>` | cli |
 | `<S17>` | — | [Deployed: v1 (on-call)](design/ops/deployed-v1-on-call-<S17>.md) | outcome | implemented | design/ops | `<S8>` | contradicts `<S18>` | deploy, infra |
@@ -585,7 +584,7 @@ Doomed.
 ---
 id: <ID4>
 title: Untethered theory
-kind: theory
+kind: concept
 status: exploring
 author: ai:legacy
 created: <TS>
@@ -1033,7 +1032,7 @@ tags: []
 ---
 id: <ID3>
 title: "A musing: with a colon"
-kind: musing
+kind: note
 status: recorded
 author: human:someone
 created: <TS>
@@ -1755,8 +1754,8 @@ and `↳` extra DAG edges. Conventions: [README](README.md).
 
 ```
 <S1>  <WHEN>  ai:legacy  #567890  Orphaned note  [note]  ⚠ missing source <UNKNOWN-ID>
-<S3>  <WHEN>  human:someone  A musing: with a colon  [musing]
-❖  <S4>  <WHEN>  ai:legacy  Untethered theory  [theory/exploring]  engrams/
+<S3>  <WHEN>  human:someone  A musing: with a colon  [note]
+❖  <S4>  <WHEN>  ai:legacy  Untethered theory  [concept/exploring]  engrams/
 <S6>  <WHEN>  human:wes-cravens  Root input: café ☕ — design  [input]
 ├── ✎  <S0>  <WHEN>  ai:legacy  Legacy revision of the two-parents note  → revises <S24>
 ├── ❖  <S2>  <WHEN>  human:wes-cravens  Legacy aliased engram  [concept/decided]  engrams/design/  (old-alias, Legacy: name)
@@ -1822,7 +1821,7 @@ and `↳` extra DAG edges. Conventions: [README](README.md).
 |----|---------|------|--------|---------|--------|---------|
 | `<S0>` | <TS> | revision | ai:legacy | [Legacy revision of the two-parents note](<DATE>/<HMS>-<S0>-legacy-revision-of-the-two-parents-note.md) | `<S6>` | `<S24>` |
 | `<S1>` | <TS> | note | ai:legacy | [Orphaned note](<DATE>/<HMS>-<S1>-orphaned-note.md) | — | — |
-| `<S3>` | <TS> | musing | human:someone | [A musing: with a colon](<DATE>/<HMS>-<S3>-a-musing-with-a-colon.md) | — | — |
+| `<S3>` | <TS> | note | human:someone | [A musing: with a colon](<DATE>/<HMS>-<S3>-a-musing-with-a-colon.md) | — | — |
 | `<S5>` | <TS> | note | ai:legacy | [Misplaced note](<DATE>/<HMS>-<S5>-misplaced-note.md) | `<S21>` | — |
 | `<S6>` | <TS> | input | human:wes-cravens | [Root input: café ☕ — design](<DATE>/<HMS>-<S6>-root-input-caf-design.md) | — | — |
 | `<S7>` | <TS> | note | ai:test | [Note: "quoted" #hash 'single' a: b](<DATE>/<HMS>-<S7>-note-quoted-hash-single-a-b.md) | `<S6>` | — |

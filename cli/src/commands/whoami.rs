@@ -1,6 +1,7 @@
 //! `geniza whoami`: the current thinker's `agent` path, and the path to give a sub-agent.
 
 use crate::commands::common::current_agent;
+use crate::model::ThoughtKind;
 use crate::output::outln;
 use crate::paths::Paths;
 use crate::store::Store;
@@ -24,8 +25,8 @@ pub(crate) fn run(p: &Paths, a: &WhoamiArgs) -> Result<()> {
         None => outln!("{me}"),
         Some(r) => {
             let store = Store::load(p);
-            let t = &store.items[store.need(r, None)?];
-            if !t.is_thought() || t.kind() != "input" {
+            let t = &store[store.need(r, None)?];
+            if !t.is_thought() || t.kind() != ThoughtKind::Input {
                 bail!("--child must be the input thought recording the sub-agent's prompt");
             }
             outln!("{me}/{}", t.short());

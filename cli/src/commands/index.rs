@@ -1,36 +1,37 @@
 //! `geniza index`: regenerate INDEX.md files and topic READMEs.
 
+use crate::model::{Status, ThoughtKind};
 use crate::output::errln;
 use crate::paths::{Paths, read_text, relpath};
 use crate::questions::{all_questions, resolution_marker};
 use crate::render::{
     GENERATED_MARK, INDEX_MARK, Style, engrams_in, readme_head, render_engrams, render_tree, topic_description,
 };
-use crate::store::Store;
+use crate::store::{Handle, Store};
 use crate::summary::freshness;
-use crate::validate::{STATUSES, hard_errors};
+use crate::validate::hard_errors;
 use crate::write::{ensure_dir, safe_write, sync_layout};
 use anyhow::{Result, bail};
 use std::path::{Path, PathBuf};
 
-fn md_link(store: &Store, i: usize, base: &Path) -> String {
-    let t = &store.items[i];
-    format!("[{}]({})", t.title().replace('|', "\\|"), relpath(&t.path, base))
+fn md_link(store: &Store, i: Handle, base: &Path) -> String {
+    let t = &store[i];
+    format!("[{}]({})", t.title.replace('|', "\\|"), relpath(&t.path, base))
 }
 
-fn engram_table(store: &Store, engrams: &[usize], base: &Path) -> Vec<String> {
+fn engram_table(store: &Store, engrams: &[Handle], base: &Path) -> Vec<String> {
     let mut rows = vec![
         "| ID | Alias | Engram | Kind | Status | Topic | Formed from | Links | Tags |".to_string(),
         "|----|-------|--------|------|--------|-------|-------------|-------|------|".to_string(),
     ];
     for &e in engrams {
-        let t = &store.items[e];
+        let t = &store[e];
         let or_dash = |s: String| if s.is_empty() { "—".to_string() } else { s };
         let formed = or_dash(
             store
-                .refs(e, "formed_from")
+                .refs(t.formed_from())
                 .iter()
-                .map(|&x| format!("`{}`", store.items[x].short()))
+                .map(|&x| format!("`{}`", store[x].short()))
                 .collect::<Vec<_>>()
                 .join(", "),
         );
@@ -38,19 +39,19 @@ fn engram_table(store: &Store, engrams: &[usize], base: &Path) -> Vec<String> {
             store
                 .links_of(e)
                 .iter()
-                .filter_map(|(r, tid)| store.get(tid).map(|x| format!("{r} `{}`", store.items[x].short())))
+                .filter_map(|l| store.get(l.to).map(|x| format!("{} `{}`", l.rel, store[x].short())))
                 .collect::<Vec<_>>()
                 .join(", "),
         );
         rows.push(format!(
             "| `{}` | {} | {} | {} | {} | {} | {formed} | {links} | {} |",
             t.short(),
-            or_dash(t.meta.list("aliases").join(", ")),
+            or_dash(t.aliases.join(", ")),
             md_link(store, e, base),
             t.kind(),
             store.status(e),
             or_dash(store.topic_rel(&store.parent_dir(e))),
-            t.meta.list("tags").join(", ")
+            t.tags.join(", ")
         ));
     }
     rows
@@ -87,36 +88,36 @@ pub(crate) fn run(p: &Paths) -> Result<()> {
         ]
         .map(String::from),
     );
-    let shorts_of = |v: Vec<usize>| {
-        let s = v.iter().map(|&x| format!("`{}`", store.items[x].short())).collect::<Vec<_>>().join(", ");
+    let shorts_of = |v: Vec<Handle>| {
+        let s = v.iter().map(|&x| format!("`{}`", store[x].short())).collect::<Vec<_>>().join(", ");
         if s.is_empty() { "—".to_string() } else { s }
     };
     for t in store.thoughts() {
-        let it = &store.items[t];
+        let it = &store[t];
         out.push(format!(
             "| `{}` | {} | {} | {} | {} | {} | {} |",
             it.short(),
-            it.meta.str("created"),
+            it.created,
             it.kind(),
-            it.meta.str("author"),
+            it.author,
             md_link(&store, t, &p.thoughts),
-            shorts_of(store.refs(t, "parents")),
-            shorts_of(store.refs(t, "revises"))
+            shorts_of(store.refs(it.parents())),
+            shorts_of(store.refs(it.revises()))
         ));
     }
     out.extend(["", "## Summaries (materialized views)", ""].map(String::from));
-    let sums: Vec<usize> = store.thoughts().into_iter().filter(|&t| store.items[t].kind() == "summary").collect();
+    let sums: Vec<Handle> = store.thoughts().into_iter().filter(|&t| store[t].kind() == ThoughtKind::Summary).collect();
     if !sums.is_empty() {
         out.push("| ID | Summary | View | Sources | Freshness |".into());
         out.push("|----|---------|------|---------|-----------|".into());
         for &t in &sums {
-            let it = &store.items[t];
+            let it = &store[t];
             out.push(format!(
                 "| `{}` | {} | `{}` | {} | {} |",
                 it.short(),
                 md_link(&store, t, &p.thoughts),
-                it.meta.str("view"),
-                it.meta.list("summarizes").len(),
+                it.view(),
+                it.summarizes().len(),
                 freshness(&store, t)?.0
             ));
         }
@@ -185,56 +186,43 @@ pub(crate) fn run(p: &Paths) -> Result<()> {
         out.extend(engram_table(&store, &engrams, &p.engrams));
     }
     out.extend(["", "## Relations", ""].map(String::from));
-    let rels: Vec<(usize, String, Option<usize>)> = engrams
-        .iter()
-        .flat_map(|&e| store.links_of(e).into_iter().map(move |(r, tid)| (e, r, tid)))
-        .map(|(e, r, tid)| (e, r, store.get(&tid)))
-        .collect();
+    let rels: Vec<(Handle, crate::model::Link)> =
+        engrams.iter().flat_map(|&e| store.links_of(e).into_iter().map(move |l| (e, l))).collect();
     if !rels.is_empty() {
         out.push("| From | Relation | To |".into());
         out.push("|------|----------|----|".into());
-        for (e, r, x) in &rels {
-            let to = match x {
-                Some(x) => format!("`{}` {}", store.items[*x].short(), store.items[*x].title()),
+        for (e, link) in &rels {
+            let to = match store.get(link.to) {
+                Some(x) => format!("`{}` {}", store[x].short(), store[x].title),
                 None => "⚠ missing".into(),
             };
-            out.push(format!("| `{}` {} | {r} | {to} |", store.items[*e].short(), store.items[*e].title()));
+            out.push(format!("| `{}` {} | {} | {to} |", store[*e].short(), store[*e].title, link.rel));
         }
     } else {
         out.push("*(none yet)*".into());
     }
     out.extend(["", "## By status", ""].map(String::from));
-    for st in STATUSES {
-        let ids: Vec<String> = engrams
-            .iter()
-            .filter(|&&e| store.status(e) == *st)
-            .map(|&e| format!("`{}`", store.items[e].short()))
-            .collect();
+    for st in Status::ALL {
+        let ids: Vec<String> =
+            engrams.iter().filter(|&&e| store.status(e) == *st).map(|&e| format!("`{}`", store[e].short())).collect();
         if !ids.is_empty() {
             out.push(format!("- **{st}:** {}", ids.join(", ")));
         }
     }
     out.extend(["", "## By tag", ""].map(String::from));
-    let mut tags: Vec<String> = engrams.iter().flat_map(|&e| store.items[e].meta.list("tags")).collect();
+    let mut tags: Vec<String> = engrams.iter().flat_map(|&e| store[e].tags.clone()).collect();
     tags.sort();
     tags.dedup();
     for tag in tags {
         let ids: Vec<String> = engrams
             .iter()
-            .filter(|&&e| store.items[e].meta.list("tags").contains(&tag))
-            .map(|&e| format!("`{}`", store.items[e].short()))
+            .filter(|&&e| store[e].tags.contains(&tag))
+            .map(|&e| format!("`{}`", store[e].short()))
             .collect();
         out.push(format!("- **{tag}:** {}", ids.join(", ")));
     }
     out.extend(["", "## Open questions", ""].map(String::from));
-    let live: Vec<usize> = engrams
-        .iter()
-        .copied()
-        .filter(|&e| {
-            let s = store.status(e);
-            s != "superseded" && s != "abandoned"
-        })
-        .collect();
+    let live: Vec<Handle> = engrams.iter().copied().filter(|&e| !store.status(e).retired()).collect();
     let open: Vec<String> = all_questions(&store, &live)
         .into_iter()
         .filter(|q| q.is_open())

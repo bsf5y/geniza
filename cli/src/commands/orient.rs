@@ -1,13 +1,14 @@
 //! `geniza orient`: a bounded overview to start work.
 
 use crate::commands::args::Output;
-use crate::commands::common::{BUILDABLE_KINDS, IN_FLIGHT, TO_BUILD_SEARCH, print_json, sort_by_id, style};
+use crate::commands::common::{BUILDABLE_KINDS, IN_FLIGHT, TO_BUILD_SEARCH, print_json, style};
+use crate::model::{Kind, Status, ThoughtKind};
 use crate::output::outln;
 use crate::paths::Paths;
 use crate::questions::{Question, all_questions};
 use crate::render::{engrams_in, ids, item_record, line_for};
-use crate::store::Store;
-use crate::summary::freshness;
+use crate::store::{Handle, Store};
+use crate::summary::{Freshness, freshness};
 use crate::util::clean;
 use anyhow::Result;
 use clap::Args;
@@ -25,42 +26,45 @@ pub(crate) struct OrientArgs {
 pub(crate) fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
     let store = Store::load(p);
     let recent = a.recent;
-    let live: Vec<usize> = store.engrams().into_iter().filter(|&e| store.status(e) != "superseded").collect();
-    let alive: Vec<usize> = (0..store.items.len())
-        .filter(|&i| {
-            let s = store.status(i);
-            s != "superseded" && s != "abandoned"
-        })
-        .collect();
+    let live: Vec<Handle> = store.engrams().into_iter().filter(|&e| store.status(e) != Status::Superseded).collect();
+    let alive: Vec<Handle> = store.handles().into_iter().filter(|&i| !store.status(i).retired()).collect();
     let qs: Vec<Question> = all_questions(&store, &alive).into_iter().filter(|q| q.is_open()).collect();
     let mut stale = 0;
     for t in store.thoughts() {
-        if store.items[t].kind() == "summary" && store.status(t) != "superseded" && freshness(&store, t)?.0 != "fresh" {
+        if store[t].kind() == ThoughtKind::Summary
+            && store.status(t) != Status::Superseded
+            && freshness(&store, t)?.0 != Freshness::Fresh
+        {
             stale += 1;
         }
     }
-    let mut inputs: Vec<usize> = store.thoughts().into_iter().filter(|&t| store.items[t].kind() == "input").collect();
-    sort_by_id(&store, &mut inputs);
+    let mut inputs: Vec<Handle> =
+        store.thoughts().into_iter().filter(|&t| store[t].kind() == ThoughtKind::Input).collect();
+    inputs.sort();
     inputs.reverse();
-    let mut recent_inputs: Vec<(usize, Vec<usize>, usize)> = vec![];
+    let mut recent_inputs: Vec<(Handle, Vec<Handle>, usize)> = vec![];
     for &t in inputs.iter().take(recent) {
-        let id = store.items[t].id().to_string();
-        let kids: Vec<usize> = (0..store.items.len())
-            .filter(|&x| store.items[x].sources().contains(&id) && store.status(x) != "superseded")
+        let id = store[t].id();
+        let kids: Vec<Handle> = store
+            .handles()
+            .into_iter()
+            .filter(|&x| store[x].sources().contains(&id) && store.status(x) != Status::Superseded)
             .collect();
-        let engrams: Vec<usize> = kids.iter().copied().filter(|&x| store.items[x].is_engram()).take(3).collect();
+        let engrams: Vec<Handle> = kids.iter().copied().filter(|&x| store[x].is_engram()).take(3).collect();
         recent_inputs.push((t, engrams.clone(), kids.len() - engrams.len()));
     }
-    let mut flight: Vec<usize> =
-        live.iter().copied().filter(|&e| IN_FLIGHT.contains(&store.status(e).as_str())).collect();
-    sort_by_id(&store, &mut flight);
+    let mut flight: Vec<Handle> = live.iter().copied().filter(|&e| IN_FLIGHT.contains(&store.status(e))).collect();
+    flight.sort();
     flight.reverse();
-    let mut build: Vec<usize> = live
+    let mut build: Vec<Handle> = live
         .iter()
         .copied()
-        .filter(|&e| store.status(e) == "decided" && BUILDABLE_KINDS.contains(&store.items[e].kind()))
+        .filter(|&e| {
+            store.status(e) == Status::Decided
+                && matches!(store[e].kind(), Kind::Engram(k) if BUILDABLE_KINDS.contains(&k))
+        })
         .collect();
-    sort_by_id(&store, &mut build);
+    build.sort();
     build.reverse();
     let dirs = store.topic_dirs();
     let mut all_dirs = vec![p.engrams.clone()];
@@ -71,12 +75,12 @@ pub(crate) fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
             let here = engrams_in(&store, d);
             (
                 store.topic_rel(d),
-                here.iter().filter(|&&e| store.status(e) != "superseded").count(),
-                here.iter().filter(|&&e| store.status(e) == "superseded").count(),
+                here.iter().filter(|&&e| store.status(e) != Status::Superseded).count(),
+                here.iter().filter(|&&e| store.status(e) == Status::Superseded).count(),
             )
         })
         .collect();
-    let mut item_ids: Vec<usize> = qs.iter().map(|q| q.item).collect();
+    let mut item_ids: Vec<Handle> = qs.iter().map(|q| q.item).collect();
     item_ids.sort();
     item_ids.dedup();
     let setup_missing: Vec<String> = crate::setup::gaps(p).into_iter().map(|g| g.name).collect();
@@ -105,7 +109,7 @@ pub(crate) fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
             "in_flight_total": flight.len(),
             "recent_inputs": recent_inputs.iter().map(|(t, es, more)| {
                 let mut rec = item_record(&store, *t);
-                rec["engrams"] = json!(ids(&store, es));
+                rec["engrams"] = json!(ids(es));
                 rec["more_children"] = json!(more);
                 rec
             }).collect::<Vec<_>>(),
@@ -173,7 +177,7 @@ pub(crate) fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
             outln!("      {}", line_for(&store, e, &s, false, true));
         }
         if *more > 0 {
-            outln!("      {}", s.s(&format!("… {more} more below  → geniza tree {}", store.items[*t].short()), &["2"]));
+            outln!("      {}", s.s(&format!("… {more} more below  → geniza tree {}", store[*t].short()), &["2"]));
         }
     }
     outln!();
