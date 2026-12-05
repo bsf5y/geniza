@@ -292,6 +292,8 @@ b813b9d3  2026-12-05 05:10  human:wes-cravens  #fed1cc  Input: inspect the CI ru
     │   └── ●  01f445e9  2026-12-05 09:43  ai:claude-fable-5-2  #5e891e  Set 4ab6cd43 decided → accepted: Architecture review of cli/ (paad:agentic-architec  [status]
     └── 7f01535d  2026-12-05 09:49  human:wes-cravens  #5e891e  Input: resolve the open question on 2f682817 about 4ab6cd43  [input]
         └── ✓  bd9412ae  2026-12-05 09:49  ai:claude-fable-5-2  #5e891e  Resolved 2f682817#d61abc: Should review `4ab6cd43` (an outcome at `decided`, recorded   [resolution]
+7a0e3be9  2026-12-05 11:00  human:wes-cravens  #a286d0  Input: run paad:agentic-architecture on the whole repository, ignoring untracked files  [input]
+└── fa862cd0  2026-12-05 11:00  ai:claude-fable-5-2  #a286d0  Input: sub-agent prompts for the five architecture specialists and the verifier (paad:agentic-architecture, whole repo)  [input]
 ```
 
 ## Timeline
@@ -480,6 +482,8 @@ b813b9d3  2026-12-05 05:10  human:wes-cravens  #fed1cc  Input: inspect the CI ru
 | `01f445e9` | 2026-12-05T09:43:15-06:00 | status | ai:claude-fable-5-2 | [Set 4ab6cd43 decided → accepted: Architecture review of cli/ (paad:agentic-architec](2026/12-05/094315-01f445e9-set-4ab6cd43-decided-accepted-architecture-review.md) | `a3c61629` | — |
 | `7f01535d` | 2026-12-05T09:49:54-06:00 | input | human:wes-cravens | [Input: resolve the open question on 2f682817 about 4ab6cd43](2026/12-05/094954-7f01535d-input-resolve-the-open-question-on-2f682817-about.md) | `ebbc7947` | — |
 | `bd9412ae` | 2026-12-05T09:49:54-06:00 | resolution | ai:claude-fable-5-2 | [Resolved 2f682817#d61abc: Should review `4ab6cd43` (an outcome at `decided`, recorded ](2026/12-05/094954-bd9412ae-resolved-2f682817-d61abc-should-review-4ab6cd43-an.md) | `7f01535d` | — |
+| `7a0e3be9` | 2026-12-05T11:00:11-06:00 | input | human:wes-cravens | [Input: run paad:agentic-architecture on the whole repository, ignoring untracked files](2026/12-05/110011-7a0e3be9-input-run-paad-agentic-architecture-on-the-whole-r.md) | — | — |
+| `fa862cd0` | 2026-12-05T11:00:22-06:00 | input | ai:claude-fable-5-2 | [Input: sub-agent prompts for the five architecture specialists and the verifier (paad:agentic-architecture, whole repo)](2026/12-05/110022-fa862cd0-input-sub-agent-prompts-for-the-five-architecture.md) | `7a0e3be9` | — |
 
 ## Summaries (materialized views)
 
