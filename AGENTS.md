@@ -67,5 +67,7 @@ What to do:
   by superseding it; the old version stays.
 - **Commit messages** follow Conventional Commits, with a custom `mem` type for memory-only commits; see
   [`CONTRIBUTING.md`](CONTRIBUTING.md#commit-messages). CI lints them.
+- **Memory commits itself:** the Claude Code `Stop` hook runs `bin/geniza commit` at the end of every turn, which
+  commits new memory alone as `mem: record …`. Don't stage or commit memory with code; commit only the code.
 - **After changes,** run `bin/geniza check` (the provenance DAG and acyclic relations must hold) and
   `bin/geniza index`. Never hand-edit `INDEX.md` files or the generated part of topic READMEs.

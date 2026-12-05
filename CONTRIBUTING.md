@@ -37,7 +37,9 @@ and its successors in `.geniza/engrams/tooling/git/`):
 
 - **Breaking changes:** add `!` after the type or scope (`feat(cli)!: …`) and a `BREAKING CHANGE:` footer.
 
-Keep memory in its own `mem` commits, separate from the code or docs change it records.
+Keep memory in its own `mem` commits, separate from the code or docs change it records. `bin/geniza commit` makes
+them: it commits new memory alone, with a `mem: record …` message, leaving anything else staged. In Claude Code the
+project's `Stop` hook runs it at the end of every turn.
 
 ### Linting
 

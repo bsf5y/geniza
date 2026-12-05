@@ -46,6 +46,12 @@ anything missing, and `orient` shows it.
 - `.geniza/hooks/pre-push` runs `bin/geniza check --history` before every push (run the same in CI).
 - `.geniza/hooks/post-merge` runs `bin/geniza index` after a merge.
 
+**Committing memory.** `bin/geniza commit` commits new memory (thoughts, engrams, artifacts, and the indexes they
+change) in a commit of its own, with a `mem:` message (`mem: record <input title>`, or a count) whose body lists
+each item. It commits only the memory directories, so other staged work stays staged, and leaves out hand edits to
+a README or TEMPLATE (above its generated part). It commits nothing while recording is off, during a merge, rebase,
+cherry-pick, or revert, on a detached HEAD, or when `geniza check` finds errors (such as edited memory). This project's Claude Code `Stop` hook runs it, so memory is committed at the end of every turn.
+
 **Generated files in merges.** `INDEX.md` files and topic READMEs are committed, so a fresh clone shows them, but
 they never conflict: [`.gitattributes`](../.gitattributes) assigns them the `geniza` merge driver, which keeps our
 side of `INDEX.md` and of a README's listing, and merges a README's hand-written description three ways. The
@@ -107,6 +113,7 @@ bin/geniza topic rename PATH NEW-NAME --parent INPUT
 bin/geniza topic move PATH (--under PATH | --root) --parent INPUT
 bin/geniza check [--history] [--json]                # validate; suggest topology changes; audit git history
 bin/geniza index                                     # regenerate INDEX.md files and topic READMEs
+bin/geniza commit [--dry-run]                        # commit new memory alone, as `mem: record …`
 bin/geniza setup                                     # once per clone: install the hooks and the merge driver
 ```
 
