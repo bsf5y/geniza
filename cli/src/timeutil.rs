@@ -71,6 +71,20 @@ pub(crate) fn when(created: &str) -> String {
     }
 }
 
+/// A duration for people: `850ms`, `12.3s`, `4m05s`, `2h07m`.
+pub(crate) fn duration(ms: i64) -> String {
+    let ms = ms.max(0);
+    if ms < 1_000 {
+        format!("{ms}ms")
+    } else if ms < 60_000 {
+        format!("{:.1}s", ms as f64 / 1000.0)
+    } else if ms < 3_600_000 {
+        format!("{}m{:02}s", ms / 60_000, ms / 1000 % 60)
+    } else {
+        format!("{}h{:02}m", ms / 3_600_000, ms / 60_000 % 60)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -145,5 +159,20 @@ mod tests {
         assert_eq!(when("garbage"), "garbage");
         let local = ts("2026-12-04T10:52:45Z").to_zoned_datetime(TimeZone::system());
         assert_eq!(when("2026-12-04T10:52:45Z"), local.strftime("%Y-%m-%d %H:%M").to_string());
+    }
+
+    #[test]
+    fn durations_for_people() {
+        let cases = [
+            (-5, "0ms"),
+            (850, "850ms"),
+            (12_345, "12.3s"),
+            (59_949, "59.9s"),
+            (245_000, "4m05s"),
+            (7_620_000, "2h07m"),
+        ];
+        for (ms, want) in cases {
+            assert_eq!(duration(ms), want, "{ms}");
+        }
     }
 }

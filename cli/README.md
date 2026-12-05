@@ -64,8 +64,9 @@ A session is one Claude Code `session_id`. Each SessionStart opens a *segment* o
 
 - **Ledger:** the Claude Code hooks in `.claude/settings.json` run `geniza hook <event>` (hidden from help; it
   never fails). It appends one JSON line per event to `<git common dir>/geniza/sessions.jsonl`, which is per clone
-  and never committed: session start and end, each prompt (its time only, never its text), subagent start and stop,
-  and whether recording was on. `memory off` and `memory on` add markers.
+  and never committed: session start and end, each prompt (its time only, never its text), each Stop (the agent
+  finished its turn), subagent start and stop, and whether recording was on. Times are to the millisecond.
+  `memory off` and `memory on` add markers.
 - **Session ID:** the SessionStart hook also exports `GENIZA_SESSION` (the hook's authoritative `session_id`)
   through `CLAUDE_ENV_FILE`. Items are stamped from it, or from `$CLAUDE_CODE_SESSION_ID`, which can be stale after
   `--continue`. Inputs that an AI records for a human are stamped too.
@@ -73,8 +74,14 @@ A session is one Claude Code `session_id`. Each SessionStart opens a *segment* o
   `startup`, `clear`, and `compact`, so the agent need not run it. It skips `resume` and `fork`, whose transcripts
   already carry it, unless Claude Code reports the session idle for an hour or more (`seconds_since_last_response`):
   other sessions may have recorded memory since.
-- **Queries:** `geniza sessions [--gaps] [--since …] [--json]` lists sessions with their segments, prompts,
-  subagents, items, and gap. `search --agent <fragment>` finds what a session and its sub-agents recorded.
+- **Queries:** `geniza sessions [--gaps] [--turns] [--since …] [--json]` lists sessions with their segments,
+  prompts, subagents, items, turn latency, and gap. `search --agent <fragment>` finds what a session and its
+  sub-agents recorded.
+- **Turn latency:** a turn runs from a prompt to the session's first Stop after it: how long the human waited.
+  `sessions` shows the median and maximum over finished turns, and `--turns` lists each one. A turn with no Stop
+  before the next prompt or the session's end or next segment (an interrupt, an exit, or still running) is
+  *unfinished* and left out of the figures. A Stop with no prompt waiting (a reply to a background task) is not a
+  turn.
 - **Gaps:** a gap is prompts submitted while recording was off (idle time doesn't count). When recording is
   turned back on, `memory on` records the gap since the last `memory off` as one `note` thought, tagged `gap`. The
   note lists each session and its subagent IDs, so their transcripts can be found. `--no-note` skips it.

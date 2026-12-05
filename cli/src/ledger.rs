@@ -132,12 +132,40 @@ pub(crate) struct Segment {
     pub(crate) prompts: usize,
 }
 
+/// One turn: a prompt and the Stop that ended the agent's reply to it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Turn {
+    pub(crate) prompt: String,
+    /// None if the turn never reached a Stop: interrupted, cut off by the session's end, a new segment, or the
+    /// next prompt, or still running.
+    pub(crate) stop: Option<String>,
+}
+
+impl Turn {
+    /// Prompt → Stop, in milliseconds.
+    pub(crate) fn ms(&self) -> Option<i64> {
+        let (a, b) = (instant(&self.prompt)?, instant(self.stop.as_deref()?)?);
+        Some(b.duration_since(a).as_millis() as i64)
+    }
+}
+
+/// Turn latency over a session's finished turns.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct Latency {
+    pub(crate) finished: usize,
+    pub(crate) unfinished: usize,
+    pub(crate) median_ms: i64,
+    pub(crate) max_ms: i64,
+}
+
 /// A session as the ledger saw it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Session {
     pub(crate) id: String,
     pub(crate) segments: Vec<Segment>,
     pub(crate) prompts: usize,
+    /// One per prompt, in order.
+    pub(crate) turns: Vec<Turn>,
     /// Timestamps of prompts submitted while recording was off: the session's gap.
     pub(crate) off_prompts: Vec<String>,
     /// (agent_id, agent_type) of each subagent started.
@@ -152,11 +180,26 @@ impl Session {
     pub(crate) fn last(&self) -> &str {
         self.segments.last().map_or("", |s| s.last.as_str())
     }
+
+    /// Median and max prompt → Stop time over the finished turns; None if no turn finished.
+    pub(crate) fn latency(&self) -> Option<Latency> {
+        let mut ms: Vec<i64> = self.turns.iter().filter_map(Turn::ms).collect();
+        if ms.is_empty() {
+            return None;
+        }
+        ms.sort_unstable();
+        let n = ms.len();
+        let median_ms = if n % 2 == 1 { ms[n / 2] } else { (ms[n / 2 - 1] + ms[n / 2]) / 2 };
+        Some(Latency { finished: n, unfinished: self.turns.len() - n, median_ms, max_ms: ms[n - 1] })
+    }
 }
 
-/// Group events into sessions (ordered by first event) and their segments.
+/// Group events into sessions (ordered by first event) and their segments. A turn runs from a prompt to the
+/// session's first Stop after it; a session start or end, or the next prompt, before that Stop leaves it
+/// unfinished. Stops with no prompt waiting (such as a reply to a background task) are not turns.
 pub(crate) fn sessions(events: &[Event]) -> Vec<Session> {
     let mut out: Vec<Session> = vec![];
+    let mut waiting: Vec<bool> = vec![]; // per session: its last turn still awaits a Stop
     for e in events.iter().filter(|e| !e.session.is_empty() && !e.event.starts_with("memory-")) {
         let k = match out.iter().position(|s| s.id == e.session) {
             Some(k) => k,
@@ -165,9 +208,11 @@ pub(crate) fn sessions(events: &[Event]) -> Vec<Session> {
                     id: e.session.clone(),
                     segments: vec![],
                     prompts: 0,
+                    turns: vec![],
                     off_prompts: vec![],
                     subagents: vec![],
                 });
+                waiting.push(false);
                 out.len() - 1
             }
         };
@@ -183,11 +228,23 @@ pub(crate) fn sessions(events: &[Event]) -> Vec<Session> {
             "prompt" => {
                 g.prompts += 1;
                 s.prompts += 1;
+                s.turns.push(Turn { prompt: e.ts.clone(), stop: None });
+                waiting[k] = true;
                 if !e.recording {
                     s.off_prompts.push(e.ts.clone());
                 }
             }
-            "session-end" => g.end = Some(e.detail.clone()),
+            "stop" if waiting[k] => {
+                if let Some(t) = s.turns.last_mut() {
+                    t.stop = Some(e.ts.clone());
+                }
+                waiting[k] = false;
+            }
+            "session-start" => waiting[k] = false,
+            "session-end" => {
+                g.end = Some(e.detail.clone());
+                waiting[k] = false;
+            }
             "subagent-start" if !s.subagents.iter().any(|(id, _)| *id == e.agent_id) => {
                 s.subagents.push((e.agent_id.clone(), e.agent_type.clone()));
             }
@@ -273,5 +330,38 @@ mod tests {
         // a ledger that begins mid-segment
         let v = sessions(&[ev("11:00", "prompt", "s9", "", true)]);
         assert_eq!(v[0].segments[0].source, "?");
+    }
+
+    #[test]
+    fn a_turn_runs_from_a_prompt_to_the_first_stop_after_it() {
+        let at = |t: &str, event: &str, detail: &str| Event {
+            ts: format!("2026-12-04T10:{t}-06:00"),
+            ..ev("00:00", event, "s1", detail, true)
+        };
+        let events = vec![
+            at("00:00.000", "session-start", "startup"),
+            at("00:10.000", "prompt", ""),
+            at("00:12.500", "stop", ""),   // 2.5 s
+            at("00:13.000", "stop", ""),   // no prompt waiting: not a turn
+            at("01:00.000", "prompt", ""), // interrupted: the next prompt comes first
+            at("02:00.000", "prompt", ""),
+            at("02:30.250", "stop", ""),   // 30.25 s
+            at("03:00.000", "prompt", ""), // cut off by the session's end
+            at("03:05.000", "session-end", "clear"),
+            at("04:00.000", "session-start", "resume"),
+            at("04:01.000", "stop", ""), // after a new segment: not the earlier prompt's
+            at("05:00.000", "prompt", ""),
+            at("05:10.000", "stop", ""),   // 10 s
+            at("06:00.000", "prompt", ""), // still running
+        ];
+        let s = &sessions(&events)[0];
+        let ms: Vec<Option<i64>> = s.turns.iter().map(Turn::ms).collect();
+        assert_eq!(ms, [Some(2500), None, Some(30250), None, Some(10000), None]);
+        assert_eq!(s.turns.len(), s.prompts);
+        let l = s.latency().unwrap();
+        assert_eq!((l.finished, l.unfinished, l.median_ms, l.max_ms), (3, 3, 10000, 30250));
+        let even = sessions(&events[..7]);
+        assert_eq!(even[0].latency().unwrap().median_ms, (2500 + 30250) / 2);
+        assert_eq!(sessions(&events[..2])[0].latency(), None, "no finished turn");
     }
 }
