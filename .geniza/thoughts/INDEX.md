@@ -280,6 +280,7 @@ b813b9d3  2026-12-05 05:10  human:wes-cravens  #fed1cc  Input: inspect the CI ru
 10679b72  2026-12-05 08:12  human:wes-cravens  #bc91aa  Input: run paad:agentic-architecture on ./cli  [input]
 └── ❖  4ab6cd43  2026-12-05 08:30  ai:claude-fable-5-2  #bc91aa  Architecture review of cli/ (paad:agentic-architecture, 2026-12-05): 15 strengths and 24 flaws in the report  [outcome/decided]  engrams/reviews/
 4fb115c7  2026-12-05 08:38  human:wes-cravens  #5e891e  Input: plan the TOML migration, typed domain model, and tracking decisions to build as one batch  [input]
+└── ebbc7947  2026-12-05 08:49  human:wes-cravens  #5e891e  Input: execute the typed domain model plan on its working branch  [input]
 ```
 
 ## Timeline
@@ -457,6 +458,7 @@ b813b9d3  2026-12-05 05:10  human:wes-cravens  #fed1cc  Input: inspect the CI ru
 | `86124398` | 2026-12-05T06:39:46-06:00 | status | ai:claude-opus-5-5 | [Set 43327688 exploring → implemented: Capture logs prompts in the ledger, detects durabl](2026/12-05/063946-86124398-set-43327688-exploring-implemented-capture-logs-pr.md) | `4171c2c2` | — |
 | `10679b72` | 2026-12-05T08:12:32-06:00 | input | human:wes-cravens | [Input: run paad:agentic-architecture on ./cli](2026/12-05/081232-10679b72-input-run-paad-agentic-architecture-on-cli.md) | — | — |
 | `4fb115c7` | 2026-12-05T08:38:41-06:00 | input | human:wes-cravens | [Input: plan the TOML migration, typed domain model, and tracking decisions to build as one batch](2026/12-05/083841-4fb115c7-input-plan-the-toml-migration-typed-domain-model-a.md) | — | — |
+| `ebbc7947` | 2026-12-05T08:49:44-06:00 | input | human:wes-cravens | [Input: execute the typed domain model plan on its working branch](2026/12-05/084944-ebbc7947-input-execute-the-typed-domain-model-plan-on-its-w.md) | `4fb115c7` | — |
 
 ## Summaries (materialized views)
 
