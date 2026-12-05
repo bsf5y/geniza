@@ -4,8 +4,8 @@
 //! (a copy) must pass `check`, index idempotently, and read without errors.
 //!
 //! To update the snapshots after an intended change, review the diff of:
-//!   RECALL_GOLDEN_BLESS=1 cargo test --test golden
-//! RECALL_GOLDEN_PROGRAM="<command line>" runs the suite against another recall program.
+//!   GENIZA_GOLDEN_BLESS=1 cargo test --test golden
+//! GENIZA_GOLDEN_PROGRAM="<command line>" runs the suite against another recall program.
 
 mod common;
 mod scenario;
@@ -14,9 +14,9 @@ use common::{Mem, Run, Value, recall_bin};
 use scenario::*;
 use std::path::{Path, PathBuf};
 
-/// The program under test: the Rust binary, unless RECALL_GOLDEN_PROGRAM names another command line.
+/// The program under test: the Rust binary, unless GENIZA_GOLDEN_PROGRAM names another command line.
 fn side() -> Side {
-    let over = std::env::var("RECALL_GOLDEN_PROGRAM").unwrap_or_default();
+    let over = std::env::var("GENIZA_GOLDEN_PROGRAM").unwrap_or_default();
     let program: Vec<String> = if over.trim().is_empty() {
         vec![recall_bin().to_string_lossy().into_owned()]
     } else {
@@ -60,7 +60,7 @@ fn section(n: &Normalizer, side: &Side, dir: &Path, args: &[&str]) -> String {
 fn render_store(n: &Normalizer, dir: &Path) -> String {
     let mut out = String::new();
     for (path, content) in n.tree(dir) {
-        if path == ".recall.lock" {
+        if path == ".geniza.lock" {
             continue;
         }
         match content {
@@ -82,16 +82,16 @@ fn golden_path(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden").join(name)
 }
 
-/// Compare with tests/golden/<name>, or rewrite it with RECALL_GOLDEN_BLESS=1.
+/// Compare with tests/golden/<name>, or rewrite it with GENIZA_GOLDEN_BLESS=1.
 fn golden(name: &str, actual: &str) {
     let path = golden_path(name);
-    if std::env::var("RECALL_GOLDEN_BLESS").is_ok_and(|v| v == "1") {
+    if std::env::var("GENIZA_GOLDEN_BLESS").is_ok_and(|v| v == "1") {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, actual).unwrap();
         return;
     }
     let want = std::fs::read_to_string(&path)
-        .unwrap_or_else(|_| panic!("missing {}; create it with RECALL_GOLDEN_BLESS=1", path.display()));
+        .unwrap_or_else(|_| panic!("missing {}; create it with GENIZA_GOLDEN_BLESS=1", path.display()));
     if want != actual {
         let actual_path = path.with_extension("actual");
         std::fs::write(&actual_path, actual).unwrap();
@@ -148,7 +148,7 @@ fn check_of_broken_store() {
     for args in [&["check"][..], &["check", "--json"], &["questions", "--all"], &["tree", "--no-color"]] {
         out.push_str(&section(&n, &side, &m.dir, args));
     }
-    // writes are refused, and write nothing (`.recall.lock` aside)
+    // writes are refused, and write nothing (`.geniza.lock` aside)
     for args in [
         &["index"][..],
         &["new", "--title", "x", "--author", "ai:t"],
@@ -157,10 +157,10 @@ fn check_of_broken_store() {
         let mut before = list_tree(&m.dir);
         out.push_str(&section(&n, &side, &m.dir, args));
         let mut after = list_tree(&m.dir);
-        before.remove(".recall.lock");
-        after.remove(".recall.lock");
+        before.remove(".geniza.lock");
+        after.remove(".geniza.lock");
         let changes = diff_trees(&before, &after, "before", "after");
-        assert!(changes.is_empty(), "refused `recall {}` changed the store:\n{}", args.join(" "), changes.join("\n"));
+        assert!(changes.is_empty(), "refused `geniza {}` changed the store:\n{}", args.join(" "), changes.join("\n"));
     }
     golden("check-broken-store.txt", &out);
 }

@@ -1,4 +1,4 @@
-//! Output macros. Errors are `anyhow::Error`; `main` prints them as `recall: <message>` and exits 1.
+//! Output macros. Errors are `anyhow::Error`; `main` prints them as `geniza: <message>` and exits 1.
 
 /// Print a line to stdout, ignoring a closed pipe.
 macro_rules! outln {

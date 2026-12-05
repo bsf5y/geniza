@@ -1,5 +1,5 @@
 //! Whether this clone records memory. The state is per clone, in git config (never committed, shared by every
-//! worktree): `recall.recording = off`, with `recall.recordingOffSince` saying since when. Unset or anything else
+//! worktree): `geniza.recording = off`, with `geniza.recordingOffSince` saying since when. Unset or anything else
 //! means on, as does a memory root outside a git checkout.
 
 use crate::paths::Paths;
@@ -9,8 +9,8 @@ use anyhow::{Context, Result, bail};
 use jiff::Timestamp;
 use std::process::Command;
 
-const KEY: &str = "recall.recording";
-const SINCE_KEY: &str = "recall.recordingOffSince";
+const KEY: &str = "geniza.recording";
+const SINCE_KEY: &str = "geniza.recordingOffSince";
 
 /// Recording is off in this clone; `since` is when it was turned off, if known.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -34,7 +34,7 @@ impl Off {
     pub(crate) fn warning(&self) -> String {
         format!(
             "memory recording is OFF in this clone ({}): nothing new is being recorded in thoughts/ or engrams/. \
-             Turn it on with: bin/recall memory on",
+             Turn it on with: geniza memory on",
             self.since_text()
         )
     }
@@ -115,7 +115,7 @@ mod tests {
         assert!(o.since.is_some());
         assert_eq!(off(&p), Some(o.clone()));
         assert_eq!(turn_off(&p).unwrap(), o, "turning off again keeps the original time");
-        assert!(o.warning().contains("bin/recall memory on"));
+        assert!(o.warning().contains("geniza memory on"));
         assert_eq!(turn_on(&p).unwrap(), Some(o));
         assert_eq!(off(&p), None);
     }

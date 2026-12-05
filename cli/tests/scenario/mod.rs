@@ -216,7 +216,8 @@ impl Normalizer {
             (Regex::new(r"\b\d{4}/\d\d-\d\d\b").unwrap(), "<DATE>"),
             // refusals name the short ID of the item that was NOT written
             (Regex::new(r"(?m)^  [0-9a-f]{8} \((thought|engram)\)").unwrap(), "  <UNWRITTEN> ($1)"),
-            (Regex::new(r"digest: [0-9a-f]{12}").unwrap(), "digest: <DIGEST>"),
+            // a digest of only digits is written quoted, so that it stays a string
+            (Regex::new(r#"digest: "?[0-9a-f]{12}"?"#).unwrap(), "digest: <DIGEST>"),
             (Regex::new(r"digest `[0-9a-f]{12}`").unwrap(), "digest `<DIGEST>`"),
             (
                 Regex::new(r"[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}").unwrap(),
@@ -1114,11 +1115,11 @@ pub(crate) fn broken_store(side: &Side) -> (Mem, String) {
     (m, i1)
 }
 
-/// A temp copy of the project's own memory (never written in place), as a fresh git repository with one commit,
+/// A temp copy of the project's own memory (`.geniza/`, never written in place), as a fresh git repository with one commit,
 /// plus hook stubs and .gitattributes so the installation warnings of `check` are exercised.
 pub(crate) fn real_memory_copy() -> tempfile::TempDir {
     let t = tempdir("recall-parity-real-");
-    let root = project_root();
+    let root = project_root().join(".geniza");
     for name in ["thoughts", "engrams", "artifacts"] {
         if root.join(name).is_dir() {
             std::fs::create_dir_all(t.path().join(name)).unwrap();

@@ -1,4 +1,4 @@
-//! recall: record and query the project's memory.
+//! geniza: record and query the project's memory.
 //!
 //! Memory has two parts, both Markdown files with YAML-subset front matter: `thoughts/` (sequential memory)
 //! and `engrams/` (episodic memory). Memory is immutable: every change is a new record, and state such as

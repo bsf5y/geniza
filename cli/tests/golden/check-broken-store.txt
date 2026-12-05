@@ -90,7 +90,7 @@ checked 10 thoughts, 5 engrams, 0 topics: 26 error(s), 0 warning(s), 0 suggestio
 === recall index (exit 1)
 --- stdout
 --- stderr
-recall: cannot index invalid memory:
+geniza: cannot index invalid memory:
   thoughts/2024/bad/dir.md is not a regular file
   thoughts/2024/bad/no-id.md has no front matter `id`; every .md file in thoughts/ and engrams/ (other than INDEX.md, README.md, TEMPLATE.md) must be a memory item
   thoughts/<DATE>/<HMS>-<S11>-child.md duplicates the id of thoughts/2024/bad/duplicate.md
@@ -120,7 +120,7 @@ recall: cannot index invalid memory:
 === recall new --title x --author ai:t (exit 1)
 --- stdout
 --- stderr
-recall: refusing to write; memory would be invalid:
+geniza: refusing to write; memory would be invalid:
   thoughts/2024/bad/dir.md is not a regular file
   thoughts/2024/bad/no-id.md has no front matter `id`; every .md file in thoughts/ and engrams/ (other than INDEX.md, README.md, TEMPLATE.md) must be a memory item
   thoughts/<DATE>/<HMS>-<S11>-child.md duplicates the id of thoughts/2024/bad/duplicate.md
@@ -150,7 +150,7 @@ recall: refusing to write; memory would be invalid:
 === recall engram new --kind note --title x --from <ID10> --author ai:t --body b (exit 1)
 --- stdout
 --- stderr
-recall: refusing to write; memory would be invalid:
+geniza: refusing to write; memory would be invalid:
   thoughts/2024/bad/dir.md is not a regular file
   thoughts/2024/bad/no-id.md has no front matter `id`; every .md file in thoughts/ and engrams/ (other than INDEX.md, README.md, TEMPLATE.md) must be a memory item
   thoughts/<DATE>/<HMS>-<S11>-child.md duplicates the id of thoughts/2024/bad/duplicate.md

@@ -52,7 +52,7 @@ pub(crate) struct Sel {
     pub(crate) until: Option<String>,
 }
 
-/// A stored view: terms and filters, as `recall search` takes them.
+/// A stored view: terms and filters, as `geniza search` takes them.
 #[derive(Parser, Debug)]
 #[command(name = "view", no_binary_name = true, disable_help_flag = true)]
 struct View {

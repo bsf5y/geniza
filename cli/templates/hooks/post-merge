@@ -1,0 +1,13 @@
+#!/bin/sh
+# geniza post-merge hook: rebuild the generated files after a merge. The merge driver (.geniza/.gitattributes,
+# merge=geniza) kept our side of INDEX.md and of topic README listings, so they may be out of date now.
+#
+# Installed by `geniza init` (or `geniza setup`) as a link from .git/hooks/post-merge.
+if ! command -v geniza >/dev/null 2>&1; then
+  echo "post-merge: geniza is not on PATH; the memory indexes were not rebuilt (run \`geniza index\` later)." >&2
+  exit 0
+fi
+geniza index 1>&2 || exit 0
+if ! git diff --quiet -- .geniza; then
+  echo "post-merge: regenerated the memory indexes; review and commit them (git add .geniza)." >&2
+fi

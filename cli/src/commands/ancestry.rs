@@ -1,4 +1,4 @@
-//! `recall ancestry`: the provenance chain from an item back to its roots.
+//! `geniza ancestry`: the provenance chain from an item back to its roots.
 
 use crate::commands::args::Output;
 use crate::commands::common::{print_json, sort_by_id, style};

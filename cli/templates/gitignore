@@ -1,0 +1,2 @@
+# geniza: the write lock (per clone, never committed)
+.geniza.lock

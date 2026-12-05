@@ -1,4 +1,4 @@
-//! `recall index`: regenerate INDEX.md files and topic READMEs.
+//! `geniza index`: regenerate INDEX.md files and topic READMEs.
 
 use crate::output::errln;
 use crate::paths::{Paths, read_text, relpath};

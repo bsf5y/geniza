@@ -1,4 +1,4 @@
-//! `recall sessions`: the Claude Code sessions this clone's ledger has seen, what they recorded, and their gaps.
+//! `geniza sessions`: the Claude Code sessions this clone's ledger has seen, what they recorded, and their gaps.
 
 use crate::commands::args::Output;
 use crate::commands::common::{print_json, style};
@@ -89,7 +89,7 @@ pub(crate) fn run(p: &Paths, a: &SessionsArgs) -> Result<()> {
     if ledger::path(p).is_none() {
         errln!("no session ledger: {} is not in a git checkout", p.mem.display());
     } else {
-        errln!("{} of {total} session(s); items: bin/recall search --agent <session>", v.len());
+        errln!("{} of {total} session(s); items: geniza search --agent <session>", v.len());
     }
     Ok(())
 }

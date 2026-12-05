@@ -1,4 +1,4 @@
-//! `recall memory on|off|status`: the per-clone switch for recording memory (see `crate::recording`).
+//! `geniza memory on|off|status`: the per-clone switch for recording memory (see `crate::recording`).
 
 use crate::commands::args::{Output, Who};
 use crate::commands::common::{Make, current_session, make, print_json};
@@ -50,7 +50,7 @@ pub(crate) fn run(p: &Paths, cmd: &MemoryCommand) -> Result<()> {
             if was_on {
                 mark(p, "memory-off", false);
             }
-            outln!("recording: off ({}); bin/recall memory on turns it back on", o.since_text());
+            outln!("recording: off ({}); geniza memory on turns it back on", o.since_text());
         }
         MemoryCommand::Status(a) => status(p, a),
     }

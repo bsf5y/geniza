@@ -1,4 +1,4 @@
-//! `recall tree`: the spawn tree of thoughts with the engrams they formed (the default command).
+//! `geniza tree`: the spawn tree of thoughts with the engrams they formed (the default command).
 
 use crate::commands::args::Output;
 use crate::commands::common::{print_json, style};

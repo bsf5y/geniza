@@ -1,4 +1,4 @@
-//! `recall search`: query thoughts and engrams.
+//! `geniza search`: query thoughts and engrams.
 
 use crate::commands::args::Output;
 use crate::commands::common::{print_json, style};

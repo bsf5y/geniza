@@ -1,4 +1,4 @@
-//! `recall merge-driver`: the git merge driver for generated files.
+//! `geniza merge-driver`: the git merge driver for generated files.
 
 use crate::paths::read_text;
 use crate::render::{generated_start, readme_head};

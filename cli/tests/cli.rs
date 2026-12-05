@@ -48,7 +48,7 @@ fn command_line_tests_unknown_command() {
     let r = m.fails(&["foo"]);
     has(&r.stderr, "unknown command 'foo'");
     let r = m.ok(&["--version"]);
-    has(&r.stdout, concat!("recall ", env!("CARGO_PKG_VERSION")));
+    has(&r.stdout, concat!("geniza ", env!("CARGO_PKG_VERSION")));
 }
 
 #[test]
@@ -58,7 +58,7 @@ fn command_line_tests_default_tree() {
     has(&m.out(&[]), &short(&a));
     has(&m.out(&[&short(&a)]), &short(&a));
     has(&m.out(&["--depth", "1", "--no-color"]), &short(&a));
-    has(&m.out(&["--help"]), "Usage: recall");
+    has(&m.out(&["--help"]), "Usage: geniza");
 }
 
 // ------------------------------------------------------------------ SearchTests
@@ -662,8 +662,8 @@ struct Merge {
 impl Merge {
     fn new() -> Merge {
         let m = Mem::new();
-        fs::copy(common::project_root().join(".gitattributes"), m.dir.join(".gitattributes")).unwrap();
-        m.git(&["config", "merge.recall.driver", &merge_driver_cmd(&m)]);
+        fs::copy(common::project_root().join(".geniza/.gitattributes"), m.dir.join(".gitattributes")).unwrap();
+        m.git(&["config", "merge.geniza.driver", &merge_driver_cmd(&m)]);
         let inp = m.input("Input");
         m.topic("meta", &inp);
         m.out(&["index"]);
@@ -886,12 +886,12 @@ fn file_name_tests_index_renames_legacy_names_without_touching_content() {
 fn lock_tests_a_writer_that_cannot_lock_writes_nothing() {
     let m = Mem::new();
     let inp = m.input("Input");
-    let lock = m.dir.join(".recall.lock");
+    let lock = m.dir.join(".geniza.lock");
     fs::remove_file(&lock).unwrap();
     fs::create_dir(&lock).unwrap(); // a directory in its place: the lock file cannot be opened
     let r = m.fails(&["new", "--author", "ai:test", "--title", "W", "--parent", &inp, "--body", "x"]);
     assert_eq!(r.code, 1, "{}", r.stderr);
-    has(&r.stderr, "recall: cannot lock memory for writing");
+    has(&r.stderr, "geniza: cannot lock memory for writing");
     assert_eq!(m.files("thoughts").len(), 1);
     m.out(&["search", "--json"]); // readers need no lock
 }
@@ -903,7 +903,7 @@ fn lock_tests_writers_wait_for_the_lock() {
     let m = Mem::new();
     let inp = m.input("Input");
     let e = m.engram("E", &inp, None, "Body.", &[]);
-    let f = fs::OpenOptions::new().append(true).create(true).open(m.dir.join(".recall.lock")).unwrap();
+    let f = fs::OpenOptions::new().append(true).create(true).open(m.dir.join(".geniza.lock")).unwrap();
     f.lock().unwrap();
     let mut child = m
         .command(&["new", "--author", "ai:test", "--title", "W", "--parent", &inp, "--body", "x"], &[])
@@ -921,7 +921,7 @@ fn lock_tests_writers_wait_for_the_lock() {
     let out = child.wait_with_output().unwrap();
     let err = String::from_utf8_lossy(&out.stderr);
     assert_eq!(out.status.code(), Some(0), "{err}");
-    has(&err, "waiting for another recall process");
+    has(&err, "waiting for another geniza process");
     assert_eq!(m.files("thoughts").len(), 2);
 }
 

@@ -1,0 +1,237 @@
+//! `geniza init`: embed a memory store in a project (`<project>/.geniza/`) and set up this clone. Safe to rerun,
+//! and the way to set up each new clone: it creates only what is missing, never overwrites anything, and reports
+//! every step.
+
+use crate::output::outln;
+use crate::paths::{Paths, STORE_DIR, relpath, resolve};
+use crate::setup::{git_layout, git_out};
+use anyhow::{Context, Result, bail};
+use clap::Args;
+use serde_json::{Map, Value, json};
+use std::io::Write;
+use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+#[derive(Args, Debug)]
+pub(crate) struct InitArgs {
+    /// The project to embed memory in [default: the top of the git work tree holding the working directory, else
+    /// the working directory]
+    pub(crate) dir: Option<PathBuf>,
+    /// Don't add the memory section to the project's agent instructions (AGENTS.md, or CLAUDE.md)
+    #[arg(long)]
+    pub(crate) no_agents: bool,
+    /// Don't add geniza's Claude Code hooks (the session ledger and recording canary) to .claude/settings.json
+    #[arg(long)]
+    pub(crate) no_claude_hooks: bool,
+}
+
+/// The files of a new store, relative to it: (path, contents, executable).
+const STORE_FILES: &[(&str, &str, bool)] = &[
+    ("README.md", include_str!("../../templates/store-README.md"), false),
+    (".gitignore", include_str!("../../templates/gitignore"), false),
+    (".gitattributes", include_str!("../../templates/gitattributes"), false),
+    ("thoughts/README.md", include_str!("../../templates/thoughts-README.md"), false),
+    ("engrams/README.md", include_str!("../../templates/engrams-README.md"), false),
+    ("engrams/TEMPLATE.md", include_str!("../../templates/engrams-TEMPLATE.md"), false),
+    ("hooks/pre-commit", include_str!("../../templates/hooks/pre-commit"), true),
+    ("hooks/post-merge", include_str!("../../templates/hooks/post-merge"), true),
+    ("hooks/pre-push", include_str!("../../templates/hooks/pre-push"), true),
+];
+
+/// The memory section for the project's agent instructions, between `<!-- geniza: begin … -->` and `… end -->`.
+const AGENTS_SECTION: &str = include_str!("../../templates/agents.md");
+const AGENTS_BEGIN: &str = "<!-- geniza: begin";
+
+/// The Claude Code hooks geniza uses: (event, `geniza hook` argument).
+const CLAUDE_HOOKS: [(&str, &str); 5] = [
+    ("SessionStart", "session-start"),
+    ("UserPromptSubmit", "prompt"),
+    ("SessionEnd", "session-end"),
+    ("SubagentStart", "subagent-start"),
+    ("SubagentStop", "subagent-stop"),
+];
+
+/// One reported step: a fixed-width label (`created`, `ok`, …) and what it was about.
+fn report(label: &str, what: &str) {
+    outln!("{label:<11} {what}");
+}
+
+/// Create `path` with `text` unless it exists. True if it was created.
+fn create(path: &Path, text: &str, executable: bool) -> Result<bool> {
+    if path.exists() || crate::paths::is_symlink(path) {
+        return Ok(false);
+    }
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir).with_context(|| format!("cannot create {}", dir.display()))?;
+    }
+    let mode = if executable { 0o755 } else { 0o644 };
+    let mut f = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(mode)
+        .open(path)
+        .with_context(|| format!("cannot create {}", path.display()))?;
+    f.write_all(text.as_bytes()).with_context(|| format!("cannot write {}", path.display()))?;
+    if executable {
+        // the umask may have narrowed the mode; hooks must be executable for git to run them
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode))?;
+    }
+    Ok(true)
+}
+
+pub(crate) fn run(a: &InitArgs) -> Result<ExitCode> {
+    let start = match &a.dir {
+        Some(d) => d.clone(),
+        None => std::env::current_dir().context("cannot read the working directory")?,
+    };
+    if !start.is_dir() {
+        bail!("{} is not a directory", start.display());
+    }
+    let project = resolve(&git_out(&start, &["rev-parse", "--show-toplevel"]).map_or(start, PathBuf::from));
+    let p = Paths::new(&project.join(STORE_DIR));
+    let show = |x: &Path| relpath(x, &project);
+    outln!("geniza: memory for {} in {}/", project.display(), STORE_DIR);
+
+    // the store
+    for d in [&p.thoughts, &p.engrams] {
+        std::fs::create_dir_all(d).with_context(|| format!("cannot create {}", d.display()))?;
+    }
+    for (rel, text, exe) in STORE_FILES {
+        let path = p.mem.join(rel);
+        report(if create(&path, text, *exe)? { "created" } else { "ok" }, &show(&path));
+    }
+    baseline(&p, &show)?;
+    if !a.no_agents {
+        agent_instructions(&project, &show)?;
+    }
+    if !a.no_claude_hooks {
+        claude_hooks(&project, &show)?;
+    }
+
+    // this clone: hooks and merge driver, then the generated indexes
+    let mut code = ExitCode::SUCCESS;
+    if git_layout(&p).is_some() {
+        code = crate::commands::setup::run(&p)?;
+    } else {
+        report("skipped", "git hooks and merge driver: not a git checkout (rerun `geniza init` after `git init`)");
+    }
+    {
+        // the generated indexes (`index` reports on stderr)
+        let _lock = crate::write::lock_memory(&p)?;
+        crate::commands::index::run(&p)?;
+    }
+    outln!();
+    outln!("Next: commit {}/ and the other files listed above, then run `geniza orient`.", STORE_DIR);
+    Ok(code)
+}
+
+/// `.memory-baseline`: the commit `check --history` audits from. HEAD when memory is embedded, so every commit
+/// that adds or changes memory is audited.
+fn baseline(p: &Paths, show: &dyn Fn(&Path) -> String) -> Result<()> {
+    let path = p.mem.join(crate::validate::BASELINE_FILE);
+    if path.exists() {
+        report("ok", &show(&path));
+        return Ok(());
+    }
+    if git_layout(p).is_none() {
+        report("skipped", &format!("{}: not a git checkout", show(&path)));
+        return Ok(());
+    }
+    let Some(head) = git_out(&p.mem, &["rev-parse", "--verify", "--quiet", "HEAD^{commit}"]) else {
+        report("skipped", &format!("{}: no commits yet (rerun `geniza init` after the first commit)", show(&path)));
+        return Ok(());
+    };
+    let text = format!(
+        "# Baseline for `geniza check --history`: every commit after this one is audited for edited or deleted\n\
+         # memory files. Written by `geniza init`: HEAD when memory was embedded in this project.\n{head}\n"
+    );
+    create(&path, &text, false)?;
+    report("created", &format!("{} ({})", show(&path), &head[..12.min(head.len())]));
+    Ok(())
+}
+
+/// Add the memory section to the project's agent instructions: AGENTS.md if it exists, else CLAUDE.md if it
+/// exists, else a new AGENTS.md. Never added twice; never changed once there.
+fn agent_instructions(project: &Path, show: &dyn Fn(&Path) -> String) -> Result<()> {
+    let candidates = [project.join("AGENTS.md"), project.join("CLAUDE.md")];
+    for c in &candidates {
+        if crate::paths::read_text(c).is_ok_and(|t| t.contains(AGENTS_BEGIN)) {
+            report("ok", &format!("{}: memory section", show(c)));
+            return Ok(());
+        }
+    }
+    let target = candidates.iter().find(|c| c.is_file()).unwrap_or(&candidates[0]);
+    let existing = crate::paths::read_text(target).ok();
+    let mut f = std::fs::OpenOptions::new()
+        .append(true)
+        .create(true)
+        .open(target)
+        .with_context(|| format!("cannot open {}", target.display()))?;
+    let text = match &existing {
+        None => format!("# Agent instructions\n\n{AGENTS_SECTION}"),
+        Some(t) if t.is_empty() => AGENTS_SECTION.to_string(),
+        Some(t) => format!("{}\n{AGENTS_SECTION}", if t.ends_with('\n') { "" } else { "\n" }),
+    };
+    f.write_all(text.as_bytes()).with_context(|| format!("cannot write {}", target.display()))?;
+    let how = if existing.is_some() { "added" } else { "created" };
+    report(how, &format!("{}: memory section", show(target)));
+    Ok(())
+}
+
+/// Add geniza's Claude Code hooks to `.claude/settings.json`, keeping everything already there. A hook is present
+/// if any command of its event runs `geniza hook <argument>` (or another build of it, such as `bin/geniza`).
+fn claude_hooks(project: &Path, show: &dyn Fn(&Path) -> String) -> Result<()> {
+    let path = project.join(".claude").join("settings.json");
+    let mut settings: Value = match std::fs::read_to_string(&path) {
+        Ok(t) if t.trim().is_empty() => json!({}),
+        Ok(t) => match serde_json::from_str(&t) {
+            Ok(v @ Value::Object(_)) => v,
+            _ => {
+                report("refused", &format!("{}: not a JSON object, so left untouched", show(&path)));
+                return Ok(());
+            }
+        },
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => json!({}),
+        Err(e) => return Err(e).with_context(|| format!("cannot read {}", path.display())),
+    };
+    let obj = settings.as_object_mut().expect("checked above");
+    let hooks = obj.entry("hooks").or_insert_with(|| Value::Object(Map::new()));
+    let Some(hooks) = hooks.as_object_mut() else {
+        report("refused", &format!("{}: `hooks` is not an object, so left untouched", show(&path)));
+        return Ok(());
+    };
+    let mut added: Vec<&str> = vec![];
+    for (event, arg) in CLAUDE_HOOKS {
+        let wanted = format!("geniza hook {arg}");
+        let groups = hooks.entry(event).or_insert_with(|| Value::Array(vec![]));
+        let Some(groups) = groups.as_array_mut() else {
+            report("refused", &format!("{}: hooks.{event} is not an array, so left untouched", show(&path)));
+            continue;
+        };
+        let present = groups.iter().any(|g| {
+            g["hooks"]
+                .as_array()
+                .is_some_and(|hs| hs.iter().any(|h| h["command"].as_str().is_some_and(|c| c.contains(&wanted))))
+        });
+        if !present {
+            groups
+                .push(json!({ "hooks": [{ "type": "command", "command": format!("{wanted} 2>/dev/null || true") }] }));
+            added.push(event);
+        }
+    }
+    if added.is_empty() {
+        report("ok", &format!("{}: Claude Code hooks", show(&path)));
+        return Ok(());
+    }
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir).with_context(|| format!("cannot create {}", dir.display()))?;
+    }
+    let text = serde_json::to_string_pretty(&settings)? + "\n";
+    // write beside it, then rename: a half-written settings file would break every Claude Code session
+    let tmp = path.with_extension("json.geniza-tmp");
+    std::fs::write(&tmp, text).with_context(|| format!("cannot write {}", tmp.display()))?;
+    std::fs::rename(&tmp, &path).with_context(|| format!("cannot replace {}", path.display()))?;
+    report("added", &format!("{}: Claude Code hooks for {}", show(&path), added.join(", ")));
+    Ok(())
+}

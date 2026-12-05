@@ -1,0 +1,20 @@
+#!/bin/sh
+# Project pre-commit hook: memory (.geniza/thoughts/, engrams/, artifacts/) is immutable and its graphs must stay valid.
+# Runs `bin/geniza check`, which fails on edited or deleted memory files (in the index or the working
+# tree), provenance or relation cycles, and other structural errors. Warnings do not block commits; one of them
+# is the canary that memory recording is off in this clone (bin/geniza memory on).
+#
+# Install (once per clone):  bin/geniza setup   (or: ln -s ../../.geniza/hooks/pre-commit .git/hooks/pre-commit)
+# A global core.hooksPath dispatcher that chains to .git/hooks/<name> will run it too.
+root=$(git rev-parse --show-toplevel) || exit 1
+if [ ! -x "$root/bin/geniza" ]; then
+  echo "pre-commit: bin/geniza is not built (it links to cli/target/release/geniza). Build it once per clone:" >&2
+  echo "  cargo build --release --manifest-path cli/Cargo.toml" >&2
+  exit 1
+fi
+if ! "$root/bin/geniza" check 1>&2; then
+  echo >&2
+  echo "pre-commit: rejected by \`bin/geniza check\` (errors above)." >&2
+  echo "Memory is immutable: restore edited or deleted files and record new versions instead." >&2
+  exit 1
+fi

@@ -1,6 +1,6 @@
 //! The session ledger: what Claude Code sessions did in this clone, for finding gaps in memory. It is per clone and
-//! never committed (`<git common dir>/recall/sessions.jsonl`, shared by worktrees), append-only, one JSON event per
-//! line, written by `recall hook` and `recall memory`. See the session definition engram (b4506412): a session is
+//! never committed (`<git common dir>/geniza/sessions.jsonl`, shared by worktrees), append-only, one JSON event per
+//! line, written by `geniza hook` and `geniza memory`. See the session definition engram (b4506412): a session is
 //! one Claude Code `session_id`; each SessionStart opens a segment of it; a gap is work (prompts) while recording
 //! was off.
 
@@ -16,7 +16,7 @@ use std::path::PathBuf;
 /// The ledger's path; None outside a git checkout.
 pub(crate) fn path(p: &Paths) -> Option<PathBuf> {
     let g = git_layout(p)?;
-    Some(g.hooks_dir.parent()?.join("recall").join("sessions.jsonl"))
+    Some(g.hooks_dir.parent()?.join("geniza").join("sessions.jsonl"))
 }
 
 /// One ledger line.

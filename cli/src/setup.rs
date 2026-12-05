@@ -1,12 +1,28 @@
-//! Per-clone setup that git never copies: the project's hooks (bin/hooks/) and the merge driver for generated
-//! files. `check` warns about what is missing, `orient` shows it, and `recall setup` installs it.
+//! Per-clone setup that git never copies: the project's hooks (`.geniza/hooks/`) and the merge driver for generated
+//! files. `check` warns about what is missing, `orient` shows it, and `geniza setup` installs it.
 
 use crate::paths::{Paths, relpath, resolve};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// The git merge driver for generated files (`.gitattributes`: `merge=recall`).
-pub(crate) const MERGE_DRIVER: &str = "bin/recall merge-driver %O %A %B %P";
+/// The git merge driver for generated files (`.gitattributes`: `merge=geniza`). git runs drivers from the top of
+/// the work tree: a project that ships its own build there (`bin/geniza`, as geniza's repository does) runs that;
+/// any other runs `geniza` from PATH.
+pub(crate) fn merge_driver_cmd(p: &Paths) -> &'static str {
+    let top = if p.embedded() { p.mem.parent().unwrap_or(&p.mem) } else { &p.mem };
+    if top.join("bin").join("geniza").exists() {
+        "bin/geniza merge-driver %O %A %B %P"
+    } else {
+        "geniza merge-driver %O %A %B %P"
+    }
+}
+
+/// The project's hook script `name`, under the memory root `mem` (`hooks/<name>` or `bin/hooks/<name>`).
+fn hook_script(p: &Paths, mem: &Path, name: &str) -> PathBuf {
+    let sub = p.hook_scripts();
+    let rel = sub.strip_prefix(&p.mem).unwrap_or(&sub);
+    mem.join(rel).join(name)
+}
 
 /// The project's hooks, in the order they are reported, each with what goes wrong without it.
 pub(crate) const HOOKS: [(&str, &str); 3] = [
@@ -54,31 +70,31 @@ pub(crate) fn git_layout(p: &Paths) -> Option<GitLayout> {
 impl GitLayout {
     /// The script a hook should run: the main checkout's copy if it has one, else this checkout's.
     pub(crate) fn hook_target(&self, p: &Paths, name: &str) -> PathBuf {
-        let main = self.main_mem.join("bin").join("hooks").join(name);
-        if main.exists() { main } else { p.mem.join("bin").join("hooks").join(name) }
+        let main = hook_script(p, &self.main_mem, name);
+        if main.exists() { main } else { hook_script(p, &p.mem, name) }
     }
 
     /// Is the project's hook `name` installed (a link to this project's copy of the script)?
     pub(crate) fn hook_installed(&self, p: &Paths, name: &str) -> bool {
         let hook = self.hooks_dir.join(name);
-        let mine = p.mem.join("bin").join("hooks").join(name);
+        let mine = hook_script(p, &p.mem, name);
         hook.exists() && [self.hook_target(p, name), mine].iter().any(|t| t.exists() && resolve(&hook) == resolve(t))
     }
 }
 
-/// The value of `merge.recall.driver`, if set.
+/// The value of `merge.geniza.driver`, if set.
 pub(crate) fn merge_driver(p: &Paths) -> Option<String> {
-    git_out(&p.mem, &["config", "--get", "merge.recall.driver"])
+    git_out(&p.mem, &["config", "--get", "merge.geniza.driver"])
 }
 
-/// Does `.gitattributes` route generated files to the `recall` merge driver?
+/// Does `.gitattributes` route generated files to the `geniza` merge driver?
 pub(crate) fn wants_merge_driver(p: &Paths) -> bool {
-    crate::paths::read_text(&p.mem.join(".gitattributes")).unwrap_or_default().contains("merge=recall")
+    crate::paths::read_text(&p.mem.join(".gitattributes")).unwrap_or_default().contains("merge=geniza")
 }
 
-/// Does the project ship the hook `name` (bin/hooks/<name>)?
+/// Does the project ship the hook `name` (`.geniza/hooks/<name>` or `bin/hooks/<name>`)?
 pub(crate) fn ships_hook(p: &Paths, name: &str) -> bool {
-    p.mem.join("bin").join("hooks").join(name).exists()
+    hook_script(p, &p.mem, name).exists()
 }
 
 /// What this clone is missing, in report order. Empty outside a git checkout.
@@ -87,20 +103,20 @@ pub(crate) fn gaps(p: &Paths) -> Vec<Gap> {
     let hook = |&(name, why): &(&str, &str)| {
         (ships_hook(p, name) && !g.hook_installed(p, name)).then(|| Gap {
             name: format!("{name} hook"),
-            warning: format!("the {name} hook is not installed, so {why}: bin/recall setup"),
+            warning: format!("the {name} hook is not installed, so {why}: geniza setup"),
         })
     };
     let driver = (wants_merge_driver(p) && !merge_driver_configured(p)).then(|| Gap {
         name: "merge driver".into(),
         warning: "the merge driver for generated files is not configured, so INDEX.md and topic READMEs will \
-                  conflict in merges: bin/recall setup"
+                  conflict in merges: geniza setup"
             .into(),
     });
     // pre-commit first: it is the one that guards immutability
     std::iter::once(hook(&HOOKS[0])).chain([driver]).chain(HOOKS[1..].iter().map(hook)).flatten().collect()
 }
 
-/// Is `merge.recall.driver` set to a recall merge driver?
+/// Is `merge.geniza.driver` set to a geniza merge driver?
 pub(crate) fn merge_driver_configured(p: &Paths) -> bool {
     merge_driver(p).is_some_and(|d| d.contains("merge-driver"))
 }
@@ -123,11 +139,11 @@ mod tests {
         assert!(gaps(&p).is_empty(), "nothing shipped, nothing missing");
         std::fs::create_dir_all(d.join("bin/hooks")).unwrap();
         std::fs::write(d.join("bin/hooks/pre-push"), "#!/bin/sh\n").unwrap();
-        std::fs::write(d.join(".gitattributes"), "x merge=recall\n").unwrap();
+        std::fs::write(d.join(".gitattributes"), "x merge=geniza\n").unwrap();
         let names: Vec<String> = gaps(&p).into_iter().map(|g| g.name).collect();
         assert_eq!(names, ["merge driver", "pre-push hook"]);
         std::os::unix::fs::symlink("../../bin/hooks/pre-push", d.join(".git/hooks/pre-push")).unwrap();
-        git(d, &["config", "merge.recall.driver", MERGE_DRIVER]);
+        git(d, &["config", "merge.geniza.driver", merge_driver_cmd(&p)]);
         assert!(gaps(&p).is_empty());
     }
 }

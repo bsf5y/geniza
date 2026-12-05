@@ -1,4 +1,4 @@
-//! `recall show` (and `recall engram show`): one item with its provenance, relations, and versions.
+//! `geniza show` (and `geniza engram show`): one item with its provenance, relations, and versions.
 
 use crate::commands::args::Output;
 use crate::commands::common::{print_json, style};
@@ -83,7 +83,7 @@ pub(crate) fn run(p: &Paths, a: &ShowArgs) -> Result<()> {
     outln!("{}{}", label("file"), p.rel(&it.path));
     if it.kind() == "summary" {
         let (state, detail) = freshness(&store, t)?;
-        outln!("{}recall search {}", label("view"), it.meta.str("view"));
+        outln!("{}geniza search {}", label("view"), it.meta.str("view"));
         outln!(
             "{}{}",
             label("freshness"),

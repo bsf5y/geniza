@@ -186,7 +186,7 @@ pub(crate) fn sync_layout(store: &mut Store) -> Result<()> {
     Ok(())
 }
 
-pub(crate) const LOCK_FILE: &str = ".recall.lock";
+pub(crate) const LOCK_FILE: &str = ".geniza.lock";
 
 /// Serialize writers: take an exclusive lock on the lock file, held until the returned file is dropped.
 ///
@@ -201,7 +201,7 @@ pub(crate) fn lock_memory(p: &Paths) -> Result<std::fs::File> {
     match f.try_lock() {
         Ok(()) => {}
         Err(std::fs::TryLockError::WouldBlock) => {
-            errln!("recall: waiting for another recall process to finish writing…");
+            errln!("geniza: waiting for another geniza process to finish writing…");
             f.lock().with_context(locking)?;
         }
         Err(std::fs::TryLockError::Error(e)) => return Err(e).with_context(locking),

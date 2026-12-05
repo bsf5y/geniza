@@ -1,4 +1,4 @@
-//! `recall engram …`: form, supersede, relate, set the status of, and move engrams.
+//! `geniza engram …`: form, supersede, relate, set the status of, and move engrams.
 
 use crate::commands::args::{Who, WriterArgs};
 use crate::commands::common::{Make, body_text, cause_ids, given, make, need_topic_dir, record_change, s_list};
@@ -21,7 +21,7 @@ pub(crate) enum EngramCommand {
     New(EngramNewArgs),
     /// Create a new version of an engram (the old one is kept)
     Supersede(EngramSupersedeArgs),
-    /// Same as `recall show` (any thought or engram)
+    /// Same as `geniza show` (any thought or engram)
     Show(ShowArgs),
     /// Link two engrams (records a link thought)
     Link(LinkArgs),

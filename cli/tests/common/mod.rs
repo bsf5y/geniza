@@ -10,10 +10,10 @@ pub(crate) use serde_json::Value;
 
 /// The Rust binary under test.
 pub(crate) fn recall_bin() -> PathBuf {
-    PathBuf::from(env!("CARGO_BIN_EXE_recall"))
+    PathBuf::from(env!("CARGO_BIN_EXE_geniza"))
 }
 
-/// The project root (the directory holding bin/recall, thoughts/, engrams/).
+/// The project root (the directory holding bin/geniza, cli/, and .geniza/).
 pub(crate) fn project_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_path_buf()
 }
@@ -26,9 +26,10 @@ pub(crate) const SCRUBBED_ENV: &[&str] = &[
     "THOUGHT_PARENT",
     "THOUGHT_AGENT",
     "CLAUDE_CODE_SESSION_ID",
-    "RECALL_SESSION",
+    "GENIZA_SESSION",
     "CLAUDE_ENV_FILE",
     "NO_COLOR",
+    "GENIZA_DIR",
 ];
 
 #[derive(Debug)]
@@ -160,7 +161,7 @@ impl Mem {
 
     // ------------------------------------------------------------------ builders
 
-    /// `recall new` with kind input by default; returns the new ID.
+    /// `geniza new` with kind input by default; returns the new ID.
     pub(crate) fn thought(&self, title: &str, kind: &str, parent: Option<&str>, extra: &[&str]) -> String {
         let mut a = vec!["new", "--author", "ai:test", "--kind", kind, "--title", title, "--body", "body"];
         if let Some(p) = parent {
@@ -179,7 +180,7 @@ impl Mem {
         self.out(&["topic", "new", path, "--description", &desc, "--parent", parent, "--author", "ai:test"])
     }
 
-    /// `recall engram new` (kind decision, body "Body." unless given); returns the new ID.
+    /// `geniza engram new` (kind decision, body "Body." unless given); returns the new ID.
     pub(crate) fn engram(&self, title: &str, src: &str, topic: Option<&str>, body: &str, extra: &[&str]) -> String {
         let mut a = vec![
             "engram", "new", "--author", "ai:test", "--kind", "decision", "--title", title, "--from", src, "--body",
@@ -192,7 +193,7 @@ impl Mem {
         self.out(&a)
     }
 
-    /// `recall show ID --json --body`.
+    /// `geniza show ID --json --body`.
     pub(crate) fn show(&self, r: &str) -> Value {
         self.json(&["show", r, "--json", "--body"])
     }

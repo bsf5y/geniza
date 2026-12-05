@@ -6,6 +6,7 @@ use crate::commands::engram::{self, EngramCommand};
 use crate::commands::engrams::{self, EngramsArgs};
 use crate::commands::hook::{self, HookArgs};
 use crate::commands::index;
+use crate::commands::init::{self, InitArgs};
 use crate::commands::memory::{self, MemoryCommand};
 use crate::commands::merge_driver::{self, MergeDriverArgs};
 use crate::commands::new::{self, NewArgs};
@@ -27,7 +28,7 @@ use std::process::ExitCode;
 
 #[derive(Parser, Debug)]
 #[command(
-    name = "recall",
+    name = "geniza",
     version,
     about = "Record and query sequential (thoughts) and episodic (engrams) memory.",
     args_conflicts_with_subcommands = true
@@ -84,6 +85,9 @@ pub(crate) enum Command {
     /// Run by Claude Code hooks: log a session event, print the recording canary (never fails)
     #[command(hide = true)]
     Hook(HookArgs),
+    /// Embed memory in a project (`.geniza/`) and set up this clone: hooks, merge driver, agent instructions
+    /// (safe to rerun; creates only what is missing)
+    Init(InitArgs),
     /// Install this clone's git hooks and merge driver (once per clone; safe to rerun)
     Setup,
     /// Git merge driver for generated files (see .gitattributes)
@@ -130,6 +134,7 @@ impl Command {
             | Command::Sessions(_)
             | Command::Whoami(_)
             | Command::Hook(_)
+            | Command::Init(_)
             | Command::Setup
             | Command::MergeDriver(_) => false,
         }
@@ -176,6 +181,7 @@ fn dispatch(p: &Paths, cmd: Command) -> Result<ExitCode> {
             hook::run(p, &a);
             Ok(ExitCode::SUCCESS)
         }
+        Command::Init(a) => init::run(&a),
         Command::Setup => setup::run(p),
         Command::MergeDriver(a) => merge_driver::run(&a),
         Command::Index => ok(index::run(p)),
@@ -183,11 +189,15 @@ fn dispatch(p: &Paths, cmd: Command) -> Result<ExitCode> {
 }
 
 fn run(cli: Cli) -> Result<ExitCode> {
+    // init makes its own memory root: it never uses one found from the environment
+    if let Some(Command::Init(a)) = &cli.command {
+        return init::run(a);
+    }
     let paths = Paths::from_env();
     let cmd = match cli.command {
         Some(cmd) => cmd,
         None => {
-            // `recall <word>`: a word that is neither a command nor an item is most likely a mistyped command
+            // `geniza <word>`: a word that is neither a command nor an item is most likely a mistyped command
             if let Some(id) = &cli.tree.id
                 && Store::load(&paths).resolve(id, None)?.is_none()
             {
@@ -206,12 +216,12 @@ fn run(cli: Cli) -> Result<ExitCode> {
     {
         if cmd.records() {
             bail!(
-                "memory recording is off in this clone ({}); nothing was recorded. Turn it on with: bin/recall \
+                "memory recording is off in this clone ({}); nothing was recorded. Turn it on with: geniza \
                  memory on",
                 off.since_text()
             );
         }
-        crate::output::errln!("recall: warning: {}", off.warning());
+        crate::output::errln!("geniza: warning: {}", off.warning());
     }
     let _lock = if cmd.writes() { Some(crate::write::lock_memory(&paths)?) } else { None };
     dispatch(&paths, cmd)
@@ -221,7 +231,7 @@ pub(crate) fn main() -> ExitCode {
     let code = match run(Cli::parse()) {
         Ok(code) => code,
         Err(err) => {
-            crate::output::errln!("recall: {err:#}");
+            crate::output::errln!("geniza: {err:#}");
             ExitCode::FAILURE
         }
     };
@@ -241,26 +251,26 @@ mod tests {
 
     #[test]
     fn default_command_is_tree() {
-        let c = Cli::try_parse_from(["recall", "--depth", "2"]).unwrap();
+        let c = Cli::try_parse_from(["geniza", "--depth", "2"]).unwrap();
         assert!(c.command.is_none());
         assert_eq!(c.tree.depth, Some(2));
-        let c = Cli::try_parse_from(["recall", "0190abcd"]).unwrap();
+        let c = Cli::try_parse_from(["geniza", "0190abcd"]).unwrap();
         assert_eq!(c.tree.id.as_deref(), Some("0190abcd"));
-        let c = Cli::try_parse_from(["recall", "orient", "--recent", "3"]).unwrap();
+        let c = Cli::try_parse_from(["geniza", "orient", "--recent", "3"]).unwrap();
         assert!(matches!(c.command, Some(Command::Orient(OrientArgs { recent: 3, .. }))));
     }
 
     #[test]
     fn exclusive_and_required_options() {
         for argv in [
-            &["recall", "engram", "move", "x"][..],
-            &["recall", "engram", "move", "x", "--topic", "t", "--root"],
-            &["recall", "search", "--thoughts", "--engrams"],
-            &["recall", "new", "--title", "t", "--kind", "bogus"],
-            &["recall", "search", "--t", "x"],
-            &["recall", "search", "--limit", "-1"],
-            &["recall", "orient", "--recent", "-1"],
-            &["recall", "--depth", "-1"],
+            &["geniza", "engram", "move", "x"][..],
+            &["geniza", "engram", "move", "x", "--topic", "t", "--root"],
+            &["geniza", "search", "--thoughts", "--engrams"],
+            &["geniza", "new", "--title", "t", "--kind", "bogus"],
+            &["geniza", "search", "--t", "x"],
+            &["geniza", "search", "--limit", "-1"],
+            &["geniza", "orient", "--recent", "-1"],
+            &["geniza", "--depth", "-1"],
         ] {
             assert!(Cli::try_parse_from(argv).is_err(), "{argv:?}");
         }

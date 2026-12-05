@@ -1,4 +1,4 @@
-//! `recall summarize`, `summaries`, and `refresh`: summaries as materialized views.
+//! `geniza summarize`, `summaries`, and `refresh`: summaries as materialized views.
 
 use crate::commands::args::{Output, WriterArgs};
 use crate::commands::common::{Make, body_text, cause_ids, make, print_json, s_list, style};
@@ -75,7 +75,7 @@ pub(crate) fn summarize(p: &Paths, a: &SummarizeArgs) -> Result<()> {
     t.path = thought_dir_item(p, &t).join(file_name_item(&t));
     let synth = synthesis
         .filter(|x| !x.is_empty())
-        .unwrap_or_else(|| "*(none yet: a new version from `bin/recall refresh --body -` can add one)*".into());
+        .unwrap_or_else(|| "*(none yet: a new version from `geniza refresh --body -` can add one)*".into());
     t.body = format!("\n# {title}\n\n{BANNER}\n\n## View\n\n\n## Synthesis\n\n{}\n\n", synth.trim());
     materialize(&store, &mut t, &parse_selection(&view)?)?;
     if t.meta.list("summarizes").is_empty() {
@@ -129,7 +129,7 @@ pub(crate) fn run(p: &Paths, a: &SummariesArgs) -> Result<()> {
 pub(crate) fn refresh(p: &Paths, a: &RefreshArgs) -> Result<()> {
     let ids = &a.ids;
     if (a.force || a.w.body.is_some()) && ids.is_empty() {
-        bail!("--force and --body apply to the summaries you name: pass their IDs (`recall summaries` lists them)");
+        bail!("--force and --body apply to the summaries you name: pass their IDs (`geniza summaries` lists them)");
     }
     let mut store = Store::load(p);
     let targets: Vec<usize> = if !ids.is_empty() {

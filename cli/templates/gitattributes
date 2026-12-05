@@ -1,0 +1,7 @@
+# Generated files never conflict in merges: `geniza merge-driver` keeps our INDEX.md, and for topic READMEs keeps
+# our generated listing while merging the hand-written description three ways. The post-merge hook then runs
+# `geniza index` to rebuild them. `geniza setup` configures the driver once per clone:
+#   git config merge.geniza.driver 'geniza merge-driver %O %A %B %P'
+thoughts/INDEX.md       merge=geniza
+engrams/INDEX.md        merge=geniza
+engrams/*/**/README.md  merge=geniza

@@ -55,10 +55,10 @@ pub(crate) fn default_author() -> Result<String> {
     Ok(format!("human:{}", slugify(&name)))
 }
 
-/// The current Claude Code session: `$RECALL_SESSION` (exported by the SessionStart hook, from the hook's
+/// The current Claude Code session: `$GENIZA_SESSION` (exported by the SessionStart hook, from the hook's
 /// authoritative `session_id`), else `$CLAUDE_CODE_SESSION_ID` (which may be stale after `--continue`).
 pub(crate) fn current_session() -> Option<String> {
-    env("RECALL_SESSION").or_else(|| env("CLAUDE_CODE_SESSION_ID"))
+    env("GENIZA_SESSION").or_else(|| env("CLAUDE_CODE_SESSION_ID"))
 }
 
 /// The current thinker: `$THOUGHT_AGENT` (a sub-agent's path, set by its parent), else the session.

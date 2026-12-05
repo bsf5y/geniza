@@ -1,4 +1,4 @@
-//! `recall new`: record a thought.
+//! `geniza new`: record a thought.
 
 use crate::commands::args::WriterArgs;
 use crate::commands::common::{Make, body_text, cause_ids, make, s_list};

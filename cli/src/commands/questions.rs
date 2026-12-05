@@ -1,4 +1,4 @@
-//! `recall questions` and `recall resolve`: open questions and their resolutions.
+//! `geniza questions` and `geniza resolve`: open questions and their resolutions.
 
 use crate::commands::args::{Output, WriterArgs};
 use crate::commands::common::{print_json, record_change, s_list, style};
@@ -28,7 +28,7 @@ pub(crate) struct QuestionsArgs {
 
 #[derive(Args, Debug)]
 pub(crate) struct ResolveArgs {
-    /// <id>#<hash> (from `recall questions`), legacy <id>:<n>, or a question thought <id>
+    /// <id>#<hash> (from `geniza questions`), legacy <id>:<n>, or a question thought <id>
     pub(crate) key: String,
     /// The answer as text
     #[arg(long)]
@@ -114,7 +114,7 @@ fn find_question(store: &Store, key: &str) -> Result<Question> {
         let h: Vec<Question> = qs.into_iter().filter(|q| q.full_key == it.id()).collect();
         if h.is_empty() {
             bail!(
-                "{} is not a question thought; use a key like {}#<hash> (see `recall questions --id {}`)",
+                "{} is not a question thought; use a key like {}#<hash> (see `geniza questions --id {}`)",
                 it.short(),
                 it.short(),
                 it.short()
@@ -124,7 +124,7 @@ fn find_question(store: &Store, key: &str) -> Result<Question> {
     };
     match hit.into_iter().next() {
         Some(q) => Ok(q),
-        None => bail!("no question '{key}' (see `recall questions --id {} --all`)", it.short()),
+        None => bail!("no question '{key}' (see `geniza questions --id {} --all`)", it.short()),
     }
 }
 

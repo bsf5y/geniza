@@ -319,9 +319,9 @@ pub(crate) fn immutability_errors(store: &Store) -> Vec<String> {
         Some(g) if g.code == 0 => {}
         _ => return vec![],
     }
-    let mut args_wt = vec!["diff", "--name-status", "--no-renames", "HEAD", "--"];
+    let mut args_wt = vec!["diff", "--relative", "--name-status", "--no-renames", "HEAD", "--"];
     args_wt.extend(crate::paths::MEMORY_DIRS);
-    let mut args_ix = vec!["diff", "--cached", "--name-status", "--no-renames", "HEAD", "--"];
+    let mut args_ix = vec!["diff", "--cached", "--relative", "--name-status", "--no-renames", "HEAD", "--"];
     args_ix.extend(crate::paths::MEMORY_DIRS);
     let diffs = [
         ("working tree", String::from_utf8_lossy(&git_out(p, &args_wt)).into_owned()),
@@ -341,7 +341,7 @@ pub(crate) fn immutability_errors(store: &Store) -> Vec<String> {
         if *where_ == "index" {
             for (st, path) in &entries {
                 if st.starts_with('A') && path.ends_with(".md") {
-                    let id = blob_id(&git_out(p, &["show", &format!(":{path}")]));
+                    let id = blob_id(&git_out(p, &["show", &format!(":./{path}")]));
                     added.entry(id).or_insert(path.clone());
                 }
             }
@@ -358,7 +358,7 @@ pub(crate) fn immutability_errors(store: &Store) -> Vec<String> {
                                    thought with `--supersedes`)"
                 ));
             } else if c == 'D' {
-                let old = git_out(p, &["show", &format!("HEAD:{path}")]);
+                let old = git_out(p, &["show", &format!("HEAD:./{path}")]);
                 let ident = blob_id(&old);
                 if *where_ == "index" {
                     let new = if ident.is_empty() { None } else { added.get(&ident) };
@@ -368,7 +368,7 @@ pub(crate) fn immutability_errors(store: &Store) -> Vec<String> {
                                                    `git restore --staged --worktree {path}`"
                         )),
                         Some(n) => {
-                            if git_out(p, &["show", &format!(":{n}")]) != old {
+                            if git_out(p, &["show", &format!(":./{n}")]) != old {
                                 errs.push(format!(
                                     "{path} was edited while being moved to {n} (index). Memory is immutable"
                                 ));
@@ -427,8 +427,16 @@ pub(crate) fn history_errors(p: &Paths) -> Vec<String> {
         return vec![format!("baseline {base} is not an ancestor of HEAD, so history since it cannot be audited")];
     }
     let range = format!("{base}..HEAD");
-    let mut args =
-        vec!["log", "--format=%x00%H", "--name-status", "--no-renames", "--diff-merges=first-parent", &range, "--"];
+    let mut args = vec![
+        "log",
+        "--format=%x00%H",
+        "--relative",
+        "--name-status",
+        "--no-renames",
+        "--diff-merges=first-parent",
+        &range,
+        "--",
+    ];
     args.extend(crate::paths::MEMORY_DIRS);
     let log = String::from_utf8_lossy(&git_out(p, &args)).into_owned();
     let blob = |rev: &str| -> String {
@@ -453,14 +461,14 @@ pub(crate) fn history_errors(p: &Paths) -> Vec<String> {
         let added: std::collections::HashSet<String> = memory
             .iter()
             .filter(|(st, _)| st.starts_with('A'))
-            .map(|(_, path)| blob(&format!("{commit}:{path}")))
+            .map(|(_, path)| blob(&format!("{commit}:./{path}")))
             .collect();
         let short: String = commit.chars().take(12).collect();
         for (st, path) in &memory {
             let c: String = st.chars().take(1).collect();
             if "MT".contains(c.as_str()) {
                 errs.push(format!("commit {short} edited {path}. Memory is immutable"));
-            } else if c == "D" && !added.contains(&blob(&format!("{commit}^1:{path}"))) {
+            } else if c == "D" && !added.contains(&blob(&format!("{commit}^1:./{path}"))) {
                 errs.push(format!("commit {short} deleted {path} (or moved it with changes). Memory is never deleted"));
             }
         }
@@ -565,7 +573,7 @@ pub(crate) fn soft_findings(store: &Store) -> Result<(Vec<String>, Vec<String>)>
                 warns.push(format!("{}: revision has no parent (the input that caused it)", t.short()));
             }
             if t.kind() == "summary" && store.status(i) != "superseded" && freshness(store, i)?.0 == "stale" {
-                warns.push(format!("{}: summary '{}' is stale; run `bin/recall refresh`", t.short(), t.title()));
+                warns.push(format!("{}: summary '{}' is stale; run `geniza refresh`", t.short(), t.title()));
             }
             for key in t.meta.list("resolves") {
                 let (r, sep, h) = partition(&key, '#');
@@ -690,7 +698,7 @@ pub(crate) fn soft_findings(store: &Store) -> Result<(Vec<String>, Vec<String>)>
                     if is_root { String::new() } else { crate::util::clean(&format!("{}/", store.topic_rel(d))) };
                 hints.push(format!(
                     "{n} of {} engrams in {label} are tagged '{tag}': consider nesting them in `{prefix}{}/` \
-                                    (bin/recall topic new … then engram move)",
+                                    (geniza topic new … then engram move)",
                     here.len(),
                     slugify(&tag)
                 ));

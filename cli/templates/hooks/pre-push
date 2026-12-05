@@ -1,0 +1,17 @@
+#!/bin/sh
+# geniza pre-push hook: audit history before it leaves this clone. Runs `geniza check --history`, which fails if
+# any commit since the baseline in .geniza/.memory-baseline edited or deleted a memory file, including commits made
+# with --no-verify, in clones without the pre-commit hook, or in merges.
+#
+# Installed by `geniza init` (or `geniza setup`) as a link from .git/hooks/pre-push.
+if ! command -v geniza >/dev/null 2>&1; then
+  echo "pre-push: geniza is not on PATH, so history cannot be audited. Install it:" >&2
+  echo "  cargo install --git <geniza repository> geniza" >&2
+  exit 1
+fi
+if ! geniza check --history 1>&2; then
+  echo >&2
+  echo "pre-push: rejected by \`geniza check --history\` (errors above)." >&2
+  echo "A commit since the baseline edited or deleted memory. Revert it and record new versions instead." >&2
+  exit 1
+fi

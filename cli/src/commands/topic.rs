@@ -1,4 +1,4 @@
-//! `recall topic …`: change the core topology (each change is recorded as a thought).
+//! `geniza topic …`: change the core topology (each change is recorded as a thought).
 
 use crate::commands::args::WriterArgs;
 use crate::commands::common::{TOPOLOGY_NEEDS_CAUSE, cause_ids, need_topic_dir, record_change};

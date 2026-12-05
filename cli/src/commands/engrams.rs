@@ -1,4 +1,4 @@
-//! `recall engrams`: the core topology and its engrams.
+//! `geniza engrams`: the core topology and its engrams.
 
 use crate::commands::args::Output;
 use crate::commands::common::{need_topic_dir, print_json, style};

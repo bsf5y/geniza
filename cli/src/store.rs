@@ -81,7 +81,7 @@ impl Item {
         if self.meta.has("title") {
             self.meta.str("title").to_string()
         } else {
-            // the file-stem fallback comes from the filesystem: neutralize control characters (bin/recall does not)
+            // the file-stem fallback comes from the filesystem: neutralize control characters (geniza does not)
             crate::util::clean(&self.path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default())
         }
     }

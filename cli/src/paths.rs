@@ -6,6 +6,8 @@ use std::path::{Component, Path, PathBuf};
 
 pub(crate) const MEMORY_DIRS: [&str; 3] = ["thoughts", "engrams", "artifacts"];
 pub(crate) const RESERVED: [&str; 3] = ["README.md", "INDEX.md", "TEMPLATE.md"];
+/// The directory that holds a project's memory when geniza is embedded in it (`geniza init`).
+pub(crate) const STORE_DIR: &str = ".geniza";
 
 #[derive(Debug, Clone)]
 pub(crate) struct Paths {
@@ -101,30 +103,35 @@ impl Paths {
         Paths { thoughts: mem.join("thoughts"), engrams: mem.join("engrams"), artifacts: mem.join("artifacts"), mem }
     }
 
-    /// $MEMORY_DIR; else the nearest directory above the executable, then above the working directory, that
-    /// holds thoughts/ or engrams/; else the working directory.
+    /// The memory root: `$GENIZA_DIR` (or the older `$MEMORY_DIR`, which tests use to point at any directory);
+    /// else the nearest `.geniza/` above the working directory, then above the executable; else `.geniza/` in the
+    /// working directory (where `geniza init` would create it).
     pub(crate) fn from_env() -> Paths {
-        if let Some(d) = std::env::var_os("MEMORY_DIR").filter(|d| !d.is_empty()) {
-            return Paths::new(Path::new(&d));
+        for var in ["GENIZA_DIR", "MEMORY_DIR"] {
+            if let Some(d) = std::env::var_os(var).filter(|d| !d.is_empty()) {
+                return Paths::new(Path::new(&d));
+            }
         }
-        let looks_like_memory = |d: &Path| d.join("thoughts").is_dir() || d.join("engrams").is_dir();
-        let mut starts: Vec<PathBuf> = vec![];
+        let cwd = std::env::current_dir().unwrap_or_default();
+        let mut starts: Vec<PathBuf> = vec![cwd.clone()];
         if let Ok(exe) = std::env::current_exe()
             && let Ok(exe) = exe.canonicalize()
         {
             starts.push(exe);
         }
-        if let Ok(cwd) = std::env::current_dir() {
-            starts.push(cwd);
-        }
-        for s in &starts {
-            for d in s.ancestors() {
-                if looks_like_memory(d) {
-                    return Paths::new(d);
-                }
-            }
-        }
-        Paths::new(&std::env::current_dir().unwrap_or_default())
+        let found = starts.iter().flat_map(|s| s.ancestors()).map(|d| d.join(STORE_DIR)).find(|d| d.is_dir());
+        Paths::new(&found.unwrap_or_else(|| cwd.join(STORE_DIR)))
+    }
+
+    /// Whether this is an embedded store (`<project>/.geniza/`), rather than a memory root given directly.
+    pub(crate) fn embedded(&self) -> bool {
+        self.mem.file_name().is_some_and(|n| n == STORE_DIR)
+    }
+
+    /// Where the project keeps its git hook scripts: `.geniza/hooks/` in an embedded store, else `bin/hooks/` (a
+    /// memory root given directly, as tests do).
+    pub(crate) fn hook_scripts(&self) -> PathBuf {
+        if self.embedded() { self.mem.join("hooks") } else { self.mem.join("bin").join("hooks") }
     }
 
     pub(crate) fn realm_root(&self, p: &Path) -> Option<&Path> {
@@ -188,7 +195,7 @@ mod tests {
         assert!(!is_memory_path("engrams/a/README.md"));
         assert!(!is_memory_path("thoughts/INDEX.md"));
         assert!(is_memory_path("artifacts/abcd/file.bin"));
-        assert!(!is_memory_path("bin/recall"));
+        assert!(!is_memory_path("geniza"));
         assert!(!is_memory_path("engrams/a/notes.txt"));
     }
 

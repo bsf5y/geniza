@@ -9,6 +9,7 @@ pub(crate) mod engram;
 pub(crate) mod engrams;
 pub(crate) mod hook;
 pub(crate) mod index;
+pub(crate) mod init;
 pub(crate) mod memory;
 pub(crate) mod merge_driver;
 pub(crate) mod new;

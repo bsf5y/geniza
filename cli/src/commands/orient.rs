@@ -1,4 +1,4 @@
-//! `recall orient`: a bounded overview to start work.
+//! `geniza orient`: a bounded overview to start work.
 
 use crate::commands::args::Output;
 use crate::commands::common::{IN_FLIGHT, print_json, sort_by_id, style};
@@ -118,22 +118,22 @@ pub(crate) fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
                 &format!("recording is OFF in this clone ({}): do not record; tell the human", o.since_text()),
                 &["1", "31"]
             ),
-            s.s("  → bin/recall memory on", &["2"])
+            s.s("  → geniza memory on", &["2"])
         );
     }
     if !setup_missing.is_empty() {
         outln!(
             "  {}{}",
             s.s(&format!("setup incomplete in this clone: {} missing", setup_missing.join(", ")), &["33"]),
-            s.s("  → bin/recall setup", &["2"])
+            s.s("  → geniza setup", &["2"])
         );
     }
-    outln!("  {} open question(s) in {} item(s){}", qs.len(), item_ids.len(), s.s("  → bin/recall questions", &["2"]));
+    outln!("  {} open question(s) in {} item(s){}", qs.len(), item_ids.len(), s.s("  → geniza questions", &["2"]));
     if stale > 0 {
         outln!(
             "  {stale} stale summar{}{}",
             if stale == 1 { "y" } else { "ies" },
-            s.s("  → bin/recall summaries --stale", &["2"])
+            s.s("  → geniza summaries --stale", &["2"])
         );
     }
     outln!();
@@ -148,10 +148,7 @@ pub(crate) fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
             outln!("      {}", line_for(&store, e, &s, false, true));
         }
         if *more > 0 {
-            outln!(
-                "      {}",
-                s.s(&format!("… {more} more below  → bin/recall tree {}", store.items[*t].short()), &["2"])
-            );
+            outln!("      {}", s.s(&format!("… {more} more below  → geniza tree {}", store.items[*t].short()), &["2"]));
         }
     }
     outln!();
@@ -166,7 +163,7 @@ pub(crate) fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
     if flight.len() > in_flight.len() {
         outln!(
             "  {}",
-            s.s("… → bin/recall search --engrams --status decided --status proposed --status exploring", &["2"])
+            s.s("… → geniza search --engrams --status decided --status proposed --status exploring", &["2"])
         );
     }
     outln!();
@@ -186,7 +183,7 @@ pub(crate) fn run(p: &Paths, a: &OrientArgs) -> Result<()> {
     outln!();
     outln!(
         "{}",
-        s.s("More: bin/recall search TERMS · show ID · tree ID --depth 2 · engrams TOPIC --links · questions", &["2"])
+        s.s("More: geniza search TERMS · show ID · tree ID --depth 2 · engrams TOPIC --links · questions", &["2"])
     );
     Ok(())
 }

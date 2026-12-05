@@ -1,0 +1,15 @@
+#!/bin/sh
+# Project post-merge hook: rebuild the generated files after a merge. The merge driver (.geniza/.gitattributes,
+# merge=geniza) kept our side of INDEX.md and of topic README listings, so they may be out of date now.
+#
+# Install (once per clone):  bin/geniza setup   (or: ln -s ../../.geniza/hooks/post-merge .git/hooks/post-merge)
+root=$(git rev-parse --show-toplevel) || exit 0
+if [ ! -x "$root/bin/geniza" ]; then
+  echo "post-merge: bin/geniza is not built; the memory indexes were not rebuilt. Build it once per clone:" >&2
+  echo "  cargo build --release --manifest-path cli/Cargo.toml" >&2
+  exit 0
+fi
+"$root/bin/geniza" index 1>&2 || exit 0
+if ! git diff --quiet -- .geniza; then
+  echo "post-merge: regenerated the memory indexes; review and commit them (git add .geniza)." >&2
+fi

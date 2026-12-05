@@ -1,0 +1,17 @@
+#!/bin/sh
+# geniza pre-commit hook: memory (.geniza/thoughts, engrams, artifacts) is immutable and its graphs must stay valid.
+# Runs `geniza check`, which fails on edited or deleted memory files (in the index or the working tree),
+# provenance or relation cycles, and other structural errors. Warnings do not block commits.
+#
+# Installed by `geniza init` (or `geniza setup`) as a link from .git/hooks/pre-commit.
+if ! command -v geniza >/dev/null 2>&1; then
+  echo "pre-commit: geniza is not on PATH, so memory cannot be checked. Install it:" >&2
+  echo "  cargo install --git <geniza repository> geniza" >&2
+  exit 1
+fi
+if ! geniza check 1>&2; then
+  echo >&2
+  echo "pre-commit: rejected by \`geniza check\` (errors above)." >&2
+  echo "Memory is immutable: restore edited or deleted files and record new versions instead." >&2
+  exit 1
+fi

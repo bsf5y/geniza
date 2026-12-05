@@ -1,4 +1,4 @@
-//! `recall check`: validate graphs and layout; suggest topology changes.
+//! `geniza check`: validate graphs and layout; suggest topology changes.
 
 use crate::commands::common::print_json;
 use crate::output::{errln, outln};
