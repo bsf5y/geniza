@@ -8,7 +8,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 ## Core topology
 
 ```
-▸  engrams/  0 here, 50 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are sequential memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
+▸  engrams/  0 here, 52 total  Engrams are durable records of what was concluded: **concepts, decisions, outcomes, implementations, artifacts, and notes**. Each one is formed from the thoughts that produced it (`formed_from`). The thoughts themselves are sequential memory, in [`../thoughts/`](../thoughts/README.md), which also documents the CLI.
 ├── ▸  meta/  5 here, 25 total  Engrams about the memory system itself: its purpose, conventions, provenance model, and topology.
 │   ├── ❖  8375e982  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Thoughts directory as the project's memory store  [decision/implemented]  (T0001)
 │   ├── ❖  890b4a74  2026-12-04 05:30  ai:claude-opus-5-5  #e3c091  Project premise  [concept/exploring]  (T0002)
@@ -45,8 +45,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
 │   ├── ❖  ef7beff0  2026-12-04 09:55  ai:claude-opus-5-5  #987f39  Review steps 2-4 complete; D3 (rendered pages) waits for confirmation  [outcome/implemented]
 │   ├── ❖  7cb3a60d  2026-12-04 10:40  ai:claude-fable-5-2  #e84ffb  Verification: review steps 1-4 are complete; D3 can start once two questions are answered  [outcome/implemented]
 │   └── ❖  ab8da047  2026-12-04 13:42  ai:claude-fable-5-2  #d3b8ff  Review of the idiomatic Rust recall: sound and verified; clean-up items remain  [outcome/decided]
-└── ▸  tooling/  0 here, 21 total  Engrams about the tools that record, query, render, and protect memory: the `bin/geniza` CLI (`cli/`) and git integration (`git/`).
-    ├── ▸  tooling/cli/  17 here, 17 total  Engrams about the command-line tools that record and query memory (`bin/geniza`, formerly `bin/thoughts`).
+└── ▸  tooling/  0 here, 23 total  Engrams about the tools that record, query, render, and protect memory: the `bin/geniza` CLI (`cli/`) and git integration (`git/`).
+    ├── ▸  tooling/cli/  19 here, 19 total  Engrams about the command-line tools that record and query memory (`bin/geniza`, formerly `bin/thoughts`).
     │   ├── ❖  b2953f21  2026-12-04 05:43  ai:claude-opus-5-5  #e3c091  `thoughts` CLI for querying the thought history  [decision/implemented]  (T0004)
     │   ├── ❖  2394f9ed  2026-12-04 06:07  ai:claude-opus-5-5  #e3c091  bin/thoughts phase 1 and the UUIDv7 migration  [implementation/implemented]
     │   ├── ❖  6b13ca41  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  recall: one CLI to record and query thoughts and engrams  [implementation/implemented]
@@ -63,7 +63,9 @@ The directory tree is the core topology; `links` add further structure. Conventi
     │   ├── ❖  69d63121  2026-12-04 23:03  ai:claude-opus-5-5  #139ea5  The SessionStart hook puts the orient overview into the agent's context  [implementation/superseded]
     │   ├── ❖  b1563461  2026-12-04 23:13  ai:claude-opus-5-5  #139ea5  The SessionStart hook puts the orient overview into the agent's context  [implementation/implemented]
     │   ├── ❖  7cddce2d  2026-12-04 23:57  ai:claude-opus-5-5  #fc2723  The capture gap check flags unrecorded durable changes per input, not inputs without an engram  [decision/superseded]
-    │   └── ❖  43327688  2026-12-05 02:38  ai:claude-opus-5-5  #4d6f1c  Capture logs prompts in the ledger, detects durable changes per turn, and nudges at Stop  [decision/exploring]
+    │   ├── ❖  43327688  2026-12-05 02:38  ai:claude-opus-5-5  #4d6f1c  Capture logs prompts in the ledger, detects durable changes per turn, and nudges at Stop  [decision/exploring]
+    │   ├── ❖  95970435  2026-12-05 03:01  ai:claude-opus-5-5  #4d6f1c  Session ledger events carry milliseconds, and the Stop hook is logged, to measure turn latency  [implementation/implemented]
+    │   └── ❖  85175792  2026-12-05 03:01  ai:claude-opus-5-5  #4d6f1c  geniza init never writes through a symbolic link planted in the project  [decision/implemented]
     └── ▸  tooling/git/  2 here, 4 total  Engrams about how memory integrates with git: hooks, and immutability enforcement against `HEAD`.
         ├── ❖  3e4d08cc  2026-12-04 09:52  ai:claude-opus-5-5  #987f39  Generated indexes stay committed; a merge driver keeps them conflict-free  [decision/implemented]
         ├── ❖  d1b1fff1  2026-12-04 19:31  ai:claude-opus-5-5  #64cbbf  recall setup installs a clone's hooks and merge driver; orient and check report what is missing  [implementation/exploring]
@@ -126,6 +128,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `b1563461` | — | [The SessionStart hook puts the orient overview into the agent's context](tooling/cli/the-sessionstart-hook-puts-the-orient-overview-int-b1563461.md) | implementation | implemented | tooling/cli | `ade1b5cc` | refines `4c4300ea`, supersedes `69d63121` | hooks |
 | `7cddce2d` | — | [The capture gap check flags unrecorded durable changes per input, not inputs without an engram](tooling/cli/the-capture-gap-check-flags-unrecorded-durable-cha-7cddce2d.md) | decision | superseded | tooling/cli | `94892764` | refines `4c4300ea` |  |
 | `43327688` | — | [Capture logs prompts in the ledger, detects durable changes per turn, and nudges at Stop](tooling/cli/capture-logs-prompts-in-the-ledger-detects-durable-43327688.md) | decision | exploring | tooling/cli | `792fae1e` | refines `4c4300ea`, supersedes `7cddce2d` |  |
+| `95970435` | — | [Session ledger events carry milliseconds, and the Stop hook is logged, to measure turn latency](tooling/cli/session-ledger-events-carry-milliseconds-and-the-s-95970435.md) | implementation | implemented | tooling/cli | `1d71fdc1` | refines `90cd7c44` | sessions, latency |
+| `85175792` | — | [geniza init never writes through a symbolic link planted in the project](tooling/cli/geniza-init-never-writes-through-a-symbolic-link-p-85175792.md) | decision | implemented | tooling/cli | `1d71fdc1` | refines `75ee0a86` | init, security |
 
 ## Relations
 
@@ -212,12 +216,14 @@ The directory tree is the core topology; `links` add further structure. Conventi
 | `7cddce2d` The capture gap check flags unrecorded durable changes per input, not inputs without an engram | refines | `4c4300ea` Open-source agent memory systems compared with geniza |
 | `43327688` Capture logs prompts in the ledger, detects durable changes per turn, and nudges at Stop | refines | `4c4300ea` Open-source agent memory systems compared with geniza |
 | `43327688` Capture logs prompts in the ledger, detects durable changes per turn, and nudges at Stop | supersedes | `7cddce2d` The capture gap check flags unrecorded durable changes per input, not inputs without an engram |
+| `95970435` Session ledger events carry milliseconds, and the Stop hook is logged, to measure turn latency | refines | `90cd7c44` Session ledger, recall sessions, and gap notes on memory on |
+| `85175792` geniza init never writes through a symbolic link planted in the project | refines | `75ee0a86` recall is renamed geniza and embeds in other projects: cargo install, then geniza init creates .geniza/ |
 
 ## By status
 
 - **exploring:** `890b4a74`, `d1b1fff1`, `fa221a6b`, `9d24c6bc`, `90cd7c44`, `4c4300ea`, `43327688`
 - **decided:** `277d0712`, `ab8da047`, `b4506412`
-- **implemented:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `9ffeee5a`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `f01d333b`, `ed4d390e`, `ac18d470`, `f3885e07`, `75ee0a86`, `179bdf16`, `b1563461`
+- **implemented:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `2394f9ed`, `9b96aedb`, `ce150f54`, `6b13ca41`, `9ffeee5a`, `35f89f1e`, `1641510c`, `523ae848`, `90bb7347`, `0d756d45`, `b23bb83d`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `f01d333b`, `ed4d390e`, `ac18d470`, `f3885e07`, `75ee0a86`, `179bdf16`, `b1563461`, `95970435`, `85175792`
 - **superseded:** `5c4f6cda`, `a57af20f`, `69500580`, `89af13cc`, `e34662ee`, `69d63121`, `7cddce2d`
 
 ## By tag
@@ -235,7 +241,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **hooks:** `fc5f7dea`, `69d63121`, `b1563461`
 - **immutability:** `523ae848`, `0d756d45`, `de61cdd1`, `fc5f7dea`, `c726f045`, `8a08c3dc`
 - **indexes:** `3e4d08cc`
-- **init:** `75ee0a86`
+- **init:** `75ee0a86`, `85175792`
+- **latency:** `95970435`
 - **layout:** `fa42a153`, `5c4f6cda`, `69500580`, `b23bb83d`, `179bdf16`
 - **memory:** `8375e982`, `fa42a153`, `b2953f21`, `8650fc9e`, `ce150f54`, `9ffeee5a`, `35f89f1e`, `523ae848`, `277d0712`, `de61cdd1`, `b2342a1b`, `30ec3528`, `c726f045`, `0cb0e490`, `8a08c3dc`, `f01d333b`
 - **meta:** `8375e982`, `890b4a74`, `fa42a153`
@@ -252,7 +259,8 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - **review:** `277d0712`, `a28ccc56`, `de61cdd1`, `b2342a1b`, `fc5f7dea`, `30ec3528`, `c726f045`, `0cb0e490`, `3e4d08cc`, `8a08c3dc`, `ef7beff0`, `7cb3a60d`, `ab8da047`
 - **rust:** `89af13cc`, `ed4d390e`, `ab8da047`, `ac18d470`, `f3885e07`
 - **schema:** `8650fc9e`, `9b96aedb`
-- **sessions:** `b4506412`, `90cd7c44`
+- **security:** `85175792`
+- **sessions:** `b4506412`, `90cd7c44`, `95970435`
 - **summaries:** `35f89f1e`, `1641510c`
 - **tests:** `a28ccc56`
 - **tooling:** `b2953f21`, `2394f9ed`, `6b13ca41`, `0d756d45`, `277d0712`, `a28ccc56`, `ef7beff0`
@@ -277,6 +285,7 @@ The directory tree is the core topology; `links` add further structure. Conventi
 - `d1b1fff1#b805dd` Should `setup` also build `bin/recall` when the binary is missing or older than `cli/`, so a fresh clone is one command?
 - `75ee0a86#e3f1fe` Should `geniza init` also offer a CI snippet that runs `geniza check --history`?
 - `4c4300ea#a02d97` Which of the gaps, if any, should geniza adopt without weakening immutability or the model-free core?
+- `95970435#2875a1` No command reports turn latency yet; it can only be read from the ledger. Should `geniza sessions` show it?
 
 ## Resolved questions
 

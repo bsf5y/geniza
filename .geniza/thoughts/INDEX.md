@@ -90,7 +90,8 @@ e7c5b703  2026-12-04 05:30  human:wes-cravens  Input: create a 'thoughts' perman
 │       │   │   │       ├── Σ  6a6287f5  2026-12-04 09:55  ai:claude-opus-5-5  #987f39  Memory system design (engrams in meta/)  [summary/superseded]
 │       │   │   │       ├── Σ  332a611e  2026-12-04 10:46  ai:claude-fable-5-2  #e84ffb  Memory system design (engrams in meta/)  [summary/superseded]
 │       │   │   │       ├── Σ  d89be4ec  2026-12-04 19:38  ai:claude-opus-5-5  #ba32f5  Memory system design (engrams in meta/)  [summary/superseded]
-│       │   │   │       └── Σ  d6823ccb  2026-12-04 20:22  ai:claude-opus-5-5  #8717a8  Memory system design (engrams in meta/)  [summary]
+│       │   │   │       ├── Σ  d6823ccb  2026-12-04 20:22  ai:claude-opus-5-5  #8717a8  Memory system design (engrams in meta/)  [summary/superseded]
+│       │   │   │       └── Σ  3a23251d  2026-12-05 02:50  human:wes-cravens  Memory system design (engrams in meta/)  [summary]
 │       │   │   ├── ❖  9ffeee5a  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Design for future compaction of working memory  [decision/implemented]  engrams/meta/summaries/
 │       │   │   │   └── ✎  revised 2×:  57f7508f bd0d49a2  (latest 2026-12-04 07:06)
 │       │   │   ├── ✎  371727bb  2026-12-04 06:57  ai:claude-opus-5-5  #e3c091  Open questions answered: CLI renamed to recall; compaction deferred by design  → revises ce150f54
@@ -197,6 +198,9 @@ f2ea1c8e  2026-12-04 20:56  human:wes-cravens  #2b0366  Input: compare open-sour
     ├── ❖  7cddce2d  2026-12-04 23:57  ai:claude-opus-5-5  #fc2723  The capture gap check flags unrecorded durable changes per input, not inputs without an engram  [decision/superseded]  engrams/tooling/cli/
     └── 792fae1e  2026-12-05 02:38  human:wes-cravens  #4d6f1c  Input: consider the Automatic capture item; what is the working-tree hash; does it scale; update _TODO.md  [input]
         └── ❖  43327688  2026-12-05 02:38  ai:claude-opus-5-5  #4d6f1c  Capture logs prompts in the ledger, detects durable changes per turn, and nudges at Stop  [decision/exploring]  engrams/tooling/cli/
+1d71fdc1  2026-12-05 03:01  human:wes-cravens  #4d6f1c  Input: does the memory match the repo's activity? Add the missing records  [input]
+├── ❖  95970435  2026-12-05 03:01  ai:claude-opus-5-5  #4d6f1c  Session ledger events carry milliseconds, and the Stop hook is logged, to measure turn latency  [implementation/implemented]  engrams/tooling/cli/
+└── ❖  85175792  2026-12-05 03:01  ai:claude-opus-5-5  #4d6f1c  geniza init never writes through a symbolic link planted in the project  [decision/implemented]  engrams/tooling/cli/
 ```
 
 ## Timeline
@@ -320,6 +324,8 @@ f2ea1c8e  2026-12-04 20:56  human:wes-cravens  #2b0366  Input: compare open-sour
 | `53402892` | 2026-12-04T23:26:55-06:00 | input | human:wes-cravens | [Input: start on the Automatic capture proposal](2026/12-04/232655-53402892-input-start-on-the-automatic-capture-proposal.md) | — | — |
 | `94892764` | 2026-12-04T23:57:29-06:00 | input | human:wes-cravens | [Input: why assume a session's recorded inputs should produce an engram? Update _TODO.md](2026/12-04/235729-94892764-input-why-assume-a-session-s-recorded-inputs-shoul.md) | `53402892` | — |
 | `792fae1e` | 2026-12-05T02:38:05-06:00 | input | human:wes-cravens | [Input: consider the Automatic capture item; what is the working-tree hash; does it scale; update _TODO.md](2026/12-05/023805-792fae1e-input-consider-the-automatic-capture-item-what-is.md) | `94892764` | — |
+| `3a23251d` | 2026-12-05T02:50:21-06:00 | summary | human:wes-cravens | [Memory system design (engrams in meta/)](2026/12-05/025021-3a23251d-memory-system-design-engrams-in-meta.md) | `8430988c` | — |
+| `1d71fdc1` | 2026-12-05T03:01:28-06:00 | input | human:wes-cravens | [Input: does the memory match the repo's activity? Add the missing records](2026/12-05/030128-1d71fdc1-input-does-the-memory-match-the-repo-s-activity-ad.md) | — | — |
 
 ## Summaries (materialized views)
 
@@ -335,6 +341,7 @@ f2ea1c8e  2026-12-04 20:56  human:wes-cravens  #2b0366  Input: compare open-sour
 | `332a611e` | [Memory system design (engrams in meta/)](2026/12-04/104643-332a611e-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 21 | stale |
 | `d89be4ec` | [Memory system design (engrams in meta/)](2026/12-04/193817-d89be4ec-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 22 | stale |
 | `d6823ccb` | [Memory system design (engrams in meta/)](2026/12-04/202247-d6823ccb-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 23 | stale |
+| `3a23251d` | [Memory system design (engrams in meta/)](2026/12-05/025021-3a23251d-memory-system-design-engrams-in-meta.md) | `--engrams --topic meta` | 25 | fresh |
 
 ## Open questions in thoughts
 

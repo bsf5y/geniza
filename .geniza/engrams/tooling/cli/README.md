@@ -25,5 +25,7 @@ Engrams about the command-line tools that record and query memory (`bin/geniza`,
 | `b1563461` | — | [The SessionStart hook puts the orient overview into the agent's context](the-sessionstart-hook-puts-the-orient-overview-int-b1563461.md) | implementation | implemented | tooling/cli | `ade1b5cc` | refines `4c4300ea`, supersedes `69d63121` | hooks |
 | `7cddce2d` | — | [The capture gap check flags unrecorded durable changes per input, not inputs without an engram](the-capture-gap-check-flags-unrecorded-durable-cha-7cddce2d.md) | decision | superseded | tooling/cli | `94892764` | refines `4c4300ea` |  |
 | `43327688` | — | [Capture logs prompts in the ledger, detects durable changes per turn, and nudges at Stop](capture-logs-prompts-in-the-ledger-detects-durable-43327688.md) | decision | exploring | tooling/cli | `792fae1e` | refines `4c4300ea`, supersedes `7cddce2d` |  |
+| `95970435` | — | [Session ledger events carry milliseconds, and the Stop hook is logged, to measure turn latency](session-ledger-events-carry-milliseconds-and-the-s-95970435.md) | implementation | implemented | tooling/cli | `1d71fdc1` | refines `90cd7c44` | sessions, latency |
+| `85175792` | — | [geniza init never writes through a symbolic link planted in the project](geniza-init-never-writes-through-a-symbolic-link-p-85175792.md) | decision | implemented | tooling/cli | `1d71fdc1` | refines `75ee0a86` | init, security |
 
 Up: [engrams index](../../INDEX.md).
