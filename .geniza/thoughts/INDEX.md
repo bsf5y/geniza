@@ -201,7 +201,10 @@ f2ea1c8e  2026-12-04 20:56  human:wes-cravens  #2b0366  Input: compare open-sour
 └── 94892764  2026-12-04 23:57  human:wes-cravens  #fc2723  Input: why assume a session's recorded inputs should produce an engram? Update _TODO.md  [input]
     ├── ❖  7cddce2d  2026-12-04 23:57  ai:claude-opus-5-5  #fc2723  The capture gap check flags unrecorded durable changes per input, not inputs without an engram  [decision/superseded]  engrams/tooling/cli/
     └── 792fae1e  2026-12-05 02:38  human:wes-cravens  #4d6f1c  Input: consider the Automatic capture item; what is the working-tree hash; does it scale; update _TODO.md  [input]
-        └── ❖  43327688  2026-12-05 02:38  ai:claude-opus-5-5  #4d6f1c  Capture logs prompts in the ledger, detects durable changes per turn, and nudges at Stop  [decision/exploring]  engrams/tooling/cli/
+        └── ❖  43327688  2026-12-05 02:38  ai:claude-opus-5-5  #4d6f1c  Capture logs prompts in the ledger, detects durable changes per turn, and nudges at Stop  [decision/implemented]  engrams/tooling/cli/
+            └── 4171c2c2  2026-12-05 06:30  human:wes-cravens  #bd7201  Input: work on Automatic capture from _TODO.md  [input]
+                ├── ❖  9cf418fc  2026-12-05 06:39  ai:claude-opus-5-5  #bd7201  Capture is built: prompt keys in the ledger, new --from-prompt, a tool log and content hash, and a once-per-turn Stop nudge  [implementation/implemented]  engrams/tooling/cli/
+                └── ●  86124398  2026-12-05 06:39  ai:claude-opus-5-5  #bd7201  Set 43327688 exploring → implemented: Capture logs prompts in the ledger, detects durabl  [status]
 1d71fdc1  2026-12-05 03:01  human:wes-cravens  #4d6f1c  Input: does the memory match the repo's activity? Add the missing records  [input]
 ├── ❖  95970435  2026-12-05 03:01  ai:claude-opus-5-5  #4d6f1c  Session ledger events carry milliseconds, and the Stop hook is logged, to measure turn latency  [implementation/implemented]  engrams/tooling/cli/
 │   └── c43c92cb  2026-12-05 04:01  human:wes-cravens  #b4125c  Input: work on the 'Turn latency' item in _TODO.md  [input]
@@ -446,6 +449,8 @@ b813b9d3  2026-12-05 05:10  human:wes-cravens  #fed1cc  Input: inspect the CI ru
 | `a17bf22b` | 2026-12-05T05:25:21-06:00 | input | human:wes-cravens | [Input: move commit conventions to CONTRIBUTING.md, mem type, add a linter](2026/12-05/052521-a17bf22b-input-move-commit-conventions-to-contributing-md-m.md) | `145cf1ee` | — |
 | `539f1093` | 2026-12-05T05:37:46-06:00 | input | human:wes-cravens | [Input: stop rejecting merge commits in the commit lint](2026/12-05/053746-539f1093-input-stop-rejecting-merge-commits-in-the-commit-l.md) | `a17bf22b` | — |
 | `27fdb6a6` | 2026-12-05T06:07:27-06:00 | input | human:wes-cravens | [Input: auto commit memory items as mem commits](2026/12-05/060727-27fdb6a6-input-auto-commit-memory-items-as-mem-commits.md) | — | — |
+| `4171c2c2` | 2026-12-05T06:30:26-06:00 | input | human:wes-cravens | [Input: work on Automatic capture from _TODO.md](2026/12-05/063026-4171c2c2-input-work-on-automatic-capture-from-todo-md.md) | `43327688` | — |
+| `86124398` | 2026-12-05T06:39:46-06:00 | status | ai:claude-opus-5-5 | [Set 43327688 exploring → implemented: Capture logs prompts in the ledger, detects durabl](2026/12-05/063946-86124398-set-43327688-exploring-implemented-capture-logs-pr.md) | `4171c2c2` | — |
 
 ## Summaries (materialized views)
 
