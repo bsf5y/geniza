@@ -45,7 +45,7 @@ bin/recall check && bin/recall index    # after recording anything
 
 - **Full CLI reference and conventions:** [`thoughts/README.md`](thoughts/README.md).
 - **Topics and relations:** [`engrams/README.md`](engrams/README.md).
-- **Instructions for AI agents:** [`CLAUDE.md`](CLAUDE.md).
+- **Instructions for AI agents:** [`AGENTS.md`](AGENTS.md) (Claude Code reads it directly, v2.1.277+).
 - **Generated indexes:** [`thoughts/INDEX.md`](thoughts/INDEX.md) and [`engrams/INDEX.md`](engrams/INDEX.md).
 
 ## Tests
