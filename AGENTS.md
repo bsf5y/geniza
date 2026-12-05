@@ -34,6 +34,12 @@ What to do:
 - **When a human gives you input that starts real work:** record it verbatim as an input thought:
   `bin/geniza new --kind input --author human:<name> --recorded-by ai:<model> --title "Input: …" --body - <<'EOF' …`.
   If it replies to an existing thought or engram, make it a child: `--parent <that id>`.
+- **Prompt keys** (capture, decision `43327688`): while recording is on, the prompt hook prints a key for each
+  prompt (`this prompt is p-3f2a9c`). To record that prompt as an input, prefer `bin/geniza new --from-prompt <key>
+  --author human:<name> --recorded-by ai:<model> --title "Input: …"`: it copies the logged text word for word.
+  If a turn changes files with nothing recorded, the Stop hook asks once: record the input (and any engram), or,
+  when there is nothing worth keeping, `bin/geniza skip <key> --reason "…"`. `bin/geniza sessions --unrecorded` lists the
+  prompts still open.
 - **When you reach a conclusion, decision, outcome, or artifact:** form an engram from the input:
   `bin/geniza engram new --author ai:<model> --kind decision --topic <path> --from <input id> [--link rel:<id>] --body -`.
   Use `bin/geniza new --kind note|question` only for intermediate working notes worth keeping.
