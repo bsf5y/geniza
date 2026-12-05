@@ -263,6 +263,13 @@ f5735724  2026-12-05 04:34  human:wes-cravens  #07e0b8  Input: work on the 'CI f
 └── ●  64bdfddf  2026-12-05 04:34  ai:claude-opus-5-5  #07e0b8  Set 53e2c22f exploring → implemented: CI runs fmt, clippy, tests (Linux, macOS), an MSRV  [status]
 b813b9d3  2026-12-05 05:10  human:wes-cravens  #fed1cc  Input: inspect the CI run log with gh; it's throwing warnings  [input]
 └── ❖  575073ea  2026-12-05 05:10  ai:claude-opus-5-5  #fed1cc  First CI run: Linux YAML test needed require 'date'; checkout bumped to v7 for Node 24  [implementation/implemented]  engrams/tooling/cli/
+145cf1ee  2026-12-05 05:20  human:wes-cravens  #90b8e8  Input: use conventional commits message types  [input]
+├── ❖  6dd71325  2026-12-05 05:20  ai:claude-opus-5-5  #90b8e8  Commit messages follow Conventional Commits; memory-only commits are chore(memory)  [decision/superseded]  engrams/tooling/git/
+├── ●  1d77a246  2026-12-05 05:20  ai:claude-opus-5-5  #90b8e8  Set 6dd71325 exploring → implemented: Commit messages follow Conventional Commits; memor  [status]
+└── a17bf22b  2026-12-05 05:25  human:wes-cravens  #90b8e8  Input: move commit conventions to CONTRIBUTING.md, mem type, add a linter  [input]
+    ├── ❖  d22271db  2026-12-05 05:25  ai:claude-opus-5-5  #90b8e8  Commit messages follow Conventional Commits with a custom mem type, linted by committed  [decision/superseded]  engrams/tooling/git/
+    └── 539f1093  2026-12-05 05:37  human:wes-cravens  #90b8e8  Input: stop rejecting merge commits in the commit lint  [input]
+        └── ❖  9f56793d  2026-12-05 05:37  ai:claude-opus-5-5  #90b8e8  Commit messages follow Conventional Commits with a custom mem type, linted by committed; merges are not linted  [decision/implemented]  engrams/tooling/git/
 ```
 
 ## Timeline
@@ -431,6 +438,10 @@ b813b9d3  2026-12-05 05:10  human:wes-cravens  #fed1cc  Input: inspect the CI ru
 | `f5735724` | 2026-12-05T04:34:14-06:00 | input | human:wes-cravens | [Input: work on the 'CI for cli/' item in _TODO.md](2026/12-05/043414-f5735724-input-work-on-the-ci-for-cli-item-in-todo-md.md) | — | — |
 | `64bdfddf` | 2026-12-05T04:34:23-06:00 | status | ai:claude-opus-5-5 | [Set 53e2c22f exploring → implemented: CI runs fmt, clippy, tests (Linux, macOS), an MSRV](2026/12-05/043423-64bdfddf-set-53e2c22f-exploring-implemented-ci-runs-fmt-cli.md) | `f5735724` | — |
 | `b813b9d3` | 2026-12-05T05:10:06-06:00 | input | human:wes-cravens | [Input: inspect the CI run log with gh; it's throwing warnings](2026/12-05/051006-b813b9d3-input-inspect-the-ci-run-log-with-gh-it-s-throwing.md) | — | — |
+| `145cf1ee` | 2026-12-05T05:20:47-06:00 | input | human:wes-cravens | [Input: use conventional commits message types](2026/12-05/052047-145cf1ee-input-use-conventional-commits-message-types.md) | — | — |
+| `1d77a246` | 2026-12-05T05:20:56-06:00 | status | ai:claude-opus-5-5 | [Set 6dd71325 exploring → implemented: Commit messages follow Conventional Commits; memor](2026/12-05/052056-1d77a246-set-6dd71325-exploring-implemented-commit-messages.md) | `145cf1ee` | — |
+| `a17bf22b` | 2026-12-05T05:25:21-06:00 | input | human:wes-cravens | [Input: move commit conventions to CONTRIBUTING.md, mem type, add a linter](2026/12-05/052521-a17bf22b-input-move-commit-conventions-to-contributing-md-m.md) | `145cf1ee` | — |
+| `539f1093` | 2026-12-05T05:37:46-06:00 | input | human:wes-cravens | [Input: stop rejecting merge commits in the commit lint](2026/12-05/053746-539f1093-input-stop-rejecting-merge-commits-in-the-commit-l.md) | `a17bf22b` | — |
 
 ## Summaries (materialized views)
 
